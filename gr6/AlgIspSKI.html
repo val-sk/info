@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Алгоритмы, команды и исполнители — 6 класс</title>
+
+<style>
+    :root {
+        --bg: #f7f8ff;
+        --card: rgba(255, 255, 255, 0.82);
+        --text: #172033;
+        --muted: #64748b;
+        --primary: #6d5dfc;
+        --primary-2: #8b5cf6;
+        --cyan: #06b6d4;
+        --green: #10b981;
+        --red: #ef4444;
+        --yellow: #f59e0b;
+        --line: rgba(109, 93, 252, 0.16);
+        --shadow: 0 24px 70px rgba(76, 70, 180, 0.16);
+        --radius: 28px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        color: var(--text);
+        background:
+            radial-gradient(circle at 12% 15%, rgba(109, 93, 252, 0.20), transparent 28%),
+            radial-gradient(circle at 88% 18%, rgba(6, 182, 212, 0.18), transparent 26%),
+            radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.13), transparent 30%),
+            linear-gradient(135deg, #ffffff 0%, #f5f7ff 45%, #eef7ff 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+        overflow-x: hidden;
+    }
+
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+            linear-gradient(rgba(109, 93, 252, 0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(109, 93, 252, 0.05) 1px, transparent 1px);
+        background-size: 34px 34px;
+        mask-image: radial-gradient(circle at center, black, transparent 78%);
+    }
+
+    .orb {
+        position: fixed;
+        width: 220px; height: 220px;
+        border-radius: 999px;
+        filter: blur(12px);
+        opacity: 0.35;
+        pointer-events: none;
+        animation: floatOrb 8s ease-in-out infinite;
+        z-index: 0;
+    }
+    .orb.one { left: 5%; top: 12%; background: linear-gradient(135deg, #a78bfa, #67e8f9); }
+    .orb.two { right: 6%; bottom: 10%; background: linear-gradient(135deg, #fde68a, #c4b5fd); animation-delay: -3s; }
+
+    @keyframes floatOrb {
+        0%, 100% { transform: translate3d(0,0,0) scale(1); }
+        50% { transform: translate3d(18px,-22px,0) scale(1.05); }
+    }
+
+    .app {
+        position: relative;
+        z-index: 1;
+        width: min(1000px, 100%);
+        min-height: 700px;
+        background: var(--card);
+        border: 1px solid rgba(255,255,255,0.85);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(22px);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .topbar {
+        padding: 22px 28px 14px;
+        display: grid;
+        gap: 14px;
+        border-bottom: 1px solid rgba(109,93,252,0.10);
+        background: rgba(255,255,255,0.58);
+    }
+
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: -0.02em; }
+
+    .brand-icon {
+        width: 42px; height: 42px;
+        display: grid; place-items: center;
+        border-radius: 16px;
+        background: linear-gradient(135deg, var(--primary), var(--cyan));
+        color: white;
+        box-shadow: 0 12px 28px rgba(109,93,252,0.25);
+        animation: softPulse 2.8s ease-in-out infinite;
+    }
+
+    .score-pill {
+        padding: 9px 14px;
+        border-radius: 999px;
+        background: #fff;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        font-weight: 700;
+        box-shadow: 0 8px 22px rgba(15,23,42,0.05);
+    }
+
+    .progress-track { height: 10px; border-radius: 999px; background: rgba(109,93,252,0.10); overflow: hidden; }
+    .progress-fill {
+        height: 100%; width: 9%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--primary), var(--cyan), var(--green));
+        transition: width .45s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .slide-area { flex: 1; position: relative; padding: 30px 38px 24px; display: flex; }
+
+    .slide { display: none; width: 100%; animation: slideIn .55s cubic-bezier(.2,.9,.2,1.15); }
+    .slide.active { display: flex; flex-direction: column; justify-content: center; }
+
+    @keyframes slideIn { from { opacity: 0; transform: translateY(18px) scale(.985);} to { opacity: 1; transform: none;} }
+    @keyframes softPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.06);} }
+    @keyframes floatEmoji { 0%,100%{transform:translateY(0) rotate(-2deg);} 50%{transform:translateY(-10px) rotate(3deg);} }
+    @keyframes pop { 0%{transform:scale(.88);} 70%{transform:scale(1.06);} 100%{transform:scale(1);} }
+    @keyframes shake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-7px);} 40%{transform:translateX(7px);} 60%{transform:translateX(-5px);} 80%{transform:translateX(5px);} }
+
+    .hero { text-align: center; align-items: center; gap: 12px; }
+
+    .emoji-big {
+        font-size: clamp(3rem, 8vw, 5rem);
+        line-height: 1;
+        animation: floatEmoji 3.2s ease-in-out infinite;
+        filter: drop-shadow(0 16px 20px rgba(109,93,252,0.18));
+    }
+
+    h1, h2 { margin: 0; letter-spacing: -0.04em; }
+    h1 {
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        line-height: 1.05;
+        background: linear-gradient(135deg, #1e1b4b, var(--primary), var(--cyan));
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    h2 { font-size: clamp(1.35rem, 3vw, 2rem); line-height: 1.15; margin-bottom: 16px; }
+    p { margin: 0; color: var(--muted); font-size: 1.06rem; line-height: 1.6; }
+    .lead { max-width: 700px; margin-inline: auto; font-size: 1.14rem; }
+
+    .name-box {
+        margin-top: 18px;
+        display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center;
+    }
+    .name-box input {
+        padding: 13px 18px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: #fff;
+        font: inherit; font-weight: 650;
+        min-width: 280px;
+        outline: none;
+        box-shadow: 0 10px 24px rgba(15,23,42,.05);
+    }
+    .name-box input:focus { border-color: var(--primary); }
+
+    .chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .chip {
+        padding: 9px 13px; border-radius: 999px;
+        background: rgba(255,255,255,.86);
+        border: 1px solid var(--line);
+        color: #475569; font-weight: 700; font-size: .95rem;
+        box-shadow: 0 10px 24px rgba(15,23,42,.05);
+    }
+
+    .question-layout { display: grid; gap: 16px; width: 100%; }
+
+    .situation-card {
+        position: relative;
+        padding: 20px 22px;
+        border-radius: 24px;
+        background:
+            linear-gradient(135deg, rgba(255,255,255,.96), rgba(248,250,252,.88)),
+            radial-gradient(circle at top right, rgba(109,93,252,.12), transparent 35%);
+        border: 1px solid rgba(109,93,252,.14);
+        box-shadow: 0 16px 38px rgba(15,23,42,.06);
+        overflow: hidden;
+    }
+    .situation-card::after {
+        content: attr(data-emoji);
+        position: absolute; right: 18px; top: 10px;
+        font-size: 3rem; opacity: .14; transform: rotate(12deg);
+    }
+    .label {
+        display: inline-flex; align-items: center; gap: 8px;
+        margin-bottom: 8px; color: var(--primary);
+        font-size: .8rem; font-weight: 900; text-transform: uppercase; letter-spacing: .08em;
+    }
+    .situation-text { color: #334155; font-size: 1.05rem; line-height: 1.6; max-width: 830px; }
+
+    .options { display: grid; gap: 11px; }
+
+    .option-btn {
+        width: 100%;
+        border: 1px solid rgba(109,93,252,.14);
+        background: rgba(255,255,255,.92);
+        color: var(--text);
+        border-radius: 18px;
+        padding: 15px 18px;
+        text-align: left;
+        font: inherit; font-size: 1rem; font-weight: 650;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(15,23,42,.045);
+        transition: transform .22s, box-shadow .22s, border-color .22s, background .22s;
+    }
+    .option-btn:hover:not(:disabled) {
+        transform: translateY(-3px);
+        border-color: rgba(109,93,252,.42);
+        box-shadow: 0 16px 34px rgba(109,93,252,.13);
+        background: #fff;
+    }
+    .option-btn:disabled { cursor: default; }
+    .option-btn.correct { background: linear-gradient(135deg,#10b981,#34d399); color:#fff; border-color:transparent; animation: pop .45s ease; }
+    .option-btn.wrong { background: linear-gradient(135deg,#ef4444,#fb7185); color:#fff; border-color:transparent; animation: shake .45s ease; }
+
+    .feedback { min-height: 26px; margin-top: 8px; font-weight: 800; color: var(--primary); }
+
+    .panel {
+        width: 100%;
+        padding: 22px;
+        border-radius: 26px;
+        background: rgba(255,255,255,.78);
+        border: 1px solid var(--line);
+        box-shadow: 0 16px 38px rgba(15,23,42,.06);
+    }
+
+    /* Matching */
+    .matching-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    .match-column { display: grid; gap: 11px; }
+    .match-item {
+        padding: 14px 16px; border-radius: 18px;
+        background: #fff; border: 2px solid rgba(109,93,252,.12);
+        box-shadow: 0 10px 22px rgba(15,23,42,.045);
+        cursor: pointer; user-select: none; font-weight: 750;
+        transition: transform .2s, border-color .2s, background .2s;
+    }
+    .match-item:hover:not(.matched) { transform: translateY(-2px); border-color: rgba(109,93,252,.38); }
+    .match-item.selected { background: #f1efff; border-color: var(--primary); transform: scale(1.025); }
+    .match-item.matched { background: linear-gradient(135deg,#10b981,#34d399); color:#fff; border-color:transparent; cursor:default; animation: pop .4s ease; }
+    .match-item.wrong { background: linear-gradient(135deg,#ef4444,#fb7185); color:#fff; border-color:transparent; animation: shake .4s ease; }
+
+    /* Sorting */
+    .sort-pool {
+        display: flex; flex-wrap: wrap; gap: 10px;
+        padding: 14px; margin-top: 14px;
+        border-radius: 20px;
+        background: rgba(109,93,252,.05);
+        border: 1px dashed rgba(109,93,252,.28);
+        min-height: 66px;
+    }
+    .sort-chip {
+        padding: 11px 15px;
+        border-radius: 999px;
+        background: #fff;
+        border: 2px solid rgba(109,93,252,.16);
+        font-weight: 750; font-size: .97rem;
+        cursor: grab; user-select: none;
+        box-shadow: 0 8px 18px rgba(15,23,42,.05);
+        transition: transform .18s, border-color .18s, background .18s;
+    }
+    .sort-chip:hover { transform: translateY(-2px); border-color: rgba(109,93,252,.4); }
+    .sort-chip.selected { border-color: var(--primary); background: #f1efff; transform: scale(1.05); }
+    .sort-chip.dragging { opacity: .45; }
+    .sort-chip.placed { cursor: pointer; font-size: .92rem; padding: 9px 13px; }
+    .sort-chip.ok { background: linear-gradient(135deg,#10b981,#34d399); color:#fff; border-color:transparent; animation: pop .4s ease; }
+    .sort-chip.bad { background: linear-gradient(135deg,#ef4444,#fb7185); color:#fff; border-color:transparent; animation: shake .4s ease; }
+
+    .bins { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .bin {
+        padding: 14px;
+        border-radius: 20px;
+        background: #fff;
+        border: 2px dashed rgba(109,93,252,.25);
+        min-height: 130px;
+        transition: border-color .2s, background .2s, transform .2s;
+    }
+    .bin.hover { border-color: var(--cyan); background: #ecfeff; transform: translateY(-2px); }
+    .bin-title { font-weight: 900; margin-bottom: 10px; color: #312e81; }
+    .bin-body { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; }
+
+    .mini-btn {
+        border: 1px solid var(--line);
+        background: #fff;
+        color: #475569;
+        border-radius: 999px;
+        padding: 10px 16px;
+        font: inherit; font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(15,23,42,.05);
+        transition: transform .18s, border-color .18s;
+    }
+    .mini-btn:hover { transform: translateY(-2px); border-color: var(--primary); }
+
+    /* Summary */
+    .summary-list { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; width: 100%; }
+    .summary-list li {
+        padding: 14px 16px; border-radius: 18px;
+        background: rgba(255,255,255,.86);
+        border: 1px solid var(--line);
+        box-shadow: 0 10px 24px rgba(15,23,42,.045);
+        font-size: 1.02rem; line-height: 1.45;
+    }
+
+    .result-card {
+        margin-top: 16px;
+        padding: 18px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, rgba(109,93,252,.10), rgba(6,182,212,.10));
+        border: 1px solid var(--line);
+    }
+    .result-score { font-size: 1.5rem; font-weight: 900; color: #312e81; }
+    .result-bar { height: 12px; border-radius: 999px; background: rgba(109,93,252,.14); overflow: hidden; margin: 12px 0; }
+    .result-bar span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg,var(--primary),var(--green)); transition: width .8s ease; }
+    .mistakes { margin: 8px 0 0; padding-left: 20px; color: #475569; font-size: .98rem; line-height: 1.6; }
+    .download-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+    .final-slide {
+        position: relative; text-align: center; align-items: center; justify-content: center;
+        overflow: hidden; border-radius: 24px;
+        background:
+            radial-gradient(circle at 20% 20%, rgba(255,255,255,.95), transparent 28%),
+            linear-gradient(135deg, rgba(109,93,252,.12), rgba(6,182,212,.12), rgba(16,185,129,.10));
+        border: 1px solid rgba(109,93,252,.14);
+        padding: 32px;
+    }
+    .final-slide h1 { background: linear-gradient(135deg,var(--primary),var(--cyan)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+    .yandex-phrase {
+        margin-top: 24px; padding: 20px 24px;
+        border-radius: 22px;
+        background: rgba(255,255,255,.88);
+        border: 1px solid rgba(109,93,252,.18);
+        box-shadow: 0 18px 42px rgba(109,93,252,.14);
+        font-size: clamp(1.05rem, 2.5vw, 1.4rem);
+        font-weight: 900; color: #312e81;
+        animation: softPulse 2.4s ease-in-out infinite;
+    }
+
+    #confetti-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+    .controls {
+        padding: 16px 28px 22px;
+        display: flex; align-items: center; justify-content: space-between; gap: 14px;
+        border-top: 1px solid rgba(109,93,252,.10);
+        background: rgba(255,255,255,.62);
+    }
+    .nav-btn {
+        border: 0; border-radius: 999px; padding: 13px 22px;
+        font: inherit; font-weight: 850; cursor: pointer; color: #fff;
+        background: linear-gradient(135deg, var(--primary), var(--primary-2));
+        box-shadow: 0 14px 30px rgba(109,93,252,.25);
+        transition: transform .2s, box-shadow .2s, opacity .2s;
+    }
+    .nav-btn.secondary { color: #475569; background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 24px rgba(15,23,42,.05); }
+    .nav-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 18px 38px rgba(109,93,252,.30); }
+    .nav-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+    .counter {
+        color: var(--muted); font-weight: 850;
+        padding: 9px 14px; border-radius: 999px;
+        background: rgba(255,255,255,.82); border: 1px solid var(--line);
+    }
+
+    @media (max-width: 760px) {
+        body { padding: 12px; align-items: stretch; }
+        .app { min-height: calc(100vh - 24px); border-radius: 22px; }
+        .slide-area { padding: 22px 16px; }
+        .topbar, .controls { padding-left: 16px; padding-right: 16px; }
+        .matching-grid, .bins { grid-template-columns: 1fr; }
+        .controls { flex-wrap: wrap; }
+        .counter { order: -1; width: 100%; text-align: center; }
+        .nav-btn { flex: 1; }
+        .name-box input { min-width: 100%; }
+    }
+</style>
+</head>
+
+<body>
+<div class="orb one"></div>
+<div class="orb two"></div>
+
+<main class="app">
+    <header class="topbar">
+        <div class="brand-row">
+            <div class="brand">
+                <div class="brand-icon">🤖</div>
+                <div>Алгоритмы и исполнители · 6 класс</div>
+            </div>
+            <div class="score-pill" id="scorePill">⭐ Баллы: 0 / 8</div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </header>
+
+    <section class="slide-area">
+
+        <!-- 1. Интро -->
+        <div class="slide active hero">
+            <div class="emoji-big">🧠💻</div>
+            <h1>Ключевые термины урока</h1>
+            <p class="lead">
+                8 заданий про алгоритмы, команды и исполнителей — на примерах из игр, школы и техники.
+                В конце можно скачать отчёт с результатом 📄
+            </p>
+            <div class="name-box">
+                <input id="studentName" type="text" placeholder="✍️ Фамилия и имя, класс (например: Иванов Петя, 6А)" />
+            </div>
+            <div class="chips">
+                <span class="chip">📌 алгоритм</span>
+                <span class="chip">👆 команда</span>
+                <span class="chip">🤖 исполнитель</span>
+                <span class="chip">📋 СКИ</span>
+                <span class="chip">⚙️ программа</span>
+                <span class="chip">🗂️ сортировка</span>
+            </div>
+        </div>
+
+        <!-- 2. Алгоритм -->
+        <div class="slide" data-task="q1">
+            <div class="question-layout">
+                <div class="situation-card" data-emoji="🛴">
+                    <div class="label">📍 Ситуация из жизни</div>
+                    <div class="situation-text">
+                        Ты берёшь электросамокат в аренду 📱: открыл приложение → навёл камеру на QR-код →
+                        нажал «Поехали» → снял с тормоза. Приложение показывает шаги строго по порядку,
+                        и если шаг пропустить — самокат не разблокируется.
+                    </div>
+                </div>
+                <h2>❓ Что такое алгоритм?</h2>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(this,false)">🤖 Это умная машина, которая думает за человека.</button>
+                    <button class="option-btn" onclick="checkAnswer(this,true)">📝 Это понятная и точная последовательность действий для достижения цели.</button>
+                    <button class="option-btn" onclick="checkAnswer(this,false)">🎲 Это случайный набор команд, которые выполняет компьютер.</button>
+                </div>
+                <div class="feedback"></div>
+            </div>
+        </div>
+
+        <!-- 3. Команда -->
+        <div class="slide" data-task="q2">
+            <div class="question-layout">
+                <div class="situation-card" data-emoji="🎮">
+                    <div class="label">📍 Ситуация из жизни</div>
+                    <div class="situation-text">
+                        В игре ты нажимаешь <strong>пробел</strong> — персонаж прыгает 🕹️.
+                        Один клик — одно конкретное действие. А вот весь спидран уровня — это уже длинная цепочка таких нажатий.
+                    </div>
+                </div>
+                <h2>❓ Что из себя представляет одна команда?</h2>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(this,false)">📚 Это весь список дел на день.</button>
+                    <button class="option-btn" onclick="checkAnswer(this,true)">👆 Это отдельное указание исполнителю сделать что-то одно конкретное.</button>
+                    <button class="option-btn" onclick="checkAnswer(this,false)">🐛 Это ошибка в программе.</button>
+                </div>
+                <div class="feedback"></div>
+            </div>
+        </div>
+
+        <!-- 4. Исполнители -->
+        <div class="slide" data-task="q3">
+            <div class="question-layout">
+                <div class="situation-card" data-emoji="🚁">
+                    <div class="label">📍 Ситуация из жизни</div>
+                    <div class="situation-text">
+                        Пиццу может привезти курьер на велосипеде 🚴, дрон 🚁 или робот-доставщик 🤖.
+                        А ещё команду «принеси» отлично выполняет твой пёс 🐕.
+                        Все они очень разные — но роль у них одна.
+                    </div>
+                </div>
+                <h2>❓ Какими бывают исполнители?</h2>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(this,true)">🌍 Живыми: люди, животные; и неживыми: машины, программы, роботы.</button>
+                    <button class="option-btn" onclick="checkAnswer(this,false)">🔌 Только электронными приборами.</button>
+                    <button class="option-btn" onclick="checkAnswer(this,false)">👨‍💻 Только людьми, которые умеют программировать.</button>
+                </div>
+                <div class="feedback"></div>
+            </div>
+        </div>
+
+        <!-- 5. СКИ -->
+        <div class="slide" data-task="q4">
+            <div class="question-layout">
+                <div class="situation-card" data-emoji="⛏️">
+                    <div class="label">📍 Ситуация из жизни</div>
+                    <div class="situation-text">
+                        Ты пишешь боту в чате: «прыгни», «повернись», «поставь блок» — он всё делает ✅.
+                        Но на команду «испечь пиццу» 🍕 бот отвечает: «неизвестная команда».
+                        Его возможности ограничены списком того, что в него заложили.
+                    </div>
+                </div>
+                <h2>❓ Что ограничивает СКИ? А как расшифровывается?</h2>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(this,false)">🌐 Скорость Компьютерного Интернета. Ограничивает скорость сети.</button>
+                    <button class="option-btn" onclick="checkAnswer(this,true)">📋 Система Команд Исполнителя. Это список всех команд, которые исполнитель понимает.</button>
+                    <button class="option-btn" onclick="checkAnswer(this,false)">🔒 Сложный Код Инструкции. Ограничивает доступ к файлам.</button>
+                </div>
+                <div class="feedback"></div>
+            </div>
+        </div>
+
+        <!-- 6. Программа -->
+        <div class="slide" data-task="q5">
+            <div class="question-layout">
+                <div class="situation-card" data-emoji="🎧">
+                    <div class="label">📍 Ситуация из жизни</div>
+                    <div class="situation-text">
+                        Вы придумали танец для школьной дискотеки 💃 и записали движения на бумаге — это план.
+                        Потом вы набрали те же движения командами для робота на кружке робототехники 🤖,
+                        и он станцевал сам.
+                    </div>
+                </div>
+                <h2>❓ Что такое программа? То же, что и алгоритм?</h2>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(this,false)">🎮 Нет, программа — это только игра на телефоне.</button>
+                    <button class="option-btn" onclick="checkAnswer(this,false)">👯 Да, это абсолютно одно и то же, разницы нет никакой.</button>
+                    <button class="option-btn" onclick="checkAnswer(this,true)">⚙️ Алгоритм — это идея/план, а программа — это алгоритм, записанный на языке, понятном компьютеру.</button>
+                </div>
+                <div class="feedback"></div>
+            </div>
+        </div>
+
+        <!-- 7. Сопоставление -->
+        <div class="slide" data-task="match">
+            <div class="panel">
+                <div class="emoji-big" style="font-size:3.2rem;">🧩</div>
+                <h2>Задание на сопоставление</h2>
+                <p>Соедини понятие с описанием: нажми элемент слева, затем подходящий справа.</p>
+                <div class="matching-grid">
+                    <div class="match-column">
+                        <div class="match-item" data-id="1" data-side="left">🚀 Алгоритм</div>
+                        <div class="match-item" data-id="2" data-side="left">🤖 Исполнитель</div>
+                        <div class="match-item" data-id="3" data-side="left">👆 Команда</div>
+                    </div>
+                    <div class="match-column">
+                        <div class="match-item" data-id="3" data-side="right">Отдельное указание: «Шаг вправо»</div>
+                        <div class="match-item" data-id="1" data-side="right">Последовательность действий</div>
+                        <div class="match-item" data-id="2" data-side="right">Тот, кто выполняет действия</div>
+                    </div>
+                </div>
+                <div class="feedback" id="matchFeedback"></div>
+            </div>
+        </div>
+
+        <!-- 8. Сортировка 1 -->
+        <div class="slide" data-task="sort1">
+            <div class="panel">
+                <div class="emoji-big" style="font-size:3.2rem;">🗂️</div>
+                <h2>Сортировка по группам: кто исполнитель?</h2>
+                <p>Перетащи карточку в нужную группу (или нажми карточку, потом группу). Вернуть карточку — клик по ней в группе.</p>
+
+                <div class="sort-pool" id="pool-sort1">
+                    <div class="sort-chip" draggable="true" data-group="alive">🐕 Собака</div>
+                    <div class="sort-chip" draggable="true" data-group="machine">🌀 Робот-пылесос</div>
+                    <div class="sort-chip" draggable="true" data-group="alive">👨‍🏫 Учитель</div>
+                    <div class="sort-chip" draggable="true" data-group="machine">🤖 Бот в игре</div>
+                    <div class="sort-chip" draggable="true" data-group="machine">🍿 Микроволновка</div>
+                    <div class="sort-chip" draggable="true" data-group="alive">🧑‍🚀 Космонавт</div>
+                </div>
+
+                <div class="bins">
+                    <div class="bin" data-bin="alive">
+                        <div class="bin-title">🌿 Живой исполнитель</div>
+                        <div class="bin-body"></div>
+                    </div>
+                    <div class="bin" data-bin="machine">
+                        <div class="bin-title">⚙️ Неживой исполнитель</div>
+                        <div class="bin-body"></div>
+                    </div>
+                </div>
+
+                <div class="feedback" id="fb-sort1"></div>
+                <button class="mini-btn" onclick="resetSort('sort1')">↺ Сбросить</button>
+            </div>
+        </div>
+
+        <!-- 9. Сортировка 2 -->
+        <div class="slide" data-task="sort2">
+            <div class="panel">
+                <div class="emoji-big" style="font-size:3.2rem;">⚡</div>
+                <h2>Сортировка по группам: команда или алгоритм?</h2>
+                <p>Одно действие — это команда. Цепочка шагов ради результата — алгоритм.</p>
+
+                <div class="sort-pool" id="pool-sort2">
+                    <div class="sort-chip" draggable="true" data-group="cmd">👆 Нажать пробел</div>
+                    <div class="sort-chip" draggable="true" data-group="alg">🥪 Приготовить бутерброд</div>
+                    <div class="sort-chip" draggable="true" data-group="cmd">➡️ Шаг вправо</div>
+                    <div class="sort-chip" draggable="true" data-group="alg">🎒 Собраться в школу</div>
+                    <div class="sort-chip" draggable="true" data-group="cmd">🔊 Прибавить звук</div>
+                    <div class="sort-chip" draggable="true" data-group="alg">🏆 Пройти уровень игры</div>
+                </div>
+
+                <div class="bins">
+                    <div class="bin" data-bin="cmd">
+                        <div class="bin-title">👆 Одна команда</div>
+                        <div class="bin-body"></div>
+                    </div>
+                    <div class="bin" data-bin="alg">
+                        <div class="bin-title">📝 Целый алгоритм</div>
+                        <div class="bin-body"></div>
+                    </div>
+                </div>
+
+                <div class="feedback" id="fb-sort2"></div>
+                <button class="mini-btn" onclick="resetSort('sort2')">↺ Сбросить</button>
+            </div>
+        </div>
+
+        <!-- 10. Итог + выгрузка -->
+        <div class="slide" data-task="summary">
+            <div class="emoji-big" style="font-size:3.4rem;">🎓</div>
+            <h1>Итоги урока</h1>
+            <ul class="summary-list">
+                <li>✅ <strong>Алгоритм</strong> — это план действий.</li>
+                <li>✅ <strong>Команда</strong> — это один шаг в этом плане.</li>
+                <li>✅ <strong>Исполнитель</strong> — тот, кто выполняет команды: человек, животное, робот или программа.</li>
+                <li>✅ <strong>СКИ</strong> — система команд исполнителя, то есть все команды, которые он понимает.</li>
+                <li>✅ <strong>Программа</strong> — это алгоритм, записанный на языке, понятном компьютеру.</li>
+            </ul>
+
+            <div class="result-card">
+                <div class="result-score" id="resultScore">Результат: 0 / 8</div>
+                <div class="result-bar"><span id="resultBar"></span></div>
+                <p id="resultComment"></p>
+                <ul class="mistakes" id="mistakesList"></ul>
+                <div class="download-row">
+                    <button class="mini-btn" onclick="downloadTxt()">📄 Скачать отчёт (.txt)</button>
+                    <button class="mini-btn" onclick="downloadCsv()">📊 CSV для таблицы</button>
+                    <button class="mini-btn" onclick="location.reload()">🔄 Пройти заново</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 11. Финал -->
+        <div class="slide final-slide">
+            <canvas id="confetti-canvas"></canvas>
+            <div class="emoji-big">🏆🤖</div>
+            <h1>Урок завершён!</h1>
+            <p class="lead">Теория вспомнена, отчёт готов. Теперь можно переходить к практике ✨</p>
+            <div class="yandex-phrase">
+                Программируем робота в Яндекс-учебнике: Практическое задание
+            </div>
+        </div>
+
+    </section>
+
+    <footer class="controls">
+        <button class="nav-btn secondary" id="prevBtn" onclick="changeSlide(-1)">👈 Назад</button>
+        <div class="counter" id="counter">1 / 11</div>
+        <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Далее 👉</button>
+    </footer>
+</main>
+
+<script>
+/* ================= ДАННЫЕ ЗАДАНИЙ ================= */
+const TASKS = {
+    q1: { title: "Что такое алгоритм?", correct: "Понятная и точная последовательность действий для достижения цели" },
+    q2: { title: "Что из себя представляет одна команда?", correct: "Отдельное указание исполнителю сделать что-то одно конкретное" },
+    q3: { title: "Какими бывают исполнители?", correct: "Живыми (люди, животные) и неживыми (машины, программы, роботы)" },
+    q4: { title: "Что ограничивает СКИ и как расшифровывается?", correct: "Система Команд Исполнителя — список всех команд, которые он понимает" },
+    q5: { title: "Что такое программа? То же, что алгоритм?", correct: "Алгоритм — план, программа — алгоритм на языке компьютера" },
+    match: { title: "Сопоставление понятий", correct: "Алгоритм–последовательность; Исполнитель–тот, кто выполняет; Команда–отдельное указание" },
+    sort1: { title: "Сортировка: живой / неживой исполнитель", correct: "Живые: собака, учитель, космонавт. Неживые: робот-пылесос, бот, микроволновка" },
+    sort2: { title: "Сортировка: команда / алгоритм", correct: "Команды: нажать пробел, шаг вправо, прибавить звук. Алгоритмы: бутерброд, собраться в школу, пройти уровень" }
+};
+const MAX_SCORE = Object.keys(TASKS).length;
+
+let currentSlide = 0;
+let score = 0;
+const results = {};              // ключ задания -> {answer, ok}
+const startTime = new Date();
+let confettiStarted = false;
+
+const slides = document.querySelectorAll(".slide");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const counter = document.getElementById("counter");
+const progressFill = document.getElementById("progressFill");
+const scorePill = document.getElementById("scorePill");
+
+/* ================= НАВИГАЦИЯ ================= */
+function updateUI() {
+    slides.forEach((s, i) => s.classList.toggle("active", i === currentSlide));
+    prevBtn.disabled = currentSlide === 0;
+    counter.textContent = `${currentSlide + 1} / ${slides.length}`;
+    progressFill.style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+    scorePill.textContent = `⭐ Баллы: ${score} / ${MAX_SCORE}`;
+
+    const task = slides[currentSlide].dataset.task;
+
+    if (currentSlide === slides.length - 1) {
+        nextBtn.style.display = "none";
+        startConfetti();
+    } else {
+        nextBtn.style.display = "inline-block";
+        if (task === "match") nextBtn.textContent = "Проверить ✅";
+        else if (task === "sort1" || task === "sort2") nextBtn.textContent = "Проверить ✅";
+        else if (task === "summary") nextBtn.textContent = "К финалу 🏁";
+        else nextBtn.textContent = "Далее 👉";
+    }
+
+    if (task === "summary") renderSummary();
+}
+
+function changeSlide(direction) {
+    const task = slides[currentSlide].dataset.task;
+
+    if (direction > 0 && task === "match" && !results.match) {
+        flash("matchFeedback", "Сначала найди все пары 🧐", "var(--red)");
+        return;
+    }
+    if (direction > 0 && (task === "sort1" || task === "sort2")) {
+        if (!checkSort(task)) return;
+    }
+
+    const next = currentSlide + direction;
+    if (next < 0 || next >= slides.length) return;
+    currentSlide = next;
+    updateUI();
+}
+
+function flash(id, text, color) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.style.color = color;
+    setTimeout(() => { if (el.textContent === text) el.textContent = ""; }, 2000);
+}
+
+function addScore(ok) {
+    if (ok) score++;
+    scorePill.textContent = `⭐ Баллы: ${score} / ${MAX_SCORE}`;
+}
+
+/* ================= ВОПРОСЫ С ВЫБОРОМ ================= */
+function checkAnswer(button, isCorrect) {
+    const slide = button.closest(".slide");
+    const key = slide.dataset.task;
+    if (results[key]) return;
+
+    const buttons = slide.querySelectorAll(".option-btn");
+    const feedback = slide.querySelector(".feedback");
+    buttons.forEach(b => b.disabled = true);
+
+    results[key] = { answer: button.textContent.trim(), ok: isCorrect };
+    addScore(isCorrect);
+
+    if (isCorrect) {
+        button.classList.add("correct");
+        button.innerHTML += " ✅";
+        feedback.textContent = "Верно! Отличная работа 🎉";
+        feedback.style.color = "var(--green)";
+        setTimeout(() => changeSlide(1), 1100);
+    } else {
+        button.classList.add("wrong");
+        button.innerHTML += " ❌";
+        feedback.textContent = "Почти! Правильный ответ подсвечен зелёным 👀";
+        feedback.style.color = "var(--red)";
+        buttons.forEach(b => {
+            if (b.getAttribute("onclick").includes("true")) {
+                b.classList.add("correct");
+                b.innerHTML += " ✅";
+            }
+        });
+        setTimeout(() => changeSlide(1), 2200);
+    }
+}
+
+/* ================= СОПОСТАВЛЕНИЕ ================= */
+let matchSelection = null;
+let matchesFound = 0;
+
+document.querySelectorAll(".match-item").forEach(item => {
+    item.addEventListener("click", () => {
+        if (item.classList.contains("matched")) return;
+
+        if (!matchSelection) { matchSelection = item; item.classList.add("selected"); return; }
+        if (matchSelection === item) { item.classList.remove("selected"); matchSelection = null; return; }
+
+        if (matchSelection.dataset.side === item.dataset.side) {
+            matchSelection.classList.remove("selected");
+            matchSelection = item; item.classList.add("selected"); return;
+        }
+
+        if (matchSelection.dataset.id === item.dataset.id) {
+            matchSelection.classList.remove("selected");
+            matchSelection.classList.add("matched");
+            item.classList.add("matched");
+            matchesFound++;
+            matchSelection = null;
+
+            if (matchesFound === 3) {
+                results.match = { answer: "Все 3 пары соединены верно", ok: true };
+                addScore(true);
+                const fb = document.getElementById("matchFeedback");
+                fb.textContent = "Супер! Все пары найдены 🎉";
+                fb.style.color = "var(--green)";
+            } else {
+                flash("matchFeedback", "Есть совпадение! Продолжай 👍", "var(--primary)");
+            }
+        } else {
+            const first = matchSelection;
+            first.classList.add("wrong"); item.classList.add("wrong");
+            flash("matchFeedback", "Не эта пара. Попробуй ещё раз 🙂", "var(--red)");
+            setTimeout(() => {
+                first.classList.remove("wrong", "selected");
+                item.classList.remove("wrong", "selected");
+                matchSelection = null;
+            }, 850);
+        }
+    });
+});
+
+/* ================= СОРТИРОВКА ПО ГРУППАМ ================= */
+const sortState = { sort1: null, sort2: null };
+
+document.querySelectorAll('.slide[data-task^="sort"]').forEach(slide => {
+    const key = slide.dataset.task;
+    const pool = slide.querySelector(".sort-pool");
+    const bins = slide.querySelectorAll(".bin");
+
+    function selectChip(chip) {
+        if (chip.classList.contains("ok")) return;
+        pool.querySelectorAll(".sort-chip").forEach(c => c.classList.remove("selected"));
+        bins.forEach(b => b.querySelectorAll(".sort-chip").forEach(c => c.classList.remove("selected")));
+        sortState[key] = chip;
+        chip.classList.add("selected");
+    }
+
+    function moveChip(chip, bin) {
+        chip.classList.remove("selected", "bad", "ok");
+        chip.classList.add("placed");
+        bin.querySelector(".bin-body").appendChild(chip);
+        sortState[key] = null;
+    }
+
+    slide.querySelectorAll(".sort-chip").forEach(chip => {
+        chip.addEventListener("click", e => {
+            e.stopPropagation();
+            if (chip.classList.contains("ok")) return;
+            if (chip.parentElement.classList.contains("bin-body")) {
+                chip.classList.remove("placed", "bad");
+                pool.appendChild(chip);
+                sortState[key] = null;
+                return;
+            }
+            selectChip(chip);
+        });
+
+        chip.addEventListener("dragstart", e => {
+            if (chip.classList.contains("ok")) { e.preventDefault(); return; }
+            chip.classList.add("dragging");
+            e.dataTransfer.setData("text/plain", "chip");
+            sortState[key] = chip;
+        });
+        chip.addEventListener("dragend", () => chip.classList.remove("dragging"));
+    });
+
+    bins.forEach(bin => {
+        bin.addEventListener("click", () => {
+            if (sortState[key]) moveChip(sortState[key], bin);
+        });
+        bin.addEventListener("dragover", e => { e.preventDefault(); bin.classList.add("hover"); });
+        bin.addEventListener("dragleave", () => bin.classList.remove("hover"));
+        bin.addEventListener("drop", e => {
+            e.preventDefault();
+            bin.classList.remove("hover");
+            const chip = slide.querySelector(".sort-chip.dragging") || sortState[key];
+            if (chip) moveChip(chip, bin);
+        });
+    });
+
+    pool.addEventListener("dragover", e => e.preventDefault());
+    pool.addEventListener("drop", e => {
+        e.preventDefault();
+        const chip = slide.querySelector(".sort-chip.dragging");
+        if (chip && !chip.classList.contains("ok")) {
+            chip.classList.remove("placed", "bad", "selected");
+            pool.appendChild(chip);
+        }
+    });
+});
+
+function resetSort(key) {
+    const slide = document.querySelector(`.slide[data-task="${key}"]`);
+    const pool = slide.querySelector(".sort-pool");
+    slide.querySelectorAll(".sort-chip").forEach(chip => {
+        chip.classList.remove("placed", "ok", "bad", "selected");
+        pool.appendChild(chip);
+    });
+    sortState[key] = null;
+    delete results[key];
+    document.getElementById("fb-" + key).textContent = "";
+}
+
+function checkSort(key) {
+    const slide = document.querySelector(`.slide[data-task="${key}"]`);
+    const chips = [...slide.querySelectorAll(".sort-chip")];
+    const fb = document.getElementById("fb-" + key);
+
+    const inPool = chips.filter(c => c.parentElement.classList.contains("sort-pool"));
+    if (inPool.length) {
+        fb.textContent = `Разложи все карточки: осталось ${inPool.length} 🧐`;
+        fb.style.color = "var(--red)";
+        return false;
+    }
+
+    let wrong = 0;
+    chips.forEach(chip => {
+        const bin = chip.closest(".bin");
+        if (bin.dataset.bin === chip.dataset.group) {
+            chip.classList.add("ok");
+            chip.classList.remove("bad");
+            chip.setAttribute("draggable", "false");
+        } else {
+            wrong++;
+            chip.classList.add("bad");
+        }
+    });
+
+    if (wrong === 0) {
+        if (!results[key]) { results[key] = { answer: "Все карточки разложены верно", ok: true }; addScore(true); }
+        fb.textContent = "Идеально! Всё по своим группам 🎉";
+        fb.style.color = "var(--green)";
+        setTimeout(() => changeSlide(1), 1100);
+        return false; // переход выполнит таймер
+    }
+
+    fb.textContent = `Красные карточки стоят не в своей группе (${wrong}). Переставь их и проверь снова 🙂`;
+    fb.style.color = "var(--red)";
+    return false;
+}
+
+/* ================= ИТОГ И ВЫГРУЗКА ================= */
+function getStudent() {
+    const v = document.getElementById("studentName").value.trim();
+    return v || "Без имени";
+}
+
+function percent() { return Math.round(score / MAX_SCORE * 100); }
+
+function mark() {
+    const p = percent();
+    if (p >= 90) return { grade: 5, text: "Отлично! Ты уверенно знаешь термины 🏆" };
+    if (p >= 75) return { grade: 4, text: "Хорошо! Ещё чуть-чуть до идеала 👍" };
+    if (p >= 50) return { grade: 3, text: "Нормально, но стоит повторить ошибки 📖" };
+    return { grade: "—", text: "Нужно повторить тему и пройти ещё раз 💪" };
+}
+
+function durationText() {
+    const sec = Math.round((new Date() - startTime) / 1000);
+    return `${Math.floor(sec / 60)} мин ${sec % 60} сек`;
+}
+
+function renderSummary() {
+    document.getElementById("resultScore").textContent = `Результат: ${score} / ${MAX_SCORE} (${percent()}%)`;
+    document.getElementById("resultBar").style.width = percent() + "%";
+    const m = mark();
+    document.getElementById("resultComment").textContent = `${getStudent()} · время: ${durationText()} · оценка: ${m.grade}. ${m.text}`;
+
+    const list = document.getElementById("mistakesList");
+    list.innerHTML = "";
+    Object.keys(TASKS).forEach(key => {
+        if (!results[key]) {
+            const li = document.createElement("li");
+            li.textContent = `⚪ «${TASKS[key].title}» — задание не выполнено.`;
+            list.appendChild(li);
+        } else if (!results[key].ok) {
+            const li = document.createElement("li");
+            li.textContent = `❌ «${TASKS[key].title}». Верно: ${TASKS[key].correct}`;
+            list.appendChild(li);
+        }
+    });
+    if (!list.children.length) {
+        const li = document.createElement("li");
+        li.textContent = "🎉 Ошибок нет — все задания выполнены верно!";
+        list.appendChild(li);
+    }
+}
+
+function saveFile(name, content, type) {
+    const blob = new Blob(["\uFEFF" + content], { type: type + ";charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function fileStamp() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}`;
+}
+
+function downloadTxt() {
+    const m = mark();
+    let t = "";
+    t += "==============================================\n";
+    t += "   ОТЧЁТ ПО УРОКУ: АЛГОРИТМЫ И ИСПОЛНИТЕЛИ\n";
+    t += "==============================================\n";
+    t += `Ученик: ${getStudent()}\n`;
+    t += `Дата: ${new Date().toLocaleString("ru-RU")}\n`;
+    t += `Время прохождения: ${durationText()}\n`;
+    t += `Результат: ${score} из ${MAX_SCORE} (${percent()}%)\n`;
+    t += `Оценка: ${m.grade}\n`;
+    t += `Комментарий: ${m.text}\n\n`;
+    t += "-------------- ОТВЕТЫ ПО ЗАДАНИЯМ --------------\n";
+    Object.keys(TASKS).forEach((key, i) => {
+        const r = results[key];
+        t += `\n${i + 1}. ${TASKS[key].title}\n`;
+        if (!r) t += "   Статус: не выполнено ⚪\n";
+        else {
+            t += `   Статус: ${r.ok ? "верно ✅" : "ошибка ❌"}\n`;
+            t += `   Ответ ученика: ${r.answer}\n`;
+            if (!r.ok) t += `   Правильный ответ: ${TASKS[key].correct}\n`;
+        }
+    });
+    t += "\n-------------- КЛЮЧЕВЫЕ ТЕРМИНЫ --------------\n";
+    t += "Алгоритм — план действий.\n";
+    t += "Команда — один шаг плана.\n";
+    t += "Исполнитель — тот, кто выполняет команды.\n";
+    t += "СКИ — система команд исполнителя.\n";
+    t += "Программа — алгоритм на языке компьютера.\n";
+    t += "\nСледующий шаг: Программируем робота в Яндекс-учебнике: Практическое задание\n";
+
+    saveFile(`otchet_algoritmy_${fileStamp()}.txt`, t, "text/plain");
+}
+
+function downloadCsv() {
+    const esc = s => `"${String(s).replace(/"/g, '""')}"`;
+    const rows = [["Ученик", "Дата", "Задание", "Статус", "Ответ ученика", "Правильный ответ"]];
+    Object.keys(TASKS).forEach(key => {
+        const r = results[key];
+        rows.push([
+            getStudent(),
+            new Date().toLocaleString("ru-RU"),
+            TASKS[key].title,
+            !r ? "не выполнено" : (r.ok ? "верно" : "ошибка"),
+            r ? r.answer : "",
+            TASKS[key].correct
+        ]);
+    });
+    rows.push([]);
+    rows.push(["ИТОГО", `${score} из ${MAX_SCORE}`, `${percent()}%`, `Оценка: ${mark().grade}`, `Время: ${durationText()}`, ""]);
+    const csv = rows.map(r => r.map(esc).join(";")).join("\r\n");
+    saveFile(`rezultaty_algoritmy_${fileStamp()}.csv`, csv, "text/csv");
+}
+
+/* ================= КОНФЕТТИ ================= */
+function startConfetti() {
+    if (confettiStarted) return;
+    confettiStarted = true;
+
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    const parent = canvas.parentElement;
+
+    function resize() { canvas.width = parent.offsetWidth; canvas.height = parent.offsetHeight; }
+    resize();
+    window.addEventListener("resize", resize);
+
+    const colors = ["#6d5dfc", "#06b6d4", "#10b981", "#f59e0b", "#fb7185", "#a78bfa"];
+    const pieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 9 + 5,
+        h: Math.random() * 12 + 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speed: Math.random() * 2.6 + 1.4,
+        drift: Math.random() * 1.4 - 0.7,
+        angle: Math.random() * 360,
+        spin: Math.random() * 5 - 2.5
+    }));
+
+    (function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.angle * Math.PI / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+            p.y += p.speed; p.x += p.drift; p.angle += p.spin;
+            if (p.y > canvas.height + 20) { p.y = -20; p.x = Math.random() * canvas.width; }
+        });
+        requestAnimationFrame(draw);
+    })();
+}
+
+updateUI();
+</script>
+</body>
+</html>
