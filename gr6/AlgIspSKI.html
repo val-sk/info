@@ -281,7 +281,7 @@
     .sort-chip.selected { border-color: var(--primary); background: #f1efff; transform: scale(1.05); }
     .sort-chip.dragging { opacity: .45; }
     .sort-chip.placed { cursor: pointer; font-size: .92rem; padding: 9px 13px; }
-    .sort-chip.ok { background: linear-gradient(135deg,#10b981,#34d399); color:#fff; border-color:transparent; animation: pop .4s ease; }
+    .sort-chip.ok { background: linear-gradient(135deg,#10b981,#34d399); color:#fff; border-color:transparent; animation: pop .4s ease; cursor: default; }
     .sort-chip.bad { background: linear-gradient(135deg,#ef4444,#fb7185); color:#fff; border-color:transparent; animation: shake .4s ease; }
 
     .bins { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
@@ -684,7 +684,7 @@ const MAX_SCORE = Object.keys(TASKS).length;
 
 let currentSlide = 0;
 let score = 0;
-const results = {};              // ключ задания -> {answer, ok}
+const results = {};
 const startTime = new Date();
 let confettiStarted = false;
 
@@ -710,10 +710,15 @@ function updateUI() {
         startConfetti();
     } else {
         nextBtn.style.display = "inline-block";
-        if (task === "match") nextBtn.textContent = "Проверить ✅";
-        else if (task === "sort1" || task === "sort2") nextBtn.textContent = "Проверить ✅";
+        if (task === "match" || task === "sort1" || task === "sort2") nextBtn.textContent = "Проверить ✅";
         else if (task === "summary") nextBtn.textContent = "К финалу 🏁";
         else nextBtn.textContent = "Далее 👉";
+    }
+
+    if ((task === "sort1" || task === "sort2") && results[task] && results[task].ok) {
+        const fb = document.getElementById("fb-" + task);
+        fb.textContent = "Задание выполнено ✅ Можно идти дальше или сбросить и пройти заново.";
+        fb.style.color = "var(--green)";
     }
 
     if (task === "summary") renderSummary();
@@ -726,8 +731,16 @@ function changeSlide(direction) {
         flash("matchFeedback", "Сначала найди все пары 🧐", "var(--red)");
         return;
     }
+
+    /* ИСПРАВЛЕНО: если сортировка уже решена — пропускаем вперёд без повторной проверки.
+       Раньше checkSort вызывался каждый раз и бесконечно перепроверял сам себя,
+       из-за чего переход дальше слайда 8 не происходил. */
     if (direction > 0 && (task === "sort1" || task === "sort2")) {
-        if (!checkSort(task)) return;
+        const solved = results[task] && results[task].ok;
+        if (!solved) {
+            checkSort(task); // при успехе зафиксирует результат и сам запланирует переход
+            return;
+        }
     }
 
     const next = currentSlide + direction;
@@ -761,12 +774,14 @@ function checkAnswer(button, isCorrect) {
     results[key] = { answer: button.textContent.trim(), ok: isCorrect };
     addScore(isCorrect);
 
+    const slideIndex = currentSlide;
+
     if (isCorrect) {
         button.classList.add("correct");
         button.innerHTML += " ✅";
         feedback.textContent = "Верно! Отличная работа 🎉";
         feedback.style.color = "var(--green)";
-        setTimeout(() => changeSlide(1), 1100);
+        setTimeout(() => { if (currentSlide === slideIndex) changeSlide(1); }, 1100);
     } else {
         button.classList.add("wrong");
         button.innerHTML += " ❌";
@@ -778,7 +793,7 @@ function checkAnswer(button, isCorrect) {
                 b.innerHTML += " ✅";
             }
         });
-        setTimeout(() => changeSlide(1), 2200);
+        setTimeout(() => { if (currentSlide === slideIndex) changeSlide(1); }, 2200);
     }
 }
 
@@ -837,8 +852,7 @@ document.querySelectorAll('.slide[data-task^="sort"]').forEach(slide => {
 
     function selectChip(chip) {
         if (chip.classList.contains("ok")) return;
-        pool.querySelectorAll(".sort-chip").forEach(c => c.classList.remove("selected"));
-        bins.forEach(b => b.querySelectorAll(".sort-chip").forEach(c => c.classList.remove("selected")));
+        slide.querySelectorAll(".sort-chip").forEach(c => c.classList.remove("selected"));
         sortState[key] = chip;
         chip.classList.add("selected");
     }
@@ -900,13 +914,18 @@ document.querySelectorAll('.slide[data-task^="sort"]').forEach(slide => {
 function resetSort(key) {
     const slide = document.querySelector(`.slide[data-task="${key}"]`);
     const pool = slide.querySelector(".sort-pool");
+
+    if (results[key] && results[key].ok) score = Math.max(0, score - 1);
+    delete results[key];
+
     slide.querySelectorAll(".sort-chip").forEach(chip => {
         chip.classList.remove("placed", "ok", "bad", "selected");
+        chip.setAttribute("draggable", "true");
         pool.appendChild(chip);
     });
     sortState[key] = null;
-    delete results[key];
     document.getElementById("fb-" + key).textContent = "";
+    scorePill.textContent = `⭐ Баллы: ${score} / ${MAX_SCORE}`;
 }
 
 function checkSort(key) {
@@ -924,7 +943,7 @@ function checkSort(key) {
     let wrong = 0;
     chips.forEach(chip => {
         const bin = chip.closest(".bin");
-        if (bin.dataset.bin === chip.dataset.group) {
+        if (bin && bin.dataset.bin === chip.dataset.group) {
             chip.classList.add("ok");
             chip.classList.remove("bad");
             chip.setAttribute("draggable", "false");
@@ -935,11 +954,15 @@ function checkSort(key) {
     });
 
     if (wrong === 0) {
-        if (!results[key]) { results[key] = { answer: "Все карточки разложены верно", ok: true }; addScore(true); }
+        if (!results[key]) {
+            results[key] = { answer: "Все карточки разложены верно", ok: true };
+            addScore(true);
+        }
         fb.textContent = "Идеально! Всё по своим группам 🎉";
         fb.style.color = "var(--green)";
-        setTimeout(() => changeSlide(1), 1100);
-        return false; // переход выполнит таймер
+        const slideIndex = currentSlide;
+        setTimeout(() => { if (currentSlide === slideIndex) changeSlide(1); }, 1100);
+        return true;
     }
 
     fb.textContent = `Красные карточки стоят не в своей группе (${wrong}). Переставь их и проверь снова 🙂`;
