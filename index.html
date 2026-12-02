@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- index.html · Кабинет информатики 5–11 · материалы раскрываются под темой; адрес можно писать с https:// и без него -->
+<!-- index.html · Кабинет информатики 5–11 -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Кабинет информатики · 5–11 классы — КТП и материалы к урокам</title>
-<meta name="description" content="Календарно-тематические планы 5–11 классов, по два слота под материалы у каждой темы, двоичный тренажёр и немного магии битов.">
+<title>К урокам в 5–11 классах, двоичный тренажёр и немного магии битов</title>
+<meta name="description" content="К урокам в 5–11 классах, двоичный тренажёр и немного магии битов.">
 <meta name="theme-color" content="#060b16">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1c31'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%2322d3ee' stroke-width='3'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='26' font-weight='bold' fill='%234ade80' text-anchor='middle'%3E01%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -482,7 +482,7 @@ footer::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;b
 <header id="nav" class="t-dark">
   <div class="nav-in">
     <div class="brand">
-      <div class="logo-slot" id="logoSlot" role="button" tabindex="0" title="Место для логотипа сайта — нажмите, чтобы загрузить свой">
+      <div class="logo-slot" id="logoSlot" role="button" tabindex="0" title="Лого">
         <div class="slot-def" id="logoDef">
           <svg viewBox="0 0 46 46" width="46" height="46" aria-hidden="true">
             <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
@@ -533,7 +533,7 @@ footer::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;b
     <div>
       <span class="eyebrow"><span class="dot"></span>Кабинет информатики · 5–11 классы</span>
       <h1 data-flicker>ИНФОРМАТИКА</h1>
-      <p class="sub" data-flicker>Календарно-тематические планы из ваших файлов и <b>материалы, которые видно сразу</b>: ссылки раскрываются под каждой темой, счётчик показывает их количество. У каждой темы — два слота под ваши материалы.</p>
+      <p class="sub" data-flicker>Презентации, тесты и иное познавательное</p>
       <div class="stats">
         <div class="stat"><b id="stGrades">7</b><span>классов</span></div>
         <div class="stat"><b id="stTopics">0</b><span>тем</span></div>
@@ -599,7 +599,7 @@ footer::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;b
         </div>
         <img src='skvg1.webp' class="slot-img" id="photoImg" alt="Фото автора сайта" hidden>
         
-        <div class="photo-hint">📷 Фото автора · нажмите, чтобы загрузить</div>
+        <div class="photo-hint">📷 Фото</div>
       </div>
       <div>
         <div class="name-row">
@@ -607,20 +607,17 @@ footer::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;b
           <button class="edit-btn" id="nameEdit" title="Изменить имя">✎</button>
         </div>
         <div class="a-role">Учитель информатики · автор этого сайта</div>
-        <p class="a-copy">Копилка материалов к урокам: планы по КТП, презентации, тренажёры и ссылки. Темы 6, 8 и 9 классов загружены из ваших файлов, у 5, 7, 10 и 11 добавлены <b>пять тем-заготовок</b>. У каждой темы — <b>два слота</b> под материалы и счётчик прикреплённых ссылок.</p>
+        <p class="a-copy">Копилка материалов к урокам: планы по КТП, презентации, тренажёры и ссылки. К 5 и 7 классу материалов пока не будет, так как их нет у меня в этом учебном году</p>
         <div class="a-chips">
           <span class="a-chip">5–11 классы</span>
           <span class="a-chip g">КТП 6 · 7 · 8 · 9 из файлов</span>
-          <span class="a-chip m">обновлено 27.11.2026</span>
+          <span class="a-chip m">обновлено 2.12.2026</span>
         </div>
         <div class="a-note">
-          <b>Куда писать в коде файла index.html:</b>
-          <ol>
-            <li><b>Ссылка на материал.</b> Ctrl+F по маркеру <code>ССЫЛКА_7_19_1</code> (класс_урок_слот) и впишите адрес вместо маркера: <code>url:'https://disk.yandex.ru/…'</code>. <span class="ok">Можно и без https:// — сайт сам подставит его</span>, и относительный путь к файлу рядом: <code>url:'materials/urok19.pdf'</code>.</li>
-            <li><b>Название материала</b> — поле <code>name</code>, тип — <code>type</code> (link · doc · html · video · test · file).</li>
-            <li><b>Название новой темы.</b> Найдите <code>ТЕМА_5_11</code> и замените всё поле <code>tpl:'ТЕМА_5_11'</code> на <code>t:'Название урока'</code>.</li>
-          </ol>
-          Сохраните файл и обновите страницу (Ctrl+F5). Ссылка появится под темой, счётчик вырастет. Если адрес написан с ошибкой, слот станет красным и покажет, что именно не распознано.
+          <b>Делаю вместе с ИИ</b>
+          <ol>Если обнаружены ошибки, пишите на val-sk@yandex.ru
+                     </ol>
+          
         </div>
       </div>
     </div>
@@ -700,7 +697,7 @@ footer::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;b
       <div class="sec-head rv" style="margin-bottom:8px">
         <div class="kicker">ктп · материалы · 5–11</div>
         <h2 data-flicker>Темы уроков по классам</h2>
-        <p>Темы со ссылками <b>уже раскрыты</b> — материалы видно сразу под названием урока. Клик по строке темы сворачивает и разворачивает её список. Кнопка «Показать все ссылки» раскрывает и пустые слоты: пунктирные строки <code>ССЫЛКА_класс_урок_1</code> и <code>…_2</code> — это места, куда в коде файла вписываются ваши адреса.</p>
+        <p>Темы со ссылками <b>свернуты или раскрыты</b>  </p>
       </div>
     </div>
   </section>
