@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Системы счисления · 8 класс · Интерактивный урок</title>
+<style>
+:root{
+  --paper:#f7f4ec; --surface:#ffffff; --ink:#232946; --ink-soft:#5b6178;
+  --indigo:#4f46e5; --violet:#7c3aed; --magenta:#d946ef;
+  --amber:#f59e0b; --terra:#e2725b; --rose:#e11d48;
+  --green:#0e9f6e; --sky:#0ea5e9; --gold:#d4a017;
+  --ok:#0e9f6e; --warn:#f59e0b; --bad:#e11d48; --info:#0ea5e9;
+  --grad-hero:linear-gradient(100deg,#4f46e5,#7c3aed 45%,#d946ef);
+  --grad-clay:linear-gradient(120deg,#f59e0b,#e2725b);
+  --grad-roman:linear-gradient(120deg,#e11d48,#f59e0b);
+  --grad-slavic:linear-gradient(120deg,#0e9f6e,#0ea5e9);
+  --grad-pos:linear-gradient(120deg,#0ea5e9,#4f46e5);
+  --shadow:0 14px 40px rgba(35,41,70,.10);
+  --r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  background:var(--paper); color:var(--ink); overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* ---------- фон: mesh + зерно + парящие цифры ---------- */
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 26s ease-in-out infinite alternate}
+.b1{width:46vw;height:46vw;left:-12vw;top:-14vw;background:radial-gradient(circle,#c7d2fe,transparent 70%)}
+.b2{width:40vw;height:40vw;right:-10vw;top:6vh;background:radial-gradient(circle,#fde68a,transparent 70%);animation-delay:-8s}
+.b3{width:42vw;height:42vw;left:16vw;bottom:-18vw;background:radial-gradient(circle,#fecdd3,transparent 70%);animation-delay:-16s}
+.b4{width:30vw;height:30vw;right:8vw;bottom:-8vw;background:radial-gradient(circle,#a7f3d0,transparent 70%);animation-delay:-4s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(4vw,-3vh) scale(1.12)}}
+#glyphs{position:absolute;inset:0;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.glyph{position:absolute;font-weight:800;opacity:.08;user-select:none;animation:floaty 14s ease-in-out infinite alternate}
+@keyframes floaty{from{transform:translateY(-14px) rotate(-4deg)}to{transform:translateY(16px) rotate(5deg)}}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* ---------- верхняя панель ---------- */
+#progress{position:fixed;top:0;left:0;height:4px;width:0;background:var(--grad-hero);z-index:60;transition:width .5s cubic-bezier(.2,.7,.2,1);border-radius:0 4px 4px 0}
+#topbar{position:fixed;top:4px;left:0;right:0;height:58px;z-index:50;display:flex;align-items:center;gap:14px;padding:0 18px;
+  background:rgba(255,255,255,.72);backdrop-filter:blur(14px);border-bottom:1px solid rgba(35,41,70,.08)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.95rem;color:var(--indigo);white-space:nowrap}
+.brand .logo{width:34px;height:34px;border-radius:10px;background:var(--grad-hero);display:grid;place-items:center;color:#fff;font-size:1.05rem;box-shadow:0 6px 16px rgba(79,70,229,.35)}
+#sectionLabel{font-size:.85rem;font-weight:700;color:var(--ink-soft);padding:6px 12px;border-radius:999px;background:rgba(79,70,229,.08);border:1px solid rgba(79,70,229,.15);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{margin-left:auto;display:flex;gap:8px}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid rgba(35,41,70,.12);background:#fff;cursor:pointer;font-size:1.05rem;display:grid;place-items:center;transition:.2s;color:var(--ink)}
+.icon-btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(35,41,70,.14);border-color:var(--indigo)}
+.icon-btn:active{transform:scale(.94)}
+/* ---------- слайды ---------- */
+#deck{position:fixed;inset:0;z-index:10}
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility .45s}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto}
+.slide-inner{width:min(1180px,94vw);max-height:calc(100vh - 150px);overflow-y:auto;overflow-x:hidden;padding:14px 10px 20px;scrollbar-width:thin;scrollbar-color:var(--indigo) rgba(79,70,229,.08)}
+.slide-inner::-webkit-scrollbar,.zone-chips::-webkit-scrollbar{width:9px}
+.slide-inner::-webkit-scrollbar-track,.zone-chips::-webkit-scrollbar-track{background:rgba(79,70,229,.07);border-radius:9px}
+.slide-inner::-webkit-scrollbar-thumb,.zone-chips::-webkit-scrollbar-thumb{background:linear-gradient(var(--indigo),var(--violet));border-radius:9px}
+.slide-inner::-webkit-scrollbar-thumb:hover{background:var(--violet)}
+.anim{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.slide.active .anim{opacity:1;transform:none}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+.kicker::before{content:"";width:26px;height:3px;border-radius:3px;background:var(--grad-hero)}
+h1{font-size:clamp(2.1rem,5.2vw,3.7rem);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+h2{font-size:clamp(1.55rem,3.4vw,2.4rem);font-weight:900;letter-spacing:-.01em;line-height:1.15;margin-bottom:6px}
+.grad-text{background:var(--grad-hero);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(1rem,1.7vw,1.22rem);color:var(--ink-soft);line-height:1.55}
+.card{background:var(--surface);border:1px solid rgba(35,41,70,.07);border-radius:var(--r);box-shadow:var(--shadow);padding:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.center{text-align:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-weight:800;font-size:.9rem}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-weight:800;font-size:1rem;padding:12px 22px;border-radius:14px;transition:.2s;font-family:inherit}
+.btn-primary{background:var(--grad-hero);color:#fff;box-shadow:0 10px 24px rgba(79,70,229,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(79,70,229,.45)}
+.btn-ghost{background:#fff;color:var(--indigo);border:2px solid rgba(79,70,229,.25)}
+.btn-ghost:hover{border-color:var(--indigo);transform:translateY(-2px)}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.note{font-size:.92rem;color:var(--ink-soft)}
+.tag{font-size:.78rem;font-weight:800;padding:4px 10px;border-radius:999px;color:#fff}
+/* ---------- нижняя панель ---------- */
+#bottombar{position:fixed;bottom:0;left:0;right:0;height:66px;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:rgba(255,255,255,.78);backdrop-filter:blur(14px);border-top:1px solid rgba(35,41,70,.08)}
+.nav-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:12px;border:none;cursor:pointer;font-weight:800;font-size:.98rem;font-family:inherit;transition:.2s}
+#prevBtn{background:#fff;color:var(--ink);border:1px solid rgba(35,41,70,.14)}
+#nextBtn{background:var(--grad-hero);color:#fff;box-shadow:0 8px 20px rgba(79,70,229,.3)}
+.nav-btn:hover:not(:disabled){transform:translateY(-2px)}
+.nav-btn:disabled{opacity:.4;cursor:not-allowed}
+#counter{font-weight:800;color:var(--ink-soft);font-size:.95rem}
+#counter b{color:var(--indigo);font-size:1.15rem}
+.kbd-hint{font-size:.78rem;color:var(--ink-soft);opacity:.8}
+/* ---------- титул ---------- */
+.hero-badges{display:flex;gap:12px;justify-content:center;margin:22px 0}
+.hero-badge{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:1.9rem;background:#fff;box-shadow:var(--shadow);animation:bob 3.4s ease-in-out infinite}
+.hero-badge:nth-child(2){animation-delay:.4s}.hero-badge:nth-child(3){animation-delay:.8s}.hero-badge:nth-child(4){animation-delay:1.2s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.hero-strip{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.hero-chip{font-family:Consolas,monospace;font-weight:800;padding:8px 16px;border-radius:12px;background:#fff;border:1px solid rgba(35,41,70,.1);box-shadow:0 6px 16px rgba(35,41,70,.08);font-size:1.05rem}
+/* ---------- план ---------- */
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.plan-item{display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;background:#fff;border:1px solid rgba(35,41,70,.08);cursor:pointer;transition:.22s;text-align:left;font-family:inherit;font-size:.98rem;font-weight:700;color:var(--ink);box-shadow:0 6px 16px rgba(35,41,70,.06)}
+.plan-item:hover{transform:translateY(-4px);border-color:var(--indigo);box-shadow:0 14px 28px rgba(79,70,229,.18)}
+.plan-item .p-emoji{font-size:1.5rem;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:12px;background:rgba(79,70,229,.08)}
+.plan-item small{display:block;color:var(--ink-soft);font-weight:600;font-size:.78rem}
+/* ---------- факты ---------- */
+.fact-layout{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.big-stat{font-size:clamp(2.4rem,5vw,3.6rem);font-weight:900;line-height:1}
+.stat-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+.stat-chip{background:#fff;border-radius:16px;padding:14px 18px;box-shadow:var(--shadow);border:1px solid rgba(35,41,70,.07);text-align:center;min-width:110px}
+.stat-chip b{display:block;font-size:1.7rem;font-weight:900}
+.divisor-panel{margin-top:16px;display:none}
+.divisor-panel.open{display:block;animation:pop .4s ease}
+.div-chip{display:inline-grid;place-items:center;width:44px;height:44px;margin:4px;border-radius:12px;border:2px solid rgba(245,158,11,.4);background:#fffbeb;font-weight:800;cursor:pointer;transition:.15s;font-family:inherit;font-size:1rem}
+.div-chip:hover,.div-chip.on{background:var(--amber);color:#fff;transform:scale(1.1)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+/* подделка нуля */
+.forge-card{text-align:center;padding:26px}
+.forge-amount{font-size:clamp(3rem,7vw,5rem);font-weight:900;font-family:Consolas,monospace;letter-spacing:.04em}
+.forge-digit{display:inline-block;transition:.2s}
+.forge-digit.morph{animation:morph .5s ease}
+@keyframes morph{0%{transform:scale(1)}40%{transform:scale(1.5) rotate(8deg);color:var(--rose)}100%{transform:scale(1)}}
+.forge-caption{font-weight:800;margin-top:8px;min-height:1.6em}
+.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+/* ---------- купец ---------- */
+.scroll-card{background:linear-gradient(160deg,#fdf6e3,#f5e6c8);border:1px solid #e5d3a8;border-radius:16px;padding:20px;position:relative;box-shadow:inset 0 0 30px rgba(180,140,60,.15),var(--shadow)}
+.scroll-card::before,.scroll-card::after{content:"";position:absolute;left:0;right:0;height:10px;background:linear-gradient(90deg,#d9c08e,#efdcae,#d9c08e);border-radius:6px}
+.scroll-card::before{top:-5px}.scroll-card::after{bottom:-5px}
+.roman-out{font-family:Georgia,serif;font-weight:800;font-size:clamp(1.2rem,2.6vw,1.9rem);letter-spacing:.06em;color:#7a4a12;word-break:break-all;line-height:1.4;min-height:2.2em}
+.len-bar{height:14px;border-radius:8px;background:rgba(35,41,70,.08);overflow:hidden;margin:6px 0 2px}
+.len-fill{height:100%;border-radius:8px;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:8px;background:linear-gradient(90deg,var(--indigo),var(--magenta));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid var(--indigo);box-shadow:0 4px 12px rgba(79,70,229,.4);cursor:grab}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--indigo);cursor:grab}
+.preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.preset{padding:8px 14px;border-radius:10px;border:2px solid rgba(79,70,229,.25);background:#fff;font-weight:800;cursor:pointer;font-family:inherit;transition:.15s}
+.preset:hover,.preset.on{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+/* ---------- XXX demo ---------- */
+.x-row{display:flex;gap:14px;justify-content:center;margin:18px 0}
+.x-tile{width:86px;height:106px;border-radius:16px;background:var(--grad-roman);color:#fff;display:grid;place-items:center;font-family:Georgia,serif;font-size:2.6rem;font-weight:900;box-shadow:0 12px 26px rgba(225,29,72,.3);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.x-tile small{display:block;font-size:.85rem;font-family:"Segoe UI",sans-serif;font-weight:700;opacity:.9}
+/* ---------- клинопись ---------- */
+.tablet{background:linear-gradient(150deg,#e8c9a0,#d9b183);border-radius:18px;padding:22px;box-shadow:inset 0 3px 14px rgba(120,70,20,.3),var(--shadow);min-height:150px;
+  background-image:radial-gradient(rgba(120,70,20,.14) 1px,transparent 1.5px);background-size:14px 14px}
+.wedge-group{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.wedge{color:#6b3d12;animation:wedgeIn .4s cubic-bezier(.2,.7,.3,1.4) backwards}
+.wedge svg{width:30px;height:32px;display:block}
+@keyframes wedgeIn{from{opacity:0;transform:scale(.3) translateY(-10px)}to{opacity:1;transform:scale(1)}}
+/* ---------- римская / славянская ---------- */
+.alpha-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.alpha-chip{padding:10px 14px;border-radius:12px;background:#fff;border:2px solid rgba(225,29,72,.25);cursor:pointer;font-family:Georgia,serif;font-weight:900;font-size:1.15rem;transition:.15s;text-align:center}
+.alpha-chip small{display:block;font-family:"Segoe UI",sans-serif;font-size:.75rem;color:var(--ink-soft)}
+.alpha-chip:hover,.alpha-chip.on{background:var(--rose);color:#fff;transform:translateY(-3px)}
+.alpha-chip.on small{color:#ffe4e6}
+.roman-big{font-family:Georgia,serif;font-size:clamp(2.2rem,5vw,3.4rem);font-weight:900;letter-spacing:.05em}
+.roman-big .sub{color:var(--rose)} .roman-big .add{color:var(--indigo)}
+.formula{font-family:Consolas,monospace;font-weight:700;font-size:1.05rem;color:var(--ink-soft);margin-top:6px}
+.num-input{width:110px;padding:10px 12px;border-radius:12px;border:2px solid rgba(79,70,229,.3);font-size:1.15rem;font-weight:800;font-family:inherit;text-align:center;color:var(--ink)}
+.stepper{display:inline-flex;align-items:center;gap:8px}
+.step-btn{width:40px;height:40px;border-radius:12px;border:none;background:var(--grad-pos);color:#fff;font-size:1.3rem;font-weight:900;cursor:pointer;transition:.15s}
+.step-btn:hover{transform:scale(1.1)}
+.manuscript{background:linear-gradient(160deg,#fbf3df,#f1e3c3);border:1px solid #e0cfa2;border-radius:16px;padding:26px;text-align:center;box-shadow:inset 0 0 26px rgba(160,120,50,.14),var(--shadow)}
+.slavic-letters{position:relative;display:inline-flex;gap:6px;font-family:Georgia,serif;font-size:clamp(2.4rem,5vw,3.6rem);font-weight:900;color:#5a3a10;padding-top:16px}
+.titlo{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:80%;height:16px;color:var(--rose)}
+.sl-chip{display:inline-flex;flex-direction:column;align-items:center;padding:8px 14px;margin:4px;border-radius:12px;background:#fff;border:2px solid rgba(14,159,110,.3);font-family:Georgia,serif;font-weight:900;font-size:1.2rem}
+.sl-chip small{font-family:"Segoe UI",sans-serif;font-size:.78rem;color:var(--ink-soft)}
+/* ---------- вес цифры ---------- */
+.weight-row{display:flex;gap:16px;justify-content:center;margin:16px 0}
+.weight-card{width:130px;padding:16px 10px;border-radius:18px;background:#fff;border:3px solid rgba(14,165,233,.3);cursor:pointer;text-align:center;transition:.25s;font-family:inherit}
+.weight-card .digit{font-size:3rem;font-weight:900;color:var(--sky)}
+.weight-card .place{font-size:.8rem;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}
+.weight-card .val{max-height:0;overflow:hidden;transition:.35s;font-weight:900;color:var(--indigo);font-size:1.15rem}
+.weight-card.open{border-color:var(--indigo);transform:translateY(-6px);box-shadow:0 14px 30px rgba(79,70,229,.22)}
+.weight-card.open .val{max-height:60px;margin-top:6px}
+.cmp-row{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:700;font-size:.95rem}
+.cmp-row .lab{width:150px;flex:none;font-family:Consolas,monospace}
+/* ---------- таймлайн ---------- */
+.timeline{position:relative;display:flex;justify-content:space-between;margin:26px 0 18px;padding:0 10px}
+.timeline::before{content:"";position:absolute;top:27px;left:6%;right:6%;height:5px;border-radius:5px;background:var(--grad-pos);transform-origin:left;animation:lineGrow 1s .3s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes lineGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.t-node{position:relative;z-index:2;background:none;border:none;cursor:pointer;text-align:center;font-family:inherit;width:23%}
+.t-dot{width:56px;height:56px;margin:0 auto 8px;border-radius:50%;background:#fff;border:3px solid rgba(79,70,229,.3);display:grid;place-items:center;font-size:1.6rem;transition:.25s;box-shadow:0 6px 16px rgba(35,41,70,.12)}
+.t-node:hover .t-dot{transform:scale(1.12)}
+.t-node.on .t-dot{background:var(--grad-hero);border-color:#fff;box-shadow:0 0 0 5px rgba(79,70,229,.25),0 10px 24px rgba(79,70,229,.4);transform:scale(1.12)}
+.t-node b{display:block;font-size:.95rem}
+.t-node small{color:var(--ink-soft);font-size:.76rem;font-weight:700}
+.t-detail{animation:pop .4s ease}
+/* ---------- руки ---------- */
+.hand-wrap{display:flex;align-items:center;gap:24px;justify-content:center;flex-wrap:wrap}
+.finger{fill:#fcd9b8;stroke:#e2a878;stroke-width:2;transition:.25s;cursor:pointer}
+.finger.lit{fill:var(--amber);stroke:var(--terra);filter:drop-shadow(0 0 8px rgba(245,158,11,.7))}
+.palm{fill:#fcd9b8;stroke:#e2a878;stroke-width:2}
+#fingerCount{font-size:clamp(3rem,7vw,5rem);font-weight:900;color:var(--amber);min-width:110px;text-align:center}
+/* ---------- столбик ---------- */
+.column-add{font-family:Consolas,monospace;font-size:1.7rem;font-weight:800;text-align:right;display:inline-block;line-height:1.5}
+.column-add .row{padding:2px 10px;border-radius:8px;transition:.3s}
+.column-add .row.hl{background:rgba(245,158,11,.25)}
+.column-add .carry{color:var(--rose);font-size:1rem}
+.column-add .sum{border-top:3px solid var(--ink)}
+/* ---------- схема ---------- */
+.scheme{display:flex;flex-direction:column;align-items:center;gap:0}
+.scheme-root{background:var(--grad-hero);color:#fff;font-weight:900;font-size:clamp(1.1rem,2.4vw,1.5rem);padding:14px 34px;border-radius:16px;box-shadow:0 14px 30px rgba(79,70,229,.35)}
+.scheme-stem{width:4px;height:22px;background:var(--violet)}
+.scheme-split{width:min(640px,80%);height:4px;background:linear-gradient(90deg,var(--terra),var(--sky));border-radius:4px;position:relative}
+.scheme-cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:100%;margin-top:0}
+.scheme-col{position:relative;padding-top:22px}
+.scheme-col::before{content:"";position:absolute;top:0;left:50%;width:4px;height:22px}
+.scheme-col.non::before{background:var(--terra)} .scheme-col.pos::before{background:var(--sky)}
+.branch-head{border-radius:14px;padding:12px;text-align:center;color:#fff;font-weight:900;font-size:1.05rem}
+.non .branch-head{background:var(--grad-clay)} .pos .branch-head{background:var(--grad-pos)}
+.branch-head small{display:block;font-weight:600;font-size:.8rem;opacity:.95}
+.leaf-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.leaf{padding:9px 14px;border-radius:12px;background:#fff;border:2px solid rgba(35,41,70,.12);font-weight:800;font-size:.9rem;cursor:pointer;transition:.18s;font-family:inherit}
+.leaf small{display:block;font-weight:700;font-size:.72rem;color:var(--ink-soft)}
+.leaf:hover{transform:translateY(-3px)}
+.non .leaf:hover,.non .leaf.on{border-color:var(--terra);box-shadow:0 8px 18px rgba(226,114,91,.25)}
+.pos .leaf:hover,.pos .leaf.on{border-color:var(--sky);box-shadow:0 8px 18px rgba(14,165,233,.25)}
+#schemeExample{margin-top:16px;text-align:center;font-weight:800;font-size:1.1rem;min-height:2em;color:var(--indigo)}
+/* ---------- тест ---------- */
+.quiz-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.q-type{font-size:.78rem;font-weight:800;padding:5px 12px;border-radius:999px;color:#fff}
+.q-num{font-weight:900;color:var(--ink-soft)}
+.opt-list{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.opt{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;background:#fff;border:2px solid rgba(35,41,70,.12);cursor:pointer;font-family:inherit;font-size:1.05rem;font-weight:700;text-align:left;transition:.2s;color:var(--ink)}
+.opt .letter{width:38px;height:38px;flex:none;border-radius:10px;background:rgba(79,70,229,.1);color:var(--indigo);display:grid;place-items:center;font-weight:900}
+.opt:hover:not(:disabled){border-color:var(--indigo);transform:translateX(6px)}
+.opt.ok{border-color:var(--ok);background:#ecfdf5}
+.opt.ok .letter{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:#fff1f2;animation:shake .4s}
+.opt.bad .letter{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default;opacity:.85}
+.feedback{margin-top:14px;padding:14px 18px;border-radius:14px;font-weight:700;display:none;animation:pop .35s ease}
+.feedback.show{display:block}
+.feedback.good{background:#ecfdf5;border:2px solid var(--ok);color:#065f46}
+.feedback.badf{background:#fff1f2;border:2px solid var(--bad);color:#9f1239}
+.feedback.hint{background:#fffbeb;border:2px solid var(--warn);color:#92400e}
+.quiz-foot{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+/* группировка */
+.tray{display:flex;flex-wrap:wrap;gap:10px;padding:14px;border-radius:16px;background:rgba(79,70,229,.06);border:2px dashed rgba(79,70,229,.3);min-height:64px;margin:14px 0}
+.chip{padding:10px 16px;border-radius:12px;background:#fff;border:2px solid rgba(35,41,70,.18);font-weight:800;cursor:grab;transition:.18s;font-family:inherit;font-size:.98rem;box-shadow:0 4px 10px rgba(35,41,70,.08);user-select:none}
+.chip:hover{transform:translateY(-3px);border-color:var(--indigo)}
+.chip.selected{border-color:var(--amber);box-shadow:0 0 0 4px rgba(245,158,11,.3);transform:scale(1.06)}
+.chip.ok{border-color:var(--ok);background:#ecfdf5}
+.chip.bad{border-color:var(--bad);background:#fff1f2;animation:shake .4s}
+.chip.dragging{opacity:.4}
+.zones{display:grid;gap:14px}
+.zones.z2{grid-template-columns:1fr 1fr}.zones.z4{grid-template-columns:repeat(4,1fr)}
+.zone{border-radius:16px;border:2px dashed rgba(14,165,233,.45);background:rgba(14,165,233,.05);padding:12px;min-height:120px;transition:.2s;cursor:pointer}
+.zone.over{background:rgba(14,165,233,.16);border-style:solid;transform:scale(1.02)}
+.zone h4{text-align:center;font-size:.95rem;margin-bottom:8px;color:var(--ink)}
+.zone-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:44px;max-height:180px;overflow-y:auto}
+/* сопоставление */
+.match-board{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:16px}
+.match-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.m-col{display:flex;flex-direction:column;gap:14px;position:relative;z-index:2}
+.m-item{padding:14px 16px;border-radius:14px;background:#fff;border:2px solid rgba(35,41,70,.15);font-weight:800;cursor:pointer;font-family:inherit;font-size:1rem;transition:.18s;text-align:center;color:var(--ink)}
+.m-item:hover{border-color:var(--indigo);transform:scale(1.03)}
+.m-item.sel{border-color:var(--amber);box-shadow:0 0 0 4px rgba(245,158,11,.3)}
+.m-item.paired{border-color:var(--indigo);background:#eef2ff}
+.m-item.ok{border-color:var(--ok);background:#ecfdf5}
+.m-item.bad{border-color:var(--bad);background:#fff1f2;animation:shake .4s}
+/* результаты */
+.res-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:18px 0}
+.res-tile{background:#fff;border-radius:14px;padding:14px 8px;text-align:center;box-shadow:var(--shadow);border:2px solid rgba(35,41,70,.08)}
+.res-tile .st{font-size:1.6rem}
+.res-tile b{display:block;font-size:.8rem;color:var(--ink-soft)}
+.res-tile.ok{border-color:var(--ok)} .res-tile.bad{border-color:var(--bad)}
+#scoreBig{font-size:clamp(3rem,8vw,5rem);font-weight:900}
+/* 3-2-1 */
+.flip-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.flip{perspective:1000px;height:230px;cursor:pointer}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.flip.flipped .flip-in{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;box-shadow:var(--shadow)}
+.flip-front{background:#fff;border:2px solid rgba(79,70,229,.15)}
+.flip-front .n{font-size:3.4rem;font-weight:900}
+.flip-back{background:var(--grad-hero);color:#fff;transform:rotateY(180deg);font-weight:700;font-size:.98rem;line-height:1.45}
+.flip-back small{opacity:.85;font-weight:600;margin-top:8px;display:block}
+/* светофор */
+.light-row{display:flex;gap:16px;justify-content:center;margin:20px 0;flex-wrap:wrap}
+.light-btn{width:150px;padding:20px 12px;border-radius:20px;border:3px solid transparent;background:#fff;cursor:pointer;font-family:inherit;font-weight:800;font-size:.95rem;transition:.25s;box-shadow:var(--shadow);color:var(--ink)}
+.light-btn .em{font-size:2.6rem;display:block;margin-bottom:6px}
+.light-btn:hover{transform:translateY(-6px)}
+.light-btn.on{transform:translateY(-6px) scale(1.05)}
+.light-btn.g.on{border-color:var(--ok);box-shadow:0 0 0 6px rgba(14,159,110,.2)}
+.light-btn.y.on{border-color:var(--warn);box-shadow:0 0 0 6px rgba(245,158,11,.2)}
+.light-btn.r.on{border-color:var(--bad);box-shadow:0 0 0 6px rgba(225,29,72,.2)}
+#lightPanel{display:none;animation:pop .4s ease}
+#lightPanel.show{display:block}
+/* финал */
+.final-emoji{font-size:4rem;animation:bob 2.6s ease-in-out infinite;display:inline-block}
+/* конфетти */
+#fx{position:fixed;inset:0;z-index:80;pointer-events:none}
+@media (max-width:860px){
+  .grid2,.grid3,.plan-grid,.flip-row,.scheme-cols{grid-template-columns:1fr}
+  .fact-layout{grid-template-columns:1fr}
+  .zones.z4{grid-template-columns:1fr 1fr}
+  .res-grid{grid-template-columns:repeat(3,1fr)}
+  .match-board{gap:30px}
+  .kbd-hint{display:none}
+  #sectionLabel{display:none}
+  .weight-row{flex-wrap:wrap}
+  .flip{height:200px}
+  .timeline{flex-wrap:wrap;gap:10px}.timeline::before{display:none}.t-node{width:46%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div id="bg">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+  <div id="glyphs"></div>
+</div>
+<div id="progress"></div>
+
+<header id="topbar">
+  <div class="brand"><span class="logo">🧮</span> Информатика · 8 класс</div>
+  <span id="sectionLabel">Введение</span>
+  <div class="top-actions">
+    <button class="icon-btn" id="planBtn" title="План урока">🗺️</button>
+    <button class="icon-btn" id="soundBtn" title="Звук вкл/выкл" aria-pressed="true">🔊</button>
+    <button class="icon-btn" id="fsBtn" title="На весь экран">⛶</button>
+  </div>
+</header>
+
+<main id="deck">
+
+<!-- 1 · ТИТУЛ -->
+<section class="slide" data-section="Введение">
+  <div class="slide-inner center">
+    <div class="anim" style="transition-delay:.05s"><span class="kicker">Интерактивный урок · информатика</span></div>
+    <h1 class="anim" style="transition-delay:.15s">Позиционные и непозиционные<br><span class="grad-text">системы счисления</span></h1>
+    <p class="lead anim" style="transition-delay:.25s;margin-top:12px">Как человечество научилось записывать числа — от клиньев на глине до цифр на экране 💻</p>
+    <div class="hero-badges anim" style="transition-delay:.35s">
+      <div class="hero-badge">🏺</div><div class="hero-badge">🏛️</div><div class="hero-badge">✍️</div><div class="hero-badge">💻</div>
+    </div>
+    <div class="hero-strip anim" style="transition-delay:.45s">
+      <span class="hero-chip">Ⅻ = 12</span><span class="hero-chip">1010₂ = 10</span><span class="hero-chip">А҃ = 1</span><span class="hero-chip">FF₁₆ = 255</span>
+    </div>
+    <div class="anim" style="transition-delay:.55s;margin-top:26px"><button class="btn btn-primary" data-go="1">Начать урок 🚀</button></div>
+  </div>
+</section>
+
+<!-- 2 · ПЛАН -->
+<section class="slide" data-section="План урока">
+  <div class="slide-inner">
+    <span class="kicker anim">Маршрут урока</span>
+    <h2 class="anim" style="transition-delay:.1s">🗺️ План: кликай, чтобы прыгнуть к этапу</h2>
+    <div class="plan-grid">
+      <button class="plan-item anim" style="transition-delay:.15s" data-go="2"><span class="p-emoji">🤯</span><span>Удивительные факты<small>2 истории о числах</small></span></button>
+      <button class="plan-item anim" style="transition-delay:.2s" data-go="4"><span class="p-emoji">📜</span><span>Проблема из жизни<small>задача древнего купца</small></span></button>
+      <button class="plan-item anim" style="transition-delay:.25s" data-go="5"><span class="p-emoji">🏛️</span><span>Непозиционные системы<small>Вавилон · Рим · славяне</small></span></button>
+      <button class="plan-item anim" style="transition-delay:.3s" data-go="9"><span class="p-emoji">🤔</span><span>Зачем позиционные?<small>проблема больших чисел</small></span></button>
+      <button class="plan-item anim" style="transition-delay:.35s" data-go="10"><span class="p-emoji">🌍</span><span>История позиционных<small>интерактивная лента времени</small></span></button>
+      <button class="plan-item anim" style="transition-delay:.4s" data-go="11"><span class="p-emoji">🖐️</span><span>Десятичная система<small>почему именно она?</small></span></button>
+      <button class="plan-item anim" style="transition-delay:.45s" data-go="13"><span class="p-emoji">🧩</span><span>Обобщающая схема<small>всё в одной картинке</small></span></button>
+      <button class="plan-item anim" style="transition-delay:.5s" data-go="14"><span class="p-emoji">📝</span><span>Тест: 6 вопросов<small>интерактивная проверка</small></span></button>
+      <button class="plan-item anim" style="transition-delay:.55s" data-go="21"><span class="p-emoji">🎯</span><span>Итоги и оценивание<small>рефлексия «3-2-1» и светофор</small></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · ФАКТ 1 -->
+<section class="slide" data-section="Удивительные факты">
+  <div class="slide-inner">
+    <span class="kicker anim">Факт №1</span>
+    <h2 class="anim" style="transition-delay:.1s">⏳ Мы до сих пор живём по вавилонскому счёту</h2>
+    <div class="fact-layout" style="margin-top:14px">
+      <div class="card anim center" style="transition-delay:.2s">
+        <svg id="clockSvg" viewBox="0 0 200 200" width="210" height="210" aria-label="Часы с 60 делениями"></svg>
+        <div class="note" style="margin-top:6px">Сейчас: <b id="clockDigital" style="color:var(--indigo)">--:--:--</b></div>
+      </div>
+      <div class="anim" style="transition-delay:.3s">
+        <p class="lead">Древние вавилоняне считали <b>шестидесятками</b>. Их система подарила нам привычный ритм времени — и он работает прямо сейчас, на этих часах!</p>
+        <div class="stat-row">
+          <div class="stat-chip"><b style="color:var(--amber)">60</b>секунд в минуте</div>
+          <div class="stat-chip"><b style="color:var(--terra)">60</b>минут в часе</div>
+          <div class="stat-chip"><b style="color:var(--rose)">360°</b>в круге</div>
+        </div>
+        <div style="margin-top:16px"><button class="btn btn-ghost" id="divToggle">Почему именно 60? 🤔</button></div>
+        <div class="divisor-panel" id="divPanel">
+          <p class="note">60 делится нацело на <b>12 чисел</b> — удобно делить час и круг без дробей! Нажми на делитель:</p>
+          <div id="divChips"></div>
+          <p class="formula" id="divResult" style="margin-top:8px">60 ÷ … = …</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · ФАКТ 2 -->
+<section class="slide" data-section="Удивительные факты">
+  <div class="slide-inner">
+    <span class="kicker anim">Факт №2</span>
+    <h2 class="anim" style="transition-delay:.1s">🕵️‍♂️ Арабские цифры считали… опасными!</h2>
+    <div class="grid2" style="margin-top:14px;align-items:center">
+      <div class="card forge-card anim" style="transition-delay:.2s">
+        <div class="note">Расписка купца:</div>
+        <div class="forge-amount"><span>1</span><span class="forge-digit" id="forgeDigit">0</span> <span style="font-size:.45em">монет</span></div>
+        <div class="forge-caption" id="forgeCaption" style="color:var(--ok)">✅ Честная запись: 10 монет</div>
+        <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-primary" id="forgeBtn">Подделать пером 🪶</button>
+        </div>
+      </div>
+      <div class="anim" style="transition-delay:.3s">
+        <p class="lead">В Средние века европейские банкиры не доверяли арабским цифрам: <b style="color:var(--rose)">ноль «0» одним росчерком превращался в «6» или «8»</b> — и сумма долга вырастала!</p>
+        <p class="lead" style="margin-top:12px">Поэтому в документах использовали римские цифры: <b>X</b> так просто не подделаешь. Попробуй «подделать» расписку слева 👈</p>
+        <div class="pill" style="background:#fff1f2;color:var(--rose);margin-top:14px">🏦 Римские цифры — защита от мошенников</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · ПРОБЛЕМА ИЗ ЖИЗНИ -->
+<section class="slide" data-section="Проблема из жизни">
+  <div class="slide-inner">
+    <span class="kicker anim">Задача из жизни</span>
+    <h2 class="anim" style="transition-delay:.1s">📜 Купец и договор на тысячи монет</h2>
+    <p class="lead anim" style="transition-delay:.18s">Ты — древний купец. Запиши сумму договора римскими цифрами. Двигай ползунок и смотри, что происходит с пергаментом!</p>
+    <div class="grid2" style="margin-top:16px;align-items:start">
+      <div class="card anim" style="transition-delay:.26s">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><b>Сумма договора:</b><span class="big-stat grad-text" id="merchantNum" style="font-size:2.2rem">999</span></div>
+        <input type="range" id="merchantRange" min="1" max="9999" value="999" style="margin-top:14px" aria-label="Сумма договора">
+        <div class="preset-row">
+          <button class="preset" data-m="9">9</button><button class="preset" data-m="99">99</button>
+          <button class="preset on" data-m="999">999</button><button class="preset" data-m="9999">9 999</button>
+          <button class="preset" data-m="99999">99 999 😱</button>
+        </div>
+        <div style="margin-top:16px">
+          <div class="cmp-row"><span class="lab">Римская:</span><div class="len-bar" style="flex:1"><div class="len-fill" id="barRoman" style="background:var(--grad-roman);width:20%"></div></div><b id="cntRoman">7</b></div>
+          <div class="cmp-row"><span class="lab">Десятичная:</span><div class="len-bar" style="flex:1"><div class="len-fill" id="barDec" style="background:var(--grad-pos);width:8%"></div></div><b id="cntDec">3</b></div>
+          <p class="note">знаков в записи</p>
+        </div>
+      </div>
+      <div class="anim" style="transition-delay:.34s">
+        <div class="scroll-card">
+          <div class="note" style="color:#8a6a2f">📜 Пергамент договора:</div>
+          <div class="roman-out" id="merchantRoman">CMXCIX</div>
+        </div>
+        <div class="feedback badf" id="merchantOverflow" style="margin-top:14px">⛔ <b>99 999 не записать!</b> Стандартная римская система сдаётся после 3 999. Купец в тупике… Нужна система лучше!</div>
+        <div class="pill" style="background:#eef2ff;color:var(--indigo);margin-top:14px" id="merchantVerdict">💡 Чем больше число — тем длиннее «простыня»</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · НЕПОЗИЦИОННЫЕ: ОПРЕДЕЛЕНИЕ -->
+<section class="slide" data-section="Непозиционные системы">
+  <div class="slide-inner center">
+    <span class="kicker anim" style="justify-content:center">Теория · шаг 1</span>
+    <h2 class="anim" style="transition-delay:.1s">🏛️ Непозиционная система: знак всегда равен себе</h2>
+    <p class="lead anim" style="transition-delay:.2s;max-width:760px;margin:8px auto 0">Значение цифры <b style="color:var(--rose)">НЕ зависит</b> от её места в числе. X — это всегда 10, где бы он ни стоял.</p>
+    <div class="x-row anim" style="transition-delay:.3s" id="xRow">
+      <div class="x-tile">X<small>= 10</small></div><div class="x-tile">X<small>= 10</small></div><div class="x-tile">X<small>= 10</small></div>
+    </div>
+    <div class="anim" style="transition-delay:.4s">
+      <div class="big-stat" style="color:var(--rose)">XXX = 30 <span style="font-size:.4em;color:var(--ink-soft)">при любом порядке</span></div>
+      <button class="btn btn-ghost" id="shuffleX" style="margin-top:16px">Переставить знаки 🔀</button>
+      <p class="note" style="margin-top:10px">Перемешивай — сумма не меняется. Позиция здесь «не работает».</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · ВАВИЛОНСКАЯ -->
+<section class="slide" data-section="Непозиционные системы">
+  <div class="slide-inner">
+    <span class="kicker anim">Древние системы · 1 из 3</span>
+    <h2 class="anim" style="transition-delay:.1s">🏺 Вавилонская: клинопись на глине</h2>
+    <div class="grid2" style="margin-top:14px;align-items:center">
+      <div class="anim" style="transition-delay:.2s">
+        <p class="lead">Писали тростниковой палочкой на сырой глине. Всего <b>два знака</b>:</p>
+        <div class="stat-row">
+          <div class="stat-chip"><b style="color:var(--terra)">𒐕</b>вертикальный клин = 1</div>
+          <div class="stat-chip"><b style="color:var(--amber)">𒌋</b>горизонтальный клин = 10</div>
+        </div>
+        <p class="lead" style="margin-top:12px">Основание — <b style="color:var(--amber)">60</b>. Число собирается из клиньев, как конструктор. Двигай ползунок!</p>
+        <input type="range" id="babRange" min="1" max="59" value="23" style="margin-top:14px" aria-label="Число для клинописи">
+        <div class="formula" id="babFormula" style="margin-top:10px">23 = 10 + 10 + 1 + 1 + 1</div>
+      </div>
+      <div class="card anim" style="transition-delay:.3s;padding:14px">
+        <div class="note center" style="margin-bottom:8px">Глиняная табличка · число <b id="babNum" style="color:var(--terra);font-size:1.3rem">23</b></div>
+        <div class="tablet" id="tablet"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · РИМСКАЯ -->
+<section class="slide" data-section="Непозиционные системы">
+  <div class="slide-inner">
+    <span class="kicker anim">Древние системы · 2 из 3</span>
+    <h2 class="anim" style="transition-delay:.1s">🏛️ Римская: буквы вместо цифр</h2>
+    <div class="anim" style="transition-delay:.18s"><div class="alpha-row" id="alphaRow"></div>
+    <p class="note" id="alphaInfo">Нажми на знак, чтобы увидеть его значение 👆</p></div>
+    <div class="grid2" style="margin-top:14px;align-items:center">
+      <div class="card center anim" style="transition-delay:.26s">
+        <div class="stepper">
+          <button class="step-btn" id="romMinus" aria-label="Уменьшить">−</button>
+          <input class="num-input" id="romInput" type="number" min="1" max="3999" value="14" aria-label="Число">
+          <button class="step-btn" id="romPlus" aria-label="Увеличить">+</button>
+        </div>
+        <div class="roman-big" id="romOut" style="margin-top:12px"></div>
+        <div class="formula" id="romFormula"></div>
+        <div class="preset-row" style="justify-content:center">
+          <button class="preset" data-r="8">8</button><button class="preset on" data-r="14">14</button>
+          <button class="preset" data-r="49">49</button><button class="preset" data-r="2026">2026</button>
+        </div>
+      </div>
+      <div class="anim" style="transition-delay:.34s">
+        <div class="pill" style="background:#eef2ff;color:var(--indigo)">➕ Меньшая цифра ПОСЛЕ большей — складываем: VI = 5 + 1</div>
+        <div class="pill" style="background:#fff1f2;color:var(--rose);margin-top:10px">➖ Меньшая цифра ПЕРЕД большей — вычитаем: IV = 5 − 1</div>
+        <p class="lead" style="margin-top:14px">Красные знаки в записи — «вычитатели». Порядок важен для правила, но <b>вес знака не меняется</b>: X всегда 10.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · СЛАВЯНСКАЯ -->
+<section class="slide" data-section="Непозиционные системы">
+  <div class="slide-inner">
+    <span class="kicker anim">Древние системы · 3 из 3</span>
+    <h2 class="anim" style="transition-delay:.1s">✍️ Славянская: буквы кириллицы с титлом</h2>
+    <div class="grid2" style="margin-top:14px;align-items:center">
+      <div class="anim" style="transition-delay:.2s">
+        <p class="lead">На Руси числа писали <b>буквами</b>: А = 1, В = 2, І = 10, К = 20, Р = 100. Сверху ставили особый значок — <b style="color:var(--rose)">титло ҃</b>, чтобы отличить число от слова.</p>
+        <div class="preset-row">
+          <button class="preset" data-s="1">1</button><button class="preset" data-s="8">8</button>
+          <button class="preset" data-s="10">10</button><button class="preset on" data-s="25">25</button>
+          <button class="preset" data-s="18">18</button><button class="preset" data-s="111">111</button>
+        </div>
+        <div id="slBreak" style="margin-top:12px"></div>
+        <p class="note" id="slNote" style="margin-top:8px"></p>
+      </div>
+      <div class="anim" style="transition-delay:.3s">
+        <div class="manuscript">
+          <div class="note" style="color:#8a6a2f">📜 Летопись · число <b id="slNum">25</b></div>
+          <div class="slavic-letters" id="slLetters"></div>
+          <div class="note" style="margin-top:10px;color:#8a6a2f">волнистая линия сверху — титло</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · ЗАЧЕМ ПОЗИЦИОННЫЕ -->
+<section class="slide" data-section="Зачем позиционные?">
+  <div class="slide-inner">
+    <span class="kicker anim">Проблема → решение</span>
+    <h2 class="anim" style="transition-delay:.1s">🤔 Почему человечество придумало позиционные системы?</h2>
+    <div class="grid2" style="margin-top:14px;align-items:center">
+      <div class="card anim" style="transition-delay:.2s">
+        <b>Запись пухнет на глазах 📈</b>
+        <div class="cmp-row" style="margin-top:12px"><span class="lab">333 → CCCXXXIII</span><div class="len-bar" style="flex:1"><div class="len-fill" style="background:var(--grad-roman);width:75%"></div></div><b>9</b></div>
+        <div class="cmp-row"><span class="lab">333 → 333</span><div class="len-bar" style="flex:1"><div class="len-fill" style="background:var(--grad-pos);width:25%"></div></div><b>3</b></div>
+        <div class="cmp-row" style="margin-top:10px"><span class="lab">3333 → MMMCCCXXXIII</span><div class="len-bar" style="flex:1"><div class="len-fill" style="background:var(--grad-roman);width:100%"></div></div><b>12</b></div>
+        <div class="cmp-row"><span class="lab">3333 → 3333</span><div class="len-bar" style="flex:1"><div class="len-fill" style="background:var(--grad-pos);width:33%"></div></div><b>4</b></div>
+        <p class="note" style="margin-top:10px">Для расстояний до звёзд римская запись бесполезна 🌌</p>
+      </div>
+      <div class="anim center" style="transition-delay:.3s">
+        <p class="lead">Решение: <b style="color:var(--indigo)">позиция даёт цифре вес!</b> Нажми на каждую тройку:</p>
+        <div class="weight-row">
+          <button class="weight-card" data-w="0"><span class="digit">3</span><span class="place">сотни</span><span class="val">3 × 100 = 300</span></button>
+          <button class="weight-card" data-w="1"><span class="digit">3</span><span class="place">десятки</span><span class="val">3 × 10 = 30</span></button>
+          <button class="weight-card" data-w="2"><span class="digit">3</span><span class="place">единицы</span><span class="val">3 × 1 = 3</span></button>
+        </div>
+        <div class="formula" style="font-size:1.2rem">333 = 3·100 + 3·10 + 3·1</div>
+        <p class="note" style="margin-top:8px">Одна цифра «3» — три разных значения. Мало знаков, любые числа! ✨</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · ИСТОРИЯ -->
+<section class="slide" data-section="История позиционных систем">
+  <div class="slide-inner">
+    <span class="kicker anim">Лента времени</span>
+    <h2 class="anim" style="transition-delay:.1s">🌍 Позиционный принцип изобретали независимо — кликай эпохи</h2>
+    <div class="timeline anim" style="transition-delay:.2s" id="timeline"></div>
+    <div class="card t-detail anim" style="transition-delay:.3s" id="tDetail"></div>
+  </div>
+</section>
+
+<!-- 12 · ПОЧЕМУ 10 -->
+<section class="slide" data-section="Десятичная система">
+  <div class="slide-inner center">
+    <span class="kicker anim" style="justify-content:center">Преимущества · шаг 1</span>
+    <h2 class="anim" style="transition-delay:.1s">🖐️ Почему именно 10? Система выросла из нас самих</h2>
+    <div class="hand-wrap anim" style="transition-delay:.22s;margin-top:14px">
+      <svg id="handsSvg" viewBox="0 0 340 190" width="340" height="190" aria-label="Две руки, 10 пальцев"></svg>
+      <div><div id="fingerCount">0</div><div class="note">пальцев = основание системы</div></div>
+    </div>
+    <div class="anim" style="transition-delay:.32s;margin-top:16px">
+      <button class="btn btn-primary" id="countFingers">Посчитать пальцы 🖐️</button>
+      <p class="lead" style="max-width:720px;margin:14px auto 0">Древние люди считали на пальцах — их <b style="color:var(--amber)">10</b>. Поэтому самая привычная система счисления — десятичная. Наведи курсор на палец!</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · ПРЕИМУЩЕСТВА -->
+<section class="slide" data-section="Десятичная система">
+  <div class="slide-inner">
+    <span class="kicker anim">Преимущества · шаг 2</span>
+    <h2 class="anim" style="transition-delay:.1s">🏆 Три причины, по которым десятичная победила</h2>
+    <div class="grid3" style="margin-top:16px">
+      <div class="card anim" style="transition-delay:.2s">
+        <div style="font-size:2rem">📦</div><h3 style="margin:6px 0;font-size:1.15rem">Компактность</h3>
+        <div class="big-stat grad-text" style="font-size:2rem">1 000 000</div>
+        <p class="note">Миллион — всего <b>7 знаков</b>. Римская система такое число стандартно даже не запишет!</p>
+      </div>
+      <div class="card anim" style="transition-delay:.3s">
+        <div style="font-size:2rem">🧮</div><h3 style="margin:6px 0;font-size:1.15rem">Универсальные алгоритмы</h3>
+        <div class="center"><div class="column-add" id="colAdd">
+          <div class="row carry" id="caCarry" style="opacity:0">¹</div>
+          <div class="row" id="caA">27</div>
+          <div class="row" id="caB">+ 15</div>
+          <div class="row sum" id="caSum">??</div>
+        </div></div>
+        <button class="btn btn-ghost" id="colBtn" style="margin-top:10px;font-size:.9rem;padding:9px 16px">Сложить в столбик ▶</button>
+        <p class="note" id="colNote" style="margin-top:8px">Один алгоритм работает для любых чисел.</p>
+      </div>
+      <div class="card anim" style="transition-delay:.4s">
+        <div style="font-size:2rem">🌍</div><h3 style="margin:6px 0;font-size:1.15rem">Единый стандарт</h3>
+        <p class="note">Наука 🔬, торговля 🛒, компьютеры 💻 — весь мир понимает цифры 0–9 одинаково. Это общий язык человечества.</p>
+        <div class="hero-strip" style="justify-content:flex-start;margin-top:12px"><span class="hero-chip" style="font-size:.9rem">0 1 2 3 4 5 6 7 8 9</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 · СХЕМА (единая) -->
+<section class="slide" data-section="Обобщающая схема">
+  <div class="slide-inner">
+    <span class="kicker anim">Всё в одной картинке</span>
+    <h2 class="anim" style="transition-delay:.08s">🧩 Обобщающая схема · нажми на систему — увидишь пример</h2>
+    <div class="scheme anim" style="transition-delay:.18s;margin-top:10px">
+      <div class="scheme-root">СИСТЕМЫ СЧИСЛЕНИЯ</div>
+      <div class="scheme-stem"></div><div class="scheme-split"></div>
+      <div class="scheme-cols">
+        <div class="scheme-col non">
+          <div class="branch-head">🏛️ НЕПОЗИЦИОННЫЕ<small>значение знака постоянно</small></div>
+          <div class="leaf-row">
+            <button class="leaf" data-ex="Римская: XIV = 10 + (5 − 1) = 14">Римская<small>I · V · X · L · C · D · M</small></button>
+            <button class="leaf" data-ex="Славянская: КЕ҃ = 20 + 5 = 25">Славянская<small>буквы + титло ҃</small></button>
+            <button class="leaf" data-ex="Вавилонская: 23 = 10 + 10 + 1 + 1 + 1 (клинья)">Вавилонская*<small>клинья, основание 60</small></button>
+          </div>
+        </div>
+        <div class="scheme-col pos">
+          <div class="branch-head">📍 ПОЗИЦИОННЫЕ<small>значение зависит от позиции</small></div>
+          <div class="leaf-row">
+            <button class="leaf" data-ex="Десятичная: 333 = 3·100 + 3·10 + 3·1">Десятичная<small>0–9</small></button>
+            <button class="leaf" data-ex="Двоичная: 1010₂ = 8 + 2 = 10₁₀">Двоичная<small>0 и 1</small></button>
+            <button class="leaf" data-ex="Восьмеричная: 17₈ = 1·8 + 7 = 15₁₀">Восьмеричная<small>0–7</small></button>
+            <button class="leaf" data-ex="Шестнадцатеричная: 1F₁₆ = 16 + 15 = 31₁₀">Шестнадцатеричная<small>0–9, A–F</small></button>
+          </div>
+        </div>
+      </div>
+      <div id="schemeExample">👆 Нажми на любую систему</div>
+      <p class="note center">* Вавилонская со временем стала переходной к позиционной: позиция уже работала, но нуля ещё не было.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15–20 · ТЕСТ (генерируется JS) -->
+<section class="slide" data-section="Тест · вопрос 1"><div class="slide-inner"><div class="quiz anim" data-quiz="0"></div></div></section>
+<section class="slide" data-section="Тест · вопрос 2"><div class="slide-inner"><div class="quiz anim" data-quiz="1"></div></div></section>
+<section class="slide" data-section="Тест · вопрос 3"><div class="slide-inner"><div class="quiz anim" data-quiz="2"></div></div></section>
+<section class="slide" data-section="Тест · вопрос 4"><div class="slide-inner"><div class="quiz anim" data-quiz="3"></div></div></section>
+<section class="slide" data-section="Тест · вопрос 5"><div class="slide-inner"><div class="quiz anim" data-quiz="4"></div></div></section>
+<section class="slide" data-section="Тест · вопрос 6"><div class="slide-inner"><div class="quiz anim" data-quiz="5"></div></div></section>
+
+<!-- 21 · РЕЗУЛЬТАТЫ -->
+<section class="slide" data-section="Результаты теста">
+  <div class="slide-inner center">
+    <span class="kicker anim" style="justify-content:center">Проверка знаний</span>
+    <h2 class="anim" style="transition-delay:.1s">📊 Твой результат</h2>
+    <div class="anim" style="transition-delay:.2s"><span id="scoreBig" class="grad-text">0 / 6</span></div>
+    <div class="res-grid anim" style="transition-delay:.3s" id="resGrid"></div>
+    <p class="lead anim" style="transition-delay:.35s" id="resMsg"></p>
+    <div class="anim" style="transition-delay:.4s;margin-top:18px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-ghost" id="retryQuiz">↺ Пройти ещё раз</button>
+      <button class="btn btn-primary" data-go="21">К итогам урока 🎯</button>
+    </div>
+  </div>
+</section>
+
+<!-- 22 · 3-2-1 -->
+<section class="slide" data-section="Итоги · рефлексия">
+  <div class="slide-inner">
+    <span class="kicker anim">Формирующее оценивание</span>
+    <h2 class="anim" style="transition-delay:.1s">🔄 Рефлексия «3-2-1» · переверни карточки</h2>
+    <div class="flip-row">
+      <div class="flip anim" style="transition-delay:.2s" tabindex="0" role="button" aria-label="Карточка 3">
+        <div class="flip-in">
+          <div class="flip-face flip-front"><span class="n grad-text">3</span><b>три вещи</b><span class="note">которые я узнал</span></div>
+          <div class="flip-face flip-back">Назови три новых знания сегодняшнего урока 🧠<small>например: что такое позиция, зачем нужен ноль, что такое основание</small></div>
+        </div>
+      </div>
+      <div class="flip anim" style="transition-delay:.3s" tabindex="0" role="button" aria-label="Карточка 2">
+        <div class="flip-in">
+          <div class="flip-face flip-front"><span class="n grad-text">2</span><b>две системы</b><span class="note">которые я запомнил</span></div>
+          <div class="flip-face flip-back">Назови две системы счисления и приведи пример числа в каждой ✌️<small>например: римская XIV = 14, двоичная 1010 = 10</small></div>
+        </div>
+      </div>
+      <div class="flip anim" style="transition-delay:.4s" tabindex="0" role="button" aria-label="Карточка 1">
+        <div class="flip-in">
+          <div class="flip-face flip-front"><span class="n grad-text">1</span><b>один вопрос</b><span class="note">который остался</span></div>
+          <div class="flip-face flip-back">Задай один вопрос, который ещё непонятен — разберём его вместе! ❓<small>например: как переводить числа между системами?</small></div>
+        </div>
+      </div>
+    </div>
+    <p class="note center anim" style="transition-delay:.5s;margin-top:14px">💬 Обсуди ответы с соседом по парте — 1 минута.</p>
+  </div>
+</section>
+
+<!-- 23 · СВЕТОФОР -->
+<section class="slide" data-section="Итоги · самооценка">
+  <div class="slide-inner center">
+    <span class="kicker anim" style="justify-content:center">Формирующее оценивание</span>
+    <h2 class="anim" style="transition-delay:.1s">🚦 Светофор понимания · выбери свой сигнал</h2>
+    <div class="light-row anim" style="transition-delay:.2s">
+      <button class="light-btn g" data-light="g"><span class="em">🟢</span>Всё понял,<br>могу объяснить другу</button>
+      <button class="light-btn y" data-light="y"><span class="em">🟡</span>Понял,<br>но нужна тренировка</button>
+      <button class="light-btn r" data-light="r"><span class="em">🔴</span>Было сложно,<br>нужна помощь</button>
+    </div>
+    <div class="card anim" style="transition-delay:.3s;max-width:760px;margin:0 auto" id="lightPanel"></div>
+    <p class="note anim" style="transition-delay:.4s;margin-top:12px">Честная самооценка помогает учителю понять, что повторить на следующем уроке 🤝</p>
+  </div>
+</section>
+
+<!-- 24 · ФИНАЛ -->
+<section class="slide" data-section="Финал">
+  <div class="slide-inner center">
+    <div class="anim"><span class="final-emoji">🎉</span></div>
+    <h1 class="anim" style="transition-delay:.12s">Спасибо за урок!<br><span class="grad-text">Вы — исследователи чисел</span></h1>
+    <p class="lead anim" style="transition-delay:.22s;max-width:700px;margin:14px auto 0">Главная мысль: <b>позиция даёт цифре вес</b> — поэтому немногими знаками мы записываем любые числа, от 1 до расстояний до звёзд 🌌</p>
+    <div class="card anim" style="transition-delay:.32s;max-width:640px;margin:20px auto 0">
+      <b>🏠 Мини-челлендж:</b> найди дома числа в римской записи — циферблаты часов, главы книг, даты на памятниках. Принеси пример на следующий урок!
+    </div>
+    <div class="anim" style="transition-delay:.42s;margin-top:22px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" id="saluteBtn">Салют! 🎊</button>
+      <button class="btn btn-ghost" data-go="0">↺ В начало</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer id="bottombar">
+  <button class="nav-btn" id="prevBtn">← Назад</button>
+  <div class="center"><div id="counter"><b>1</b> / 24</div><div class="kbd-hint">← → или пробел · свайп на телефоне</div></div>
+  <button class="nav-btn" id="nextBtn">Вперёд →</button>
+</footer>
+
+<canvas id="fx"></canvas>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const slides=$$('.slide'), TOTAL=slides.length;
+let cur=0;
+
+/* ================= ЗВУК ================= */
+const sound={on:localStorage.getItem('ss_sound')!=='0',ctx:null,
+  ensure(){ if(!this.ctx){ try{ this.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(this.ctx&&this.ctx.state==='suspended') this.ctx.resume(); },
+  tone(f,d,type,g,t){ if(!this.on||!this.ctx)return; const c=this.ctx,o=c.createOscillator(),v=c.createGain();
+    o.type=type||'sine'; o.frequency.value=f; v.gain.setValueAtTime(0.0001,c.currentTime+t);
+    v.gain.exponentialRampToValueAtTime(g||.12,c.currentTime+t+.015); v.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+d);
+    o.connect(v); v.connect(c.destination); o.start(c.currentTime+t); o.stop(c.currentTime+t+d+.05); },
+  play(n){ this.ensure(); if(!this.on||!this.ctx)return;
+    if(n==='click') this.tone(660,.09,'triangle',.07,0);
+    if(n==='slide') this.tone(440,.08,'sine',.05,0);
+    if(n==='ok'){ this.tone(523,.14,'triangle',.1,0); this.tone(659,.14,'triangle',.1,.1); this.tone(784,.22,'triangle',.12,.2); }
+    if(n==='bad') this.tone(170,.25,'sawtooth',.07,0);
+    if(n==='pop') this.tone(880,.07,'square',.05,0);
+    if(n==='win'){ [523,659,784,1046].forEach((f,i)=>this.tone(f,.2,'triangle',.11,i*.12)); }
+  },
+  toggle(){ this.on=!this.on; localStorage.setItem('ss_sound',this.on?'1':'0');
+    const b=$('#soundBtn'); b.textContent=this.on?'🔊':'🔇'; b.setAttribute('aria-pressed',this.on); if(this.on)this.play('click'); }
+};
+$('#soundBtn').textContent=sound.on?'🔊':'🔇';
+$('#soundBtn').addEventListener('click',()=>sound.toggle());
+
+/* ================= КОНФЕТТИ ================= */
+const fx=$('#fx'), fctx=fx.getContext('2d'); let parts=[], fxRun=false, DPR=Math.min(devicePixelRatio||1,2);
+function fxSize(){ fx.width=innerWidth*DPR; fx.height=innerHeight*DPR; fx.style.width=innerWidth+'px'; fx.style.height=innerHeight+'px'; }
+fxSize();
+const FX_COLORS=['#4f46e5','#7c3aed','#d946ef','#f59e0b','#e2725b','#e11d48','#0e9f6e','#0ea5e9'];
+function burst(x,y,n){ n=Math.min(n||90,140);
+  for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, sp=4+Math.random()*8;
+    parts.push({x:x*DPR,y:y*DPR,vx:Math.cos(a)*sp*DPR,vy:(Math.sin(a)*sp-5)*DPR,g:.22*DPR,s:(4+Math.random()*6)*DPR,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,c:FX_COLORS[i%FX_COLORS.length],l:1,d:.012+Math.random()*.012,sh:Math.random()<.5?0:1}); }
+  if(!fxRun){ fxRun=true; requestAnimationFrame(fxLoop); }
+}
+function fxLoop(){ fctx.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.l>0);
+  for(const p of parts){ p.vy+=p.g; p.vx*=.985; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.l-=p.d;
+    fctx.save(); fctx.globalAlpha=Math.max(p.l,0); fctx.translate(p.x,p.y); fctx.rotate(p.r); fctx.fillStyle=p.c;
+    if(p.sh) fctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); else { fctx.beginPath(); fctx.arc(0,0,p.s/2,0,7); fctx.fill(); }
+    fctx.restore(); }
+  if(parts.length){ requestAnimationFrame(fxLoop); } else { fxRun=false; fctx.clearRect(0,0,fx.width,fx.height); }
+}
+function burstAt(el,n){ const r=el.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,n); }
+
+/* ================= ФОН: парящие знаки ================= */
+(function(){ const g=$('#glyphs'), items=[['Ⅻ',8,12,7,'#e11d48'],['01',78,8,6,'#4f46e5'],['А҃',12,72,6,'#0e9f6e'],['X',86,66,8,'#f59e0b'],['1010',60,80,5,'#7c3aed'],['Ⅶ',38,6,5,'#e2725b'],['𒌋',90,36,6,'#d4a017'],['333',26,40,5,'#0ea5e9'],['MM',48,88,6,'#d946ef'],['Ⅳ',68,30,5,'#e11d48']];
+  items.forEach((it,i)=>{ const s=document.createElement('span'); s.className='glyph'; s.textContent=it[0];
+    s.style.left=it[1]+'%'; s.style.top=it[2]+'%'; s.style.fontSize=it[3]+'rem'; s.style.color=it[4];
+    s.style.animationDuration=(11+i*2)+'s'; s.style.animationDelay=(-i*1.7)+'s'; g.appendChild(s); });
+  addEventListener('mousemove',e=>{ const dx=(e.clientX/innerWidth-.5)*18, dy=(e.clientY/innerHeight-.5)*12; g.style.transform=`translate(${dx}px,${dy}px)`; },{passive:true});
+})();
+
+/* ================= НАВИГАЦИЯ ================= */
+let clockTimer=null;
+function goTo(i,silent){ i=Math.max(0,Math.min(TOTAL-1,i)); if(i===cur&&slides[cur].classList.contains('active'))return;
+  cur=i; slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+  $('#progress').style.width=((i+1)/TOTAL*100)+'%';
+  $('#counter').innerHTML='<b>'+(i+1)+'</b> / '+TOTAL;
+  $('#sectionLabel').textContent=slides[i].dataset.section;
+  $('#prevBtn').disabled=i===0; $('#nextBtn').disabled=i===TOTAL-1;
+  history.replaceState(null,'','#'+(i+1));
+  if(clockTimer){ clearInterval(clockTimer); clockTimer=null; }
+  if(i===2) startClock();
+  if(i===20) renderResults();
+  requestAnimationFrame(()=>{ redrawAllMatches(); const inner=slides[i].querySelector('.slide-inner'); if(inner)inner.scrollTop=0; });
+  if(!silent) sound.play('slide');
+}
+$('#prevBtn').addEventListener('click',()=>goTo(cur-1));
+$('#nextBtn').addEventListener('click',()=>goTo(cur+1));
+$('#planBtn').addEventListener('click',()=>goTo(1));
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>{ sound.play('click'); goTo(+b.dataset.go); }));
+$('#fsBtn').addEventListener('click',()=>{ sound.play('click');
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); else document.documentElement.requestFullscreen().catch(()=>{}); });
+addEventListener('keydown',e=>{
+  const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); goTo(cur+1); }
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){ e.preventDefault(); goTo(cur-1); }
+  if(e.key==='Home')goTo(0); if(e.key==='End')goTo(TOTAL-1);
+});
+let tx=null,ty=null;
+addEventListener('touchstart',e=>{ if(e.target.closest('input,button,.chip,.zone,.m-item,.flip,.leaf'))return; tx=e.touches[0].clientX; ty=e.touches[0].clientY; },{passive:true});
+addEventListener('touchend',e=>{ if(tx===null)return; const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4) goTo(cur+(dx<0?1:-1)); tx=null; },{passive:true});
+addEventListener('resize',()=>{ fxSize(); redrawAllMatches(); });
+
+/* ================= УТИЛИТЫ ================= */
+function countUp(el,to,dur){ dur=dur||600; const from=parseInt(el.textContent.replace(/\D/g,''))||0, t0=performance.now();
+  function step(t){ const p=Math.min((t-t0)/dur,1), e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(from+(to-from)*e).toLocaleString('ru-RU'); if(p<1)requestAnimationFrame(step); }
+  requestAnimationFrame(step); }
+function toRoman(n){ if(n<1||n>9999)return null;
+  const map=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+  let s='',groups=[]; for(const[v,sym]of map){ while(n>=v){ s+=sym; groups.push({sym,v,sub:sym.length===2}); n-=v; } }
+  return {str:s,groups}; }
+const SL_U=['','А','В','Г','Д','Е','Ѕ','З','И','Ѳ'], SL_T=['','І','К','Л','М','Н','Ѯ','О','П','Ч'], SL_H=['','Р','С','Т','У','Ф','Х','Ѱ','Ѡ','Ц'];
+function toSlavic(n){ if(n<1||n>999)return null; const h=Math.floor(n/100),t=Math.floor(n%100/10),u=n%10, r=n%100, letters=[];
+  if(h)letters.push({ch:SL_H[h],v:h*100});
+  if(r>=11&&r<=19){ if(u)letters.push({ch:SL_U[u],v:u}); letters.push({ch:SL_T[1],v:10}); }
+  else { if(t)letters.push({ch:SL_T[t],v:t*10}); if(u)letters.push({ch:SL_U[u],v:u}); }
+  return {letters,teen:r>=11&&r<=19}; }
+
+/* ================= СЛАЙД 3: ЧАСЫ ================= */
+(function(){ const svg=$('#clockSvg'), NS='http://www.w3.org/2000/svg';
+  const c=document.createElementNS(NS,'circle'); c.setAttribute('cx',100);c.setAttribute('cy',100);c.setAttribute('r',94);
+  c.setAttribute('fill','#fff');c.setAttribute('stroke','#4f46e5');c.setAttribute('stroke-width','4'); svg.appendChild(c);
+  for(let i=0;i<60;i++){ const a=i*6*Math.PI/180, maj=i%5===0, r1=maj?80:86, r2=90;
+    const l=document.createElementNS(NS,'line');
+    l.setAttribute('x1',100+Math.sin(a)*r1); l.setAttribute('y1',100-Math.cos(a)*r1);
+    l.setAttribute('x2',100+Math.sin(a)*r2); l.setAttribute('y2',100-Math.cos(a)*r2);
+    l.setAttribute('stroke',maj?'#4f46e5':'#c7d2fe'); l.setAttribute('stroke-width',maj?3:1.5); svg.appendChild(l); }
+  [['h',46,6,'#232946'],['m',66,4,'#4f46e5'],['s',76,2,'#e11d48']].forEach(h=>{
+    const l=document.createElementNS(NS,'line'); l.id='hand_'+h[0];
+    l.setAttribute('x1',100);l.setAttribute('y1',100);l.setAttribute('x2',100);l.setAttribute('y2',100-h[1]);
+    l.setAttribute('stroke',h[3]);l.setAttribute('stroke-width',h[2]);l.setAttribute('stroke-linecap','round'); svg.appendChild(l); });
+  const dot=document.createElementNS(NS,'circle'); dot.setAttribute('cx',100);dot.setAttribute('cy',100);dot.setAttribute('r',5);dot.setAttribute('fill','#e11d48'); svg.appendChild(dot);
+  const divs=[1,2,3,4,5,6,10,12,15,20,30,60], box=$('#divChips');
+  divs.forEach(d=>{ const b=document.createElement('button'); b.className='div-chip'; b.textContent=d;
+    b.addEventListener('click',()=>{ sound.play('pop'); $$('.div-chip').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+      $('#divResult').textContent='60 ÷ '+d+' = '+(60/d)+' — без остатка! ✅'; }); box.appendChild(b); });
+  $('#divToggle').addEventListener('click',()=>{ sound.play('click'); $('#divPanel').classList.toggle('open'); });
+})();
+function startClock(){ function tick(){ const d=new Date(), h=d.getHours()%12, m=d.getMinutes(), s=d.getSeconds();
+    const set=(id,deg)=>{ const el=document.getElementById(id); if(el)el.setAttribute('transform','rotate('+deg+' 100 100)'); };
+    set('hand_h',h*30+m*.5); set('hand_m',m*6+s*.1); set('hand_s',s*6);
+    $('#clockDigital').textContent=[d.getHours(),m,s].map(x=>String(x).padStart(2,'0')).join(':'); }
+  tick(); clockTimer=setInterval(tick,1000); }
+
+/* ================= СЛАЙД 4: ПОДДЕЛКА ================= */
+(function(){ const seq=[{d:'0',amt:10,cap:'✅ Честная запись: 10 монет',col:'var(--ok)'},
+    {d:'6',amt:16,cap:'😱 Ноль стал шестёркой: 16 монет!',col:'var(--rose)'},
+    {d:'8',amt:18,cap:'🚨 А теперь восьмёрка: 18 монет!',col:'var(--rose)'}];
+  let i=0; const btn=$('#forgeBtn'), digit=$('#forgeDigit');
+  btn.addEventListener('click',()=>{ sound.ensure();
+    if(i===2){ i=0; btn.textContent='Подделать пером 🪶'; }
+    else { i++; btn.textContent=i===2?'Вернуть честно ↺':'Ещё росчерк 🪶'; sound.play('bad'); }
+    const s=seq[i]; digit.textContent=s.d; digit.classList.remove('morph'); void digit.offsetWidth; digit.classList.add('morph');
+    const cap=$('#forgeCaption'); cap.textContent=s.cap; cap.style.color=s.col;
+    const amt=digit.parentElement; if(i>0){ amt.classList.remove('shake'); void amt.offsetWidth; amt.classList.add('shake'); }
+    if(i===0) sound.play('ok');
+  });
+})();
+
+/* ================= СЛАЙД 5: КУПЕЦ ================= */
+(function(){ const range=$('#merchantRange');
+  function upd(n){ $('#merchantNum').textContent=n.toLocaleString('ru-RU');
+    const r=toRoman(n), dec=String(n).length, over=$('#merchantOverflow');
+    if(!r){ $('#merchantRoman').textContent='⛔ …не записать!'; over.classList.add('show');
+      $('#cntRoman').textContent='∞'; $('#barRoman').style.width='100%';
+      $('#merchantVerdict').textContent='✨ В десятичной: '+n.toLocaleString('ru-RU')+' — всего '+dec+' знаков!';
+    } else { over.classList.remove('show'); $('#merchantRoman').textContent=r.str;
+      $('#cntRoman').textContent=r.str.length; $('#barRoman').style.width=Math.min(r.str.length/16*100,100)+'%';
+      $('#merchantVerdict').textContent=n>=999?'😅 '+r.str.length+' знаков против '+dec+' — пергамент трещит!':'💡 Чем больше число — тем длиннее «простыня»';
+    }
+    $('#cntDec').textContent=dec; $('#barDec').style.width=Math.min(dec/16*100,100)+'%';
+    $$('.preset[data-m]').forEach(p=>p.classList.toggle('on',+p.dataset.m===n));
+  }
+  range.addEventListener('input',()=>upd(+range.value));
+  $$('.preset[data-m]').forEach(p=>p.addEventListener('click',()=>{ sound.play('click'); const v=+p.dataset.m;
+    range.value=Math.min(v,9999); upd(v); if(v>9999)sound.play('bad'); }));
+  upd(999);
+})();
+
+/* ================= СЛАЙД 6: XXX ================= */
+$('#shuffleX').addEventListener('click',()=>{ sound.play('pop'); const row=$('#xRow'), tiles=Array.from(row.children);
+  const first=tiles.map(t=>t.getBoundingClientRect());
+  for(let i=tiles.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); row.appendChild(tiles[j]); tiles.splice(j,0,tiles.splice(i,1,tiles[j])[0]); }
+  const now=Array.from(row.children);
+  now.forEach((t)=>{ const old=first[tiles.indexOf(t)]||t.getBoundingClientRect(), nw=t.getBoundingClientRect();
+    const dx=old.left-nw.left; t.style.transition='none'; t.style.transform='translateX('+dx+'px)';
+    requestAnimationFrame(()=>{ t.style.transition='transform .5s cubic-bezier(.2,.7,.2,1)'; t.style.transform=''; }); });
+});
+
+/* ================= СЛАЙД 7: КЛИНОПИСЬ ================= */
+(function(){ const V='<svg viewBox="0 0 20 26"><path d="M3 2 L17 2 L11 12 L11 24 L9 24 L9 12 Z" fill="currentColor"/></svg>';
+  const H='<svg viewBox="0 0 22 20"><path d="M18 2 L6 10 L18 18" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function upd(n){ $('#babNum').textContent=n; const t=Math.floor(n/10), u=n%10, tab=$('#tablet'); tab.innerHTML='';
+    function group(count,glyph){ for(let r=0;r<count;r+=3){ const row=document.createElement('div'); row.className='wedge-group';
+      for(let k=r;k<Math.min(r+3,count);k++){ const w=document.createElement('span'); w.className='wedge'; w.innerHTML=glyph;
+        w.style.animationDelay=(k*.06)+'s'; row.appendChild(w); } tab.appendChild(row); } }
+    group(t,H); group(u,V);
+    const parts=[]; for(let i=0;i<t;i++)parts.push('10'); for(let i=0;i<u;i++)parts.push('1');
+    $('#babFormula').textContent=n+' = '+parts.join(' + ');
+  }
+  $('#babRange').addEventListener('input',e=>upd(+e.target.value)); upd(23);
+})();
+
+/* ================= СЛАЙД 8: РИМСКАЯ ================= */
+(function(){ const alpha=[['I',1],['V',5],['X',10],['L',50],['C',100],['D',500],['M',1000]], row=$('#alphaRow');
+  alpha.forEach(a=>{ const b=document.createElement('button'); b.className='alpha-chip'; b.innerHTML=a[0]+'<small>'+a[1]+'</small>';
+    b.addEventListener('click',()=>{ sound.play('pop'); $$('.alpha-chip').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+      $('#alphaInfo').innerHTML='Знак <b>'+a[0]+'</b> всегда равен <b style="color:var(--rose)">'+a[1]+'</b> — в любой позиции!'; });
+    row.appendChild(b); });
+  function upd(n){ n=Math.max(1,Math.min(3999,n||1)); $('#romInput').value=n; const r=toRoman(n);
+    $('#romOut').innerHTML=r.groups.map(g=>'<span class="'+(g.sub?'sub':'add')+'">'+g.sym+'</span>').join('');
+    const terms=r.groups.map(g=>g.sub?'('+g.sym[1]+' − '+g.sym[0]+')':g.v);
+    $('#romFormula').textContent=r.str+' = '+terms.join(' + ')+' = '+n;
+    $$('.preset[data-r]').forEach(p=>p.classList.toggle('on',+p.dataset.r===n)); }
+  $('#romMinus').addEventListener('click',()=>{ sound.play('click'); upd(+$('#romInput').value-1); });
+  $('#romPlus').addEventListener('click',()=>{ sound.play('click'); upd(+$('#romInput').value+1); });
+  $('#romInput').addEventListener('change',e=>upd(+e.target.value));
+  $$('.preset[data-r]').forEach(p=>p.addEventListener('click',()=>{ sound.play('click'); upd(+p.dataset.r); }));
+  upd(14);
+})();
+
+/* ================= СЛАЙД 9: СЛАВЯНСКАЯ ================= */
+(function(){ const TITLO='<svg class="titlo" viewBox="0 0 120 14" preserveAspectRatio="none"><path d="M4 10 Q14 2 24 10 T44 10 T64 10 T84 10 T104 10 T116 8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+  function upd(n){ const s=toSlavic(n); if(!s)return; $('#slNum').textContent=n;
+    $('#slLetters').innerHTML=TITLO+s.letters.map(l=>'<span>'+l.ch+'</span>').join('');
+    $('#slBreak').innerHTML=s.letters.map(l=>'<span class="sl-chip">'+l.ch+'<small>= '+l.v+'</small></span>').join('<b style="font-size:1.3rem"> + </b>')+'<b style="font-size:1.3rem"> = '+n+'</b>';
+    $('#slNote').textContent=s.teen?'☝️ В числах 11–19 единицы писали ПЕРЕД десятками: 18 = ИІ҃ (8 + 10).':'Буквы складываются: больший разряд — слева.';
+    $$('.preset[data-s]').forEach(p=>p.classList.toggle('on',+p.dataset.s===n)); }
+  $$('.preset[data-s]').forEach(p=>p.addEventListener('click',()=>{ sound.play('pop'); upd(+p.dataset.s); }));
+  upd(25);
+})();
+
+/* ================= СЛАЙД 10: ВЕС ЦИФРЫ ================= */
+$$('.weight-card').forEach(c=>c.addEventListener('click',()=>{ sound.play('pop'); c.classList.toggle('open'); }));
+
+/* ================= СЛАЙД 11: ТАЙМЛАЙН ================= */
+(function(){ const data=[
+    {e:'🏺',era:'≈2000 до н.э.',name:'Вавилон',base:'основание 60',t:'Первая система с принципом позиции: значение клина зависело от его места в записи. Но нуля ещё не было — пропуски приходилось угадывать по смыслу.',f:'⏳ Наследие: 60 секунд, 60 минут, 360°.'},
+    {e:'🌽',era:'I тыс. н.э.',name:'Майя',base:'основание 20',t:'В Америке майя независимо изобрели позиционную запись точками и чертами — и даже собственный ноль, который рисовали как ракушку 🐚.',f:'🖐️🦶 Считали на пальцах рук и ног — отсюда 20!'},
+    {e:'🕉️',era:'V век н.э.',name:'Индия',base:'основание 10',t:'Индийские математики создали девять цифр и ноль — «держатель места». Любое число стало записываться компактно, а арифметика — просто и удобно.',f:'0️⃣ Ноль превратил позиционную запись в идеальную систему.'},
+    {e:'🕌',era:'XII–XVI вв.',name:'Арабы → Европа',base:'цифры 0–9',t:'Аль-Хорезми описал индийский счёт в Багдаде, а Фибоначчи привёз его в Европу. Поэтому цифры называют «арабскими», хотя родились они в Индии.',f:'🕵️ Банкиры ещё долго не доверяли «опасному» нулю.'}];
+  const tl=$('#timeline');
+  data.forEach((d,i)=>{ const b=document.createElement('button'); b.className='t-node'+(i===0?' on':'');
+    b.innerHTML='<span class="t-dot">'+d.e+'</span><b>'+d.name+'</b><small>'+d.era+'</small>';
+    b.addEventListener('click',()=>{ sound.play('pop'); $$('.t-node').forEach(x=>x.classList.remove('on')); b.classList.add('on'); show(i); });
+    tl.appendChild(b); });
+  function show(i){ const d=data[i], el=$('#tDetail');
+    el.innerHTML='<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap"><div style="font-size:2.6rem">'+d.e+'</div><div style="flex:1;min-width:220px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="font-size:1.3rem">'+d.name+'</h3><span class="tag" style="background:var(--grad-pos)">'+d.base+'</span><span class="note">'+d.era+'</span></div><p class="lead" style="margin-top:8px">'+d.t+'</p><div class="pill" style="background:#fffbeb;color:#92400e;margin-top:10px">'+d.f+'</div></div></div>';
+    el.classList.remove('t-detail'); void el.offsetWidth; el.classList.add('t-detail'); }
+  show(0);
+})();
+
+/* ================= СЛАЙД 12: РУКИ ================= */
+(function(){ const svg=$('#handsSvg'), NS='http://www.w3.org/2000/svg'; let idx=0;
+  function hand(ox,mirror){ const g=document.createElementNS(NS,'g');
+    if(mirror)g.setAttribute('transform','translate('+(ox+150)+',0) scale(-1,1)'); else g.setAttribute('transform','translate('+ox+',0)');
+    const palm=document.createElementNS(NS,'rect'); palm.setAttribute('x',20);palm.setAttribute('y',105);palm.setAttribute('width',104);palm.setAttribute('height',70);palm.setAttribute('rx',30);palm.setAttribute('class','palm'); g.appendChild(palm);
+    const fh=[52,66,72,60];
+    for(let i=0;i<4;i++){ const f=document.createElementNS(NS,'rect'); f.setAttribute('x',24+i*25);f.setAttribute('y',105-fh[i]);f.setAttribute('width',20);f.setAttribute('height',fh[i]+18);f.setAttribute('rx',10);
+      f.setAttribute('class','finger'); f.dataset.idx=++idx; g.appendChild(f); }
+    const th=document.createElementNS(NS,'rect'); th.setAttribute('x',-2);th.setAttribute('y',96);th.setAttribute('width',20);th.setAttribute('height',52);th.setAttribute('rx',10);
+    th.setAttribute('transform','rotate(-32 8 122)'); th.setAttribute('class','finger'); th.dataset.idx=++idx; g.appendChild(th);
+    svg.appendChild(g); }
+  hand(10,false); hand(180,true);
+  $$('.finger').forEach(f=>{ f.addEventListener('mouseenter',()=>{ f.classList.add('lit'); $('#fingerCount').textContent=f.dataset.idx; });
+    f.addEventListener('mouseleave',()=>f.classList.remove('lit')); });
+  $('#countFingers').addEventListener('click',()=>{ sound.ensure(); const fs=$$('.finger'); fs.forEach(f=>f.classList.remove('lit'));
+    fs.forEach((f,i)=>setTimeout(()=>{ f.classList.add('lit'); $('#fingerCount').textContent=i+1; sound.play('pop');
+      if(i===9){ sound.play('ok'); burstAt($('#handsSvg'),70); } },i*180)); });
+})();
+
+/* ================= СЛАЙД 13: СТОЛБИК ================= */
+(function(){ let step=0; const btn=$('#colBtn');
+  btn.addEventListener('click',()=>{ sound.play('click'); step=(step+1)%4;
+    const carry=$('#caCarry'), a=$('#caA'), b=$('#caB'), sum=$('#caSum'), note=$('#colNote');
+    [a,b,sum].forEach(x=>x.classList.remove('hl')); carry.style.opacity=0;
+    if(step===0){ sum.textContent='??'; note.textContent='Один алгоритм работает для любых чисел.'; btn.textContent='Сложить в столбик ▶'; }
+    if(step===1){ b.classList.add('hl'); sum.textContent='?2'; note.textContent='① Единицы: 7 + 5 = 12 → пишем 2, запоминаем 1.'; btn.textContent='Дальше ▶'; }
+    if(step===2){ carry.style.opacity=1; a.classList.add('hl'); sum.textContent='42'; note.textContent='② Десятки: 2 + 1 + ¹ = 4 → пишем 4.'; btn.textContent='Дальше ▶'; }
+    if(step===3){ sum.classList.add('hl'); sum.textContent='42'; note.textContent='✅ 27 + 15 = 42. Тот же приём — для миллионов!'; btn.textContent='Сначала ↺'; sound.play('ok'); }
+  });
+})();
+
+/* ================= СЛАЙД 14: СХЕМА ================= */
+$$('.leaf').forEach(l=>l.addEventListener('click',()=>{ sound.play('pop');
+  $$('.leaf').forEach(x=>x.classList.remove('on')); l.classList.add('on');
+  const ex=$('#schemeExample'); ex.textContent='💡 '+l.dataset.ex; ex.style.animation='none'; void ex.offsetWidth; ex.style.animation='pop .4s ease'; }));
+
+/* ================= ТЕСТ ================= */
+const QUIZ=[
+ {type:'single',q:'Что главное в позиционной системе счисления?',
+  opts:['Количество знаков в алфавите','Значение цифры зависит от её позиции','Использование букв вместо цифр'],ans:1,
+  ex:'В позиционной системе вес цифры определяется её местом: в числе 333 три тройки означают 300, 30 и 3.'},
+ {type:'single',q:'Какая из этих систем счисления — непозиционная?',
+  opts:['Двоичная','Десятичная','Римская'],ans:2,
+  ex:'В римской системе X всегда равен 10, где бы ни стоял: XXX = 10 + 10 + 10 = 30.'},
+ {type:'group',q:'Распредели системы счисления по двум группам',
+  zones:[{id:'pos',l:'📍 Позиционные'},{id:'non',l:'🏛️ Непозиционные'}],
+  chips:[{t:'Десятичная',z:'pos'},{t:'Римская',z:'non'},{t:'Двоичная',z:'pos'},{t:'Славянская',z:'non'},{t:'Восьмеричная',z:'pos'},{t:'Шестнадцатеричная',z:'pos'}],
+  ex:'Позиционные: десятичная, двоичная, восьмеричная, шестнадцатеричная. Непозиционные: римская и славянская.'},
+ {type:'group',q:'Определи систему счисления каждого числа',
+  zones:[{id:'bin',l:'💻 Двоичная'},{id:'dec',l:'🔟 Десятичная'},{id:'rom',l:'🏛️ Римская'},{id:'hex',l:'🧬 Шестнадцатеричная'}],
+  chips:[{t:'1010',z:'bin'},{t:'2024',z:'dec'},{t:'XIV',z:'rom'},{t:'FF',z:'hex'},{t:'110',z:'bin'},{t:'1A',z:'hex'},{t:'IX',z:'rom'},{t:'42',z:'dec'}],
+  ex:'1010 и 110 — двоичная; 2024 и 42 — десятичная; XIV и IX — римская; FF и 1A — шестнадцатеричная (есть буквы A–F).'},
+ {type:'match',q:'Соедини систему счисления с её алфавитом',
+  left:['Десятичная','Двоичная','Римская'],right:['I, V, X, L, C, D, M','0 – 9','0 и 1'],ans:{0:1,1:2,2:0},
+  ex:'Десятичная — цифры 0–9; двоичная — только 0 и 1; римская — буквы I, V, X, L, C, D, M.'},
+ {type:'match',q:'Соедини римское число с его значением',
+  left:['XIV','VIII','C'],right:['100','14','8'],ans:{0:1,1:2,2:0},
+  ex:'XIV = 10 + (5 − 1) = 14; VIII = 5 + 1 + 1 + 1 = 8; C = 100.'}
+];
+const qState=QUIZ.map(()=>({done:false,first:null,attempts:0}));
+const TYPE_LABEL={single:['Один ответ','var(--indigo)'],group:['Группировка','var(--terra)'],match:['Сопоставление','var(--sky)']};
+const MATCH_COLORS=['#4f46e5','#f59e0b','#0ea5e9'];
+const matchBoards=[];
+
+function buildQuiz(i){
+  const data=QUIZ[i], st=qState[i], root=document.querySelector('[data-quiz="'+i+'"]');
+  st.done=false; st.first=null; st.attempts=0;
+  const tl=TYPE_LABEL[data.type];
+  root.innerHTML='<div class="quiz-head"><span class="q-num">Вопрос '+(i+1)+' / 6</span><span class="q-type" style="background:'+tl[1]+'">'+tl[0]+'</span></div><h2>'+data.q+'</h2>';
+  const fb=document.createElement('div'); fb.className='feedback';
+  const foot=document.createElement('div'); foot.className='quiz-foot';
+  const next=document.createElement('button'); next.className='btn btn-primary'; next.textContent=i<5?'Следующий вопрос →':'К результатам 📊';
+  next.style.display='none'; next.addEventListener('click',()=>goTo(15+i));
+  function finish(ok){ st.done=true; st.first=ok; fb.className='feedback show '+(ok?'good':'badf');
+    fb.innerHTML=(ok?'🎉 Верно! ':'💡 Разбор: ')+data.ex; next.style.display='inline-flex';
+    if(ok){ sound.play('ok'); burstAt(root,80); } }
+  if(data.type==='single'){
+    const list=document.createElement('div'); list.className='opt-list';
+    data.opts.forEach((o,k)=>{ const b=document.createElement('button'); b.className='opt';
+      b.innerHTML='<span class="letter">'+'АБВ'[k]+'</span><span>'+o+'</span>';
+      b.addEventListener('click',()=>{ if(st.done||b.disabled)return; sound.ensure(); st.attempts++;
+        if(k===data.ans){ b.classList.add('ok'); list.querySelectorAll('.opt').forEach(x=>x.disabled=true); finish(st.attempts===1); }
+        else { b.classList.add('bad'); b.disabled=true; sound.play('bad');
+          fb.className='feedback show hint'; fb.textContent='🤔 Не то. Попробуй ещё раз!'; } });
+      list.appendChild(b); });
+    root.appendChild(list);
+  }
+  if(data.type==='group'){
+    const hint=document.createElement('p'); hint.className='note'; hint.style.marginTop='6px';
+    hint.textContent='🖱️ Перетащи карточку в группу — или кликни карточку, затем группу.';
+    root.appendChild(hint);
+    const tray=document.createElement('div'); tray.className='tray'; tray.dataset.zone='tray';
+    const zones=document.createElement('div'); zones.className='zones '+(data.zones.length===2?'z2':'z4');
+    let selected=null;
+    function clearMarks(){ root.querySelectorAll('.chip').forEach(c=>c.classList.remove('ok','bad')); fb.className='feedback'; }
+    function place(chip,zoneEl){ const holder=zoneEl.dataset.zone==='tray'?zoneEl:zoneEl.querySelector('.zone-chips');
+      holder.appendChild(chip); chip.classList.remove('selected'); selected=null; clearMarks(); sound.play('pop'); }
+    data.chips.forEach((c,k)=>{ const chip=document.createElement('button'); chip.className='chip'; chip.textContent=c.t;
+      chip.dataset.correct=c.z; chip.draggable=true; chip.id='chip_'+i+'_'+k;
+      chip.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain',chip.id); chip.classList.add('dragging'); });
+      chip.addEventListener('dragend',()=>chip.classList.remove('dragging'));
+      chip.addEventListener('click',e=>{ e.stopPropagation(); if(st.done)return; sound.play('click');
+        if(selected===chip){ chip.classList.remove('selected'); selected=null; return; }
+        root.querySelectorAll('.chip').forEach(x=>x.classList.remove('selected'));
+        selected=chip; chip.classList.add('selected'); });
+      tray.appendChild(chip); });
+    function bindZone(z){ z.addEventListener('dragover',e=>{ e.preventDefault(); z.classList.add('over'); });
+      z.addEventListener('dragleave',()=>z.classList.remove('over'));
+      z.addEventListener('drop',e=>{ e.preventDefault(); z.classList.remove('over'); if(st.done)return;
+        const chip=document.getElementById(e.dataTransfer.getData('text/plain')); if(chip)place(chip,z); });
+      z.addEventListener('click',()=>{ if(selected&&!st.done)place(selected,z); }); }
+    bindZone(tray);
+    data.zones.forEach(z=>{ const el=document.createElement('div'); el.className='zone'; el.dataset.zone=z.id;
+      el.innerHTML='<h4>'+z.l+'</h4><div class="zone-chips"></div>'; bindZone(el); zones.appendChild(el); });
+    root.appendChild(tray); root.appendChild(zones);
+    const check=document.createElement('button'); check.className='btn btn-primary'; check.textContent='Проверить ✓';
+    const reset=document.createElement('button'); reset.className='btn btn-ghost'; reset.textContent='Сбросить ↺';
+    check.addEventListener('click',()=>{ if(st.done)return; sound.ensure();
+      const chips=Array.from(root.querySelectorAll('.chip'));
+      if(chips.some(c=>c.closest('[data-zone="tray"]'))){ fb.className='feedback show hint'; fb.textContent='📥 Сначала размести все карточки по группам!'; sound.play('bad'); return; }
+      st.attempts++; let all=true;
+      chips.forEach(c=>{ const ok=c.closest('[data-zone]').dataset.zone===c.dataset.correct;
+        c.classList.toggle('ok',ok); c.classList.toggle('bad',!ok); if(!ok)all=false; });
+      if(all){ check.disabled=true; reset.disabled=true; chips.forEach(c=>c.draggable=false); finish(st.attempts===1); }
+      else { sound.play('bad'); fb.className='feedback show hint'; fb.textContent='❌ Красные карточки стоят не там — переставь и проверь снова!'; } });
+    reset.addEventListener('click',()=>{ if(st.done)return; sound.play('click');
+      root.querySelectorAll('.chip').forEach(c=>{ tray.appendChild(c); c.classList.remove('ok','bad','selected'); }); selected=null; fb.className='feedback'; });
+    foot.appendChild(check); foot.appendChild(reset);
+  }
+  if(data.type==='match'){
+    const hint=document.createElement('p'); hint.className='note'; hint.style.marginTop='6px';
+    hint.textContent='🔗 Кликни элемент слева, затем его пару справа. Повторный клик — разъединить.';
+    root.appendChild(hint);
+    const board=document.createElement('div'); board.className='match-board';
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('class','match-lines');
+    const lc=document.createElement('div'); lc.className='m-col'; const rc=document.createElement('div'); rc.className='m-col';
+    const pairs=new Map(); let selL=null;
+    const lEls=[],rEls=[];
+    function draw(){ svg.innerHTML=''; const br=board.getBoundingClientRect(); if(br.width===0)return;
+      pairs.forEach((r,l)=>{ const a=lEls[l].getBoundingClientRect(), b=rEls[r].getBoundingClientRect();
+        const x1=a.right-br.left, y1=a.top+a.height/2-br.top, x2=b.left-br.left, y2=b.top+b.height/2-br.top, dx=Math.max((x2-x1)*.5,30);
+        const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+        p.setAttribute('d','M'+x1+' '+y1+' C'+(x1+dx)+' '+y1+', '+(x2-dx)+' '+y2+', '+x2+' '+y2);
+        p.setAttribute('stroke',st.done?(data.ans[l]===r?'#0e9f6e':'#e11d48'):MATCH_COLORS[l%3]);
+        p.setAttribute('stroke-width','4'); p.setAttribute('fill','none'); p.setAttribute('stroke-linecap','round'); p.setAttribute('opacity','.9');
+        svg.appendChild(p); }); }
+    function refresh(){ lEls.forEach((el,k)=>{ el.classList.toggle('paired',pairs.has(k)); el.classList.toggle('sel',selL===k); });
+      rEls.forEach((el,k)=>el.classList.toggle('paired',Array.from(pairs.values()).includes(k))); draw(); }
+    data.left.forEach((t,k)=>{ const b=document.createElement('button'); b.className='m-item'; b.textContent=t;
+      b.addEventListener('click',()=>{ if(st.done)return; sound.play('click');
+        if(pairs.has(k)){ pairs.delete(k); selL=k; } else selL=(selL===k?null:k); refresh(); });
+      lc.appendChild(b); lEls.push(b); });
+    data.right.forEach((t,k)=>{ const b=document.createElement('button'); b.className='m-item'; b.textContent=t;
+      b.addEventListener('click',()=>{ if(st.done)return;
+        const owner=Array.from(pairs.entries()).find(e=>e[1]===k);
+        if(owner&&selL===null){ pairs.delete(owner[0]); sound.play('pop'); refresh(); return; }
+        if(selL===null){ fb.className='feedback show hint'; fb.textContent='👈 Сначала выбери элемент слева!'; return; }
+        if(owner)pairs.delete(owner[0]);
+        pairs.set(selL,k); selL=null; sound.play('pop'); clearCheck(); refresh(); });
+      rc.appendChild(b); rEls.push(b); });
+    board.appendChild(svg); board.appendChild(lc); board.appendChild(rc); root.appendChild(board);
+    function clearCheck(){ lEls.forEach(e=>e.classList.remove('ok','bad')); rEls.forEach(e=>e.classList.remove('ok','bad')); fb.className='feedback'; }
+    const check=document.createElement('button'); check.className='btn btn-primary'; check.textContent='Проверить ✓';
+    const reset=document.createElement('button'); reset.className='btn btn-ghost'; reset.textContent='Сбросить ↺';
+    check.addEventListener('click',()=>{ if(st.done)return; sound.ensure();
+      if(pairs.size<data.left.length){ fb.className='feedback show hint'; fb.textContent='🔗 Соедини все пары!'; sound.play('bad'); return; }
+      st.attempts++; let all=true;
+      pairs.forEach((r,l)=>{ const ok=data.ans[l]===r; lEls[l].classList.toggle('ok',ok); lEls[l].classList.toggle('bad',!ok);
+        rEls[r].classList.toggle('ok',ok); rEls[r].classList.toggle('bad',!ok); if(!ok)all=false; });
+      draw();
+      if(all){ check.disabled=true; reset.disabled=true; finish(st.attempts===1); }
+      else { sound.play('bad'); fb.className='feedback show hint'; fb.textContent='❌ Красные пары неверны — кликни по ним и пересоедини!'; } });
+    reset.addEventListener('click',()=>{ if(st.done)return; sound.play('click'); pairs.clear(); selL=null; clearCheck(); refresh(); });
+    foot.appendChild(check); foot.appendChild(reset);
+    matchBoards.push({draw,board});
+  }
+  root.appendChild(fb); foot.appendChild(next); root.appendChild(foot);
+}
+function redrawAllMatches(){ matchBoards.forEach(m=>m.draw()); }
+QUIZ.forEach((_,i)=>buildQuiz(i));
+
+/* ================= РЕЗУЛЬТАТЫ ================= */
+function renderResults(){ const grid=$('#resGrid'); grid.innerHTML=''; let score=0;
+  qState.forEach((s,i)=>{ const t=document.createElement('div');
+    const cls=s.done?(s.first?'ok':'bad'):''; if(s.done&&s.first)score++;
+    t.className='res-tile '+cls;
+    t.innerHTML='<span class="st">'+(s.done?(s.first?'✅':'🔁'):'⬜')+'</span><b>Вопрос '+(i+1)+'</b>';
+    grid.appendChild(t); });
+  countUp($('#scoreBig'),score,700); setTimeout(()=>{ $('#scoreBig').textContent=score+' / 6'; },750);
+  const msg=score===6?'🏆 Мастер систем счисления! Все ответы с первой попытки!':
+    score>=4?'🎯 Отличный результат! Почти всё верно — ты хорошо усвоил тему.':
+    score>=2?'📚 Неплохо! Загляни ещё раз в обобщающую схему и попробуй снова.':
+    '💪 Не сдавайся! Вернись к слайдам о системах — и всё получится.';
+  $('#resMsg').textContent=msg;
+  if(score>=5){ sound.play('win'); setTimeout(()=>burst(innerWidth/2,innerHeight*.35,130),300); }
+}
+$('#retryQuiz').addEventListener('click',()=>{ sound.play('click'); QUIZ.forEach((_,i)=>buildQuiz(i)); goTo(14); });
+
+/* ================= 3-2-1 ================= */
+$$('.flip').forEach(f=>{ const flip=()=>{ sound.play('pop'); f.classList.toggle('flipped'); };
+  f.addEventListener('click',flip); f.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } }); });
+
+/* ================= СВЕТОФОР ================= */
+(function(){ const msgs={
+    g:{h:'🟢 Зелёный — отлично!',t:'Ты готов объяснить другу разницу между позиционными и непозиционными системами за 30 секунд. Попробуй — это лучший способ закрепить знание!',btn:'К финалу 🎉',go:23},
+    y:{h:'🟡 Жёлтый — почти у цели!',t:'База есть, нужна тренировка. Вернись к обобщающей схеме, кликни каждый пример — и пройди тест ещё раз.',btn:'К схеме 🧩',go:13},
+    r:{h:'🔴 Красный — не переживай!',t:'Тема непростая, и это нормально. Вернись к определению непозиционных систем и к слайду «вес цифры» — там всё показано на примерах. Учитель поможет!',btn:'К определению 🏛️',go:5}};
+  $$('.light-btn').forEach(b=>b.addEventListener('click',()=>{ sound.play('click');
+    $$('.light-btn').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    const m=msgs[b.dataset.light], p=$('#lightPanel');
+    p.innerHTML='<h3 style="font-size:1.25rem;margin-bottom:8px">'+m.h+'</h3><p class="lead">'+m.t+'</p><button class="btn btn-primary" style="margin-top:14px" id="lightGo">'+m.btn+'</button>';
+    p.classList.add('show'); $('#lightGo').addEventListener('click',()=>goTo(m.go));
+    if(b.dataset.light==='g')burstAt(b,60); }));
+})();
+
+/* ================= ФИНАЛ ================= */
+$('#saluteBtn').addEventListener('click',()=>{ sound.play('win');
+  burst(innerWidth*.3,innerHeight*.4,110); setTimeout(()=>burst(innerWidth*.7,innerHeight*.35,110),250);
+  setTimeout(()=>burst(innerWidth*.5,innerHeight*.5,120),500); });
+
+/* ================= СТАРТ ================= */
+const h=parseInt(location.hash.replace('#',''),10);
+goTo(!isNaN(h)&&h>=1&&h<=TOTAL?h-1:0,true);
+})();
+</script>
+</body>
+</html>
