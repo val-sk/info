@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Математическое моделирование. Этапы моделирования — 9 класс</title>
+<style>
+:root{--bg:#f4f6fb;--ink:#1e2333;--mut:#6b7280;--acc:#5b5bd6;--acc2:#8b5cf6;--ok:#16a34a;--warn:#f59e0b;--bad:#ef4444;--card:#ffffff;--line:#e3e6f0;--masha:#2563eb;--timur:#db2777}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+#progress{position:fixed;top:0;left:0;height:5px;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));z-index:50;transition:width .3s}
+#deck{position:fixed;top:5px;left:0;right:0;bottom:64px;overflow:hidden}
+.slide{display:none;height:100%;overflow-y:auto;padding:26px 30px 40px}
+.slide.active{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.wrap{max-width:1080px;margin:0 auto}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700}
+h1{font-size:clamp(28px,4.2vw,46px);margin:.2em 0;line-height:1.15}
+h2{font-size:clamp(22px,3vw,32px);margin:.15em 0 .4em}
+h3{margin:.2em 0 .3em;font-size:19px}
+p,li{font-size:clamp(15px,1.6vw,18px);line-height:1.5}
+.sub{color:var(--mut);font-size:16px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 1px 4px rgba(30,35,51,.06)}
+.rc{cursor:pointer;transition:.2s;position:relative}
+.rc:hover{border-color:var(--acc);transform:translateY(-2px)}
+.rc .hint{font-size:12px;color:var(--acc);margin-top:6px;font-weight:600}
+.rc .ans{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.rc.open .ans{display:block}
+.rc.open .hint{display:none}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:700}
+.b-yes{background:#dcfce7;color:#166534}.b-no{background:#fee2e2;color:#991b1b}.b-acc{background:#e8e8ff;color:var(--acc)}
+.btn{background:var(--acc);color:#fff;border:none;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:600;cursor:pointer;transition:.2s}
+.btn:hover{background:var(--acc2)}
+.btn.ghost{background:#fff;color:var(--acc);border:2px solid var(--acc)}
+.btn.small{padding:8px 14px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.pill{display:inline-block;background:#eef0ff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-family:Consolas,monospace;font-size:15px}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 16px;font-size:15px}
+.tip{margin-top:14px;font-size:14px;color:var(--mut)}
+.tip summary{cursor:pointer;color:var(--acc);font-weight:600}
+.cls .pick{margin:8px 6px 0 0}
+.cls.good{border-color:var(--ok);background:#f0fdf4}
+.cls.bad{border-color:var(--bad);background:#fef2f2}
+.pick.sel{background:var(--acc);color:#fff}
+.stagebtn{flex:1;min-width:150px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;font-size:15px;font-weight:600}
+.stagebtn.on{border-color:var(--acc);background:#eef0ff}
+.sp{display:none}.sp.on{display:block;animation:fade .3s}
+.pollbtn{font-size:17px;padding:14px 20px}
+.pollbtn.sel{background:var(--acc2)}
+table.xl{border-collapse:collapse;font-family:Consolas,'Courier New',monospace;font-size:14px;background:#fff;width:100%;max-width:760px}
+table.xl th,table.xl td{border:1px solid #c9d2cc;padding:6px 10px;text-align:right;min-width:86px}
+table.xl th{background:#e7ece9;color:#333;font-weight:600;text-align:center}
+table.xl td.hd{background:#217346;color:#fff;text-align:left;font-weight:600}
+table.xl td.fx{color:#0b5394;text-align:left}
+table.xl td.rn{background:#e7ece9;text-align:center;color:#333;min-width:34px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.stat{font-size:clamp(22px,3vw,34px);font-weight:800}
+.stat.t{color:var(--timur)}.stat.m{color:var(--masha)}
+.qopt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0;font-size:16px;cursor:pointer}
+.qopt:hover{border-color:var(--acc)}
+.qopt.correct{border-color:var(--ok);background:#f0fdf4}
+.qopt.wrong{border-color:var(--bad);background:#fef2f2}
+.lock .qopt{pointer-events:none}
+.expl{border-left:4px solid var(--acc);background:#eef0ff;padding:10px 14px;border-radius:8px;font-size:15px;margin:10px 0}
+.skillrow{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;flex-wrap:wrap}
+.lv{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:15px}
+.lv.on{border-color:var(--acc);background:#eef0ff;font-weight:700}
+textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px;font-family:inherit}
+textarea:focus,input:focus{outline:none;border-color:var(--acc)}
+.emo{font-size:44px;background:#fff;border:3px solid var(--line);border-radius:16px;padding:10px 16px;cursor:pointer;transition:.15s}
+.emo small{display:block;font-size:13px;color:var(--mut)}
+.emo.on{border-color:var(--acc);transform:scale(1.08);background:#eef0ff}
+.chip{display:inline-block;border:2px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;margin:4px;cursor:pointer;font-size:14px}
+.chip.on{border-color:var(--acc);background:#eef0ff;font-weight:600}
+.hidden{display:none}
+#nav{position:fixed;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 16px;z-index:40}
+#nav select{border:1px solid var(--line);border-radius:8px;padding:6px;font-size:14px;max-width:340px}
+#counter{font-weight:700;color:var(--mut);white-space:nowrap}
+.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.big{font-size:clamp(18px,2vw,22px)}
+ul.plan li{margin:6px 0}
+.sumcard{border-left:6px solid var(--acc)}
+@media(max-width:640px){.slide{padding:16px 14px 30px}#nav select{max-width:150px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+<!-- 1. ТИТУЛ -->
+<section class="slide" data-title="Титул">
+<div class="wrap">
+  <div class="kicker">Информатика · 9 класс · интерактивный урок</div>
+  <h1>Математическое моделирование.<br>Этапы моделирования</h1>
+  <p class="big">Сегодня мы узнаем, как формулы предсказывают будущее — и построим настоящую модель в Excel.</p>
+  <div class="grid g3">
+    <div class="card"><h3>🎯 Цели урока</h3><ul><li>знать 4 этапа моделирования</li><li>уметь формализовать задачу</li><li>построить матмодель в Excel</li><li>проверить её адекватность</li></ul></div>
+    <div class="card"><h3>🕹 Как работать</h3><ul><li>кликай по карточкам — они раскрываются</li><li>голосуй, отвечай, проверяй себя</li><li>в конце — твой личный лист рефлексии</li></ul></div>
+    <div class="card"><h3>🧭 Маршрут</h3><ul><li>исторический факт</li><li>теория</li><li>задача про блогеров → Excel</li><li>оценивание: знания · план · эмоции</li></ul></div>
+  </div>
+  <p><button class="btn" onclick="go(1)">Начать урок →</button></p>
+  <p class="sub">Управление: стрелки ← → на клавиатуре, кнопки внизу экрана, ⛶ — полный экран.</p>
+</div>
+</section>
+
+<!-- 2. ИСТОРИЯ -->
+<section class="slide" data-title="Исторический факт">
+<div class="wrap">
+  <div class="kicker">Исторический факт · ~240 год до н. э.</div>
+  <h2>🏛 Как измерить планету, не выходя из библиотеки?</h2>
+  <p>Эратосфен, учёный из Александрии, узнал: в городе Сиена (ныне Асуан) в полдень летнего солнцестояния Солнце освещает дно глубоких колодцев — <b>предметы не дают тени</b>. А в Александрии в тот же момент тень от шеста есть, и её угол ≈ <b>7,2°</b>. Он вычислил окружность Земли… палкой, тенью и пропорцией!</p>
+  <p class="sub">Нажимай на карточки по порядку — это шаги его модели 👇</p>
+  <div class="grid g2">
+    <div class="card rc" data-reveal><h3>1️⃣ Допущения</h3><div class="hint">нажми, чтобы раскрыть</div><div class="ans">Земля — шар. Лучи Солнца параллельны (оно очень далеко). Александрия и Сиена — почти на одном меридиане. <span class="badge b-acc">это и есть упрощение реальности!</span></div></div>
+    <div class="card rc" data-reveal><h3>2️⃣ Математическая связь</h3><div class="hint">нажми, чтобы раскрыть</div><div class="ans">Угол тени 7,2° — это доля окружности: <span class="pill">360° ÷ 7,2° = 50</span>. Значит, расстояние между городами — 1/50 окружности планеты.</div></div>
+    <div class="card rc" data-reveal><h3>3️⃣ Расчёт</h3><div class="hint">нажми, чтобы раскрыть</div><div class="ans">Расстояние Александрия–Сиена ≈ 5000 стадий. <span class="pill">50 × 5000 = 250 000 стадий</span> — окружность Земли!</div></div>
+    <div class="card rc" data-reveal><h3>4️⃣ Насколько точно?</h3><div class="hint">нажми, чтобы раскрыть</div><div class="ans">При египетском стадии 157,5 м это ≈ <b>39 375 км</b>. Точное значение экватора — <b>40 075 км</b>. Погрешность около 2% — за 2200 лет до спутников! 🤯</div></div>
+  </div>
+  <div class="note" style="margin-top:14px">💡 Эратосфен прошёл все этапы моделирования: поставил задачу → принял допущения → построил формулу → проверил результат. Сегодня мы сделаем то же самое — только в Excel.</div>
+  <details class="tip"><summary>🎓 Подсказка учителю</summary>Спросите класс: почему без допущения «лучи параллельны» модель не работает? Какие ещё допущения он молча принял (города строго к югу, Земля — идеальный шар)?</details>
+</div>
+</section>
+
+<!-- 3. ТЕОРИЯ: МОДЕЛЬ -->
+<section class="slide" data-title="Теория: что такое модель">
+<div class="wrap">
+  <div class="kicker">Теория · часть 1</div>
+  <h2>📦 Модель и математическая модель</h2>
+  <div class="grid g2">
+    <div class="card"><b>Модель</b> — упрощённый заменитель реального объекта или процесса, который сохраняет <b>существенные</b> для нашей цели свойства и отбрасывает несущественные.</div>
+    <div class="card"><b>Математическая модель</b> — описание объекта или процесса <b>на языке математики</b>: формулы, уравнения, неравенства, функции, графики.</div>
+  </div>
+  <h3 style="margin-top:18px">🎮 Мини-игра: математическая модель или нет?</h3>
+  <p class="sub">Для каждой карточки выбери ответ, затем нажми «Проверить».</p>
+  <div class="grid g3" id="clsGame">
+    <div class="card cls" data-cat="m"><b>Формула S = v · t</b><br><button class="btn small ghost pick" data-pick="m">Математическая</button><button class="btn small ghost pick" data-pick="o">Другая</button></div>
+    <div class="card cls" data-cat="o"><b>Глобус 🌍</b><br><button class="btn small ghost pick" data-pick="m">Математическая</button><button class="btn small ghost pick" data-pick="o">Другая</button></div>
+    <div class="card cls" data-cat="m"><b>Уравнение 2x + 3 = 11</b><br><button class="btn small ghost pick" data-pick="m">Математическая</button><button class="btn small ghost pick" data-pick="o">Другая</button></div>
+    <div class="card cls" data-cat="o"><b>Фотография кота 🐈</b><br><button class="btn small ghost pick" data-pick="m">Математическая</button><button class="btn small ghost pick" data-pick="o">Другая</button></div>
+    <div class="card cls" data-cat="m"><b>Неравенство 5·(2ⁿ − 1) ≥ 1 000 000</b><br><button class="btn small ghost pick" data-pick="m">Математическая</button><button class="btn small ghost pick" data-pick="o">Другая</button></div>
+    <div class="card cls" data-cat="o"><b>Бумажный макет самолёта ✈️</b><br><button class="btn small ghost pick" data-pick="m">Математическая</button><button class="btn small ghost pick" data-pick="o">Другая</button></div>
+  </div>
+  <p><button class="btn" onclick="checkCls()">Проверить</button> <span id="clsRes" class="big"></span></p>
+  <div class="note">Глобус и макет — <b>натурные</b> модели, фото — <b>образная</b>. Математическая модель — <b>знаковая</b>: её сила в том, что по ней можно <b>считать и предсказывать</b>.</div>
+</div>
+</section>
+
+<!-- 4. ТЕОРИЯ: ЭТАПЫ -->
+<section class="slide" data-title="Теория: 4 этапа">
+<div class="wrap">
+  <div class="kicker">Теория · часть 2</div>
+  <h2>🔄 Четыре этапа моделирования</h2>
+  <p class="sub">Нажимай на этап, чтобы увидеть, что на нём делают.</p>
+  <div class="flex">
+    <button class="stagebtn" data-sp="1">1️⃣ Постановка задачи</button>→
+    <button class="stagebtn" data-sp="2">2️⃣ Разработка модели</button>→
+    <button class="stagebtn" data-sp="3">3️⃣ Компьютерный эксперимент</button>→
+    <button class="stagebtn" data-sp="4">4️⃣ Анализ результатов</button>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="sp" id="sp1"><h3>1️⃣ Постановка задачи</h3><ul><li>Описать задачу и определить <b>цель</b> моделирования.</li><li>Выделить <b>существенные свойства</b> объекта, отбросить лишнее.</li><li>Принять <b>допущения</b> (упрощения).</li><li><b>Формализация</b>: перевести задачу на язык математики — что дано, что найти.</li></ul></div>
+    <div class="sp" id="sp2"><h3>2️⃣ Разработка модели</h3><ul><li><b>Информационная модель</b>: объекты, параметры, связи.</li><li><b>Математическая модель</b>: формулы и зависимости.</li><li><b>Компьютерная модель</b>: таблица в Excel, формулы ячеек, диаграммы.</li></ul></div>
+    <div class="sp" id="sp3"><h3>3️⃣ Компьютерный эксперимент</h3><ul><li><b>Тестирование</b>: проверить модель на значениях, посчитанных вручную.</li><li><b>Эксперименты по плану</b>: менять параметры и смотреть, как меняется результат.</li></ul></div>
+    <div class="sp" id="sp4"><h3>4️⃣ Анализ результатов</h3><ul><li>Ответила ли модель на вопрос задачи?</li><li><b>Адекватна</b> ли она — согласуется ли с реальностью?</li><li>Да → используем модель для прогноза. Нет → уточняем допущения и <b>возвращаемся к этапу 1–2</b>. Моделирование — это цикл! 🔁</li></ul></div>
+    <div class="sp on" id="sp0"><p class="sub">👆 Выбери этап сверху</p></div>
+  </div>
+  <details class="tip"><summary>🎓 Подсказка учителю</summary>Подчеркните стрелку возврата: если результат не совпал с реальностью — модель не «выбрасывают», а уточняют. Это главная идея этапа 4.</details>
+</div>
+</section>
+
+<!-- 5. ЗАДАЧА + ОПРОС -->
+<section class="slide" data-title="Задача: битва блогеров">
+<div class="wrap">
+  <div class="kicker">Современная задача</div>
+  <h2>📱 Битва за миллион просмотров</h2>
+  <div class="grid g2">
+    <div class="card" style="border-top:5px solid var(--masha)"><h3>Маша — «рекламный» рост</h3><p>Запустила канал и купила стабильную рекламу: <b>ровно 1000 просмотров каждый день</b>.</p></div>
+    <div class="card" style="border-top:5px solid var(--timur)"><h3>Тимур — «вирусный» рост</h3><p>Его видео подхватили друзья: в 1-й день — <b>5 просмотров</b>, а каждый следующий день просмотров <b>в 2 раза больше</b>, чем накануне.</p></div>
+  </div>
+  <div class="note big" style="margin-top:12px">❓ <b>Кто первым наберёт 1 000 000 просмотров всего — и на какой день?</b></div>
+  <h3>🗳 Сначала — твоя интуиция! Голосуй:</h3>
+  <div class="flex">
+    <button class="btn pollbtn" data-poll="masha">Маша 📈</button>
+    <button class="btn pollbtn" data-poll="timur">Тимур 🚀</button>
+    <button class="btn pollbtn" data-poll="tie">Придут одновременно 🤝</button>
+  </div>
+  <p id="pollMsg" class="sub"></p>
+  <details class="tip"><summary>🎓 Подсказка учителю</summary>Проведите голосование поднятием рук и запишите счёт на доске — на слайде «Результат» сравните интуицию класса с расчётом модели. Почти все выбирают Машу — это и есть «вау-момент» урока.</details>
+</div>
+</section>
+
+<!-- 6. ЭТАП 1 -->
+<section class="slide" data-title="Этап 1: постановка задачи">
+<div class="wrap">
+  <div class="kicker">Этап 1 · постановка задачи</div>
+  <h2>🎯 Что важно, а что — нет?</h2>
+  <p class="sub">Сначала класс предлагает ответ вслух, потом клик по карточке — проверка.</p>
+  <div class="grid g3">
+    <div class="card rc" data-reveal><b>Стартовые просмотры Тимура (5)</b><div class="hint">существенное?</div><div class="ans"><span class="badge b-yes">Существенное</span> — влияет на весь расчёт.</div></div>
+    <div class="card rc" data-reveal><b>Коэффициент удвоения (×2)</b><div class="hint">существенное?</div><div class="ans"><span class="badge b-yes">Существенное</span> — скорость вирусного роста.</div></div>
+    <div class="card rc" data-reveal><b>Реклама Маши (1000/день)</b><div class="hint">существенное?</div><div class="ans"><span class="badge b-yes">Существенное</span> — скорость её роста.</div></div>
+    <div class="card rc" data-reveal><b>Цвет аватарки канала</b><div class="hint">существенное?</div><div class="ans"><span class="badge b-no">Несущественное</span> — в нашей модели не влияет на числа.</div></div>
+    <div class="card rc" data-reveal><b>Название канала</b><div class="hint">существенное?</div><div class="ans"><span class="badge b-no">Несущественное</span> — отбрасываем.</div></div>
+    <div class="card rc" data-reveal><b>Ограниченность аудитории</b><div class="hint">существенное?</div><div class="ans"><span class="badge b-acc">Пока допущение!</span> Считаем, что зрителей хватает. Вернёмся к этому на этапе 4. 😉</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><h3>📋 Допущения модели</h3><ul><li>Реклама даёт строго 1000 просмотров/день.</li><li>Просмотры Тимура строго удваиваются каждый день.</li><li>Аудитория не ограничена, просмотры не «сгорают».</li></ul></div>
+    <div class="card"><h3>🔤 Формализация</h3><p><b>Дано:</b> реклама m = 1000/день; старт t₁ = 5; рост k = 2; цель N = 1 000 000.<br><b>Найти:</b> номер дня n, когда суммарные просмотры каждого ≥ N; кто раньше.<br><b>Выход модели:</b> числа дней + диаграмма.</p></div>
+  </div>
+</div>
+</section>
+
+<!-- 7. ЭТАП 2: МАТМОДЕЛЬ -->
+<section class="slide" data-title="Этап 2: математическая модель">
+<div class="wrap">
+  <div class="kicker">Этап 2 · разработка модели</div>
+  <h2>✍️ Превращаем задачу в формулы</h2>
+  <p class="sub">Раскрывай шаги по очереди — это математическая модель нашей задачи.</p>
+  <div class="grid g2">
+    <div class="card rc" data-reveal><h3>Шаг 1. Маша</h3><div class="hint">какая формула?</div><div class="ans">За день: <span class="pill">m(n) = 1000</span><br>Всего за n дней: <span class="pill">M(n) = 1000 · n</span><br><span class="badge b-acc">линейный рост</span> (арифметическая прогрессия сумм)</div></div>
+    <div class="card rc" data-reveal><h3>Шаг 2. Тимур — за день</h3><div class="hint">какая формула?</div><div class="ans"><span class="pill">t(1) = 5</span>, <span class="pill">t(n) = 2 · t(n−1)</span><br>Явная формула: <span class="pill">t(n) = 5 · 2ⁿ⁻¹</span><br><span class="badge b-acc">геометрическая прогрессия!</span> (математика 9 класса 😉)</div></div>
+    <div class="card rc" data-reveal><h3>Шаг 3. Тимур — всего</h3><div class="hint">как сложить?</div><div class="ans">Сумма прогрессии: <span class="pill">T(n) = 5 + 10 + … + 5·2ⁿ⁻¹ = 5 · (2ⁿ − 1)</span></div></div>
+    <div class="card rc" data-reveal><h3>Шаг 4. Вопрос задачи = неравенства</h3><div class="hint">что решить?</div><div class="ans">Найти наименьшие n: <span class="pill">1000·n ≥ 1 000 000</span> и <span class="pill">5·(2ⁿ − 1) ≥ 1 000 000</span></div></div>
+  </div>
+  <div class="card rc" data-reveal style="margin-top:12px"><h3>🧮 Ручной тест: первые 5 дней (пригодится для проверки Excel!)</h3><div class="hint">посчитайте устно, потом нажмите</div><div class="ans">
+    <table class="xl"><tr><th>День</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+    <tr><td class="hd">Маша всего</td><td>1000</td><td>2000</td><td>3000</td><td>4000</td><td>5000</td></tr>
+    <tr><td class="hd">Тимур за день</td><td>5</td><td>10</td><td>20</td><td>40</td><td>80</td></tr>
+    <tr><td class="hd">Тимур всего</td><td>5</td><td>15</td><td>35</td><td>75</td><td>155</td></tr></table>
+    <p>На 5-й день Маша далеко впереди… А что будет на 20-й? Считать вручную долго — <b>пора в Excel!</b></p></div></div>
+</div>
+</section>
+
+<!-- 8. ЭТАП 2: EXCEL -->
+<section class="slide" data-title="Этап 2: модель в Excel">
+<div class="wrap">
+  <div class="kicker">Этап 2 · компьютерная модель</div>
+  <h2>💻 Собираем модель в Excel</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Инструкция</h3><ol>
+      <li>В строке 1 — заголовки столбцов A–E.</li>
+      <li>Введи значения и формулы строки 2 (день 1).</li>
+      <li>Введи формулы строки 3 (день 2).</li>
+      <li>Выдели A3:E3 и протяни <b>маркер заполнения</b> вниз до строки 31 (день 30). Относительные ссылки сделают всё сами!</li>
+      <li>Выдели столбцы A, C, E (с Ctrl) → <b>Вставка → График</b>.</li>
+    </ol>
+    <p><button class="btn small" id="xlToggle" onclick="xlMode()">Показать формулы</button> <button class="btn small ghost" id="csvBtn" onclick="downloadCSV()">⬇ Скачать заготовку CSV</button></p>
+    <p class="sub">Бонус-столбец F: <span class="pill">=ЕСЛИ(E2&gt;=1000000;"МИЛЛИОН 🔥";"")</span><br>В русской версии Excel аргументы функций разделяются «;».</p></div>
+    <div class="card"><h3>Так выглядит таблица</h3><div id="xlGrid"></div>
+    <div class="note" style="margin-top:10px">Ключевые формулы: <span class="pill">D3 = D2*2</span> — удвоение; <span class="pill">E3 = E2+D3</span> — накопление суммы.</div></div>
+  </div>
+  <details class="tip"><summary>🎓 Подсказка учителю</summary>Дайте ~10 минут на самостоятельную сборку. Заготовка CSV содержит только столбец дней и заголовки — формулы ученики вводят сами. Слабым ученикам можно разрешить подглядывать в режим «Показать формулы».</details>
+</div>
+</section>
+
+<!-- 9. ЭТАП 3: ЭКСПЕРИМЕНТ -->
+<section class="slide" data-title="Этап 3: компьютерный эксперимент">
+<div class="wrap">
+  <div class="kicker">Этап 3 · компьютерный эксперимент</div>
+  <h2>🧪 Крути параметры — модель отвечает мгновенно</h2>
+  <p><b>Тест:</b> сверь дни 1–5 в Excel с ручным расчётом (слайд 7). Совпало? Модель работает. Теперь — эксперименты по плану:</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Параметры эксперимента</h3>
+      <p>Коэффициент роста Тимура k = <b id="kVal">2</b><br><input type="range" id="rngK" min="1.2" max="3" step="0.1" value="2"></p>
+      <p>Стартовые просмотры Тимура = <b id="sVal">5</b><br><input type="range" id="rngS" min="1" max="100" step="1" value="5"></p>
+      <p>Реклама Маши (просм./день) = <b id="aVal">1000</b><br><input type="range" id="rngA" min="500" max="5000" step="100" value="1000"></p>
+      <div class="flex">
+        <button class="btn small ghost" onclick="preset(2,5,1000)">База</button>
+        <button class="btn small ghost" onclick="preset(1.5,5,1000)">k = 1,5</button>
+        <button class="btn small ghost" onclick="preset(2,50,1000)">Старт 50</button>
+        <button class="btn small ghost" onclick="preset(2,5,5000)">Реклама 5000</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Прогноз модели</h3>
+      <p>🚀 Тимур наберёт миллион на <span class="stat t" id="resT">—</span></p>
+      <p>📈 Маша наберёт миллион на <span class="stat m" id="resM">—</span></p>
+      <p>Тимур обгонит Машу по сумме на <b id="resX">—</b></p>
+      <p class="sub" id="expNote"></p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px"><div id="expChart"></div></div>
+  <div class="note">📝 Вывод для тетради: даже «медленный» вирусный рост (k = 1,5) побеждает рекламу. Экспонента всегда обгоняет линейную функцию — вопрос лишь во времени.</div>
+</div>
+</section>
+
+<!-- 10. РЕЗУЛЬТАТ -->
+<section class="slide" data-title="Результат: интуиция vs модель">
+<div class="wrap">
+  <div class="kicker">Момент истины</div>
+  <h2>🚀 Интуиция против модели</h2>
+  <p class="big">Базовые условия: k = 2, старт 5, реклама 1000/день. Кто же первым?</p>
+  <p><button class="btn" id="runBtn" onclick="runResult()">▶ Запустить модель</button></p>
+  <div id="resultBox" class="hidden">
+    <div class="grid g3">
+      <div class="card" style="border-top:5px solid var(--timur)"><h3>Тимур 🚀</h3><p class="stat t">18-й день!</p><p>1 310 715 просмотров всего</p></div>
+      <div class="card" style="border-top:5px solid var(--masha)"><h3>Маша 📈</h3><p class="stat m">1000-й день</p><p>это почти 2 года 9 месяцев…</p></div>
+      <div class="card"><h3>Обгон</h3><p class="stat">12-й день</p><p>Тимур обходит Машу по сумме, хотя на 5-й день отставал в 32 раза!</p></div>
+    </div>
+    <p id="pollCompare" class="big"></p>
+    <div class="card"><div id="resChart"></div></div>
+    <div class="note">Линия Маши почти слилась с осью — вот что делает вирусный рост. <b>Модель предсказала то, что интуиция предсказать не может.</b> В этом её сила.</div>
+  </div>
+</div>
+</section>
+
+<!-- 11. ЭТАП 4 -->
+<section class="slide" data-title="Этап 4: анализ результатов">
+<div class="wrap">
+  <div class="kicker">Этап 4 · анализ результатов</div>
+  <h2>🔍 А можно ли верить модели?</h2>
+  <p class="sub">Обсуди с классом каждый вопрос, потом клик — проверка.</p>
+  <div class="grid g3">
+    <div class="card rc" data-reveal><h3>Через 60 дней у Тимура будет 5·2⁶⁰ просмотров. Это реально?</h3><div class="hint">обсудите → нажмите</div><div class="ans">5·2⁶⁰ ≈ 5,8·10¹⁸ — это в <b>миллиарды раз больше населения Земли</b>! 🌍 Модель «сломалась»: допущение о бесконечной аудитории неверно.</div></div>
+    <div class="card rc" data-reveal><h3>Значит, модель бесполезна?</h3><div class="hint">обсудите → нажмите</div><div class="ans">Нет! Она <b>адекватна на начальном участке</b> и честно сравнивает два типа роста. У любой модели есть <b>границы применимости</b>.</div></div>
+    <div class="card rc" data-reveal><h3>Что делает учёный, если прогноз не совпал с реальностью?</h3><div class="hint">обсудите → нажмите</div><div class="ans">Не выбрасывает модель, а <b>уточняет допущения</b> и возвращается к этапам 1–2 🔁. Реальный вирусный рост замедляется при насыщении аудитории — S-образная (логистическая) кривая. Это тема будущих уроков!</div></div>
+  </div>
+  <div class="note big" style="margin-top:12px">✅ Вывод: моделирование — это <b>цикл</b>: постановка → модель → эксперимент → анализ → уточнение. Модель не обязана быть идеальной — она обязана быть <b>полезной для своей цели</b>.</div>
+</div>
+</section>
+
+<!-- 12. ПРАКТИКА -->
+<section class="slide" data-title="Практика: своя модель (ДЗ)">
+<div class="wrap">
+  <div class="kicker">Практика · домашнее задание</div>
+  <h2>🛠 Построй свою модель — те же 4 этапа!</h2>
+  <p class="sub">Выбери одну задачу, пройди все этапы, собери Excel-файл с формулами и диаграммой, напиши вывод (2–3 предложения). Клик по карточке — подсказка к матмодели.</p>
+  <div class="grid g3">
+    <div class="card rc" data-reveal><h3>👟 Копилка на кроссовки</h3><p>Цель — 18 000 ₽. Уже есть 3000 ₽. Откладываешь 1500 ₽/мес + кэшбэк ~200 ₽/мес. Через сколько месяцев купишь?</p><div class="hint">подсказка к модели</div><div class="ans"><span class="pill">S(n) = 3000 + 1700·n</span>, решить S(n) ≥ 18000. Ответ: 9 месяцев. Линейная модель + ЕСЛИ в Excel.</div></div>
+    <div class="card rc" data-reveal><h3>🛴 Самокат: разовые поездки или абонемент?</h3><p>Поездка 15 мин: разблокировка 30 ₽ + 5 ₽/мин. Абонемент на месяц — 990 ₽. С какого числа поездок абонемент выгоднее?</p><div class="hint">подсказка к модели</div><div class="ans"><span class="pill">C(n) = 105·n</span> против 990. Неравенство 105n &gt; 990 → с 10 поездок. Построй две линии на графике!</div></div>
+    <div class="card rc" data-reveal><h3>🔋 Дожить до вечера на одном заряде</h3><p>Заряд 100%. Игры съедают 12%/час, видео — 7%/час, зарядка даёт +25%/час. Хватит ли до 22:00, чтобы осталось ≥ 20%?</p><div class="hint">подсказка к модели</div><div class="ans"><span class="pill">B = 100 − 12a − 7b + 25c</span> (a, b, c — часы). Составь своё расписание и проверь неравенство B ≥ 20.</div></div>
+  </div>
+  <div class="note" style="margin-top:12px">🌟 Уровень «на 5»: придумай <b>свою</b> задачу из жизни, где нужна математическая модель, и оформи все 4 этапа.</div>
+</div>
+</section>
+
+<!-- 13. ФО: СОДЕРЖАНИЕ -->
+<section class="slide" data-title="Оценивание: содержание">
+<div class="wrap">
+  <div class="kicker">Формирующее оценивание · 1 из 3</div>
+  <h2>📚 Проверь себя: содержание</h2>
+  <p class="sub">6 вопросов, обратная связь сразу. Ошибка — это подсказка, что повторить, а не оценка в журнал!</p>
+  <div class="card" id="quizBox"></div>
+</div>
+</section>
+
+<!-- 14. ФО: ПЛАН -->
+<section class="slide" data-title="Оценивание: план на будущее">
+<div class="wrap">
+  <div class="kicker">Формирующее оценивание · 2 из 3</div>
+  <h2>🪜 Мой план на будущее</h2>
+  <p class="sub">Оцени каждый навык: 🟢 могу сам · 🟡 нужна практика · 🔴 пока трудно. План соберётся автоматически!</p>
+  <div id="skillsBox"></div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><h3>📌 Мой автоматический план</h3><ul class="plan" id="planList"><li class="sub">Отметь навыки выше…</li></ul></div>
+    <div class="card"><h3>✍️ Мой личный шаг на этой неделе</h3><textarea id="planText" rows="5" placeholder="Например: в среду соберу модель про копилку на кроссовки и покажу учителю…"></textarea></div>
+  </div>
+</div>
+</section>
+
+<!-- 15. ФО: ЭМОЦИИ -->
+<section class="slide" data-title="Оценивание: эмоции">
+<div class="wrap">
+  <div class="kicker">Формирующее оценивание · 3 из 3</div>
+  <h2>💛 Как тебе урок?</h2>
+  <p class="sub">Выбери эмоцию — честность важнее «правильного» ответа.</p>
+  <div class="flex" id="emoBox"></div>
+  <h3 style="margin-top:18px">Что именно? (можно несколько)</h3>
+  <div id="chipsBox"></div>
+  <div class="note" style="margin-top:16px">Эмоции — часть учёбы: если сегодня «трудно» — это сигнал мне дать больше практики, а не тебе расстроиться. 🤝</div>
+</div>
+</section>
+
+<!-- 16. ЛИСТ РЕФЛЕКСИИ -->
+<section class="slide" data-title="Лист рефлексии">
+<div class="wrap">
+  <div class="kicker">Итог урока</div>
+  <h2>🧾 Мой лист рефлексии</h2>
+  <p><input type="text" id="studentName" placeholder="Фамилия и имя, класс — например: Иванова Аня, 9Б" style="max-width:480px"></p>
+  <div class="grid g3">
+    <div class="card sumcard"><h3>📚 Содержание</h3><div id="sumContent"></div></div>
+    <div class="card sumcard"><h3>🪜 План</h3><div id="sumPlan"></div></div>
+    <div class="card sumcard"><h3>💛 Эмоции</h3><div id="sumEmotion"></div></div>
+  </div>
+  <p style="margin-top:14px"><button class="btn" onclick="copySheet()">📋 Скопировать лист</button> <span id="copyMsg" class="sub"></span></p>
+  <p class="sub">Скопируй и отправь учителю (или покажи экран). Спасибо за урок — сегодня вы мыслили как настоящие учёные! 🚀</p>
+  <p><button class="btn small ghost" onclick="resetAll()">Начать заново (сбросить ответы)</button></p>
+</div>
+</section>
+
+</div>
+
+<div id="nav">
+  <button class="btn small" onclick="prev()">← Назад</button>
+  <button class="btn small" onclick="next()">Вперёд →</button>
+  <select id="jump" onchange="go(+this.value)"></select>
+  <span id="counter"></span>
+  <span style="flex:1"></span>
+  <button class="btn small ghost" onclick="fs()" title="Полный экран">⛶</button>
+</div>
+
+<script>
+/* ====== НАСТРОЙКИ ЗАДАЧИ (можно менять) ====== */
+const TASK={start:5,k:2,ads:1000,goal:1000000};
+const KEY='model9_lesson';
+let state={poll:null,skills:{},planText:'',emotion:null,reasons:[],name:'',quizScore:null,quizDone:false};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)state=Object.assign(state,s);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+
+/* ====== НАВИГАЦИЯ ====== */
+const slides=[...document.querySelectorAll('.slide')];
+const jump=document.getElementById('jump');
+slides.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+s.dataset.title;jump.appendChild(o);});
+let cur=0;
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,j)=>s.classList.toggle('active',j===cur));
+  document.getElementById('counter').textContent=(cur+1)+' / '+slides.length;
+  document.getElementById('progress').style.width=((cur+1)/slides.length*100)+'%';
+  jump.value=cur;slides[cur].scrollTop=0;
+  if(slides[cur].dataset.title==='Лист рефлексии')buildSummary();}
+function next(){go(cur+1)}function prev(){go(cur-1)}
+document.addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown')next();
+  if(e.key==='ArrowLeft'||e.key==='PageUp')prev();
+  if(e.key==='Home')go(0);if(e.key==='End')go(slides.length-1);
+  if(e.key==='f'||e.key==='а')fs();});
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+let tx=null;
+document.getElementById('deck').addEventListener('touchstart',e=>{if(!e.target.closest('input,textarea,select,button'))tx=e.touches[0].clientX;},{passive:true});
+document.getElementById('deck').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(dx<-70)next();if(dx>70)prev();tx=null;},{passive:true});
+
+/* ====== РАСКРЫВАЮЩИЕСЯ КАРТОЧКИ ====== */
+document.addEventListener('click',e=>{const r=e.target.closest('[data-reveal]');if(r)r.classList.toggle('open');});
+
+/* ====== ИГРА-КЛАССИФИКАЦИЯ ====== */
+document.getElementById('clsGame').addEventListener('click',e=>{
+  const b=e.target.closest('.pick');if(!b)return;
+  const card=b.closest('.cls');card.dataset.user=b.dataset.pick;
+  card.querySelectorAll('.pick').forEach(x=>x.classList.toggle('sel',x===b));
+  card.classList.remove('good','bad');});
+function checkCls(){let ok=0,tot=0;
+  document.querySelectorAll('#clsGame .cls').forEach(c=>{tot++;
+    const good=c.dataset.user===c.dataset.cat;
+    c.classList.toggle('good',good);c.classList.toggle('bad',!good);if(good)ok++;});
+  document.getElementById('clsRes').textContent=ok===tot?'🎉 Все верно! '+ok+'/'+tot:'Верно '+ok+' из '+tot+' — красные карточки исправь!';}
+
+/* ====== ЭТАПЫ ====== */
+document.querySelectorAll('.stagebtn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.stagebtn').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.sp').forEach(p=>p.classList.remove('on'));
+  document.getElementById('sp'+b.dataset.sp).classList.add('on');}));
+
+/* ====== ОПРОС ====== */
+document.querySelectorAll('.pollbtn').forEach(b=>b.addEventListener('click',()=>{
+  state.poll=b.dataset.poll;save();
+  document.querySelectorAll('.pollbtn').forEach(x=>x.classList.toggle('sel',x===b));
+  document.getElementById('pollMsg').textContent='✅ Прогноз сохранён! Проверим его на слайде «Результат».';}));
+if(state.poll){const b=document.querySelector('.pollbtn[data-poll="'+state.poll+'"]');if(b){b.classList.add('sel');document.getElementById('pollMsg').textContent='✅ Твой прогноз сохранён.';}}
+
+/* ====== EXCEL-СЕТКА ====== */
+let xlFx=false;
+function renderXL(){
+  const heads=['День','Маша/день','Маша всего','Тимур/день','Тимур всего'];
+  let h='<table class="xl"><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>';
+  h+='<tr><td class="rn">1</td>'+heads.map(x=>'<td class="hd">'+x+'</td>').join('')+'</tr>';
+  for(let r=2;r<=8;r++){const n=r-1;h+='<tr><td class="rn">'+r+'</td>';
+    let cells;
+    if(xlFx){
+      if(r===2)cells=['1','1000','=B2','5','=D2'];
+      else if(r===3)cells=['=A2+1','=B2','=C2+B3','=D2*2','=E2+D3'];
+      else cells=['↓','↓','↓','↓','↓'];
+      h+=cells.map(c=>'<td class="'+(String(c).startsWith('=')?'fx':'')+'">'+c+'</td>').join('');
+    }else{
+      cells=[n,TASK.ads,TASK.ads*n,TASK.start*Math.pow(TASK.k,n-1),TASK.start*(Math.pow(TASK.k,n)-1)/(TASK.k-1)];
+      h+=cells.map(c=>'<td>'+fmt(c)+'</td>').join('');
+    }
+    h+='</tr>';}
+  h+='</table>';
+  if(xlFx)h+='<p class="sub">Строки 4–8: протянуть формулы строки 3 вниз (автозаполнение).</p>';
+  document.getElementById('xlGrid').innerHTML=h;}
+function xlMode(){xlFx=!xlFx;document.getElementById('xlToggle').textContent=xlFx?'Показать значения':'Показать формулы';renderXL();}
+renderXL();
+function downloadCSV(){
+  let csv='\uFEFFДень;Маша за день;Маша всего;Тимур за день;Тимур всего\n';
+  for(let n=1;n<=30;n++)csv+=n+';;;;\n';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='zagotovka_model_9.csv';a.click();URL.revokeObjectURL(a.href);}
+
+/* ====== ГРАФИК ====== */
+function chart(el,days,k,start,ads){
+  const W=640,H=300,L=58,R=16,T=18,B=36,goal=TASK.goal;
+  const M=[],Tm=[];
+  for(let n=1;n<=days;n++){M.push(ads*n);Tm.push(start*(Math.pow(k,n)-1)/(k-1));}
+  const ymax=Math.max(goal,Tm[Tm.length-1])*1.05;
+  const X=n=>L+(n-1)/(days-1)*(W-L-R), Y=v=>H-B-(v/ymax)*(H-T-B);
+  const pts=a=>a.map((v,i)=>X(i+1).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+  const gy=Y(goal);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;font-family:inherit">';
+  s+='<line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'" stroke="#9ca3af"/>';
+  s+='<line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(H-B)+'" stroke="#9ca3af"/>';
+  s+='<line x1="'+L+'" y1="'+gy+'" x2="'+(W-R)+'" y2="'+gy+'" stroke="#ef4444" stroke-dasharray="6 4"/>';
+  s+='<text x="'+(W-R)+'" y="'+(gy-6)+'" text-anchor="end" font-size="12" fill="#ef4444">цель: 1 000 000</text>';
+  s+='<polyline points="'+pts(M)+'" fill="none" stroke="#2563eb" stroke-width="3"/>';
+  s+='<polyline points="'+pts(Tm)+'" fill="none" stroke="#db2777" stroke-width="3"/>';
+  [1,Math.ceil(days/2),days].forEach(n=>{s+='<text x="'+X(n)+'" y="'+(H-B+16)+'" text-anchor="middle" font-size="12" fill="#6b7280">'+n+'</text>';});
+  s+='<text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end" font-size="12" fill="#6b7280">день</text>';
+  s+='<text x="'+(L+8)+'" y="'+(T+4)+'" font-size="12" fill="#6b7280">просмотры всего (макс. '+fmt(ymax)+')</text>';
+  s+='<rect x="'+(L+10)+'" y="'+(T+14)+'" width="14" height="4" fill="#2563eb"/><text x="'+(L+30)+'" y="'+(T+20)+'" font-size="13" fill="#2563eb">Маша</text>';
+  s+='<rect x="'+(L+100)+'" y="'+(T+14)+'" width="14" height="4" fill="#db2777"/><text x="'+(L+120)+'" y="'+(T+20)+'" font-size="13" fill="#db2777">Тимур</text>';
+  s+='</svg>';el.innerHTML=s;}
+
+/* ====== ЭКСПЕРИМЕНТ ====== */
+function calc(k,start,ads){
+  let s=0,d=start,nT=0;
+  while(s<TASK.goal&&nT<5000){nT++;s+=d;d*=k;}
+  const nM=Math.ceil(TASK.goal/ads);
+  let x=0;for(let n=1;n<=5000;n++){if(start*(Math.pow(k,n)-1)/(k-1)>ads*n){x=n;break;}}
+  return{nT,nM,x};}
+function expUpdate(){
+  const k=+document.getElementById('rngK').value,st=+document.getElementById('rngS').value,ad=+document.getElementById('rngA').value;
+  document.getElementById('kVal').textContent=k.toLocaleString('ru-RU');
+  document.getElementById('sVal').textContent=st;
+  document.getElementById('aVal').textContent=fmt(ad);
+  const r=calc(k,st,ad);
+  document.getElementById('resT').textContent='день '+r.nT;
+  document.getElementById('resM').textContent='день '+fmt(r.nM);
+  document.getElementById('resX').textContent='день '+r.x;
+  document.getElementById('expNote').textContent=r.nT<r.nM?'🚀 Тимур выигрывает в '+fmt(Math.round(r.nM/r.nT))+' раз быстрее!':'📈 При этих параметрах Маша быстрее!';
+  chart(document.getElementById('expChart'),Math.min(r.nT+2,45),k,st,ad);}
+['rngK','rngS','rngA'].forEach(id=>document.getElementById(id).addEventListener('input',expUpdate));
+function preset(k,s,a){document.getElementById('rngK').value=k;document.getElementById('rngS').value=s;document.getElementById('rngA').value=a;expUpdate();}
+expUpdate();
+
+/* ====== РЕЗУЛЬТАТ ====== */
+function runResult(){
+  document.getElementById('resultBox').classList.remove('hidden');
+  document.getElementById('runBtn').disabled=true;
+  chart(document.getElementById('resChart'),20,TASK.k,TASK.start,TASK.ads);
+  const p=state.poll;let t;
+  if(p==='timur')t='🎯 Ты голосовал(а) за Тимура — интуиция не подвела! А теперь ты можешь это ДОКАЗАТЬ формулами.';
+  else if(p==='masha')t='😮 Ты голосовал(а) за Машу — как и большинство! Интуиция обманула, а модель — нет. Вот зачем нужно моделирование.';
+  else if(p==='tie')t='😮 Одновременно? Модель показала разницу в 982 дня! Экспонента не умеет «ждать».';
+  else t='💡 Не голосовал(а)? Вернись на слайд 5 — а пока сравни свой прогноз с расчётом.';
+  document.getElementById('pollCompare').textContent=t;}
+
+/* ====== ТЕСТ ====== */
+const QUIZ=[
+ {q:'Что такое математическая модель?',o:['Точная копия объекта','Описание объекта или процесса на языке математики','Красивый рисунок объекта','Любая компьютерная программа'],a:1,w:'Матмодель — формулы, уравнения, неравенства, описывающие существенные свойства объекта (слайд 3).'},
+ {q:'Правильный порядок этапов моделирования:',o:['Эксперимент → модель → постановка → анализ','Постановка задачи → разработка модели → компьютерный эксперимент → анализ результатов','Разработка модели → постановка → анализ → эксперимент','Анализ → постановка → эксперимент → модель'],a:1,w:'Сначала цель и допущения, потом модель, потом эксперимент, потом анализ — и при необходимости цикл обратно (слайд 4).'},
+ {q:'На каком этапе выделяют существенные свойства и принимают допущения?',o:['Постановка задачи (формализация)','Компьютерный эксперимент','Анализ результатов','Ни на каком — это делает Excel'],a:0,w:'Это сердце этапа 1: без допущений модель не построить (слайд 6).'},
+ {q:'В ячейке D3 записано =D2*2. Что это означает в нашей модели?',o:['Просмотры Тимура за день удваиваются','Маша получает 2 просмотра','Ошибка в формуле','Сумма всех просмотров'],a:0,w:'D — просмотры Тимура за день. =D2*2 — вирусное удвоение (слайд 8).'},
+ {q:'У Тимура 5 просмотров в 1-й день, каждый день удвоение. Сколько просмотров ЗА ДЕНЬ в 4-й день?',o:['10','20','40','80'],a:2,w:'t(4) = 5·2³ = 40. Проверь по ручному тесту на слайде 7.'},
+ {q:'Модель предсказывает рост просмотров до бесконечности, а аудитория Земли конечна. Что делать?',o:['Выбросить модель','Уточнить допущения и вернуться к разработке модели','Оставить как есть — математика не ошибается','Удалить Excel'],a:1,w:'Модель неадекватна за границами применимости → цикл уточнения. Это этап 4 (слайд 11).'}];
+let qi=0,qScore=0,qLock=false;
+function renderQ(){
+  const box=document.getElementById('quizBox');
+  if(qi>=QUIZ.length){
+    state.quizScore=qScore;state.quizDone=true;save();
+    let msg=qScore>=5?'🏆 Отлично! Ты готов(а) строить модели и помогать одноклассникам.':qScore===4?'👍 Хорошо! Перечитай пояснение к вопросу, где ошибся(лась).':'💪 Пока трудно — вернись к слайдам 3–4 и 11, потом пройди тест ещё раз. Это нормально!';
+    box.innerHTML='<h3>Результат: '+qScore+' / '+QUIZ.length+'</h3><p class="big">'+msg+'</p><button class="btn" onclick="qi=0;qScore=0;renderQ()">Пройти ещё раз</button>';
+    return;}
+  const q=QUIZ[qi];qLock=false;
+  let h='<p class="sub">Вопрос '+(qi+1)+' из '+QUIZ.length+'</p><h3>'+q.q+'</h3><div id="qOpts">';
+  q.o.forEach((o,i)=>h+='<button class="qopt" onclick="answer('+i+')">'+o+'</button>');
+  h+='</div><div id="qFeed"></div>';
+  box.innerHTML=h;}
+function answer(i){
+  if(qLock)return;qLock=true;
+  const q=QUIZ[qi],opts=document.querySelectorAll('#qOpts .qopt');
+  document.getElementById('qOpts').classList.add('lock');
+  opts[q.a].classList.add('correct');
+  if(i===q.a)qScore++;else opts[i].classList.add('wrong');
+  document.getElementById('qFeed').innerHTML='<div class="expl">'+(i===q.a?'✅ Верно! ':'❌ Не совсем. ')+q.w+'</div><button class="btn" onclick="qi++;renderQ()">'+(qi===QUIZ.length-1?'К результату →':'Следующий вопрос →')+'</button>';}
+renderQ();
+
+/* ====== НАВЫКИ → ПЛАН ====== */
+const SKILLS=[
+ {t:'Я могу назвать 4 этапа моделирования по порядку',y:'Расставь этапы по порядку дома по карточке-подсказке (слайд 4).',r:'Перечитай слайд «4 этапа» и выпиши этапы в тетрадь.',g:'Расскажи этапы однокласснику своими словами.'},
+ {t:'Я умею выделять существенные свойства и допущения',y:'Возьми свою задачу (слайд 12) и выпиши 3 существенных свойства и 2 допущения.',r:'Разбери ещё раз пример с блогерами: что мы отбросили и почему (слайд 6).',g:'Придумай хитрый пример «несущественного» свойства для класса.'},
+ {t:'Я могу записать математическую модель (формулы)',y:'Запиши формулы для своей задачи из слайда 12 и подставь n = 1…5.',r:'Повтори записи M(n)=1000·n и T(n)=5·(2ⁿ−1), посчитай вручную 5 дней (слайд 7).',g:'Попробуй вывести сумму геометрической прогрессии сам(а).'},
+ {t:'Я умею строить модель в Excel: формулы, автозаполнение, диаграмма',y:'Скачай заготовку CSV, собери модель и измени k — запиши вывод в 2 предложения.',r:'Открой заготовку CSV и повтори шаги со слайда 8 рядом с учителем или другом.',g:'Добавь столбец с ЕСЛИ и условное форматирование.'},
+ {t:'Я могу проверить адекватность модели и предложить уточнение',y:'Напиши 2 ограничения нашей модели и как их учесть (слайд 11).',r:'Обсуди с учителем вопрос: почему просмотры не могут расти вечно?',g:'Почитай про логистическую кривую роста — это твой следующий уровень!'}];
+const LVL=[['g','🟢 могу сам'],['y','🟡 нужна практика'],['r','🔴 пока трудно']];
+function renderSkills(){
+  const box=document.getElementById('skillsBox');box.innerHTML='';
+  SKILLS.forEach((s,i)=>{
+    const row=document.createElement('div');row.className='skillrow';
+    row.innerHTML='<span style="flex:1;min-width:220px">'+s.t+'</span>';
+    LVL.forEach(([k,label])=>{
+      const b=document.createElement('button');b.className='lv'+(state.skills[i]===k?' on':'');b.textContent=label;
+      b.onclick=()=>{state.skills[i]=k;save();renderSkills();buildPlan();};
+      row.appendChild(b);});
+    box.appendChild(row);});}
+function planItems(){
+  const items=[];let greens=0;
+  SKILLS.forEach((s,i)=>{const v=state.skills[i];
+    if(v==='y')items.push('🟡 '+s.y);
+    if(v==='r')items.push('🔴 '+s.r);
+    if(v==='g'){greens++;}});
+  return{items,greens};}
+function buildPlan(){
+  const{items,greens}=planItems();const ul=document.getElementById('planList');
+  if(!Object.keys(state.skills).length){ul.innerHTML='<li class="sub">Отметь навыки выше…</li>';return;}
+  ul.innerHTML=items.length?items.map(x=>'<li>'+x+'</li>').join(''):'<li>🌟 Все навыки зелёные! Твой план: '+SKILLS[Math.floor(Math.random()*SKILLS.length)].g+'</li>';
+  if(greens&&items.length)ul.innerHTML+='<li>🟢 Сильных навыков: '+greens+' — помоги однокласснику!</li>';}
+renderSkills();buildPlan();
+const pt=document.getElementById('planText');pt.value=state.planText;
+pt.addEventListener('input',()=>{state.planText=pt.value;save();});
+
+/* ====== ЭМОЦИИ ====== */
+const EMOS=[['🤩','Восторг'],['😊','Интересно'],['😌','Спокойно'],['😕','Трудно'],['😴','Устал(а)']];
+const REASONS=['хочу больше практики в Excel','понравилась задача про блогеров','тема показалась сложной','не всё успел(а)','горжусь результатом','нужна помощь учителя'];
+function renderEmo(){
+  const eb=document.getElementById('emoBox');eb.innerHTML='';
+  EMOS.forEach(([e,t])=>{
+    const b=document.createElement('button');b.className='emo'+(state.emotion===e?' on':'');
+    b.innerHTML=e+'<small>'+t+'</small>';
+    b.onclick=()=>{state.emotion=e;save();renderEmo();};
+    eb.appendChild(b);});
+  const cb=document.getElementById('chipsBox');cb.innerHTML='';
+  REASONS.forEach(r=>{
+    const c=document.createElement('span');c.className='chip'+(state.reasons.includes(r)?' on':'');c.textContent=r;
+    c.onclick=()=>{const i=state.reasons.indexOf(r);i<0?state.reasons.push(r):state.reasons.splice(i,1);save();renderEmo();};
+    cb.appendChild(c);});}
+renderEmo();
+
+/* ====== ЛИСТ РЕФЛЕКСИИ ====== */
+const nameInput=document.getElementById('studentName');nameInput.value=state.name;
+nameInput.addEventListener('input',()=>{state.name=nameInput.value;save();});
+function emoLabel(){const f=EMOS.find(x=>x[0]===state.emotion);return f?f[0]+' '+f[1]:null;}
+function buildSummary(){
+  document.getElementById('sumContent').innerHTML=state.quizDone
+    ?'<p class="stat">'+state.quizScore+' / '+QUIZ.length+'</p><p>'+(state.quizScore>=5?'Уверенное владение темой!':state.quizScore===4?'Хорошо, есть что подтянуть.':'Нужно повторить теорию и попробовать снова.')+'</p>'
+    :'<p class="sub">Тест ещё не пройден — вернись к слайду 13.</p>';
+  const{items}=planItems();
+  let ph=items.length?'<ul class="plan">'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p class="sub">Отметь навыки на слайде 14.</p>';
+  if(state.planText)ph+='<p><b>Личный шаг:</b> '+state.planText.replace(/</g,'&lt;')+'</p>';
+  document.getElementById('sumPlan').innerHTML=ph;
+  document.getElementById('sumEmotion').innerHTML=state.emotion
+    ?'<p class="stat">'+emoLabel()+'</p>'+(state.reasons.length?'<p>'+state.reasons.join(' · ')+'</p>':'')
+    :'<p class="sub">Выбери эмоцию на слайде 15.</p>';}
+function sheetText(){
+  const{items}=planItems();
+  let t='ЛИСТ РЕФЛЕКСИИ — Математическое моделирование, 9 класс\n';
+  t+='Ученик: '+(state.name||'____________')+'\n';
+  t+='Дата: '+new Date().toLocaleDateString('ru-RU')+'\n\n';
+  t+='СОДЕРЖАНИЕ: '+(state.quizDone?state.quizScore+'/'+QUIZ.length:'тест не пройден')+'\n\n';
+  t+='МОЙ ПЛАН:\n'+(items.length?items.map(x=>'— '+x).join('\n'):'— навыки не отмечены')+'\n';
+  if(state.planText)t+='Личный шаг: '+state.planText+'\n';
+  t+='\nЭМОЦИИ: '+(emoLabel()||'не выбрано')+(state.reasons.length?' ('+state.reasons.join('; ')+')':'');
+  return t;}
+function copySheet(){
+  const t=sheetText(),msg=document.getElementById('copyMsg');
+  const done=()=>{msg.textContent='✅ Скопировано! Отправь учителю.';setTimeout(()=>msg.textContent='',4000);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(()=>fallback());}
+  else fallback();
+  function fallback(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){msg.textContent='Выдели и скопируй вручную.';}document.body.removeChild(ta);}}
+function resetAll(){if(confirm('Сбросить все ответы и начать заново?')){localStorage.removeItem(KEY);location.reload();}}
+
+go(0);
+</script>
+</body>
+</html>
