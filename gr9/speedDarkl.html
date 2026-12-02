@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Интернет и скорость передачи данных</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bg-deep: #06061a;
+    --bg-mid: #0d0d30;
+    --bg-card: rgba(255,255,255,0.04);
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.1);
+    --cyan: #00d4ff;
+    --purple: #7c3aed;
+    --pink: #ec4899;
+    --green: #10b981;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --text-bright: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-deep);
+    color: var(--text);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Progress bar ── */
+  .progress-bar {
+    position: fixed; top: 0; left: 0;
+    height: 3px; z-index: 1000;
+    background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 0 20px var(--cyan);
+  }
+
+  /* ── Slide container ── */
+  .deck { position: relative; width: 100vw; height: 100vh; }
+
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 60px 80px 80px;
+    opacity: 0;
+    transform: scale(.96) translateY(30px);
+    transition: opacity .5s, transform .5s cubic-bezier(.4,0,.2,1);
+    pointer-events: none;
+    overflow-y: auto;
+    background: radial-gradient(ellipse at 30% 20%, rgba(124,58,237,.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 80%, rgba(0,212,255,.08) 0%, transparent 60%),
+                var(--bg-deep);
+  }
+  .slide.active {
+    opacity: 1; transform: scale(1) translateY(0);
+    pointer-events: auto; z-index: 2;
+  }
+  .slide.exit-left {
+    opacity: 0; transform: scale(.96) translateY(-30px);
+  }
+
+  /* ── Typography ── */
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-align: center; line-height: 1.15;
+    margin-bottom: 16px;
+  }
+  h2 {
+    font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+    font-weight: 700;
+    color: var(--text-bright);
+    text-align: center; margin-bottom: 32px;
+  }
+  h3 {
+    font-size: 1.25rem; font-weight: 600;
+    color: var(--cyan); margin-bottom: 12px;
+  }
+  p, li { font-size: clamp(1rem, 1.6vw, 1.25rem); line-height: 1.7; }
+  .dim { color: var(--text-dim); }
+  .accent { color: var(--cyan); font-weight: 600; }
+  .accent-purple { color: var(--purple); font-weight: 600; }
+  .accent-pink { color: var(--pink); font-weight: 600; }
+  .accent-green { color: var(--green); font-weight: 600; }
+  .accent-orange { color: var(--orange); font-weight: 600; }
+
+  /* ── Glass card ── */
+  .card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    width: 100%; max-width: 960px;
+    margin-bottom: 16px;
+  }
+  .card.glow-cyan { box-shadow: 0 0 30px rgba(0,212,255,.08); border-color: rgba(0,212,255,.2); }
+  .card.glow-purple { box-shadow: 0 0 30px rgba(124,58,237,.08); border-color: rgba(124,58,237,.2); }
+  .card.glow-pink { box-shadow: 0 0 30px rgba(236,72,153,.08); border-color: rgba(236,72,153,.2); }
+  .card.glow-green { box-shadow: 0 0 30px rgba(16,185,129,.08); border-color: rgba(16,185,129,.2); }
+
+  /* ── Grid ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; max-width: 1000px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; width: 100%; max-width: 1000px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; width: 100%; max-width: 1000px; }
+
+  /* ── Reveal animation ── */
+  .rv { opacity: 0; transform: translateY(24px); transition: opacity .5s, transform .5s; }
+  .rv.vis { opacity: 1; transform: translateY(0); }
+
+  /* ── Tag / badge ── */
+  .tag {
+    display: inline-block; padding: 4px 14px;
+    border-radius: 999px; font-size: .85rem; font-weight: 600;
+    margin: 4px;
+  }
+  .tag-cyan { background: rgba(0,212,255,.15); color: var(--cyan); }
+  .tag-purple { background: rgba(124,58,237,.15); color: var(--purple); }
+  .tag-pink { background: rgba(236,72,153,.15); color: var(--pink); }
+  .tag-green { background: rgba(16,185,129,.15); color: var(--green); }
+  .tag-orange { background: rgba(245,158,11,.15); color: var(--orange); }
+
+  /* ── Table ── */
+  .tbl {
+    width: 100%; border-collapse: collapse;
+    font-size: clamp(.85rem, 1.2vw, 1.05rem);
+  }
+  .tbl th {
+    background: rgba(0,212,255,.1); color: var(--cyan);
+    padding: 10px 12px; text-align: left; font-weight: 600;
+    border-bottom: 2px solid rgba(0,212,255,.2);
+  }
+  .tbl td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .tbl tr:hover td { background: rgba(255,255,255,.03); }
+
+  /* ── Timeline ── */
+  .timeline { position: relative; padding-left: 36px; width: 100%; max-width: 800px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 12px; top: 0; bottom: 0;
+    width: 2px; background: linear-gradient(to bottom, var(--cyan), var(--purple), var(--pink));
+  }
+  .tl-item { position: relative; margin-bottom: 18px; }
+  .tl-item::before {
+    content: ''; position: absolute; left: -30px; top: 6px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--cyan); box-shadow: 0 0 10px var(--cyan);
+  }
+  .tl-item .year { font-weight: 700; color: var(--cyan); font-size: 1.1rem; }
+  .tl-item .desc { color: var(--text); font-size: 1rem; }
+
+  /* ── Schema / diagram ── */
+  .schema {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; flex-wrap: wrap; margin: 20px 0;
+  }
+  .schema-node {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 12px; padding: 14px 20px; text-align: center;
+    font-size: .95rem; font-weight: 500; min-width: 100px;
+  }
+  .schema-node.highlight { border-color: var(--cyan); box-shadow: 0 0 20px rgba(0,212,255,.15); }
+  .schema-arrow { color: var(--cyan); font-size: 1.5rem; font-weight: 700; }
+
+  /* ── URL breakdown ── */
+  .url-box {
+    font-family: 'Courier New', monospace;
+    font-size: clamp(1rem, 1.8vw, 1.4rem);
+    background: rgba(0,0,0,.4); border-radius: 12px;
+    padding: 20px 28px; text-align: center;
+    border: 1px solid var(--glass-border);
+    word-break: break-all;
+  }
+  .url-box .part { padding: 2px 6px; border-radius: 6px; margin: 0 2px; }
+
+  /* ── Task card ── */
+  .task-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 20px; padding: 36px 40px;
+    backdrop-filter: blur(12px); max-width: 800px; width: 100%;
+    text-align: center;
+  }
+  .task-num {
+    display: inline-block; padding: 6px 20px;
+    border-radius: 999px; font-weight: 700; font-size: .9rem;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    color: #fff; margin-bottom: 16px;
+  }
+  .task-text { font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.7; margin-bottom: 20px; }
+
+  .solve-btn {
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: #fff; border: none; padding: 12px 32px;
+    border-radius: 999px; font-size: 1rem; font-weight: 600;
+    cursor: pointer; transition: all .3s;
+    box-shadow: 0 4px 20px rgba(124,58,237,.3);
+  }
+  .solve-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(124,58,237,.4); }
+
+  .solution {
+    display: none; margin-top: 20px; padding: 20px;
+    background: rgba(16,185,129,.08); border: 1px solid rgba(16,185,129,.2);
+    border-radius: 12px; text-align: left;
+    animation: fadeUp .4s;
+  }
+  .solution.open { display: block; }
+  .solution .ans { color: var(--green); font-weight: 700; font-size: 1.2rem; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── IP address visual ── */
+  .ip-visual {
+    display: flex; gap: 8px; justify-content: center;
+    font-family: 'Courier New', monospace;
+    font-size: clamp(1.4rem, 2.5vw, 2.2rem); font-weight: 700;
+    margin: 20px 0;
+  }
+  .ip-octet {
+    background: var(--glass); border: 2px solid var(--cyan);
+    border-radius: 12px; padding: 12px 18px;
+    color: var(--cyan); min-width: 70px; text-align: center;
+  }
+  .ip-dot { color: var(--text-dim); align-self: center; }
+
+  /* ── Domain visual ── */
+  .domain-visual {
+    display: flex; align-items: flex-end; gap: 4px;
+    justify-content: center; margin: 24px 0; flex-wrap: wrap;
+  }
+  .dom-part {
+    padding: 10px 16px; border-radius: 10px;
+    font-weight: 600; font-size: 1.1rem; text-align: center;
+  }
+  .dom-label { font-size: .75rem; color: var(--text-dim); margin-top: 6px; }
+
+  /* ── Nav ── */
+  .nav {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 12px; align-items: center;
+    background: rgba(13,13,48,.85); backdrop-filter: blur(16px);
+    padding: 10px 20px; border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    z-index: 100;
+  }
+  .nav button {
+    background: var(--glass); color: var(--text);
+    border: 1px solid var(--glass-border);
+    width: 42px; height: 42px; border-radius: 50%;
+    cursor: pointer; font-size: 1.1rem;
+    transition: all .25s; display: flex; align-items: center; justify-content: center;
+  }
+  .nav button:hover { background: rgba(0,212,255,.15); border-color: var(--cyan); color: var(--cyan); }
+  .nav button:disabled { opacity: .3; cursor: not-allowed; }
+  .nav .counter { font-size: .95rem; color: var(--text-dim); font-weight: 500; min-width: 56px; text-align: center; }
+
+  .hint {
+    position: fixed; top: 16px; right: 20px;
+    font-size: .8rem; color: var(--text-dim);
+    background: rgba(13,13,48,.7); padding: 8px 14px;
+    border-radius: 10px; z-index: 100;
+    border: 1px solid var(--glass-border);
+  }
+
+  /* ── Title slide special ── */
+  .title-slide {
+    background: radial-gradient(ellipse at 50% 40%, rgba(124,58,237,.2) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(0,212,255,.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(236,72,153,.1) 0%, transparent 50%),
+                var(--bg-deep);
+  }
+  .title-slide .globe {
+    font-size: clamp(4rem, 10vw, 7rem);
+    animation: pulse 3s ease-in-out infinite;
+    margin-bottom: 16px;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(0,212,255,.3)); }
+    50% { transform: scale(1.08); filter: drop-shadow(0 0 40px rgba(0,212,255,.5)); }
+  }
+  .title-slide .sub {
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    color: var(--text-dim); margin-top: 12px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .slide { padding: 40px 24px 90px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .schema { flex-direction: column; }
+    .schema-arrow { transform: rotate(90deg); }
+    .ip-visual { font-size: 1.2rem; }
+    .ip-octet { padding: 8px 12px; min-width: 50px; }
+    .hint { display: none; }
+    .domain-visual { flex-direction: column; align-items: center; }
+  }
+
+  /* ── Scrollbar ── */
+  .slide::-webkit-scrollbar { width: 6px; }
+  .slide::-webkit-scrollbar-track { background: transparent; }
+  .slide::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 3px; }
+
+  /* ── Formula ── */
+  .formula {
+    font-size: clamp(1.3rem, 2.5vw, 2rem);
+    font-weight: 700; text-align: center;
+    padding: 16px 24px;
+    background: rgba(0,212,255,.06);
+    border: 1px solid rgba(0,212,255,.15);
+    border-radius: 12px; margin: 16px 0;
+    color: var(--cyan);
+    font-family: 'Courier New', monospace;
+  }
+
+  /* ── Etymology ── */
+  .etym {
+    display: flex; gap: 24px; justify-content: center;
+    margin: 20px 0; flex-wrap: wrap;
+  }
+  .etym-part {
+    text-align: center;
+  }
+  .etym-part .word {
+    font-size: 1.8rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .etym-part .meaning { color: var(--text-dim); font-size: 1rem; margin-top: 4px; }
+  .etym-plus { font-size: 2rem; color: var(--text-dim); align-self: center; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+<div class="hint">← → пробел · F — полный экран</div>
+
+<div class="deck" id="deck">
+
+<!-- ═══════════ SLIDE 0: TITLE ═══════════ -->
+<div class="slide title-slide active">
+  <div class="globe">🌐</div>
+  <h1>Интернет и скорость<br>передачи данных</h1>
+  <p class="sub">История · Протоколы · Адресация · Задачи</p>
+</div>
+
+<!-- ═══════════ SLIDE 1: ЧТО ТАКОЕ ИНТЕРНЕТ ═══════════ -->
+<div class="slide">
+  <h2>Что такое Интернет?</h2>
+  <div class="etym rv">
+    <div class="etym-part"><div class="word">Inter</div><div class="meaning">«между»</div></div>
+    <div class="etym-plus">+</div>
+    <div class="etym-part"><div class="word">Net</div><div class="meaning">«сеть»</div></div>
+  </div>
+  <div class="card glow-cyan rv" style="text-align:center;">
+    <p style="font-size:1.3rem;"><b>Интернет</b> — это глобальная сеть, объединяющая компьютерные сети.</p>
+  </div>
+  <h3 style="margin-top:28px;" class="rv">Каналы связи</h3>
+  <div class="grid-3 rv">
+    <div class="card" style="text-align:center;"><p>🔌 Электрические кабели</p></div>
+    <div class="card" style="text-align:center;"><p>💎 Оптоволоконные</p></div>
+    <div class="card" style="text-align:center;"><p>🛰️ Спутниковая радиосвязь</p></div>
+  </div>
+  <div class="card glow-purple rv" style="margin-top:16px;">
+    <p><span class="accent-purple">Провайдер</span> — фирма, предоставляющая конечным пользователям выход в Интернет через свою локальную сеть.</p>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 2: ПОДКЛЮЧЕНИЕ ═══════════ -->
+<div class="slide">
+  <h2>Подключение к Интернету</h2>
+  <div class="card glow-cyan rv">
+    <h3>Dial-up (устаревшее)</h3>
+    <div class="schema">
+      <div class="schema-node">💻 ПК</div>
+      <div class="schema-arrow">→</div>
+      <div class="schema-node">📠 Модем</div>
+      <div class="schema-arrow">→</div>
+      <div class="schema-node">🔀 Сплиттер</div>
+      <div class="schema-arrow">→</div>
+      <div class="schema-node">📞 Телефонная станция</div>
+      <div class="schema-arrow">→</div>
+      <div class="schema-node highlight">🌐 Провайдер</div>
+    </div>
+  </div>
+  <div class="card glow-purple rv">
+    <h3>ADSL</h3>
+    <div class="schema">
+      <div class="schema-node">💻 ПК</div>
+      <div class="schema-arrow">→</div>
+      <div class="schema-node">📡 ADSL-модем</div>
+      <div class="schema-arrow">→</div>
+      <div class="schema-node">🔀 Сплиттер</div>
+      <div class="schema-arrow">→</div>
+      <div class="schema-node">📞 АТС</div>
+      <div class="schema-arrow">→</div>
+      <div class="schema-node highlight">🌐 Провайдер</div>
+    </div>
+  </div>
+  <div class="card glow-green rv">
+    <h3>Выделенная линия</h3>
+    <div class="schema">
+      <div class="schema-node">💻 ПК</div>
+      <div class="schema-arrow">→</div>
+      <div class="schema-node">🔗 Роутер / Хаб</div>
+      <div class="schema-arrow">→</div>
+      <div class="schema-node highlight">🌐 Провайдер</div>
+      <div class="schema-arrow">→</div>
+      <div class="schema-node">🛰️ Спутник / Оптоволокно</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 3: ИСТОРИЯ 1 ═══════════ -->
+<div class="slide">
+  <h2>Как возник Интернет? (1958–1974)</h2>
+  <div class="timeline">
+    <div class="tl-item rv">
+      <div class="year">1958</div>
+      <div class="desc">Создание <span class="accent">ARPA</span> (Advanced Research Project Agency) в США</div>
+    </div>
+    <div class="tl-item rv">
+      <div class="year">1960-е</div>
+      <div class="desc">Проект <span class="accent">ARPANet</span>: нет единого центра → живучесть; пакетный обмен; шлюзы между сетями</div>
+    </div>
+    <div class="tl-item rv">
+      <div class="year">1965</div>
+      <div class="desc">📧 <span class="accent-purple">Электронная почта</span> (e-mail) — обмен сообщениями</div>
+    </div>
+    <div class="tl-item rv">
+      <div class="year">1968</div>
+      <div class="desc">Первая сеть нового типа из <span class="accent">4 компьютеров</span></div>
+    </div>
+    <div class="tl-item rv">
+      <div class="year">1969</div>
+      <div class="desc">💻 <span class="accent-pink">TelNet</span> — удалённое управление компьютером</div>
+    </div>
+    <div class="tl-item rv">
+      <div class="year">1971</div>
+      <div class="desc">📁 <span class="accent-green">FTP</span> (File Transfer Protocol) — приём и передача файлов</div>
+    </div>
+    <div class="tl-item rv">
+      <div class="year">1972</div>
+      <div class="desc">В сети — <span class="accent">50 университетов</span> и лабораторий</div>
+    </div>
+    <div class="tl-item rv">
+      <div class="year">1974</div>
+      <div class="desc">🔧 Разработка протокола <span class="accent">TCP/IP</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 4: ИСТОРИЯ 2 ═══════════ -->
+<div class="slide">
+  <h2>Как возник Интернет? (1982–2025)</h2>
+  <div class="timeline">
+    <div class="tl-item rv">
+      <div class="year">1982</div>
+      <div class="desc">Европейская UNIX-сеть (до этого — США, Канада, Англия)</div>
+    </div>
+    <div class="tl-item rv">
+      <div class="year">1983</div>
+      <div class="desc">Сеть разделена: <span class="accent-pink">MilNet</span> (военные) и <span class="accent">Internet</span> (общедоступная)</div>
+    </div>
+    <div class="tl-item rv">
+      <div class="year">1984</div>
+      <div class="desc">🏷 Система доменных имён <span class="accent">DNS</span> (адреса вида www.mail.ru)</div>
+    </div>
+    <div class="tl-item rv">
+      <div class="year">1989</div>
+      <div class="desc">Более <span class="accent">100 000</span> компьютеров в Интернете</div>
+    </div>
+    <div class="tl-item rv">
+      <div class="year">1991</div>
+      <div class="desc">🌍 Разработка <span class="accent">WWW</span> (Тим Бернерс-Ли) — гипертекст</div>
+    </div>
+    <div class="tl-item rv">
+      <div class="year">1991</div>
+      <div class="desc">🇷🇺 <span class="accent-purple">Россия подключилась к Интернету</span></div>
+    </div>
+    <div class="tl-item rv">
+      <div class="year">1994</div>
+      <div class="desc">🛒 Первые Интернет-магазины</div>
+    </div>
+    <div class="tl-item rv">
+      <div class="year">2018</div>
+      <div class="desc">Более <span class="accent">175 млн</span> сайтов</div>
+    </div>
+    <div class="tl-item rv">
+      <div class="year">2025</div>
+      <div class="desc">Более <span class="accent-green">1 млрд</span> сайтов. Активны не более 18%</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 5: ВОЗМОЖНОСТИ ═══════════ -->
+<div class="slide">
+  <h2>Возможности Интернета</h2>
+  <div class="grid-3">
+    <div class="card rv" style="text-align:center;"><p>🌐 <b>WWW</b><br><span class="dim">Гипертекстовые документы</span></p></div>
+    <div class="card rv" style="text-align:center;"><p>📧 <b>E-mail</b><br><span class="dim">Электронная почта</span></p></div>
+    <div class="card rv" style="text-align:center;"><p>📁 <b>FTP</b><br><span class="dim">Обмен файлами</span></p></div>
+    <div class="card rv" style="text-align:center;"><p>💬 <b>Форумы</b><br><span class="dim">Группы новостей</span></p></div>
+    <div class="card rv" style="text-align:center;"><p>🔍 <b>Поисковые системы</b></p></div>
+    <div class="card rv" style="text-align:center;"><p>💬 <b>Мессенджеры и чаты</b></p></div>
+    <div class="card rv" style="text-align:center;"><p>👥 <b>Социальные сети</b></p></div>
+    <div class="card rv" style="text-align:center;"><p>📰 <b>Подписка на новости</b></p></div>
+    <div class="card rv" style="text-align:center;"><p>🎵 <b>Гипермедиа</b><br><span class="dim">Текст + звук + видео</span></p></div>
+  </div>
+  <div class="card glow-cyan rv" style="margin-top:16px; text-align:center;">
+    <p><span class="accent">Гипертекст</span> — текст, в котором каждое слово может быть активной ссылкой на другой документ</p>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 6: ПРОТОКОЛЫ TCP/IP ═══════════ -->
+<div class="slide">
+  <h2>Протоколы Интернета</h2>
+  <div class="card glow-cyan rv" style="text-align:center;">
+    <p><b>Протокол</b> — набор соглашений и правил, определяющих порядок обмена информацией в сети</p>
+  </div>
+  <div class="grid-2 rv">
+    <div class="card glow-purple">
+      <h3>TCP</h3>
+      <p class="dim">Transmission Control Protocol</p>
+      <ul style="margin-top:12px;">
+        <li>📦 Файл делится на пакеты ≤ 1,5 Кб</li>
+        <li>🚀 Пакеты передаются независимо</li>
+        <li>🧩 В месте назначения собираются обратно</li>
+      </ul>
+    </div>
+    <div class="card glow-pink">
+      <h3>IP</h3>
+      <p class="dim">Internet Protocol</p>
+      <ul style="margin-top:12px;">
+        <li>🗺️ Определяет наилучший маршрут движения пакетов</li>
+      </ul>
+    </div>
+  </div>
+  <div class="formula rv">TCP/IP — основа всего Интернета (1974)</div>
+</div>
+
+<!-- ═══════════ SLIDE 7: ПРОТОКОЛЫ СЛУЖБ ═══════════ -->
+<div class="slide">
+  <h2>Протоколы служб Интернета</h2>
+  <div class="grid-2 rv">
+    <div class="card">
+      <p><span class="tag tag-cyan">HTTP</span> HyperText Transfer Protocol</p>
+      <p class="dim">→ служба WWW</p>
+    </div>
+    <div class="card">
+      <p><span class="tag tag-purple">FTP</span> File Transfer Protocol</p>
+      <p class="dim">→ служба FTP</p>
+    </div>
+    <div class="card">
+      <p><span class="tag tag-pink">SMTP</span> Simple Mail Transfer Protocol</p>
+      <p class="dim">→ отправка e-mail</p>
+    </div>
+    <div class="card">
+      <p><span class="tag tag-green">POP3</span> Post Office Protocol</p>
+      <p class="dim">→ приём e-mail (требуется пароль)</p>
+    </div>
+  </div>
+  <div class="card glow-cyan rv" style="text-align:center; margin-top:20px;">
+    <p style="font-size:1.2rem;">⚡ Все протоколы служб основаны на <span class="accent">TCP/IP</span>!</p>
+    <div style="margin-top:16px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+      <span class="tag tag-cyan">HTTP</span>
+      <span class="tag tag-purple">FTP</span>
+      <span class="tag tag-pink">SMTP</span>
+      <span class="tag tag-green">POP3</span>
+    </div>
+    <div style="margin-top:8px;">⬇️</div>
+    <div style="margin-top:8px;">
+      <span class="tag tag-orange" style="font-size:1rem;">TCP</span>
+      <span class="tag tag-orange" style="font-size:1rem;">IP</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 8: IP-АДРЕСА ═══════════ -->
+<div class="slide">
+  <h2>IP-адреса</h2>
+  <div class="ip-visual rv">
+    <div class="ip-octet">193</div><div class="ip-dot">.</div>
+    <div class="ip-octet">162</div><div class="ip-dot">.</div>
+    <div class="ip-octet">230</div><div class="ip-dot">.</div>
+    <div class="ip-octet">115</div>
+  </div>
+  <p class="rv" style="text-align:center; color:var(--text-dim);">Каждый октет: <span class="accent">0 … 255</span> &nbsp;|&nbsp; Формат: w.x.y.z &nbsp;|&nbsp; Номер сети + номер компьютера</p>
+  <div class="card rv" style="margin-top:24px; overflow-x:auto;">
+    <table class="tbl">
+      <tr><th>Класс</th><th>w</th><th>Номер сети</th><th>Номер ПК</th><th>Число сетей</th><th>Число ПК</th></tr>
+      <tr><td><span class="accent">A</span></td><td>1–126</td><td>w</td><td>x.y.z</td><td>126</td><td>16 777 214</td></tr>
+      <tr><td><span class="accent-purple">B</span></td><td>128–191</td><td>w.x</td><td>y.z</td><td>16 384</td><td>65 534</td></tr>
+      <tr><td><span class="accent-pink">C</span></td><td>192–223</td><td>w.x.y</td><td>z</td><td>2 097 151</td><td>254</td></tr>
+    </table>
+  </div>
+  <p class="rv dim" style="text-align:center; margin-top:12px;">Классы D и E — для служебных целей</p>
+</div>
+
+<!-- ═══════════ SLIDE 9: ДОМЕННЫЕ АДРЕСА ═══════════ -->
+<div class="slide">
+  <h2>Доменные адреса</h2>
+  <div class="card rv" style="text-align:center;">
+    <p><b>Домен</b> — группа компьютеров, объединённых по некоторому признаку</p>
+  </div>
+  <div class="domain-visual rv">
+    <div>
+      <div class="dom-part" style="background:rgba(0,212,255,.15); color:var(--cyan);">www</div>
+      <div class="dom-label">4-й уровень</div>
+    </div>
+    <div style="font-size:1.5rem; color:var(--text-dim); align-self:center;">.</div>
+    <div>
+      <div class="dom-part" style="background:rgba(124,58,237,.15); color:var(--purple);">qqq</div>
+      <div class="dom-label">3-й уровень</div>
+    </div>
+    <div style="font-size:1.5rem; color:var(--text-dim); align-self:center;">.</div>
+    <div>
+      <div class="dom-part" style="background:rgba(236,72,153,.15); color:var(--pink);">microsoft</div>
+      <div class="dom-label">2-й уровень</div>
+    </div>
+    <div style="font-size:1.5rem; color:var(--text-dim); align-self:center;">.</div>
+    <div>
+      <div class="dom-part" style="background:rgba(16,185,129,.15); color:var(--green);">ru</div>
+      <div class="dom-label">1-й уровень</div>
+    </div>
+  </div>
+  <div class="grid-2 rv">
+    <div class="card">
+      <h3>Вид организации</h3>
+      <p><span class="tag tag-cyan">.com</span> коммерческие</p>
+      <p><span class="tag tag-purple">.edu</span> образование</p>
+      <p><span class="tag tag-pink">.gov</span> правительство США</p>
+      <p><span class="tag tag-green">.mil</span> военные США</p>
+      <p><span class="tag tag-orange">.org .net</span> разные</p>
+      <p><span class="tag tag-cyan">.info</span> информационные</p>
+      <p><span class="tag tag-purple">.biz</span> бизнес</p>
+    </div>
+    <div class="card">
+      <h3>Страна</h3>
+      <p><span class="tag tag-green">.ru</span> Россия</p>
+      <p><span class="tag tag-cyan">.su</span> СССР (ист.)</p>
+      <p><span class="tag tag-purple">.by</span> Белоруссия</p>
+      <p><span class="tag tag-pink">.uk</span> Великобритания</p>
+      <p><span class="tag tag-orange">.it</span> Италия</p>
+      <p><span class="tag tag-cyan">.jp</span> Япония</p>
+      <p><span class="tag tag-purple">.cn</span> Китай</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 10: URL ═══════════ -->
+<div class="slide">
+  <h2>Адрес документа в Интернете</h2>
+  <div class="card glow-cyan rv" style="text-align:center;">
+    <p><b>URL</b> (Uniform Resource Locator) — универсальный адрес документа</p>
+  </div>
+  <div class="url-box rv">
+    <span class="part" style="background:rgba(0,212,255,.2); color:var(--cyan);">http:</span>//
+    <span class="part" style="background:rgba(124,58,237,.2); color:var(--purple);">www.vasya.ru</span> /
+    <span class="part" style="background:rgba(236,72,153,.2); color:var(--pink);">images/new/</span>
+    <span class="part" style="background:rgba(16,185,129,.2); color:var(--green);">qq.jpg</span>
+  </div>
+  <div class="grid-4 rv" style="margin-top:16px;">
+    <div class="card" style="text-align:center; padding:14px;"><p style="font-size:.9rem;"><span class="accent">Протокол</span></p></div>
+    <div class="card" style="text-align:center; padding:14px;"><p style="font-size:.9rem;"><span class="accent-purple">Адрес сайта</span></p></div>
+    <div class="card" style="text-align:center; padding:14px;"><p style="font-size:.9rem;"><span class="accent-pink">Каталог</span></p></div>
+    <div class="card" style="text-align:center; padding:14px;"><p style="font-size:.9rem;"><span class="accent-green">Имя файла</span></p></div>
+  </div>
+  <div class="card rv" style="margin-top:16px;">
+    <p>📄 Главная страница: <code style="color:var(--cyan);">index.html</code> или <code style="color:var(--cyan);">index.htm</code></p>
+    <p style="margin-top:8px;">📁 FTP: <code style="color:var(--orange);">ftp://files.vasya.ru/pub/download/qq.zip</code></p>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 11: СКОРОСТЬ — АНАЛОГИЯ ═══════════ -->
+<div class="slide">
+  <h2>Скорость передачи информации</h2>
+  <div class="card glow-cyan rv" style="text-align:center;">
+    <h3>Аналогия из физики 🚗</h3>
+    <p>Автомобиль едет со скоростью <span class="accent">60 км/ч</span>. Сколько проедет за <span class="accent-purple">20 минут</span>?</p>
+    <div class="formula">S = v · t = 60 км/ч · ⅓ ч = 20 км</div>
+    <p class="dim">Главное — привести единицы измерения!</p>
+  </div>
+  <div class="card glow-purple rv" style="text-align:center;">
+    <h3>В информатике — то же самое!</h3>
+    <div class="formula">I = v · t</div>
+    <p><span class="accent">I</span> — объём данных (бит, байт, Кбайт…)</p>
+    <p><span class="accent-purple">v</span> — скорость передачи (бит/с, байт/с…)</p>
+    <p><span class="accent-pink">t</span> — время (секунды)</p>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 12: ЗАДАЧА 1 ═══════════ -->
+<div class="slide">
+  <h2>Задачи на скорость передачи</h2>
+  <div class="task-card rv">
+    <div class="task-num">Задача 1</div>
+    <p class="task-text">Скорость передачи — <span class="accent">80 бит/с</span>.<br>Сколько <b>байт</b> будет передано за <span class="accent-purple">5 минут</span>?</p>
+    <button class="solve-btn" onclick="toggleSol(this)">Показать решение</button>
+    <div class="solution">
+      <p>t = 5 мин = 300 с</p>
+      <p>I = v · t = 80 · 300 = 24 000 бит</p>
+      <p>24 000 / 8 = 3 000 байт</p>
+      <p class="ans">Ответ: 3 000 байт</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 13: ЗАДАЧА 2 ═══════════ -->
+<div class="slide">
+  <h2>Задачи на скорость передачи</h2>
+  <div class="task-card rv">
+    <div class="task-num">Задача 2</div>
+    <p class="task-text">Скорость передачи — <span class="accent">100 бит/с</span>.<br>Сколько <b>секунд</b> потребуется на передачу файла размером <span class="accent-purple">125 байт</span>?</p>
+    <button class="solve-btn" onclick="toggleSol(this)">Показать решение</button>
+    <div class="solution">
+      <p>I = 125 байт = 1 000 бит</p>
+      <p>t = I / v = 1 000 / 100 = 10 с</p>
+      <p class="ans">Ответ: 10 секунд</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 14: ЗАДАЧА 3 ═══════════ -->
+<div class="slide">
+  <h2>Задачи на скорость передачи</h2>
+  <div class="task-card rv">
+    <div class="task-num">Задача 3</div>
+    <p class="task-text">Какова средняя скорость передачи (в <b>битах/с</b>), если файл размером <span class="accent">200 байт</span> был передан за <span class="accent-purple">16 с</span>?</p>
+    <button class="solve-btn" onclick="toggleSol(this)">Показать решение</button>
+    <div class="solution">
+      <p>I = 200 байт = 1 600 бит</p>
+      <p>v = I / t = 1 600 / 16 = 100 бит/с</p>
+      <p class="ans">Ответ: 100 бит/с</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 15: ЗАДАЧА 4 ═══════════ -->
+<div class="slide">
+  <h2>Задачи на скорость передачи</h2>
+  <div class="task-card rv">
+    <div class="task-num">Задача 4</div>
+    <p class="task-text">Сколько <b>Кбайт</b> будет передано за <span class="accent">16 секунд</span>, если скорость передачи — <span class="accent-purple">128 000 бит/с</span>?</p>
+    <button class="solve-btn" onclick="toggleSol(this)">Показать решение</button>
+    <div class="solution">
+      <p>I = 128 000 · 16 = 2 048 000 бит</p>
+      <p>2 048 000 / 8 = 256 000 байт</p>
+      <p>256 000 / 1024 = 250 Кбайт</p>
+      <p class="ans">Ответ: 250 Кбайт</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 16: ЗАДАЧА 5 ═══════════ -->
+<div class="slide">
+  <h2>Задачи на скорость передачи</h2>
+  <div class="task-card rv">
+    <div class="task-num">Задача 5</div>
+    <p class="task-text">Скорость передачи — <span class="accent">128 000 бит/с</span>.<br>Сколько <b>минут</b> потребуется на передачу файла размером <span class="accent-purple">250 Кбайт</span>?</p>
+    <button class="solve-btn" onclick="toggleSol(this)">Показать решение</button>
+    <div class="solution">
+      <p>I = 250 Кбайт = 250 · 1024 · 8 = 2 048 000 бит</p>
+      <p>t = 2 048 000 / 128 000 = 16 с</p>
+      <p>16 / 60 ≈ 0,267 мин</p>
+      <p class="ans">Ответ: 16 секунд (≈ 0,27 мин)</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 17: ЗАДАЧА 6 ═══════════ -->
+<div class="slide">
+  <h2>Задачи на скорость передачи</h2>
+  <div class="task-card rv">
+    <div class="task-num">Задача 6</div>
+    <p class="task-text">Какова средняя скорость (в <b>Кбитах/с</b>), если файл размером <span class="accent">250 Кбайт</span> был передан за <span class="accent-purple">16 с</span>?</p>
+    <button class="solve-btn" onclick="toggleSol(this)">Показать решение</button>
+    <div class="solution">
+      <p>I = 250 Кбайт = 250 · 8 = 2 000 Кбит</p>
+      <p>v = 2 000 / 16 = 125 Кбит/с</p>
+      <p class="ans">Ответ: 125 Кбит/с</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 18: ЗАДАЧА 7 ═══════════ -->
+<div class="slide">
+  <h2>Задачи на скорость передачи</h2>
+  <div class="task-card rv">
+    <div class="task-num">Задача 7</div>
+    <p class="task-text">Скорость передачи через ADSL — <span class="accent">512 000 бит/с</span>.<br>Передача файла заняла <span class="accent-purple">1 минуту</span>. Определить размер файла в <b>Кбайт</b>.</p>
+    <button class="solve-btn" onclick="toggleSol(this)">Показать решение</button>
+    <div class="solution">
+      <p>t = 1 мин = 60 с</p>
+      <p>I = 512 000 · 60 = 30 720 000 бит</p>
+      <p>30 720 000 / 8 = 3 840 000 байт</p>
+      <p>3 840 000 / 1024 = 3 750 Кбайт</p>
+      <p class="ans">Ответ: 3 750 Кбайт</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 19: ЗАДАЧА 8 ═══════════ -->
+<div class="slide">
+  <h2>Задачи на скорость передачи</h2>
+  <div class="task-card rv">
+    <div class="task-num">Задача 8</div>
+    <p class="task-text">Почтовый ящик — <span class="accent">1,535 Мбайт</span>. Скорость приёма — <span class="accent-purple">2,5 Кбайт/с</span>.<br>Через сколько секунд ящик переполнится? (округлить до целых)</p>
+    <button class="solve-btn" onclick="toggleSol(this)">Показать решение</button>
+    <div class="solution">
+      <p>I = 1,535 Мбайт = 1,535 · 1024 = 1 571,84 Кбайт</p>
+      <p>t = 1 571,84 / 2,5 = 628,736 с</p>
+      <p class="ans">Ответ: 629 секунд</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 20: ЗАДАЧА 10 ═══════════ -->
+<div class="slide">
+  <h2>Задачи на скорость передачи</h2>
+  <div class="task-card rv">
+    <div class="task-num">Задача 10</div>
+    <p class="task-text">Файл <span class="accent">64 Кбайт</span> передаётся со скоростью <span class="accent-purple">1024 бит/с</span>.<br>Какой файл (в Кбайт) можно передать за то же время со скоростью <span class="accent-pink">256 бит/с</span>?</p>
+    <button class="solve-btn" onclick="toggleSol(this)">Показать решение</button>
+    <div class="solution">
+      <p>t = (64 · 1024 · 8) / 1024 = 512 с</p>
+      <p>I₂ = 256 · 512 = 131 072 бит = 16 384 байт = 16 Кбайт</p>
+      <p class="ans">Ответ: 16 Кбайт</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 21: ЗАДАЧА 11 ═══════════ -->
+<div class="slide">
+  <h2>Задачи на скорость передачи</h2>
+  <div class="task-card rv">
+    <div class="task-num">Задача 11</div>
+    <p class="task-text">Файл <span class="accent">100 Кбайт</span> передаётся со скоростью <span class="accent-purple">1536 бит/с</span>.<br>Какой файл (в Кбайт) можно передать за то же время со скоростью <span class="accent-pink">768 бит/с</span>?</p>
+    <button class="solve-btn" onclick="toggleSol(this)">Показать решение</button>
+    <div class="solution">
+      <p>Скорость уменьшилась в 2 раза → объём тоже в 2 раза меньше</p>
+      <p>I₂ = 100 / 2 = 50 Кбайт</p>
+      <p class="ans">Ответ: 50 Кбайт</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 22: ЗАДАЧА 12 (бывшая 11 в конце) ═══════════ -->
+<div class="slide">
+  <h2>Задачи на скорость передачи</h2>
+  <div class="task-card rv">
+    <div class="task-num">Задача 12</div>
+    <p class="task-text">Файл <span class="accent">60 Кбайт</span> передаётся со скоростью <span class="accent-purple">4096 бит/с</span>.<br>На сколько секунд <b>медленнее</b> можно передать этот же файл со скоростью <span class="accent-pink">1024 бит/с</span>?</p>
+    <button class="solve-btn" onclick="toggleSol(this)">Показать решение</button>
+    <div class="solution">
+      <p>I = 60 · 1024 · 8 = 491 520 бит</p>
+      <p>t₁ = 491 520 / 4096 = 120 с</p>
+      <p>t₂ = 491 520 / 1024 = 480 с</p>
+      <p>Δt = 480 − 120 = 360 с</p>
+      <p class="ans">Ответ: на 360 секунд медленнее</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 23: ФИНАЛ ═══════════ -->
+<div class="slide title-slide">
+  <div class="globe">🎓</div>
+  <h1>Спасибо за внимание!</h1>
+  <p class="sub">Интернет · Протоколы · Адресация · Скорость передачи</p>
+  <div class="card glow-cyan rv" style="margin-top:32px; text-align:center; max-width:600px;">
+    <p style="font-size:1.1rem;">Формула, которую нужно запомнить:</p>
+    <div class="formula" style="margin:12px 0;">I = v · t</div>
+    <p class="dim">Объём = Скорость × Время</p>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- Nav -->
+<div class="nav">
+  <button id="prevBtn" onclick="go(-1)">←</button>
+  <span class="counter" id="counter">1 / 24</span>
+  <button id="nextBtn" onclick="go(1)">→</button>
+  <button onclick="fs()" title="Полный экран">⛶</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const N = slides.length;
+let cur = 0;
+const $c = document.getElementById('counter');
+const $p = document.getElementById('progress');
+const $prev = document.getElementById('prevBtn');
+const $next = document.getElementById('nextBtn');
+
+function show(n) {
+  slides.forEach((s, i) => {
+    s.classList.remove('active', 'exit-left');
+    if (i === n) s.classList.add('active');
+    else if (i < n) s.classList.add('exit-left');
+  });
+  cur = n;
+  $c.textContent = `${n + 1} / ${N}`;
+  $p.style.width = `${((n + 1) / N) * 100}%`;
+  $prev.disabled = n === 0;
+  $next.disabled = n === N - 1;
+
+  // reveal items
+  const items = slides[n].querySelectorAll('.rv');
+  items.forEach((el, i) => {
+    el.classList.remove('vis');
+    setTimeout(() => el.classList.add('vis'), 150 + i * 120);
+  });
+}
+
+function go(d) { const n = cur + d; if (n >= 0 && n < N) show(n); }
+
+function toggleSol(btn) {
+  const sol = btn.nextElementSibling;
+  sol.classList.toggle('open');
+  btn.textContent = sol.classList.contains('open') ? 'Скрыть решение' : 'Показать решение';
+}
+
+function fs() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(N - 1);
+  else if (e.key.toLowerCase() === 'f') fs();
+});
+
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.changedTouches[0].screenX; });
+document.addEventListener('touchend', e => {
+  const d = tx - e.changedTouches[0].screenX;
+  if (Math.abs(d) > 50) go(d > 0 ? 1 : -1);
+});
+
+show(0);
+</script>
+</body>
+</html>
