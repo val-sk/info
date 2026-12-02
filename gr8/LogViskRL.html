@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Тест: Определение истинности составного высказывания</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Georgia', 'Times New Roman', serif;
+        background: #f4f6f9;
+        color: #2c3e50;
+        line-height: 1.4;
+        padding: 15px;
+        font-size: 11pt;
+    }
+
+    .container {
+        max-width: 210mm;
+        margin: 0 auto;
+        background: #fff;
+        padding: 15mm;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    header {
+        text-align: center;
+        border-bottom: 2px solid #34495e;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+    }
+
+    header h1 {
+        font-size: 18pt;
+        color: #2c3e50;
+        margin-bottom: 4px;
+    }
+
+    header .subtitle {
+        font-size: 10pt;
+        color: #7f8c8d;
+        font-style: italic;
+    }
+
+    .student-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 15px;
+        padding: 8px;
+        background: #ecf0f1;
+        font-size: 10pt;
+    }
+
+    .student-info div {
+        display: flex;
+        align-items: center;
+    }
+
+    .student-info label {
+        font-weight: bold;
+        margin-right: 5px;
+        white-space: nowrap;
+    }
+
+    .student-info .line {
+        flex: 1;
+        border-bottom: 1px solid #7f8c8d;
+        height: 14px;
+    }
+
+    .instruction {
+        background: #fff9e6;
+        border-left: 3px solid #f39c12;
+        padding: 8px 12px;
+        margin-bottom: 15px;
+        font-size: 10pt;
+    }
+
+    .instruction strong {
+        color: #d35400;
+    }
+
+    .section {
+        margin-bottom: 15px;
+    }
+
+    .section-title {
+        background: #3498db;
+        color: white;
+        padding: 6px 12px;
+        font-size: 11pt;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .section-subtitle {
+        font-size: 9pt;
+        font-style: italic;
+        color: #7f8c8d;
+        margin-bottom: 8px;
+    }
+
+    .question {
+        margin-bottom: 10px;
+        padding: 8px 10px;
+        background: #fafbfc;
+        border-left: 2px solid #3498db;
+        page-break-inside: avoid;
+    }
+
+    .question-number {
+        display: inline-block;
+        background: #3498db;
+        color: white;
+        width: 20px;
+        height: 20px;
+        text-align: center;
+        line-height: 20px;
+        border-radius: 50%;
+        font-weight: bold;
+        margin-right: 6px;
+        font-size: 10pt;
+    }
+
+    .question-text {
+        font-size: 10.5pt;
+        margin-bottom: 6px;
+    }
+
+    .code {
+        font-family: 'Consolas', 'Courier New', monospace;
+        background: #2c3e50;
+        color: #ecf0f1;
+        padding: 4px 8px;
+        border-radius: 3px;
+        display: inline-block;
+        margin: 3px 0;
+        font-size: 9.5pt;
+    }
+
+    .options {
+        list-style: none;
+        margin-top: 5px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2px 15px;
+    }
+
+    .options li {
+        padding: 2px 0 2px 18px;
+        position: relative;
+        font-size: 10pt;
+    }
+
+    .options li::before {
+        content: "○";
+        position: absolute;
+        left: 2px;
+        color: #3498db;
+        font-size: 11pt;
+        top: 2px;
+    }
+
+    .options.multi li::before {
+        content: "☐";
+    }
+
+    table.match {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 5px;
+        font-size: 9.5pt;
+    }
+
+    table.match th {
+        background: #34495e;
+        color: white;
+        padding: 5px 8px;
+        text-align: left;
+    }
+
+    table.match td {
+        padding: 5px 8px;
+        border-bottom: 1px solid #bdc3c7;
+    }
+
+    table.match tr:nth-child(even) td {
+        background: #f8f9fa;
+    }
+
+    .answer-box {
+        margin-top: 6px;
+        padding: 4px 8px;
+        background: white;
+        border: 1px dashed #95a5a6;
+        font-size: 10pt;
+    }
+
+    .answer-box span {
+        display: inline-block;
+        min-width: 80px;
+        border-bottom: 1px solid #7f8c8d;
+        margin-left: 5px;
+    }
+
+    footer {
+        margin-top: 20px;
+        padding-top: 10px;
+        border-top: 1px solid #ecf0f1;
+        text-align: center;
+        font-size: 9pt;
+        color: #95a5a6;
+        font-style: italic;
+    }
+
+    .page-break {
+        page-break-before: always;
+    }
+
+    .answers-page {
+        background: #fff3cd;
+        border: 2px dashed #f39c12;
+        padding: 15px;
+        margin-top: 20px;
+    }
+
+    .answers-page h2 {
+        color: #d35400;
+        margin-bottom: 10px;
+        text-align: center;
+        font-size: 14pt;
+    }
+
+    .answers-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px 20px;
+        font-size: 10pt;
+    }
+
+    .answers-grid div {
+        padding: 4px 8px;
+        background: white;
+        border-left: 2px solid #f39c12;
+    }
+
+    .answers-grid strong {
+        color: #d35400;
+    }
+
+    @media print {
+        body {
+            background: white;
+            padding: 0;
+        }
+        .container {
+            box-shadow: none;
+            padding: 10mm;
+        }
+        .section-title {
+            background: #3498db !important;
+            color: white !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .question-number {
+            background: #3498db !important;
+            color: white !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .code {
+            background: #2c3e50 !important;
+            color: #ecf0f1 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        table.match th {
+            background: #34495e !important;
+            color: white !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .answers-page {
+            page-break-before: always;
+        }
+        footer {
+            display: none;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Тест по информатике</h1>
+        <div class="subtitle">Определение истинности составного высказывания · 8 класс</div>
+    </header>
+
+    <div class="student-info">
+        <div><label>Фамилия, имя:</label><div class="line"></div></div>
+        <div><label>Класс:</label><div class="line"></div></div>
+        <div><label>Дата:</label><div class="line"></div></div>
+        <div><label>Вариант:</label><div class="line"></div></div>
+    </div>
+
+    <div class="instruction">
+        <strong>Внимание!</strong> Тест из 10 заданий. Время выполнения — <strong>20 минут</strong>.
+    </div>
+
+    <div class="section">
+        <div class="section-title">Часть 1. Задания с одним правильным ответом</div>
+        <div class="section-subtitle">Выберите один верный вариант ответа.</div>
+
+        <div class="question">
+            <div class="question-text">
+                <span class="question-number">1</span>
+                Для какого числа истинно высказывание: <span class="code">НЕ (число &lt; 10) И (число чётное)</span>
+            </div>
+            <ul class="options">
+                <li>1) 5</li>
+                <li>2) 8</li>
+                <li>3) 11</li>
+                <li>4) 12</li>
+            </ul>
+        </div>
+
+        <div class="question">
+            <div class="question-text">
+                <span class="question-number">2</span>
+                Для какого имени истинно: <span class="code">(Первая буква согласная) И НЕ (Последняя гласная)</span>
+            </div>
+            <ul class="options">
+                <li>1) Анна</li>
+                <li>2) Роман</li>
+                <li>3) Олег</li>
+                <li>4) Мария</li>
+            </ul>
+        </div>
+
+        <div class="question">
+            <div class="question-text">
+                <span class="question-number">3</span>
+                Для какого числа высказывание <strong>ЛОЖНО</strong>: <span class="code">(X &gt; 10) ИЛИ (X &lt; 5)</span>
+            </div>
+            <ul class="options">
+                <li>1) 3</li>
+                <li>2) 4</li>
+                <li>3) 7</li>
+                <li>4) 12</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Часть 2. Задания с несколькими правильными ответами</div>
+        <div class="section-subtitle">Запишите все цифры верных ответов без пробелов (например: 124).</div>
+
+        <div class="question">
+            <div class="question-text">
+                <span class="question-number">4</span>
+                Выберите все числа, для которых истинно: <span class="code">(X &gt; 5) И (X &lt; 10)</span>
+            </div>
+            <ul class="options multi">
+                <li>1) 4</li>
+                <li>2) 6</li>
+                <li>3) 8</li>
+                <li>4) 10</li>
+                <li>5) 12</li>
+            </ul>
+            <div class="answer-box">Ответ: <span></span></div>
+        </div>
+
+        <div class="question">
+            <div class="question-text">
+                <span class="question-number">5</span>
+                Выберите все имена, для которых истинно: <span class="code">НЕ (Первая гласная) ИЛИ (Длина &gt;= 5)</span>
+            </div>
+            <ul class="options multi">
+                <li>1) Анна (4)</li>
+                <li>2) Борис (5)</li>
+                <li>3) Олег (4)</li>
+                <li>4) Мария (5)</li>
+                <li>5) Дмитрий (7)</li>
+            </ul>
+            <div class="answer-box">Ответ: <span></span></div>
+        </div>
+
+        <div class="question">
+            <div class="question-text">
+                <span class="question-number">6</span>
+                Выберите все числа, для которых <strong>ЛОЖНО</strong>: <span class="code">(X &gt; 5) И НЕ (X &gt; 8)</span>
+            </div>
+            <ul class="options multi">
+                <li>1) 4</li>
+                <li>2) 6</li>
+                <li>3) 8</li>
+                <li>4) 9</li>
+            </ul>
+            <div class="answer-box">Ответ: <span></span></div>
+        </div>
+
+        <div class="question">
+            <div class="question-text">
+                <span class="question-number">7</span>
+                При <strong>X = 7</strong> выберите все <strong>ИСТИННЫЕ</strong> высказывания:
+            </div>
+            <ul class="options multi">
+                <li>1) <span class="code" style="padding: 2px 6px;">(X &gt; 5) И (X &lt; 10)</span></li>
+                <li>2) <span class="code" style="padding: 2px 6px;">НЕ (X &gt; 5) ИЛИ (X = 7)</span></li>
+                <li>3) <span class="code" style="padding: 2px 6px;">(X &lt; 7) И (X &gt; 6)</span></li>
+                <li>4) <span class="code" style="padding: 2px 6px;">НЕ (X &lt; 5) И (X &lt; 10)</span></li>
+            </ul>
+            <div class="answer-box">Ответ: <span></span></div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Часть 3. Задания на сопоставление</div>
+        <div class="section-subtitle">Запишите последовательность цифр для А, Б, В.</div>
+
+        <div class="question">
+            <div class="question-text">
+                <span class="question-number">8</span>
+                Установите соответствие между выражением и упрощённым условием.
+            </div>
+            <table class="match">
+                <tr>
+                    <th>Выражение</th>
+                    <th>Условие</th>
+                </tr>
+                <tr>
+                    <td><strong>А)</strong> НЕ (X &gt; 5)</td>
+                    <td><strong>1)</strong> 3 ≤ X ≤ 7</td>
+                </tr>
+                <tr>
+                    <td><strong>Б)</strong> (X &gt; 5) И (X &lt; 10)</td>
+                    <td><strong>2)</strong> X &lt; 3 ИЛИ X &gt; 7</td>
+                </tr>
+                <tr>
+                    <td><strong>В)</strong> НЕ (X &lt; 3) И НЕ (X &gt; 7)</td>
+                    <td><strong>3)</strong> X ≤ 5</td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td><strong>4)</strong> 5 &lt; X &lt; 10</td>
+                </tr>
+            </table>
+            <div class="answer-box">Ответ: А — <span></span>, Б — <span></span>, В — <span></span></div>
+        </div>
+
+        <div class="question">
+            <div class="question-text">
+                <span class="question-number">9</span>
+                Установите соответствие между выражением и числом, при котором оно <strong>ИСТИННО</strong>.
+            </div>
+            <table class="match">
+                <tr>
+                    <th>Выражение</th>
+                    <th>Число</th>
+                </tr>
+                <tr>
+                    <td><strong>А)</strong> НЕ (X &gt; 5) И (X &gt; 2)</td>
+                    <td><strong>1)</strong> 4</td>
+                </tr>
+                <tr>
+                    <td><strong>Б)</strong> (X &lt; 4) ИЛИ (X &gt; 8)</td>
+                    <td><strong>2)</strong> 9</td>
+                </tr>
+                <tr>
+                    <td><strong>В)</strong> НЕ (X ≥ 7) И НЕ (X ≤ 4)</td>
+                    <td><strong>3)</strong> 6</td>
+                </tr>
+            </table>
+            <div class="answer-box">Ответ: А — <span></span>, Б — <span></span>, В — <span></span></div>
+        </div>
+
+        <div class="question">
+            <div class="question-text">
+                <span class="question-number">10</span>
+                Установите соответствие между высказыванием и смысловым аналогом.
+            </div>
+            <table class="match">
+                <tr>
+                    <th>Высказывание</th>
+                    <th>Аналог</th>
+                </tr>
+                <tr>
+                    <td><strong>А)</strong> НЕ (Длина &lt; 5)</td>
+                    <td><strong>1)</strong> Первая и последняя буквы согласные</td>
+                </tr>
+                <tr>
+                    <td><strong>Б)</strong> НЕ (Первая гласная) И НЕ (Последняя гласная)</td>
+                    <td><strong>2)</strong> Длина ≥ 5</td>
+                </tr>
+                <tr>
+                    <td><strong>В)</strong> (Длина &gt; 3) И НЕ (Длина &gt; 6)</td>
+                    <td><strong>3)</strong> Длина равна 4, 5 или 6</td>
+                </tr>
+            </table>
+            <div class="answer-box">Ответ: А — <span></span>, Б — <span></span>, В — <span></span></div>
+        </div>
+    </div>
+
+    <footer>
+        Удачи! И — оба условия истинны, ИЛИ — хотя бы одно истинно, НЕ — меняет значение на противоположное.
+    </footer>
+
+    <div class="page-break"></div>
+    <div class="answers-page">
+        <h2>🔑 Ключи для учителя</h2>
+        <div class="answers-grid">
+            <div><strong>1.</strong> 4 (число 12)</div>
+            <div><strong>2.</strong> 2 (Роман)</div>
+            <div><strong>3.</strong> 3 (число 7)</div>
+            <div><strong>4.</strong> 23</div>
+            <div><strong>5.</strong> 245</div>
+            <div><strong>6.</strong> 14</div>
+            <div><strong>7.</strong> 124</div>
+            <div><strong>8.</strong> А—3, Б—4, В—1</div>
+            <div><strong>9.</strong> А—1, Б—2, В—3</div>
+            <div><strong>10.</strong> А—2, Б—1, В—3</div>
+        </div>
+        <p style="margin-top: 15px; font-size: 9pt; color: #7f8c8d; text-align: center;">
+            <strong>Оценивание:</strong> задания 1–3 — 1 балл; 4–7 — 2 балла; 8–10 — 2 балла. Максимум — 23 балла.<br>
+            «5» — 20–23, «4» — 15–19, «3» — 10–14.
+        </p>
+    </div>
+
+</div>
+
+</body>
+</html>

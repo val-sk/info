@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Введение в алгебру логики</title>
+<style>
+:root {
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --highlight: #dc2626;
+    --text: #1e293b;
+    --text2: #64748b;
+    --success: #16a34a;
+    --wrong: #dc2626;
+    --border: #cbd5e1;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Progress */
+.progress-bar { height:6px; background:var(--border); width:100%; position:fixed; top:0; z-index:100; }
+.progress-fill { height:100%; background:var(--accent); transition:width .3s; }
+
+/* Slides */
+.slides-container { flex:1; position:relative; width:100%; overflow:hidden; }
+.slide {
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    padding:50px 60px 90px;
+    opacity:0; transform:translateX(60px);
+    transition:all .4s ease; pointer-events:none;
+    overflow-y:auto;
+}
+.slide.active { opacity:1; transform:translateX(0); pointer-events:all; }
+
+h1 { font-size:3.2rem; color:var(--accent); margin-bottom:20px; text-align:center; }
+h2 { font-size:2.6rem; color:var(--accent); margin-bottom:24px; text-align:center; }
+h3 { font-size:2rem; color:var(--highlight); margin-bottom:12px; }
+p, li { font-size:1.6rem; line-height:1.6; }
+.subtitle { font-size:1.8rem; color:var(--text2); text-align:center; }
+
+/* Cards */
+.card {
+    background:var(--card); padding:36px 40px; border-radius:16px;
+    box-shadow:var(--shadow); max-width:1000px; width:100%; margin:12px 0;
+    border:1px solid var(--border);
+}
+
+/* Tables */
+table { border-collapse:collapse; margin:16px auto; background:var(--card); border-radius:12px; overflow:hidden; box-shadow:var(--shadow); }
+th, td { border:2px solid var(--border); padding:14px 28px; text-align:center; font-size:1.5rem; }
+th { background:var(--accent); color:#fff; font-size:1.6rem; }
+tr:nth-child(even) td { background:#f8fafc; }
+
+/* Buttons */
+.options { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px; }
+.opt-btn {
+    background:var(--accent-light); border:2px solid var(--accent); color:var(--text);
+    padding:16px 20px; border-radius:10px; cursor:pointer; font-size:1.4rem;
+    transition:.2s; font-weight:600;
+}
+.opt-btn:hover { background:var(--accent); color:#fff; }
+.opt-btn.correct { background:var(--success)!important; color:#fff!important; border-color:var(--success)!important; }
+.opt-btn.wrong { background:var(--wrong)!important; color:#fff!important; border-color:var(--wrong)!important; }
+
+/* Image placeholders */
+.img-row { display:flex; gap:24px; justify-content:center; flex-wrap:wrap; margin:20px 0; }
+.img-placeholder {
+    width:220px; height:180px; background:#e2e8f0; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text2); font-size:1.3rem; border:3px dashed var(--border);
+    flex-direction:column; gap:8px;
+}
+.img-placeholder .icon { font-size:3rem; }
+.img-label { text-align:center; font-size:1.4rem; font-weight:700; color:var(--text); margin-top:6px; }
+.img-col { display:flex; flex-direction:column; align-items:center; }
+
+/* Philosopher */
+.phil-row { display:flex; gap:40px; justify-content:center; flex-wrap:wrap; }
+.phil-card {
+    background:var(--card); border-radius:16px; padding:30px; max-width:440px;
+    box-shadow:var(--shadow); text-align:center; border:1px solid var(--border);
+}
+.phil-photo {
+    width:140px; height:140px; border-radius:50%; background:#e2e8f0;
+    margin:0 auto 16px; display:flex; align-items:center; justify-content:center;
+    font-size:3.5rem; border:4px solid var(--accent);
+}
+.phil-name { font-size:1.6rem; font-weight:700; color:var(--accent); margin-bottom:10px; }
+blockquote { font-size:1.4rem; font-style:italic; color:var(--text2); line-height:1.6; border-left:4px solid var(--accent); padding-left:16px; text-align:left; }
+
+/* Plan */
+.plan-list { list-style:none; counter-reset:plan; max-width:800px; }
+.plan-list li {
+    counter-increment:plan; padding:14px 20px; margin:8px 0;
+    background:var(--card); border-radius:10px; font-size:1.6rem;
+    box-shadow:var(--shadow); border-left:6px solid var(--accent);
+}
+.plan-list li::before { content:counter(plan) ". "; font-weight:800; color:var(--accent); }
+
+/* Matching */
+.match-container { display:flex; justify-content:space-around; width:100%; max-width:1100px; gap:30px; }
+.match-col { display:flex; flex-direction:column; gap:14px; width:46%; }
+.match-item {
+    background:var(--card); padding:16px 20px; border-radius:10px; cursor:pointer;
+    border:3px solid var(--border); transition:.3s; font-size:1.35rem; font-weight:600;
+    box-shadow:var(--shadow);
+}
+.match-item:hover { border-color:var(--accent); }
+.match-item.selected { border-color:var(--accent); background:var(--accent-light); }
+.match-item.matched { background:#dcfce7; border-color:var(--success); cursor:default; }
+
+/* Controls */
+.controls { padding:16px; display:flex; justify-content:center; gap:20px; background:var(--card); border-top:2px solid var(--border); }
+.nav-btn {
+    background:var(--accent); border:none; color:#fff; padding:14px 36px;
+    font-size:1.3rem; border-radius:30px; cursor:pointer; font-weight:700; transition:.2s;
+}
+.nav-btn:hover { background:#1d4ed8; transform:translateY(-2px); }
+.nav-btn:disabled { background:#94a3b8; cursor:not-allowed; transform:none; }
+.slide-counter { position:fixed; bottom:80px; right:30px; color:var(--text2); font-size:1.1rem; z-index:50; }
+
+/* Op badge */
+.op-badge {
+    display:inline-block; background:var(--accent); color:#fff; padding:6px 18px;
+    border-radius:8px; font-size:1.5rem; font-weight:700; margin-bottom:10px;
+}
+.op-symbol { font-size:2.8rem; color:var(--highlight); font-weight:800; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+<div class="slides-container" id="slidesContainer">
+
+<!-- ===== 1. ТИТУЛЬНЫЙ ===== -->
+<div class="slide active">
+    <h1>🧠 Введение в алгебру логики</h1>
+    
+</div>
+<!-- ===== 1. Парикмахерская ===== -->
+<div class="slide active">
+    <h1>🧠 Логик в новом городе</h1>
+    <p class="subtitle"><p class="subtitle"><img src="parik.png" width=90%></p></p>
+</div>
+<!-- ===== 2. ЗАГОТОВКА ДЛЯ ЗАДАЧИ ===== -->
+<div class="slide">
+    <h2>Добрался Иван-царевич до Кощея, победил его, но осталось одно испытание</h2>
+	<p>Здесь Василиса Прекрасная____Темница справа не пустая____Здесь Змей Горыныч</p>
+	<h2>!</h2>
+    <div class="img-row">
+        <div class="img-col">
+            <div class="img-placeholder"><span class="icon"><img src="door.png"></span>
+			
+			</div>
+            <div class="img-label">Здесь Василиса Прекрасная</div>
+        </div>
+        <div class="img-col">
+            <div class="img-placeholder"><span class="icon"><img src="door.png"></span></div>
+            <div class="img-label">Темница справа не пустая</div>
+        </div>
+        <div class="img-col">
+            <div class="img-placeholder"><span class="icon"><img src="door.png"></span></div>
+            <div class="img-label">Здесь Змей Горыныч</div>
+        </div>
+    </div>
+    <div class="card" style="margin-top:20px;">
+        <p style="color:var(--text2); font-size:1.5rem;"> За какой дверью Василиса прекрасная? Учти, Кощей всегда лжет</p>
+    </div>
+</div>
+
+<!-- ===== 3. ЗАДАЧА-РАЗМИНКА 1 ===== -->
+<div class="slide">
+    <h2>🔥 Разминка. </h2>
+    <div class="card">
+        <h3></h3>
+        <p>Определите истинность высказывания:</p>
+        <p style="font-size:1.9rem; font-weight:700; color:var(--accent); margin:16px 0;">«Если 2 + 2 = 5, то снег чёрный»</p>
+        <div class="options">
+           <br> <button class="opt-btn" onclick="check(this,false)">❌ Ложь</button>
+            <br><button class="opt-btn" onclick="check(this,true)">✅ Истина</button>
+        </div>
+        <p style="font-size:1.2rem; color:var(--text2); margin-top:14px;"></p>
+    </div>
+</div>
+
+<!-- ===== 4. ЗАДАЧА-РАЗМИНКА 2 ===== -->
+<div class="slide">
+    <h2>🔥 Разминка. </h2>
+    <div class="card">
+        <h3>Дедукция</h3>
+        <p>Три эксперта оценивают код:</p>
+        <p>🅰️ «Код верный» &nbsp; </p>
+		<p>🅱️ «А ошибается» &nbsp; </p>
+		<p>🅲 «Код неверный»</p>
+        <p style="font-weight:700; color:var(--highlight); margin:12px 0;">Известно, что только один эксперт говорит правду. Кто он?</p>
+        <div class="options">
+           <br> <button class="opt-btn" onclick="check(this,false)">А прав, код верный</button>
+           <br> <button class="opt-btn" onclick="check(this,true)">Б прав, код неверный</button>
+           <br> <button class="opt-btn" onclick="check(this,false)">В прав, код неверный</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 5. ФИЛОСОФЫ ===== -->
+<div class="slide">
+    <h2>🏛️ Мудрость древних</h2>
+    <div class="phil-row">
+        <div class="phil-card">
+            <div class="phil-photo"><img src="platon.png" width=50%></div>
+            <div class="phil-name">Платон</div>
+            <blockquote>«Хромает тот, у кого развитие разума отстаёт от развития тела, и наоборот».</blockquote>
+        </div>
+        <div class="phil-card">
+            <div class="phil-photo"><img src="perikl.png" width=45%></div>
+            <div class="phil-name">Перикл</div>
+            <blockquote>«Я не доверил бы и самую ничтожную государственную должность человеку, который своё интеллектуальное совершенство не сочетает с физическим».</blockquote>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 6. ПЛАН УРОКА ===== -->
+<div class="slide">
+    <h2>📝 План урока</h2>
+    <ol class="plan-list">
+        <li>Высказывания и их виды</li>
+        <li>Логические операции: инверсия, конъюнкция, дизъюнкция, импликация, эквивалентность</li>
+        <li>Таблицы истинности</li>
+        <li>Приоритет логических операций</li>
+        <li>Самостоятельная работа</li>
+        <li>Блиц-опрос</li>
+    </ol>
+</div>
+
+<!-- ===== 7. ИНВЕРСИЯ ===== -->
+<div class="slide">
+    <h2>Логические операции</h2>
+    <div class="card" style="text-align:center;">
+        <span class="op-badge">1 / 5</span>
+        <h3>Инверсия (отрицание, НЕ)</h3>
+        <p class="op-symbol">¬A</p>
+        <p>Меняет истинность высказывания на противоположную.</p>
+        <table>
+            <tr><th>A</th><th>¬A</th></tr>
+            <tr><td>0</td><td>1</td></tr>
+            <tr><td>1</td><td>0</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- ===== 8. КОНЪЮНКЦИЯ ===== -->
+<div class="slide">
+    <h2>Логические операции</h2>
+    <div class="card" style="text-align:center;">
+        <span class="op-badge">2 / 5</span>
+        <h3>Конъюнкция (логическое И)</h3>
+        <p class="op-symbol">A ∧ B</p>
+        <p>Истинна только тогда, когда оба высказывания истинны.</p>
+        <table>
+            <tr><th>A</th><th>B</th><th>A ∧ B</th></tr>
+            <tr><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td>0</td><td>1</td><td>0</td></tr>
+            <tr><td>1</td><td>0</td><td>0</td></tr>
+            <tr><td>1</td><td>1</td><td>1</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- ===== 9. ДИЗЪЮНКЦИЯ ===== -->
+<div class="slide">
+    <h2>Логические операции</h2>
+    <div class="card" style="text-align:center;">
+        <span class="op-badge">3 / 5</span>
+        <h3>Дизъюнкция (логическое ИЛИ)</h3>
+        <p class="op-symbol">A ∨ B</p>
+        <p>Истинна, когда хотя бы одно высказывание истинно.</p>
+        <table>
+            <tr><th>A</th><th>B</th><th>A ∨ B</th></tr>
+            <tr><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td>0</td><td>1</td><td>1</td></tr>
+            <tr><td>1</td><td>0</td><td>1</td></tr>
+            <tr><td>1</td><td>1</td><td>1</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- ===== 10. ИМПЛИКАЦИЯ ===== -->
+<div class="slide">
+    <h2>Логические операции</h2>
+    <div class="card" style="text-align:center;">
+        <span class="op-badge">4 / 5</span>
+        <h3>Импликация (следование)</h3>
+        <p class="op-symbol">A → B</p>
+        <p>Ложна только в одном случае: из истины следует ложь.</p>
+        <table>
+            <tr><th>A</th><th>B</th><th>A → B</th></tr>
+            <tr><td>0</td><td>0</td><td>1</td></tr>
+            <tr><td>0</td><td>1</td><td>1</td></tr>
+            <tr><td>1</td><td>0</td><td style="color:var(--highlight);font-weight:800;">0</td></tr>
+            <tr><td>1</td><td>1</td><td>1</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- ===== 11. ЭКВИВАЛЕНТНОСТЬ ===== -->
+<div class="slide">
+    <h2>Логические операции</h2>
+    <div class="card" style="text-align:center;">
+        <span class="op-badge">5 / 5</span>
+        <h3>Эквивалентность (равнозначность)</h3>
+        <p class="op-symbol">A ↔ B</p>
+        <p>Истинна, когда оба высказывания имеют одинаковое значение.</p>
+        <table>
+            <tr><th>A</th><th>B</th><th>A ↔ B</th></tr>
+            <tr><td>0</td><td>0</td><td>1</td></tr>
+            <tr><td>0</td><td>1</td><td>0</td></tr>
+            <tr><td>1</td><td>0</td><td>0</td></tr>
+            <tr><td>1</td><td>1</td><td>1</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- ===== 12. ПРИОРИТЕТ ===== -->
+<div class="slide">
+    <h2>⚡ Приоритет операций</h2>
+    <div class="card">
+        <ol style="font-size:1.8rem; line-height:2.4; padding-left:40px;">
+            <li><strong>Инверсия</strong> &nbsp; ¬ &nbsp; <span style="color:var(--text2);">(высший приоритет)</span></li>
+            <li><strong>Конъюнкция</strong> &nbsp; ∧</li>
+            <li><strong>Дизъюнкция</strong> &nbsp; ∨</li>
+            <li><strong>Импликация</strong> &nbsp; →</li>
+            <li><strong>Эквивалентность</strong> &nbsp; ↔ &nbsp; <span style="color:var(--text2);">(низший приоритет)</span></li>
+        </ol>
+    </div>
+</div>
+
+<!-- ===== 22. БЛИЦ ===== -->
+<div class="slide">
+    <h2>⚡ Блиц: сопоставь!</h2>
+    <p class="subtitle" style="margin-bottom:16px;">Выберите операцию слева, затем её описание справа.</p>
+    <div class="match-container">
+        <div class="match-col" id="leftCol">
+            <div class="match-item" data-id="1">Инверсия ¬</div>
+            <div class="match-item" data-id="2">Конъюнкция ∧</div>
+            <div class="match-item" data-id="3">Дизъюнкция ∨</div>
+            <div class="match-item" data-id="4">Импликация →</div>
+            <div class="match-item" data-id="5">Эквивалентность ↔</div>
+        </div>
+        <div class="match-col" id="rightCol"></div>
+    </div>
+    <p id="matchStatus" style="margin-top:16px; font-weight:800; font-size:1.6rem; color:var(--success);"></p>
+</div>
+
+<!-- ===== 21. С/Р ПОСТРОЕНИЕ ТАБЛИЦ ===== -->
+<div class="slide">
+    <h2>📝 Серьезная работа</h2>
+    <div class="card">
+        <h3>Задачи. Постройте таблицы истинности</h3>
+        <p style="font-size:1.7rem; margin:12px 0;">1) F = (A ∨ B) ∧ (¬A ∨ ¬B)</p>
+        <p style="font-size:1.7rem; margin:12px 0;">2) F = (¬A ∧ B) → (A ∨ B)</p>
+        <p style="font-size:1.7rem; margin:12px 0;">3) F = (A ∧ B → B ∧ C) ∨ (C → A)</p>
+        <p style="font-size:1.7rem; margin:12px 0;">4) F = ((A → B) ∧ A) → ¬B</p>
+    </div>
+</div>
+
+
+
+<!-- ===== 23. ФИНАЛ ===== -->
+<div class="slide">
+    <h1>🎉 Спасибо за внимание!</h1>
+    <p class="subtitle">Логика — это гигиена ума.</p>
+	<p class="subtitle">Домашнее задание</p>
+	<div class="card">
+        <h3>Постройте таблицы истинности</h3>
+        
+        <p style="font-size:1.7rem; margin:12px 0;">3) F = (A ∧ B → ¬B ∧ В)</p>
+        <p style="font-size:1.7rem; margin:12px 0;">4) F = ((A → B) ∧ A) → ¬B</p>
+    </div>
+</div>
+
+</div>
+
+<div class="slide-counter" id="slideCounter">1 / 23</div>
+<div class="controls">
+    <button class="nav-btn" id="prevBtn" onclick="go(-1)">← Назад</button>
+    <button class="nav-btn" id="nextBtn" onclick="go(1)">Вперёд →</button>
+</div>
+<!-- ===== 13. С/Р ЗАДАЧА 1 ===== -->
+<div class="slide">
+    <h2>📝 Самостоятельная работа</h2>
+    <div class="card">
+        <h3>Задача 1</h3>
+        <p>Для какого числа истинно высказывание:</p>
+        <p style="font-size:1.8rem; font-weight:700; color:var(--accent);">¬(число &gt; 50) ∨ (число чётное)</p>
+        <div class="options">
+            <button class="opt-btn" onclick="check(this,true)">1) 12</button>
+            <button class="opt-btn" onclick="check(this,true)">2) 56</button>
+            <button class="opt-btn" onclick="check(this,false)">3) 9</button>
+            <button class="opt-btn" onclick="check(this,true)">4) 8</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 14. С/Р ЗАДАЧА 2 ===== -->
+<div class="slide">
+    <h2>📝 Самостоятельная работа</h2>
+    <div class="card">
+        <h3>Задача 2</h3>
+        <p>Для какого имени истинно высказывание:</p>
+        <p style="font-size:1.7rem; font-weight:700; color:var(--accent);">¬(первая буква гласная) ∧ ¬(последняя буква согласная)</p>
+        <div class="options">
+            <button class="opt-btn" onclick="check(this,false)">1) ВИКТОР</button>
+            <button class="opt-btn" onclick="check(this,false)">2) АНТОН</button>
+            <button class="opt-btn" onclick="check(this,false)">3) МАКСИМ</button>
+            <button class="opt-btn" onclick="check(this,false)">4) СТЕПАН</button>
+        </div>
+        <p style="font-size:1.2rem; color:var(--text2); margin-top:10px;">💡 Подумайте: первая буква НЕ гласная И последняя НЕ согласная (т.е. гласная).</p>
+    </div>
+</div>
+
+<!-- ===== 15. С/Р ЗАДАЧА 3 ===== -->
+<div class="slide">
+    <h2>📝 Самостоятельная работа</h2>
+    <div class="card">
+        <h3>Задача 3</h3>
+        <p>Напишите <strong>наименьшее целое</strong> число X, для которого истинно:</p>
+        <p style="font-size:1.9rem; font-weight:700; color:var(--accent);">¬(X &lt; 2) ∧ ¬(X &gt; 10)</p>
+        <div class="options" style="grid-template-columns:1fr;">
+            <button class="opt-btn" onclick="check(this,true)">Ответ: 2</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 16. С/Р ЗАДАЧА 4 ===== -->
+<div class="slide">
+    <h2>📝 Самостоятельная работа</h2>
+    <div class="card">
+        <h3>Задача 4</h3>
+        <p>Напишите <strong>натуральное</strong> число X, для которого <u>ложно</u>:</p>
+        <p style="font-size:1.9rem; font-weight:700; color:var(--accent);">¬(X &lt; 6) ∨ (X &lt; 5)</p>
+        <div class="options" style="grid-template-columns:1fr;">
+            <button class="opt-btn" onclick="check(this,true)">Ответ: 5</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 17. С/Р ЗАДАЧА 5 ===== -->
+<div class="slide">
+    <h2>📝 Самостоятельная работа</h2>
+    <div class="card">
+        <h3>Задача 5</h3>
+        <p>Для какого животного <u>ложно</u> высказывание:</p>
+        <p style="font-size:1.6rem; font-weight:700; color:var(--accent);">(заканчивается на согласную ∨ 7 букв) → ¬(третья буква согласная)</p>
+        <div class="options">
+            <button class="opt-btn" onclick="check(this,false)">1) СТРАУС</button>
+            <button class="opt-btn" onclick="check(this,true)">2) ЛЕОПАРД</button>
+            <button class="opt-btn" onclick="check(this,false)">3) ВЕРБЛЮД</button>
+            <button class="opt-btn" onclick="check(this,false)">4) КЕНГУРУ</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 18. С/Р ЗАДАЧА 6 ===== -->
+<div class="slide">
+    <h2>📝 Самостоятельная работа</h2>
+    <div class="card">
+        <h3>Задача 6. Таблица истинности</h3>
+        <p>Дан фрагмент таблицы истинности выражения F. Какое выражение соответствует F?</p>
+        <table>
+            <tr><th>X</th><th>Y</th><th>Z</th><th>F</th></tr>
+            <tr><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+            <tr><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+            <tr><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+        </table>
+        <div class="options">
+            <button class="opt-btn" onclick="check(this,false)">1) ¬X ∨ ¬Y ∨ ¬Z</button>
+            <button class="opt-btn" onclick="check(this,false)">2) ¬X ∧ ¬Y ∧ Z</button>
+            <button class="opt-btn" onclick="check(this,true)">3) X ∧ (Y ∨ ¬Z)</button>
+            <button class="opt-btn" onclick="check(this,false)">4) (X ∧ ¬Y) ∨ ¬Z</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 19. С/Р ЗАДАЧА 7 ===== -->
+<div class="slide">
+    <h2>📝 Самостоятельная работа</h2>
+    <div class="card">
+        <h3>Задача 7. Большая таблица</h3>
+        <p>Дан фрагмент таблицы истинности F. Какое выражение может быть F?</p>
+        <table style="font-size:1.2rem;">
+            <tr><th>x1</th><th>x2</th><th>x3</th><th>x4</th><th>x5</th><th>x6</th><th>x7</th><th>F</th></tr>
+            <tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+            <tr><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+            <tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+        </table>
+        <div class="options" style="grid-template-columns:1fr;">
+            <button class="opt-btn" onclick="check(this,false)">1) (x1∨x2) ∧ ¬x3 ∧ x4 ∧ ¬x5 ∧ x6 ∧ ¬x7</button>
+            <button class="opt-btn" onclick="check(this,true)">2) (x1∧x2) ∨ ¬x3 ∨ x4 ∨ ¬x5 ∨ x6 ∨ ¬x7</button>
+            <button class="opt-btn" onclick="check(this,false)">3) (x1∧¬x2) ∨ x3 ∨ ¬x4 ∨ ¬x5 ∨ x6 ∨ ¬x7</button>
+            <button class="opt-btn" onclick="check(this,false)">4) (¬x1∨¬x2) ∧ x3 ∧ ¬x4 ∧ x5 ∧ ¬x6 ∧ x7</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 20. С/Р ЗАДАЧА 8 ===== -->
+<div class="slide">
+    <h2>📝 Самостоятельная работа</h2>
+    <div class="card">
+        <h3>Задача 8. Таблица истинности</h3>
+        <p>Дан фрагмент таблицы истинности F. Какое выражение соответствует F?</p>
+        <table>
+            <tr><th>X</th><th>Y</th><th>Z</th><th>F</th></tr>
+            <tr><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+            <tr><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+            <tr><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+        </table>
+        <div class="options">
+            <button class="opt-btn" onclick="check(this,false)">1) ¬(X∧Y) ∨ (X=Z)</button>
+            <button class="opt-btn" onclick="check(this,false)">2) (X∧Y) ∨ (X=Z)</button>
+            <button class="opt-btn" onclick="check(this,false)">3) (¬X∧Y) ∧ (X=Z)</button>
+            <button class="opt-btn" onclick="check(this,true)">4) ¬(X∧Y) ∧ (X≠Z)</button>
+        </div>
+    </div>
+</div>
+<script>
+let cur = 0;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+
+function update() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+    document.getElementById('progress').style.width = ((cur + 1) / total * 100) + '%';
+    document.getElementById('slideCounter').textContent = (cur + 1) + ' / ' + total;
+    document.getElementById('prevBtn').disabled = cur === 0;
+    document.getElementById('nextBtn').disabled = cur === total - 1;
+}
+
+function go(d) {
+    cur = Math.max(0, Math.min(total - 1, cur + d));
+    update();
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(1);
+    if (e.key === 'ArrowLeft') go(-1);
+});
+
+function check(btn, ok) {
+    // Если уже отвечали на этом слайде — не реагируем повторно
+    const parent = btn.closest('.options') || btn.parentElement;
+    if (parent.dataset.answered === '1') return;
+    parent.dataset.answered = '1';
+
+    btn.classList.add(ok ? 'correct' : 'wrong');
+    parent.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+
+    // Автопереход на следующий слайд через 1.2 секунды
+    setTimeout(() => {
+        if (cur < total - 1) go(1);
+    }, 1200);
+}
+
+/* Matching game */
+const pairs = [
+    { id:1, r:'Меняет истинность на противоположную (НЕ)' },
+    { id:2, r:'Истинна только если оба аргумента истинны (И)' },
+    { id:3, r:'Истинна, если хотя бы один аргумент истинен (ИЛИ)' },
+    { id:4, r:'Ложна только когда из истины следует ложь (ЕСЛИ…ТО)' },
+    { id:5, r:'Истинна, когда оба значения совпадают (ТОГДА И ТОЛЬКО ТОГДА)' }
+];
+let selLeft = null, matched = 0;
+
+(function initMatch() {
+    const rc = document.getElementById('rightCol');
+    const shuffled = [...pairs].sort(() => Math.random() - 0.5);
+    shuffled.forEach(p => {
+        const d = document.createElement('div');
+        d.className = 'match-item';
+        d.dataset.id = p.id;
+        d.textContent = p.r;
+        d.onclick = () => pickRight(d);
+        rc.appendChild(d);
+    });
+    document.querySelectorAll('#leftCol .match-item').forEach(i => i.onclick = () => pickLeft(i));
+})();
+
+function pickLeft(el) {
+    if (el.classList.contains('matched')) return;
+    document.querySelectorAll('#leftCol .match-item').forEach(i => i.classList.remove('selected'));
+    el.classList.add('selected');
+    selLeft = el;
+}
+
+function pickRight(el) {
+    if (el.classList.contains('matched') || !selLeft) return;
+    if (selLeft.dataset.id === el.dataset.id) {
+        selLeft.classList.remove('selected');
+        selLeft.classList.add('matched');
+        el.classList.add('matched');
+        if (++matched === 5) document.getElementById('matchStatus').textContent = '🎉 Все пары найдены!';
+    } else {
+        el.style.background = '#fee2e2';
+        selLeft.style.background = '#fee2e2';
+        const s = selLeft;
+        setTimeout(() => { el.style.background = ''; s.style.background = ''; s.classList.remove('selected'); }, 500);
+    }
+    selLeft = null;
+}
+
+update();
+</script>
+
+</body>
+</html>

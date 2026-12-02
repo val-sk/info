@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Актуальность проекта - Интерактивная презентация</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 50%, #a29bfe 100%);
+min-height: 100vh;
+padding: 20px;
+}
+.presentation-container {
+background: #fffdf7;
+border-radius: 25px;
+box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+max-width: 1100px;
+margin: 0 auto;
+position: relative;
+overflow: hidden;
+min-height: 85vh;
+}
+.slide {
+display: none;
+padding: 50px 60px 120px 60px;
+min-height: 85vh;
+animation: slideIn 0.5s ease-out;
+}
+.slide.active {
+display: block;
+}
+@keyframes slideIn {
+from { opacity: 0; transform: translateX(30px); }
+to { opacity: 1; transform: translateX(0); }
+}
+h1 {
+font-size: 3em;
+color: #6c5ce7;
+margin-bottom: 25px;
+text-align: center;
+animation: bounce 2s infinite;
+}
+h2 {
+font-size: 2.4em;
+color: #e17055;
+margin-bottom: 25px;
+text-align: center;
+}
+h3 {
+font-size: 1.6em;
+color: #00b894;
+margin: 15px 0;
+}
+p, li {
+font-size: 1.3em;
+line-height: 1.7;
+color: #2d3436;
+margin-bottom: 12px;
+}
+ul { list-style: none; padding-left: 0; }
+li {
+padding: 15px 20px;
+margin: 12px 0;
+background: linear-gradient(135deg, #74b9ff 0%, #a29bfe 100%);
+border-radius: 15px;
+color: white;
+font-weight: 500;
+transition: transform 0.3s;
+}
+li:hover {
+transform: translateX(10px) scale(1.02);
+}
+.icon {
+display: inline-block;
+font-size: 1.8em;
+margin-right: 10px;
+animation: wiggle 2s infinite;
+}
+@keyframes bounce {
+0%, 100% { transform: translateY(0); }
+50% { transform: translateY(-15px); }
+}
+@keyframes wiggle {
+0%, 100% { transform: rotate(0deg); }
+25% { transform: rotate(-15deg); }
+75% { transform: rotate(15deg); }
+}
+@keyframes pulse {
+0%, 100% { transform: scale(1); }
+50% { transform: scale(1.08); }
+}
+@keyframes float {
+0%, 100% { transform: translateY(0) rotate(0deg); }
+50% { transform: translateY(-20px) rotate(10deg); }
+}
+.structure-item {
+display: inline-block;
+padding: 18px 28px;
+margin: 8px;
+background: linear-gradient(135deg, #fd79a8 0%, #e17055 100%);
+color: white;
+border-radius: 50px;
+font-size: 1.2em;
+font-weight: bold;
+animation: pulse 2s infinite;
+cursor: pointer;
+transition: all 0.3s;
+}
+.structure-item:hover {
+transform: scale(1.15) rotate(5deg);
+}
+.table-container {
+background: #fff3cd;
+padding: 25px;
+border-radius: 20px;
+margin: 20px 0;
+}
+table {
+width: 100%;
+border-collapse: collapse;
+font-size: 1.2em;
+margin-top: 15px;
+}
+th, td {
+padding: 18px;
+text-align: left;
+border: 3px solid #6c5ce7;
+}
+th {
+background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+color: white;
+font-size: 1.2em;
+}
+td { background: white; }
+.key-phrases {
+background: #fff9e6;
+padding: 25px;
+border-radius: 20px;
+border-left: 6px solid #fdcb6e;
+margin: 15px 0;
+}
+.key-phrases p {
+font-size: 1.25em;
+margin: 12px 0;
+padding: 12px 15px;
+background: white;
+border-radius: 12px;
+transition: all 0.3s;
+}
+.key-phrases p:hover {
+transform: scale(1.02);
+box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+.example-box {
+background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+padding: 30px;
+border-radius: 20px;
+margin: 20px 0;
+box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+.goal-text {
+margin-top: 20px;
+font-weight: bold;
+color: #6c5ce7;
+font-size: 1.2em;
+padding: 15px;
+background: rgba(255,255,255,0.7);
+border-radius: 12px;
+}
+/* Навигация */
+.navigation {
+position: fixed;
+bottom: 25px;
+left: 50%;
+transform: translateX(-50%);
+display: flex;
+gap: 15px;
+align-items: center;
+background: white;
+padding: 12px 20px;
+border-radius: 50px;
+box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+z-index: 1000;
+}
+.nav-btn {
+padding: 12px 25px;
+font-size: 1.1em;
+font-weight: bold;
+border: none;
+border-radius: 50px;
+cursor: pointer;
+transition: all 0.3s;
+color: white;
+}
+.nav-btn:hover {
+transform: translateY(-3px);
+box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+.prev-btn { background: linear-gradient(135deg, #fd79a8 0%, #e17055 100%); }
+.next-btn { background: linear-gradient(135deg, #00b894 0%, #00cec9 100%); }
+.slide-counter {
+font-size: 1.2em;
+font-weight: bold;
+color: #6c5ce7;
+padding: 0 15px;
+}
+.slide-selector {
+position: fixed;
+top: 20px;
+right: 20px;
+background: white;
+padding: 12px 15px;
+border-radius: 15px;
+box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+z-index: 1000;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.slide-selector input {
+width: 55px;
+padding: 8px;
+font-size: 1.1em;
+border: 2px solid #6c5ce7;
+border-radius: 10px;
+text-align: center;
+}
+.slide-selector button {
+padding: 8px 15px;
+background: #6c5ce7;
+color: white;
+border: none;
+border-radius: 10px;
+cursor: pointer;
+font-weight: bold;
+}
+.slide-selector button:hover {
+background: #5541d7;
+}
+.slide-number {
+position: absolute;
+top: 20px;
+left: 20px;
+background: #6c5ce7;
+color: white;
+padding: 8px 18px;
+border-radius: 50px;
+font-size: 1.1em;
+font-weight: bold;
+}
+.floating-emoji {
+position: absolute;
+font-size: 3em;
+animation: float 3s ease-in-out infinite;
+pointer-events: none;
+}
+/* Тест */
+.quiz-container {
+background: #e8f5e9;
+padding: 30px;
+border-radius: 20px;
+margin: 20px 0;
+}
+.quiz-item {
+background: white;
+padding: 18px;
+margin: 15px 0;
+border-radius: 15px;
+box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 15px;
+}
+.quiz-item strong {
+font-size: 1.2em;
+color: #2d3436;
+flex: 1;
+min-width: 250px;
+}
+.quiz-item select {
+padding: 10px 15px;
+font-size: 1.05em;
+border: 2px solid #6c5ce7;
+border-radius: 10px;
+cursor: pointer;
+background: white;
+min-width: 300px;
+}
+.check-btn {
+padding: 15px 40px;
+font-size: 1.3em;
+background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+color: white;
+border: none;
+border-radius: 50px;
+cursor: pointer;
+margin-top: 20px;
+font-weight: bold;
+transition: all 0.3s;
+display: block;
+margin-left: auto;
+margin-right: auto;
+}
+.check-btn:hover {
+transform: scale(1.05);
+box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+.result {
+margin-top: 20px;
+padding: 20px;
+border-radius: 15px;
+font-size: 1.3em;
+font-weight: bold;
+text-align: center;
+display: none;
+}
+.result.correct {
+background: #d4edda;
+color: #155724;
+display: block;
+}
+.result.incorrect {
+background: #f8d7da;
+color: #721c24;
+display: block;
+}
+/* Чек-лист */
+.checklist {
+background: #fff9c4;
+padding: 30px;
+border-radius: 20px;
+margin: 20px 0;
+}
+.checklist-item {
+display: flex;
+align-items: center;
+padding: 15px;
+margin: 10px 0;
+background: white;
+border-radius: 12px;
+font-size: 1.2em;
+cursor: pointer;
+transition: all 0.3s;
+}
+.checklist-item:hover {
+transform: translateX(10px);
+box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+.checklist-item input[type="checkbox"] {
+width: 28px;
+height: 28px;
+margin-right: 15px;
+cursor: pointer;
+accent-color: #00b894;
+}
+.checklist-item.checked {
+background: #d4edda;
+text-decoration: line-through;
+opacity: 0.7;
+}
+/* Образ результата */
+.goal-grid {
+display: flex;
+justify-content: space-around;
+flex-wrap: wrap;
+margin-top: 40px;
+gap: 20px;
+}
+.goal-card {
+background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+padding: 30px;
+border-radius: 20px;
+text-align: center;
+flex: 1;
+min-width: 200px;
+transition: transform 0.3s;
+}
+.goal-card:hover {
+transform: translateY(-10px) rotate(2deg);
+}
+.goal-number {
+font-size: 3em;
+font-weight: bold;
+color: #e17055;
+margin-bottom: 10px;
+}
+.goal-icon {
+font-size: 3.5em;
+margin-bottom: 10px;
+}
+/* Задачи */
+.task-list {
+list-style: none;
+counter-reset: task;
+}
+.task-list li {
+counter-increment: task;
+padding: 20px 20px 20px 70px;
+position: relative;
+background: linear-gradient(135deg, #74b9ff 0%, #a29bfe 100%);
+}
+.task-list li::before {
+content: counter(task, decimal-leading-zero);
+position: absolute;
+left: 15px;
+top: 50%;
+transform: translateY(-50%);
+font-size: 2em;
+font-weight: bold;
+color: white;
+opacity: 0.6;
+}
+@media (max-width: 768px) {
+.slide { padding: 30px 20px 120px 20px; }
+h1 { font-size: 2em; }
+h2 { font-size: 1.8em; }
+p, li { font-size: 1.1em; }
+.navigation { flex-wrap: wrap; justify-content: center; }
+.quiz-item { flex-direction: column; align-items: stretch; }
+.quiz-item select { min-width: auto; width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="slide-selector">
+<span>📍</span>
+<input type="number" id="slideNumber" min="1" max="18" placeholder="№">
+<button onclick="goToSlide()">→</button>
+</div>
+
+<div class="presentation-container">
+
+<!-- Слайд 1: Титульный -->
+<div class="slide active">
+<div class="slide-number">1/18</div>
+<span class="floating-emoji" style="top: 100px; right: 80px;">🎯</span>
+<span class="floating-emoji" style="bottom: 150px; left: 80px;">✨</span>
+<span class="floating-emoji" style="top: 200px; left: 100px;">🚀</span>
+<h1>🎨 Актуальность проекта</h1>
+<p style="text-align: center; font-size: 1.6em; margin-top: 50px; color: #6c5ce7;">
+Как сделать ваш проект важным и нужным?
+</p>
+<div style="text-align: center; margin-top: 50px;">
+<span class="icon" style="font-size: 3em;">💡</span>
+<span class="icon" style="font-size: 3em;">🎨</span>
+<span class="icon" style="font-size: 3em;">🌟</span>
+</div>
+</div>
+
+<!-- Слайд 2: Структура проекта -->
+<div class="slide">
+<div class="slide-number">2/18</div>
+<h2>📋 Структура проекта</h2>
+<h2>📋 Элементы проекта перемешаны. Определи правильный порядок</h2>
+<div style="text-align: center; margin-top: 30px;">
+<br><span class="structure-item">🏷️ Тема</span>
+<br><span class="structure-item">💭 Гипотеза</span>
+<br><span class="structure-item">📝 Задачи</span>
+<br><span class="structure-item">❓ Проблема</span>
+
+<br><span class="structure-item">🎯 Цель</span>
+<br><span class="structure-item">🏆 Результат</span>
+<br><span class="structure-item">🎯 Актуальность</span>
+
+</div>
+</div>
+
+<!-- Слайд 3: Определение -->
+<div class="slide">
+<div class="slide-number">3/18</div>
+<span class="floating-emoji" style="top: 80px; right: 80px;">🤔</span>
+<h2>🎯 Что такое актуальность?</h2>
+<div class="example-box">
+<p><strong>Актуальность темы проекта</strong> – это степень ее важности в настоящее время, в данном окружении и в конкретной ситуации.</p>
+<p style="margin-top: 20px;">Актуальность показывает идею, как ваш проект поможет решению определенной проблемы, задачи или вопроса.</p>
+</div>
+<p style="text-align: center; font-size: 1.5em; margin-top: 30px; color: #e17055; font-weight: bold;">
+Если проект не актуален, то зачем и для кого его создавать? 🤷‍♂️
+</p>
+</div>
+
+<!-- Слайд 4: Обоснование -->
+<div class="slide">
+<div class="slide-number">4/18</div>
+<span class="floating-emoji" style="bottom: 100px; right: 80px;">💎</span>
+<h2>💡 Обоснование актуальности</h2>
+<p style="font-size: 1.4em; margin-bottom: 30px; text-align: center;">Обоснование актуальности творческого проекта - это объяснение:</p>
+<ul>
+<li><span class="icon">🎯</span>Необходимости (зачем?)</li>
+<li><span class="icon">👥</span>Нужности (кому?)</li>
+<li><span class="icon">🏆</span>Полезности (в чем выигрыш?)</li>
+</ul>
+</div>
+
+<!-- Слайд 5: Алгоритм -->
+<div class="slide">
+<div class="slide-number">5/18</div>
+<h2>📝 Алгоритм составления актуальности</h2>
+<div class="table-container">
+<h3 style="text-align: center;">📊 Постройте таблицу:</h3>
+<table>
+<tr>
+<th>❌ Проблемы<br>(что не устраивает в ситуации)</th>
+<th>✅ Антонимы<br>к словам и фразам в левом столбце</th>
+</tr>
+<tr>
+<td>Проблема 1</td>
+<td>Решение 1</td>
+</tr>
+<tr>
+<td>Проблема 2</td>
+<td>Решение 2</td>
+</tr>
+</table>
+</div>
+<p style="font-size: 1.2em; margin-top: 20px; text-align: center;">
+Соедините идеи-антонимы в несколько связных предложений.<br>
+Получатся: <strong>перечень проблем</strong>, <strong>пути решения</strong>, <strong>проблемный вопрос</strong>
+</p>
+</div>
+
+<!-- Слайд 6: Проблемный вопрос -->
+<div class="slide">
+<div class="slide-number">6/18</div>
+<span class="floating-emoji" style="top: 100px; left: 80px;">❓</span>
+<h2>🔍 Проблемный вопрос</h2>
+<div class="example-box">
+<p style="font-size: 1.4em; text-align: center; margin-bottom: 20px;">Вопрос, который:</p>
+<ul>
+<li><span class="icon">🎯</span>Содержит проблему</li>
+<li><span class="icon">💡</span>Предлагает решение</li>
+<li><span class="icon">🌈</span>Может иметь много ответов</li>
+</ul>
+</div>
+</div>
+
+<!-- Слайд 7: Образ результата -->
+<div class="slide">
+<div class="slide-number">7/18</div>
+<h2>🎨 Образ результата</h2>
+<div class="goal-grid">
+<div class="goal-card">
+<div class="goal-icon">📌</div>
+<div class="goal-number">01</div>
+<h3>Тема</h3>
+</div>
+<div class="goal-card">
+<div class="goal-icon">🎯</div>
+<div class="goal-number">02</div>
+<h3>Цель проекта</h3>
+</div>
+<div class="goal-card">
+<div class="goal-icon">✨</div>
+<div class="goal-number">03</div>
+<p style="font-size: 1.1em;"><strong>Достижима</strong><br><strong>Односоставна</strong><br><strong>Оригинальна</strong></p>
+</div>
+</div>
+</div>
+
+<!-- Слайд 8: Задачи -->
+<div class="slide">
+<div class="slide-number">8/18</div>
+<h2>📋 Задачи проекта</h2>
+<ul class="task-list">
+<li>Проанализировать источники информации о проблеме</li>
+<li>Изучить разные способы создания продукта проекта и выбрать одну технологию, по которой будет создаваться продукт проекта</li>
+<li>Создать продукт проекта</li>
+</ul>
+</div>
+
+<!-- Слайд 9: Ключевые фразы (ОРИГИНАЛ БЕЗ ИЗМЕНЕНИЙ) -->
+<div class="slide">
+<div class="slide-number">9/18</div>
+<span class="floating-emoji" style="top: 80px; right: 80px;">📚</span>
+<h2>🗣️ Ключевые фразы для актуальности</h2>
+<div class="key-phrases">
+<p>… стало сегодня неотъемлемой частью нашей жизни. Мы используем … не задумываясь …</p>
+<p>Актуальность темы нашей работы определяется тем, что в настоящее время …</p>
+<p>В современном мире … имеет большое значение, так как …</p>
+<p>Многие интересуются/ увлекаются/ задумываются …</p>
+<p>Сегодня проблема … является одной из самых актуальных, потому что …</p>
+<p>Тема является предметом оживленных дискуссий … Объясняется это тем, что … влияет на наше здоровье / настроение / успешность</p>
+<p>Проблема … привлекает к себе пристальное внимание учёных и общественности из-за того, что …</p>
+<p>В последнее время появилось … и люди стали все чаще задумываться над тем …</p>
+<p>Наверное, каждый человек хотя бы один раз в жизни задумывался над тем …</p>
+<p>… всегда вызывало у людей множество вопросов …</p>
+<p>На сегодняшний день существует два противоположных взгляда на данную проблему …</p>
+<p>Сегодня ведутся споры / нет единого мнения по данному вопросу …</p>
+</div>
+</div>
+
+<!-- Слайд 10: Пример - Бобры -->
+<div class="slide">
+<div class="slide-number">10/18</div>
+<span class="floating-emoji" style="top: 100px; right: 80px;">🦫</span>
+<h2>📖 Пример 1: Бобры</h2>
+<div class="example-box">
+<p>На территории Брянской области бобр был полностью уничтожен. В 1947 г. проводилась работа по реакклиматизации бобра, из Воронежского заповедника были завезены и выпущены в р. Нерусса 46 бобров. В последние годы наблюдается даже увеличение численности европейского бобра и расширение его местообитания. Также, вопреки всем правилам расселения, бобр начинает заселять довольно крупные реки и даже озёра.</p>
+<p style="margin-top: 15px;">В данной работе представлены материалы по исследованию средопреобразующей деятельности бобров на участке реки Неруссы в заповеднике «Брянский лес» во второй половине марта 2021 года.</p>
+<p class="goal-text">🎯 Цель: выявление нарушений на выбранном участке в экосистеме заповедника «Брянский лес», вызванных деятельностью бобров.</p>
+</div>
+</div>
+
+<!-- Слайд 11: Пример - Робот-пожарный -->
+<div class="slide">
+<div class="slide-number">11/18</div>
+<span class="floating-emoji" style="top: 100px; left: 80px;">🤖</span>
+<h2>📖 Пример 2: Робот-пожарный</h2>
+<div class="example-box">
+<p>В современном мире роботы облегчают труд человека во многих областях жизни и деятельности. Но это наиболее важно там, где жизни и здоровью человека может угрожать опасность. Пожарные и спасатели каждый день рискуют собой, спасая от огня наши жизни и имущество. Использование роботов для помощи в тушении пожаров снизит риск получения травм и ожогов у сотрудников спасательных служб и повысит эффективность пожаротушения на опасных и труднодоступных объектах.</p>
+<p class="goal-text">🎯 Цель проекта: создать работоспособный прототип робота-пожарного на базе платформы Arduino и гусеничного шасси с возможностью дистанционного управления и автономным режимом работы.</p>
+</div>
+</div>
+
+<!-- Слайд 12: Пример - Арктика -->
+<div class="slide">
+<div class="slide-number">12/18</div>
+<span class="floating-emoji" style="bottom: 100px; right: 80px;">❄️</span>
+<h2>📖 Пример 3: Сайт об Арктике</h2>
+<div class="example-box">
+<p>Арктика — важный стратегический регион для нашей страны, тесным образом связанный с её историей. Однако территориально Арктика очень далека от центральной части России, путешествие туда требует немалой подготовки. С другой стороны — арктический регион является приоритетным направлением внешней политики нашей страны. Он обладает большим запасом пресной воды и отличается биоразнообразием. Добраться до Арктики может не каждый, а так хочется, чтобы она стала ближе!</p>
+<p style="margin-top: 15px;">Я решила создать сайт по местам, связанным с Арктикой в Москве. Платформа, выбранная мной для создания сайта, — «WIX».</p>
+<p style="margin-top: 15px;">Этот сайт будет полезен тем, кто не может отправиться в Арктику, тем, кто туда собирается, и тем, кто хочет больше узнать о Москве.</p>
+</div>
+</div>
+
+<!-- Слайд 13: Пример - Орфоэпия -->
+<div class="slide">
+<div class="slide-number">13/18</div>
+<span class="floating-emoji" style="top: 100px; right: 80px;">📖</span>
+<h2>📖 Пример 4: Орфоэпический словарик</h2>
+<div class="example-box">
+<p>Каждый ученик сталкивается с такой проблемой, как орфоэпические ошибки, не только на проверочных работах (ВПР, ЕГЭ), но и в повседневном общении. Работа «Орфоэпический словарик в стихах и картинках» поможет учащимся определить грамотность своей речи и предотвратить дальнейшее появление орфоэпических ошибок. А это не только может повысить балл по предмету, но и даст возможность правильно и грамотно оформлять свою речь.</p>
+<p class="goal-text">🎯 Цель проекта: изучить, какие орфоэпические ошибки часто встречаются в речи учеников школы «ПРЕЗИДЕНТ», классифицировать их; разработать пути устранения орфоэпических ошибок; привлечь внимание учеников к орфоэпическим нормам.</p>
+</div>
+</div>
+
+<!-- Слайд 14: Пример - Робототехника -->
+<div class="slide">
+<div class="slide-number">14/18</div>
+<span class="floating-emoji" style="top: 100px; left: 80px;">⚙️</span>
+<h2>📖 Пример 5: Моделирование роботов</h2>
+<div class="example-box">
+<p>Моделирование роботов - это очень актуальное направление в жизни людей. Роботы помогают нам в разной работе. А чтобы научиться их создавать, надо много знать из разных отраслей наук. Интерес школьников к данному направлению растет за счет формирования новых базовых знаний в таких науках, как программирование, конструирование, электроника, физика, углубленная математика, а также за счет возможного коллективного объединения учащихся разных возрастов.</p>
+<p style="margin-top: 15px;">У нас тоже возник интерес к робототехнике. Нам захотелось сделать своего собственного робота. Такого, которого Вы не найдете в интернете, интересного не только нам, но и окружающим.</p>
+<p style="margin-top: 15px;">В интернете мы нашли информацию о системе Arduino, на базе которой мы приняли решение создать нашего робота.</p>
+<p class="goal-text">🎯 Цель работы - создать робота на базе Arduino.</p>
+</div>
+</div>
+
+<!-- Слайд 15: Пример - Палеонтология -->
+<div class="slide">
+<div class="slide-number">15/18</div>
+<span class="floating-emoji" style="bottom: 100px; left: 80px;">🦕</span>
+<h2>📖 Пример 6: Палеонтология</h2>
+<div class="example-box">
+<p>Существует распространенное мнение, что палеонтология занимается изучением динозавров. Слово «палеонтология» образовано от греческого palaios – древний, onthos – существо, logos – учение. Таким образом, палеонтология – это наука, которая изучает организмы прошлых эпох по различным сохранившимся от них остаткам в слоях земной коры. Древние организмы включают в себя представителей всех царств живых существ.</p>
+<p style="margin-top: 15px;">В этой работе я хочу сделать акцент на исследовании представителей домена эукариоты, царства животные, тип стрекающие, класс коралловые полипы, подкласс ругозы. Выбор связан с тем, что я считаю их значение в исследовании отложений каменноугольного периода в России (358,9 – 298,9 млн лет назад) наиболее важным, особенно для формирования морских биогеоценозов.</p>
+<p class="goal-text">🎯 Цель работы: создание коллекции ругоз Московской синеклизы.</p>
+</div>
+</div>
+
+<!-- Слайд 16: Тест -->
+<div class="slide">
+<div class="slide-number">16/18</div>
+<h2>🎮 Проверь себя!</h2>
+<div class="quiz-container">
+<h3 style="text-align: center;">🧩 Соедините понятие с его определением:</h3>
+    <div class="quiz-item">
+        <strong>1. Актуальность — это...</strong>
+        <select id="q1">
+            <option value="">Выберите...</option>
+            <option value="a">Степень важности темы в настоящее время</option>
+            <option value="b">Конечный результат проекта</option>
+            <option value="c">Список литературы</option>
+        </select>
+    </div>
+
+    <div class="quiz-item">
+        <strong>2. Обоснование актуальности включает:</strong>
+        <select id="q2">
+            <option value="">Выберите...</option>
+            <option value="a">Только необходимость</option>
+            <option value="b">Необходимость, нужность, полезность</option>
+            <option value="c">Только полезность</option>
+        </select>
+    </div>
+
+    <div class="quiz-item">
+        <strong>3. Проблемный вопрос должен:</strong>
+        <select id="q3">
+            <option value="">Выберите...</option>
+            <option value="a">Иметь только один ответ</option>
+            <option value="b">Содержать проблему и предлагать решение</option>
+            <option value="c">Быть простым и коротким</option>
+        </select>
+    </div>
+
+    <div class="quiz-item">
+        <strong>4. Первая задача проекта:</strong>
+        <select id="q4">
+            <option value="">Выберите...</option>
+            <option value="a">Создать продукт</option>
+            <option value="b">Проанализировать источники информации</option>
+            <option value="c">Написать заключение</option>
+        </select>
+    </div>
+
+    <div class="quiz-item">
+        <strong>5. Цель проекта должна быть:</strong>
+        <select id="q5">
+            <option value="">Выберите...</option>
+            <option value="a">Расплывчатой и общей</option>
+            <option value="b">Достижимой, односоставной, оригинальной</option>
+            <option value="c">Сложной и непонятной</option>
+        </select>
+    </div>
+
+    <button class="check-btn" onclick="checkQuiz()">Проверить ответы ✓</button>
+    <div id="quizResult" class="result"></div>
+</div>
+</div>
+
+<!-- Слайд 17: Чек-лист -->
+<div class="slide">
+<div class="slide-number">17/18</div>
+<span class="floating-emoji" style="top: 100px; right: 80px;">✅</span>
+<h2>📋 Чек-лист для самопроверки</h2>
+<div class="checklist">
+<h3 style="text-align: center;">Проверьте актуальность своего проекта:</h3>
+<label class="checklist-item">
+<input type="checkbox" onchange="toggleCheck(this)">
+<span>Я объяснил(а), почему тема важна именно сейчас</span>
+</label>
+<label class="checklist-item">
+<input type="checkbox" onchange="toggleCheck(this)">
+<span>Я указал(а), кому будет полезен мой проект</span>
+</label>
+<label class="checklist-item">
+<input type="checkbox" onchange="toggleCheck(this)">
+<span>Я описал(а) конкретную проблему, которую решает проект</span>
+</label>
+<label class="checklist-item">
+<input type="checkbox" onchange="toggleCheck(this)">
+<span>Я показал(а), в чем заключается выигрыш/польза</span>
+</label>
+<label class="checklist-item">
+<input type="checkbox" onchange="toggleCheck(this)">
+<span>Я использовал(а) ключевые фразы для актуальности</span>
+</label>
+<label class="checklist-item">
+<input type="checkbox" onchange="toggleCheck(this)">
+<span>Моя актуальность логична и связна</span>
+</label>
+<label class="checklist-item">
+<input type="checkbox" onchange="toggleCheck(this)">
+<span>Я привел(а) примеры или статистику</span>
+</label>
+<label class="checklist-item">
+<input type="checkbox" onchange="toggleCheck(this)">
+<span>Актуальность связана с целью проекта</span>
+</label>
+</div>
+<p style="text-align: center; font-size: 1.4em; margin-top: 20px; color: #00b894; font-weight: bold;">
+✅ Если вы отметили все пункты — отличная работа! 🎉
+</p>
+</div>
+
+<!-- Слайд 18: Домашнее задание -->
+<div class="slide">
+<div class="slide-number">18/18</div>
+<span class="floating-emoji" style="top: 100px; left: 80px;">📝</span>
+<span class="floating-emoji" style="bottom: 150px; right: 80px;">🎯</span>
+<h2>🏠 Домашнее задание</h2>
+<div class="example-box">
+<ol style="font-size: 1.4em; line-height: 2; padding-left: 30px;">
+<li style="background: none; color: #2d3436; padding: 10px 0;">Уточнить формулировку актуальности</li>
+<li style="background: none; color: #2d3436; padding: 10px 0;">Сформулировать Цель проекта и задачи проекта</li>
+<li style="background: none; color: #2d3436; padding: 10px 0;">Заполнить Лист предпроектного брифа</li>
+</ol>
+</div>
+<p style="text-align: center; font-size: 1.8em; margin-top: 40px; color: #6c5ce7; font-weight: bold;">
+🌟 Удачи в создании вашего проекта! 🌟
+</p>
+</div>
+
+</div>
+
+<!-- Навигация -->
+<div class="navigation">
+<button class="nav-btn prev-btn" id="prevBtn" onclick="previousSlide()">← Назад</button>
+<span class="slide-counter" id="slideCounter">1 / 18</span>
+<button class="nav-btn next-btn" id="nextBtn" onclick="nextSlide()">Далее →</button>
+</div>
+
+<script>
+let currentSlide = 0;
+const slides = document.querySelectorAll('.slide');
+const totalSlides = slides.length;
+
+function showSlide(n) {
+// Убираем active со всех слайдов
+slides.forEach(slide => slide.classList.remove('active'));
+
+// Корректно обрабатываем выход за границы
+if (n < 0) {
+currentSlide = 0;
+} else if (n >= totalSlides) {
+currentSlide = totalSlides - 1;
+} else {
+currentSlide = n;
+}
+
+// Показываем нужный слайд
+slides[currentSlide].classList.add('active');
+
+// Обновляем счётчик
+document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + totalSlides;
+
+// Прокрутка вверх
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextSlide() {
+if (currentSlide < totalSlides - 1) {
+showSlide(currentSlide + 1);
+}
+}
+
+function previousSlide() {
+if (currentSlide > 0) {
+showSlide(currentSlide - 1);
+}
+}
+
+function goToSlide() {
+const input = document.getElementById('slideNumber');
+const slideNum = parseInt(input.value);
+
+if (isNaN(slideNum)) {
+alert('Введите число!');
+return;
+}
+
+if (slideNum >= 1 && slideNum <= totalSlides) {
+showSlide(slideNum - 1);
+input.value = '';
+} else {
+alert('Введите номер слайда от 1 до ' + totalSlides);
+}
+}
+
+function checkQuiz() {
+const answers = {
+q1: 'a',
+q2: 'b',
+q3: 'b',
+q4: 'b',
+q5: 'b'
+};
+
+let correct = 0;
+for (let q in answers) {
+const select = document.getElementById(q);
+if (select && select.value === answers[q]) {
+correct++;
+}
+}
+
+const resultDiv = document.getElementById('quizResult');
+if (correct === 5) {
+resultDiv.className = 'result correct';
+resultDiv.innerHTML = '🎉 Отлично! Все ответы правильные! (' + correct + '/5)';
+} else if (correct >= 3) {
+resultDiv.className = 'result correct';
+resultDiv.innerHTML = '👍 Хороший результат! Правильных ответов: ' + correct + '/5';
+} else {
+resultDiv.className = 'result incorrect';
+resultDiv.innerHTML = '💪 Правильных ответов: ' + correct + '/5. Перечитайте слайды 2-8 и попробуйте снова!';
+}
+}
+
+function toggleCheck(checkbox) {
+const label = checkbox.parentElement;
+if (checkbox.checked) {
+label.classList.add('checked');
+} else {
+label.classList.remove('checked');
+}
+}
+
+// Навигация клавишами
+document.addEventListener('keydown', function(e) {
+if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+if (e.key === 'ArrowRight' || e.key === ' ') {
+e.preventDefault();
+nextSlide();
+}
+if (e.key === 'ArrowLeft') {
+e.preventDefault();
+previousSlide();
+}
+});
+
+// Enter в поле ввода слайда
+document.getElementById('slideNumber').addEventListener('keypress', function(e) {
+if (e.key === 'Enter') {
+goToSlide();
+}
+});
+
+// Инициализация
+showSlide(0);
+</script>
+
+</body>
+</html>
+</file>

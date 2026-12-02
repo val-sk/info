@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Контрольная работа: Математическая логика (8 класс) - 4 Варианта</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #7b68ee;
+            --accent: #ff7eb3;
+            --bg: #f4f7f6;
+            --text: #2c3e50;
+            --border: #dcdde1;
+            --success: #2ecc71;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        /* Панель управления (скрыта при печати) */
+        .controls-panel {
+            max-width: 210mm;
+            margin: 0 auto 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .variant-switcher {
+            display: flex;
+            gap: 8px;
+        }
+
+        .var-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--primary);
+            background: white;
+            color: var(--primary);
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .var-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-print {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 210mm;
+            margin: 0 auto;
+            background: white;
+            padding: 15mm;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        h1 { color: var(--primary); margin: 0; font-size: 24px; text-transform: uppercase; letter-spacing: 1px; }
+        h2 { font-size: 16px; color: var(--secondary); margin: 5px 0 0; font-weight: normal; }
+
+        .student-info {
+            display: flex; justify-content: space-between; margin-top: 15px; font-size: 14px;
+            border-bottom: 1px dashed var(--border); padding-bottom: 10px;
+        }
+        .input-line { border-bottom: 1px solid var(--text); display: inline-block; min-width: 150px; height: 20px; }
+
+        .section-title {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white; padding: 8px 15px; border-radius: 20px; font-size: 14px; font-weight: bold;
+            margin: 20px 0 15px; display: inline-block;
+        }
+
+        .task { margin-bottom: 18px; page-break-inside: avoid; }
+        .task-header { font-weight: bold; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+        .points { background: var(--accent); color: white; padding: 2px 6px; border-radius: 10px; font-size: 11px; margin-left: auto; }
+        
+        .options { margin-left: 20px; margin-top: 5px; }
+        .option { margin-bottom: 4px; }
+
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+        th, td { border: 1px solid var(--border); padding: 6px; text-align: center; }
+        th { background-color: #f8f9fa; color: var(--primary); font-weight: 600; }
+
+        .answer-box { margin-top: 8px; font-weight: bold; color: var(--primary); }
+        .answer-input {
+            border: none; border-bottom: 2px solid var(--primary); background: transparent;
+            font-family: inherit; font-size: 14px; width: 100px; text-align: center; color: var(--text); outline: none;
+        }
+        .solution-area {
+            border: 1px dashed var(--border); border-radius: 5px; padding: 10px; margin-top: 5px;
+            min-height: 60px; background: #fafafa; color: #7f8c8d; font-style: italic; font-size: 12px;
+        }
+
+        .motivation { text-align: center; font-style: italic; color: var(--secondary); margin: 15px 0; font-size: 13px; opacity: 0.9; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .controls-panel { display: none; }
+            .container { box-shadow: none; padding: 10mm; width: 100%; max-width: 100%; }
+            .page-break { page-break-after: always; }
+            input { border-bottom: 1px solid #000; }
+            .solution-area { border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="controls-panel">
+    <div class="variant-switcher">
+        <button class="var-btn active" onclick="setVariant(1)">Вариант 1</button>
+        <button class="var-btn" onclick="setVariant(2)">Вариант 2</button>
+        <button class="var-btn" onclick="setVariant(3)">Вариант 3</button>
+        <button class="var-btn" onclick="setVariant(4)">Вариант 4</button>
+    </div>
+    <button class="btn-print" onclick="window.print()">🖨️ Распечатать текущий вариант</button>
+</div>
+
+<!-- ЛИСТ 1 -->
+<div class="container" id="page1">
+    <header>
+        <h1>🧠 Контрольная работа по информатике</h1>
+        <h2>Тема: «Элементы математической логики» • 8 класс</h2>
+        <div class="student-info">
+            <span>Фамилия, имя: <span class="input-line"></span></span>
+            <span>Класс: <span class="input-line" style="min-width: 50px;"></span></span>
+            <span>Дата: <span class="input-line" style="min-width: 80px;"></span></span>
+            <span id="var-display-top">Вариант: 1</span>
+        </div>
+    </header>
+
+    <div class="motivation" id="motiv-1">✨ Логика — это гимнастика для ума. У тебя всё получится! ✨</div>
+
+    <div class="section-title">Часть А. Тестовые задания 📝</div>
+
+    <div class="task">
+        <div class="task-header"><span>1. Какое из предложений является логическим высказыванием?</span><span class="points">1 балл</span></div>
+        <div class="options" id="q1-opts"></div>
+        <div class="answer-box">Ответ: <input type="text" class="answer-input"></div>
+    </div>
+
+    <div class="task">
+        <div class="task-header"><span id="q2-text"></span><span class="points">1 балл</span></div>
+        <div class="options">
+            <div class="option">А) Истина</div><div class="option">Б) Ложь</div><div class="option">В) Не является высказыванием</div>
+        </div>
+        <div class="answer-box">Ответ: <input type="text" class="answer-input"></div>
+    </div>
+
+    <div class="task">
+        <div class="task-header"><span id="q3-text"></span><span class="points">1 балл</span></div>
+        <div class="options">
+            <div class="option">А) 0 (ложь)</div><div class="option">Б) 1 (истина)</div><div class="option">В) Не определено</div>
+        </div>
+        <div class="answer-box">Ответ: <input type="text" class="answer-input"></div>
+    </div>
+
+    <div class="section-title">Часть Б. Задания на сопоставление 🔗</div>
+
+    <div class="task">
+        <div class="task-header"><span id="q4-title"></span><span class="points">2 балла</span></div>
+        <table id="q4-table"></table>
+        <div id="q4-hint" style="font-size: 12px; color: #7f8c8d;"></div>
+    </div>
+
+    <div class="task">
+        <div class="task-header"><span id="q5-title"></span><span class="points">2 балла</span></div>
+        <table id="q5-table"></table>
+        <div id="q5-hint" style="font-size: 12px; color: #7f8c8d;"></div>
+    </div>
+
+    <div class="task">
+        <div class="task-header"><span id="q6-title"></span><span class="points">2 балла</span></div>
+        <table id="q6-table"></table>
+        <div id="q6-hint" style="font-size: 12px; color: #7f8c8d;"></div>
+    </div>
+
+    <div class="section-title">Часть В. Выбор нескольких ответов ✅</div>
+
+    <div class="task">
+        <div class="task-header"><span>7. Выберите все логические высказывания.</span><span class="points">2 балла</span></div>
+        <div class="options" id="q7-opts"></div>
+        <div class="answer-box">Ответ: <input type="text" class="answer-input"></div>
+    </div>
+
+    <div class="task">
+        <div class="task-header"><span id="q8-text"></span><span class="points">2 балла</span></div>
+        <div class="options" id="q8-opts"></div>
+        <div class="answer-box">Ответ: <input type="text" class="answer-input"></div>
+    </div>
+
+    <div class="task">
+        <div class="task-header"><span id="q9-text"></span><span class="points">2 балла</span></div>
+        <div class="options" id="q9-opts"></div>
+        <div class="answer-box">Ответ: <input type="text" class="answer-input"></div>
+    </div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ЛИСТ 2 -->
+<div class="container" id="page2">
+    <header style="border-bottom: none; padding-bottom: 5px; margin-bottom: 10px;">
+        <div class="student-info" style="border: none; margin: 0;">
+            <span>Фамилия, имя: <span class="input-line"></span></span>
+            <span>Класс: <span class="input-line" style="min-width: 50px;"></span></span>
+            <span style="color: var(--primary); font-weight: bold;" id="var-display-bot">Лист 2 из 2 (Вар. 1)</span>
+        </div>
+    </header>
+
+    <div class="motivation" id="motiv-2">🚀 Ты уже на финишной прямой! Внимательно проверяй вычисления. 🚀</div>
+
+    <div class="section-title">Часть Г. Логика и числа (ОГЭ) 🔢</div>
+
+    <div class="task">
+        <div class="task-header"><span id="q10-text"></span><span class="points">2 балла</span></div>
+        <div id="q10-nums" style="margin-left: 20px; font-weight: bold; color: var(--secondary);"></div>
+        <div class="solution-area">Место для проверки чисел...</div>
+        <div class="answer-box">Ответ: <input type="text" class="answer-input"></div>
+    </div>
+
+    <div class="task">
+        <div class="task-header"><span id="q11-text"></span><span class="points">2 балла</span></div>
+        <div class="solution-area">1. Раскрой скобки с НЕ: ___________________<br>2. Диапазон x: от ____ до ____<br>3. Подсчет чисел: ___________________</div>
+        <div class="answer-box">Ответ: <input type="text" class="answer-input"></div>
+    </div>
+
+    <div class="section-title">Часть Д. Таблицы истинности 📊</div>
+
+    <div class="task">
+        <div class="task-header"><span id="q12-expr"></span><span class="points">2 балла</span></div>
+        <div class="tbl-wrap" id="q12-tbl"></div>
+    </div>
+
+    <div class="task">
+        <div class="task-header"><span id="q13-expr"></span><span class="points">2 балла</span></div>
+        <div class="tbl-wrap" id="q13-tbl"></div>
+    </div>
+
+    <div class="task">
+        <div class="task-header"><span id="q14-expr"></span><span class="points">3 балла</span></div>
+        <div class="tbl-wrap" id="q14-tbl"></div>
+    </div>
+
+    <div class="section-title" style="background: linear-gradient(90deg, #ff7eb3, #ff758c);">Часть Е. Повышенная сложность ⭐</div>
+
+    <div class="task">
+        <div class="task-header"><span id="q15-expr"></span><span class="points">3 балла</span></div>
+        <div id="q15-hint" style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;"></div>
+        <div class="tbl-wrap" id="q15-tbl"></div>
+    </div>
+
+    <div style="margin-top: 30px; padding: 15px; background: #f8f9fa; border-radius: 8px; text-align: center; border: 1px solid var(--border);">
+        <strong>📊 Критерии оценивания:</strong><br>
+        22–24 балла — «5» &nbsp;|&nbsp; 17–21 балл — «4» &nbsp;|&nbsp; 12–16 баллов — «3» &nbsp;|&nbsp; 0–11 баллов — «2»
+    </div>
+    
+    <div class="motivation" style="margin-top: 20px; font-size: 16px; color: var(--primary);">
+        🌟 Ты молодец! Работа завершена. Проверь ответы ещё раз! 🌟
+    </div>
+</div>
+
+<script>
+// База данных вариантов
+const DATA = {
+    1: {
+        motiv1: "✨ Логика — это гимнастика для ума. У тебя всё получится! ✨",
+        motiv2: "🚀 Ты уже на финишной прямой! Внимательно проверяй вычисления. 🚀",
+        q1: ["А) «Сколько будет 7 · 8?»", "Б) «Откройте тетрадь на странице 10.»", "В) «Число 36 — квадрат числа 6.»", "Г) «x + 4 = 12»"],
+        q2: "Определите истинность высказывания: «Число 24 делится на 8 без остатка и является чётным».",
+        q3: "Чему равно значение выражения ¬(ложь) ∨ (истина ∧ ложь)?",
+        q4: { t: "Установите соответствие между операцией и обозначением.", c1: ["А) Конъюнкция", "Б) Дизъюнкция", "В) Отрицание", "Г) Импликация"], c2: "Обозначение", h: "1) ¬A &nbsp; 2) A ∧ B &nbsp; 3) A ∨ B &nbsp; 4) A → B" },
+        q5: { t: "Установите соответствие между обозначением и названием.", c1: ["А) A → B", "Б) ¬A", "В) A ∨ B", "Г) A ∧ B"], c2: "Название", h: "1) Отрицание &nbsp; 2) Конъюнкция &nbsp; 3) Импликация &nbsp; 4) Дизъюнкция" },
+        q6: { t: "Установите соответствие между операцией и описанием.", c1: ["А) И", "Б) ИЛИ", "В) НЕ", "Г) →"], c2: "Описание", h: "1) Меняет на противоположное &nbsp; 2) Истинна при обоих истинных &nbsp; 3) Ложна при обоих ложных &nbsp; 4) «Если..., то...»" },
+        q7: ["А) «Закройте дверь.»", "Б) «В году 12 месяцев.»", "В) «Как дела?»", "Г) «Число 15 — нечётное.»", "Д) «a − b = 5»"],
+        q8: { t: "Дано: A = 1, B = 1, C = 0. Выберите все истинные выражения.", o: ["А) A ∧ ¬C", "Б) ¬A ∨ B", "В) ¬(A ∧ B)", "Г) A ∨ C", "Д) ¬B ∧ ¬C"] },
+        q9: { t: "Дано: A = 0, B = 1, C = 1. Выберите все истинные выражения.", o: ["А) A ∧ B", "Б) A ∨ B", "В) ¬A ∧ C", "Г) ¬(A ∨ B)", "Д) B ∧ ¬C"] },
+        q10: { t: "Для какого числа истинно: НЕ (Первая цифра чётная) И (Сумма цифр чётная)?", n: "527, 384, 612, 295" },
+        q11: "Сколько натуральных x делают истинным: НЕ ((x ≥ 35) ИЛИ (x < 14)) И (x чётное)?",
+        q12: { e: "F = ¬(A ∧ B) ∨ (¬A ∧ B)", h: ["A","B","A ∧ B","¬(A ∧ B)","¬A","¬A ∧ B","F"] },
+        q13: { e: "F = (A ∨ ¬B) ∧ ¬(A ∧ B)", h: ["A","B","¬B","A ∨ ¬B","A ∧ B","¬(A ∧ B)","F"] },
+        q14: { e: "F = (A ∨ B) ∧ ¬C (3 переменные)", h: ["A","B","C","A ∨ B","¬C","F"] },
+        q15: { e: "F = ¬(A → B) ∨ (¬A ∧ B)", h: ["A","B","A → B","¬(A → B)","¬A","¬A ∧ B","F"], hint: "💡 Подсказка: A → B ложна только при A=1, B=0." }
+    },
+    2: {
+        motiv1: "🌟 Каждая решённая задача делает твой ум острее! Вперёд! 🌟",
+        motiv2: "🔥 Отличная работа! Осталось совсем немного до победы! 🔥",
+        q1: ["А) «Который час?»", "Б) «Нарисуйте круг.»", "В) «Земля вращается вокруг Солнца.»", "Г) «y - 5 = 10»"],
+        q2: "Определите истинность высказывания: «Число 18 делится на 6 без остатка и является нечётным».",
+        q3: "Чему равно значение выражения (истина ∨ ложь) ∧ ¬(ложь)?",
+        q4: { t: "Установите соответствие между обозначением и операцией.", c1: ["А) ¬A", "Б) A ∧ B", "В) A ∨ B", "Г) A → B"], c2: "Операция", h: "1) Конъюнкция &nbsp; 2) Дизъюнкция &nbsp; 3) Отрицание &nbsp; 4) Импликация" },
+        q5: { t: "Установите соответствие между названием и символом.", c1: ["А) Импликация", "Б) Отрицание", "В) Конъюнкция", "Г) Дизъюнкция"], c2: "Символ", h: "1) A ∨ B &nbsp; 2) A ∧ B &nbsp; 3) ¬A &nbsp; 4) A → B" },
+        q6: { t: "Установите соответствие между описанием и операцией.", c1: ["А) Истинна при обоих истинных", "Б) Ложна при обоих ложных", "В) Инвертирует значение", "Г) «Если..., то...»"], c2: "Операция", h: "1) И &nbsp; 2) ИЛИ &nbsp; 3) НЕ &nbsp; 4) →" },
+        q7: ["А) «Сколько стоит билет?»", "Б) «Все квадраты — прямоугольники.»", "В) «Выучите стихотворение.»", "Г) «Число 100 — трёхзначное.»", "Д) «x > y»"],
+        q8: { t: "Дано: A = 0, B = 1, C = 0. Выберите все истинные выражения.", o: ["А) A ∨ B", "Б) ¬A ∧ ¬C", "В) A ∧ B", "Г) ¬(A ∨ C)", "Д) B ∨ C"] },
+        q9: { t: "Дано: A = 1, B = 0, C = 1. Выберите все истинные выражения.", o: ["А) A ∧ ¬B", "Б) ¬A ∨ C", "В) ¬(A ∧ C)", "Г) A ∨ B", "Д) ¬B ∧ ¬C"] },
+        q10: { t: "Для какого числа истинно: (Последняя цифра нечётная) И (Сумма цифр чётная)?", n: "432, 715, 286, 593" },
+        q11: "Сколько натуральных x делают истинным: НЕ ((x > 40) ИЛИ (x ≤ 15)) И (x нечётное)?",
+        q12: { e: "F = ¬(A ∨ B) ∧ (A ∨ ¬B)", h: ["A","B","A ∨ B","¬(A ∨ B)","A ∨ ¬B","F"] }, // Simplified columns for fit
+        q13: { e: "F = ¬(A ∧ ¬B) ∨ (¬A ∧ B)", h: ["A","B","A ∧ ¬B","¬(A ∧ ¬B)","¬A ∧ B","F"] },
+        q14: { e: "F = (A ∧ B) ∨ ¬C (3 переменные)", h: ["A","B","C","A ∧ B","¬C","F"] },
+        q15: { e: "F = (A → B) ∧ ¬(A ∧ B)", h: ["A","B","A → B","A ∧ B","¬(A ∧ B)","F"], hint: "💡 Подсказка: A → B = ¬A ∨ B." }
+    },
+    3: {
+        motiv1: "💡 Твой мозг способен на великие вещи! Верь в себя! 💡",
+        motiv2: "🎯 Фокусируйся на деталях, и успех гарантирован! 🎯",
+        q1: ["А) «Переверните страницу.»", "Б) «Число 25 — квадрат числа 5.»", "В) «Который сейчас год?»", "Г) «n - 4 = 1»"],
+        q2: "Определите истинность высказывания: «Число 27 делится на 9 без остатка и является нечётным».",
+        q3: "Чему равно значение выражения ¬(истина) ∨ (ложь ∧ истина)?",
+        q4: { t: "Установите соответствие между операцией и её словесным описанием.", c1: ["А) Конъюнкция", "Б) Дизъюнкция", "В) Отрицание", "Г) Импликация"], c2: "Описание", h: "1) Меняет значение &nbsp; 2) Оба истинны &nbsp; 3) Оба ложны &nbsp; 4) Если..., то..." },
+        q5: { t: "Установите соответствие между символом и названием.", c1: ["А) A ∨ B", "Б) A ∧ B", "В) ¬A", "Г) A → B"], c2: "Название", h: "1) Импликация &nbsp; 2) Отрицание &nbsp; 3) Конъюнкция &nbsp; 4) Дизъюнкция" },
+        q6: { t: "Установите соответствие между названием и обозначением.", c1: ["А) Отрицание", "Б) Импликация", "В) Дизъюнкция", "Г) Конъюнкция"], c2: "Обозначение", h: "1) A ∧ B &nbsp; 2) A ∨ B &nbsp; 3) ¬A &nbsp; 4) A → B" },
+        q7: ["А) «Лёд тает при 0 °C.»", "Б) «Запишите домашнее задание.»", "В) «Где находится Париж?»", "Г) «Число 7 — простое.»", "Д) «a + b = c»"],
+        q8: { t: "Дано: A = 1, B = 0, C = 1. Выберите все истинные выражения.", o: ["А) ¬A ∨ C", "Б) A ∧ ¬B", "В) ¬(A ∨ C)", "Г) A ∧ C", "Д) ¬B ∧ ¬C"] },
+        q9: { t: "Дано: A = 1, B = 1, C = 0. Выберите все истинные выражения.", o: ["А) A ∧ ¬C", "Б) ¬A ∨ B", "В) ¬(A ∧ B)", "Г) A ∨ C", "Д) ¬B ∧ ¬C"] },
+        q10: { t: "Для какого числа истинно: (Первая цифра чётная) И (Сумма цифр делится на 3)?", n: "527, 384, 612, 295" },
+        q11: "Сколько натуральных x делают истинным: НЕ ((x ≥ 45) ИЛИ (x ≤ 20)) И (x делится на 3)?",
+        q12: { e: "F = ¬(A ∧ B) ∧ (¬A ∨ B)", h: ["A","B","A ∧ B","¬(A ∧ B)","¬A ∨ B","F"] },
+        q13: { e: "F = ¬(A ∨ ¬B) ∨ (A ∧ B)", h: ["A","B","A ∨ ¬B","¬(A ∨ ¬B)","A ∧ B","F"] },
+        q14: { e: "F = (A ∨ C) ∧ ¬B (3 переменные)", h: ["A","B","C","A ∨ C","¬B","F"] },
+        q15: { e: "F = ¬B → A", h: ["A","B","¬B","¬B → A","A ∨ ¬B","F"], hint: "💡 Подсказка: X → Y ложна только при X=1, Y=0." }
+    },
+    4: {
+        motiv1: "🧩 Собирай мысли воедино, и любая задача решаема! 🧩",
+        motiv2: "🏆 Финишная черта близко! Покажи свой лучший результат! 🏆",
+        q1: ["А) «Сколько дней в неделе?»", "Б) «Число 49 — квадрат числа 7.»", "В) «Поднимите руки.»", "Г) «z / 2 = 4»"],
+        q2: "Определите истинность высказывания: «Число 32 делится на 8 без остатка и является простым».",
+        q3: "Чему равно значение выражения (ложь ∨ истина) ∧ ¬(истина)?",
+        q4: { t: "Установите соответствие между описанием и символом.", c1: ["А) Оба истинны", "Б) Оба ложны", "В) Инверсия", "Г) Следствие"], c2: "Символ", h: "1) ¬A &nbsp; 2) A ∧ B &nbsp; 3) A ∨ B &nbsp; 4) A → B" },
+        q5: { t: "Установите соответствие между операцией и символом.", c1: ["А) Дизъюнкция", "Б) Конъюнкция", "В) Импликация", "Г) Отрицание"], c2: "Символ", h: "1) ¬A &nbsp; 2) A → B &nbsp; 3) A ∧ B &nbsp; 4) A ∨ B" },
+        q6: { t: "Установите соответствие между символом и описанием.", c1: ["А) A ∧ B", "Б) A ∨ B", "В) ¬A", "Г) A → B"], c2: "Описание", h: "1) Инвертирует &nbsp; 2) Истинна при обоих истинных &nbsp; 3) Ложна при обоих ложных &nbsp; 4) «Если..., то...»" },
+        q7: ["А) «В сутках 24 часа.»", "Б) «Как вас зовут?»", "В) «Нарисуйте линию.»", "Г) «Число 0 — чётное.»", "Д) «x + y = z»"],
+        q8: { t: "Дано: A = 0, B = 0, C = 1. Выберите все истинные выражения.", o: ["А) A ∨ B", "Б) ¬A ∧ ¬B", "В) A ∧ C", "Г) ¬(A ∨ C)", "Д) ¬C ∨ B"] },
+        q9: { t: "Дано: A = 1, B = 1, C = 1. Выберите все истинные выражения.", o: ["А) A ∧ B", "Б) ¬A ∨ C", "В) ¬(A ∧ B)", "Г) A ∨ ¬C", "Д) ¬B ∧ ¬C"] },
+        q10: { t: "Для какого числа истинно: НЕ (Последняя цифра чётная) И (Сумма цифр нечётная)?", n: "432, 715, 286, 594" },
+        q11: "Сколько натуральных x делают истинным: НЕ ((x > 50) ИЛИ (x ≤ 25)) И (x чётное)?",
+        q12: { e: "F = ¬(A ∨ B) ∨ (A ∧ ¬B)", h: ["A","B","A ∨ B","¬(A ∨ B)","A ∧ ¬B","F"] },
+        q13: { e: "F = ¬(¬A ∧ B) ∧ (A ∨ B)", h: ["A","B","¬A ∧ B","¬(¬A ∧ B)","A ∨ B","F"] },
+        q14: { e: "F = ¬A ∧ (B ∨ C) (3 переменные)", h: ["A","B","C","B ∨ C","¬A","F"] },
+        q15: { e: "F = (A ∧ B) → C", h: ["A","B","C","A ∧ B","(A ∧ B) → C","F"], hint: "💡 Подсказка: X → Y ложна только при X=1, Y=0. (Таблица на 8 строк)" }
+    }
+};
+
+function renderTable(headers, rowsCount) {
+    let html = '<table><tr>';
+    headers.forEach(h => html += `<th>${h}</th>`);
+    html += '</tr>';
+    for(let i=0; i<rowsCount; i++) {
+        html += '<tr>';
+        // Pre-fill A, B, C for standard order
+        if(headers.length >= 3 && headers[2] === 'C') {
+            html += `<td>${(i>>2)&1}</td><td>${(i>>1)&1}</td><td>${i&1}</td>`;
+            for(let j=3; j<headers.length; j++) html += `<td><input type="text" class="answer-input" style="width:20px"></td>`;
+        } else if (headers.length >= 2) {
+            html += `<td>${(i>>1)&1}</td><td>${i&1}</td>`;
+            for(let j=2; j<headers.length; j++) html += `<td><input type="text" class="answer-input" style="width:20px"></td>`;
+        }
+        html += '</tr>';
+    }
+    html += '</table>';
+    return html;
+}
+
+function setVariant(v) {
+    const d = DATA[v];
+    
+    // Update buttons
+    document.querySelectorAll('.var-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.var-btn')[v-1].classList.add('active');
+    
+    // Update headers
+    document.getElementById('var-display-top').innerText = `Вариант: ${v}`;
+    document.getElementById('var-display-bot').innerText = `Лист 2 из 2 (Вар. ${v})`;
+    document.getElementById('motiv-1').innerText = d.motiv1;
+    document.getElementById('motiv-2').innerText = d.motiv2;
+
+    // Q1
+    document.getElementById('q1-opts').innerHTML = d.q1.map(o => `<div class="option">${o}</div>`).join('');
+    
+    // Q2, Q3
+    document.getElementById('q2-text').innerText = d.q2;
+    document.getElementById('q3-text').innerText = d.q3;
+
+    // Q4, Q5, Q6 (Matching)
+    const renderMatch = (id, data) => {
+        document.getElementById(id+'-title').innerText = data.t;
+        let html = `<tr><th>${data.c2}</th>`;
+        data.c1.forEach(c => html += `<th>${c.split(')')[0]})</th>`); // Just letter
+        html += `</tr><tr><td style="font-weight:bold">${data.c2}</td>`;
+        // Actually, let's put the full text in header and inputs in row
+        html = `<tr><th style="width:30%">${data.c2}</th>`;
+        data.c1.forEach(c => html += `<th>${c}</th>`);
+        html += `</tr><tr><td style="font-weight:bold; background:#f8f9fa;">Ответ</td>`;
+        data.c1.forEach(() => html += `<td><input type="text" class="answer-input" style="width:30px"></td>`);
+        html += `</tr>`;
+        document.getElementById(id+'-table').innerHTML = html;
+        document.getElementById(id+'-hint').innerHTML = data.h;
+    };
+    renderMatch('q4', d.q4);
+    renderMatch('q5', d.q5);
+    renderMatch('q6', d.q6);
+
+    // Q7
+    document.getElementById('q7-opts').innerHTML = d.q7.map(o => `<div class="option">${o}</div>`).join('');
+
+    // Q8, Q9
+    document.getElementById('q8-text').innerText = d.q8.t;
+    document.getElementById('q8-opts').innerHTML = d.q8.o.map(o => `<div class="option">${o}</div>`).join('');
+    document.getElementById('q9-text').innerText = d.q9.t;
+    document.getElementById('q9-opts').innerHTML = d.q9.o.map(o => `<div class="option">${o}</div>`).join('');
+
+    // Q10, Q11
+    document.getElementById('q10-text').innerText = d.q10.t;
+    document.getElementById('q10-nums').innerText = "Числа: " + d.q10.n;
+    document.getElementById('q11-text').innerText = d.q11;
+
+    // Tables Q12-Q15
+    document.getElementById('q12-expr').innerText = d.q12.e;
+    document.getElementById('q12-tbl').innerHTML = renderTable(d.q12.h, d.q12.h.includes('C') ? 8 : 4);
+    
+    document.getElementById('q13-expr').innerText = d.q13.e;
+    document.getElementById('q13-tbl').innerHTML = renderTable(d.q13.h, d.q13.h.includes('C') ? 8 : 4);
+    
+    document.getElementById('q14-expr').innerText = d.q14.e;
+    document.getElementById('q14-tbl').innerHTML = renderTable(d.q14.h, 8); // Always 3 vars
+    
+    document.getElementById('q15-expr').innerText = d.q15.e;
+    document.getElementById('q15-hint').innerText = d.q15.hint || "";
+    // Special case for Var 4 Q15 which has 3 vars
+    let rows15 = d.q15.h.includes('C') ? 8 : 4;
+    document.getElementById('q15-tbl').innerHTML = renderTable(d.q15.h, rows15);
+}
+
+// Init
+setVariant(1);
+</script>
+
+</body>
+</html>

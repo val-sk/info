@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест по алгебре логики (8 класс)</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --success: #2ec4b6;
+            --danger: #e71d36;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #2b2d42;
+            --text-light: #6c757d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-light);
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .question-block {
+            background: #fdfdfd;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .question-block.active {
+            display: block;
+        }
+
+        .question-block h3 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            background: #f1f3f5;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .option-label:hover {
+            background: #e9ecef;
+        }
+
+        .option-label input {
+            margin-right: 12px;
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+
+        .question-block.correct {
+            border-color: var(--success);
+            background-color: #e8f8f5;
+        }
+
+        .question-block.incorrect {
+            border-color: var(--danger);
+            background-color: #fdedee;
+        }
+
+        .correct-answer {
+            background-color: #d4edda !important;
+            font-weight: bold;
+            color: #155724;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            background-color: var(--primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            background-color: #3a56d4;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            background-color: #adb5bd;
+            cursor: not-allowed;
+        }
+
+        .btn-submit {
+            background-color: var(--success);
+            display: none;
+        }
+
+        .btn-submit:hover {
+            background-color: #26a69a;
+        }
+
+        .btn-reset {
+            background-color: var(--text-light);
+            display: none;
+        }
+
+        .btn-reset:hover {
+            background-color: #5a6268;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            gap: 10px;
+        }
+
+        .progress {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        #results {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .grade-5 { background: #d4edda; color: #155724; }
+        .grade-4 { background: #d1ecf1; color: #0c5460; }
+        .grade-3 { background: #fff3cd; color: #856404; }
+        .grade-2 { background: #f8d7da; color: #721c24; }
+
+        .category-title {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 30px 0 15px 0;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 5px;
+            display: none;
+        }
+
+        .category-title.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Тест по алгебре логики</h1>
+    <p class="subtitle">Уровень: 8 класс | Всего вопросов: 10</p>
+
+    <div class="progress" id="progress">Вопрос 1 из 10</div>
+
+    <form id="testForm">
+        
+        <div class="category-title active" id="cat1">Блок 1. Высказывания и утверждения</div>
+
+        <!-- Вопрос 1 -->
+        <div class="question-block active" id="block_q1">
+            <h3>1. Какое из следующих предложений является высказыванием?</h3>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q1" value="q1_1"> Который сейчас час?</label>
+                <label class="option-label"><input type="radio" name="q1" value="q1_2"> Ученик 8 «А» класса.</label>
+                <label class="option-label"><input type="radio" name="q1" value="q1_3"> Число 6 — чётное.</label>
+                <label class="option-label"><input type="radio" name="q1" value="q1_4"> Решите уравнение x + 2 = 5.</label>
+            </div>
+        </div>
+
+        <!-- Вопрос 2 -->
+        <div class="question-block" id="block_q2">
+            <h3>2. Какое из высказываний является <u>ложным</u>?</h3>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q2" value="q2_1"> Река Волга впадает в Каспийское море.</label>
+                <label class="option-label"><input type="radio" name="q2" value="q2_2"> Сумма чисел 2 и 3 равна 6.</label>
+                <label class="option-label"><input type="radio" name="q2" value="q2_3"> Schnee ist weiß (Снег белый).</label>
+                <label class="option-label"><input type="radio" name="q2" value="q2_4"> Солнце — это звезда.</label>
+            </div>
+        </div>
+
+        <div class="category-title" id="cat2">Блок 2. Логические операции и таблицы истинности</div>
+
+        <!-- Вопрос 3 -->
+        <div class="question-block" id="block_q3">
+            <h3>3. Как называется логическая операция, которая истинна (равна 1) только тогда, когда <b>оба</b> высказывания истинны?</h3>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q3" value="q3_1"> Дизъюнкция (логическое ИЛИ)</label>
+                <label class="option-label"><input type="radio" name="q3" value="q3_2"> Конъюнкция (логическое И)</label>
+                <label class="option-label"><input type="radio" name="q3" value="q3_3"> Инверсия (логическое НЕ)</label>
+                <label class="option-label"><input type="radio" name="q3" value="q3_4"> Импликация (следование)</label>
+            </div>
+        </div>
+
+        <!-- Вопрос 4 -->
+        <div class="question-block" id="block_q4">
+            <h3>4. Дизъюнкция (логическое ИЛИ) ложна (равна 0) только в том случае, если:</h3>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q4" value="q4_1"> Оба высказывания истинны</label>
+                <label class="option-label"><input type="radio" name="q4" value="q4_2"> Оба высказывания ложны</label>
+                <label class="option-label"><input type="radio" name="q4" value="q4_3"> Одно истинно, а другое ложно</label>
+                <label class="option-label"><input type="radio" name="q4" value="q4_4"> Она всегда ложна</label>
+            </div>
+        </div>
+
+        <!-- Вопрос 5 -->
+        <div class="question-block" id="block_q5">
+            <h3>5. Чему равно значение логического выражения: <code>¬(1 ∨ 0)</code>?</h3>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q5" value="q5_1"> 1 (Истина)</label>
+                <label class="option-label"><input type="radio" name="q5" value="q5_2"> 0 (Ложь)</label>
+                <label class="option-label"><input type="radio" name="q5" value="q5_3"> Не определено</label>
+                <label class="option-label"><input type="radio" name="q5" value="q5_4"> Ошибка в выражении</label>
+            </div>
+        </div>
+
+        <!-- Вопрос 6 -->
+        <div class="question-block" id="block_q6">
+            <h3>6. Сколько строк будет в таблице истинности для выражения с тремя логическими переменными (A, B, C)?</h3>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q6" value="q6_1"> 3</label>
+                <label class="option-label"><input type="radio" name="q6" value="q6_2"> 6</label>
+                <label class="option-label"><input type="radio" name="q6" value="q6_3"> 8</label>
+                <label class="option-label"><input type="radio" name="q6" value="q6_4"> 9</label>
+            </div>
+        </div>
+
+        <!-- Вопрос 7 -->
+        <div class="question-block" id="block_q7">
+            <h3>7. При каких значениях переменных X и Y логическое выражение <code>X ∧ Y</code> принимает значение 1 (истина)?</h3>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q7" value="q7_1"> X = 0, Y = 0</label>
+                <label class="option-label"><input type="radio" name="q7" value="q7_2"> X = 1, Y = 0</label>
+                <label class="option-label"><input type="radio" name="q7" value="q7_3"> X = 0, Y = 1</label>
+                <label class="option-label"><input type="radio" name="q7" value="q7_4"> X = 1, Y = 1</label>
+            </div>
+        </div>
+
+        <div class="category-title" id="cat3">Блок 3. Сопоставление</div>
+
+        <!-- Вопрос 8 -->
+        <div class="question-block" id="block_q8">
+            <h3>8. Какое сопоставление логических символов и их названий является <u>верным</u>?</h3>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q8" value="q8_1"> ∧ — Инверсия, ∨ — Конъюнкция, ¬ — Дизъюнкция</label>
+                <label class="option-label"><input type="radio" name="q8" value="q8_2"> ∧ — Конъюнкция, ∨ — Дизъюнкция, ¬ — Инверсия</label>
+                <label class="option-label"><input type="radio" name="q8" value="q8_3"> ∧ — Дизъюнкция, ∨ — Инверсия, ¬ — Конъюнкция</label>
+                <label class="option-label"><input type="radio" name="q8" value="q8_4"> ∧ — Конъюнкция, ∨ — Инверсия, ¬ — Дизъюнкция</label>
+            </div>
+        </div>
+
+        <!-- Вопрос 9 -->
+        <div class="question-block" id="block_q9">
+            <h3>9. Даны переменные: A = 1, B = 0. Какое сопоставление выражений и их значений <u>верное</u>?</h3>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q9" value="q9_1"> A ∧ B = 1; &nbsp; A ∨ B = 0; &nbsp; ¬A = 0</label>
+                <label class="option-label"><input type="radio" name="q9" value="q9_2"> A ∧ B = 0; &nbsp; A ∨ B = 1; &nbsp; ¬A = 0</label>
+                <label class="option-label"><input type="radio" name="q9" value="q9_3"> A ∧ B = 0; &nbsp; A ∨ B = 0; &nbsp; ¬A = 1</label>
+                <label class="option-label"><input type="radio" name="q9" value="q9_4"> A ∧ B = 1; &nbsp; A ∨ B = 1; &nbsp; ¬A = 1</label>
+            </div>
+        </div>
+
+        <!-- Вопрос 10 -->
+        <div class="question-block" id="block_q10">
+            <h3>10. Какое сопоставление определений и логических операций является <u>верным</u>?</h3>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q10" value="q10_1"> Логическое сложение — Конъюнкция; Умножение — Дизъюнкция; Отрицание — Инверсия</label>
+                <label class="option-label"><input type="radio" name="q10" value="q10_2"> Логическое сложение — Инверсия; Умножение — Конъюнкция; Отрицание — Дизъюнкция</label>
+                <label class="option-label"><input type="radio" name="q10" value="q10_3"> Логическое сложение — Дизъюнкция; Умножение — Конъюнкция; Отрицание — Инверсия</label>
+                <label class="option-label"><input type="radio" name="q10" value="q10_4"> Логическое сложение — Дизъюнкция; Умножение — Инверсия; Отрицание — Конъюнкция</label>
+            </div>
+        </div>
+
+        <div class="navigation">
+            <button type="button" class="btn" id="prevBtn" onclick="prevQuestion()" disabled>← Назад</button>
+            <button type="button" class="btn" id="nextBtn" onclick="nextQuestion()">Далее →</button>
+            <button type="button" class="btn btn-submit" id="submitBtn" onclick="checkTest()">Проверить ответы</button>
+            <button type="button" class="btn btn-reset" id="resetBtn" onclick="resetTest()">Пройти тест заново</button>
+        </div>
+    </form>
+
+    <div id="results"></div>
+</div>
+
+<script>
+    const correctAnswers = {
+        q1: 'q1_3',
+        q2: 'q2_2',
+        q3: 'q3_2',
+        q4: 'q4_2',
+        q5: 'q5_2',
+        q6: 'q6_3',
+        q7: 'q7_4',
+        q8: 'q8_2',
+        q9: 'q9_2',
+        q10: 'q10_3'
+    };
+
+    let currentQuestion = 1;
+    const totalQuestions = Object.keys(correctAnswers).length;
+
+    function showQuestion(num) {
+        // Скрыть все вопросы
+        document.querySelectorAll('.question-block').forEach(block => {
+            block.classList.remove('active');
+        });
+        
+        // Показать текущий вопрос
+        document.getElementById(`block_q${num}`).classList.add('active');
+        
+        // Обновить прогресс
+        document.getElementById('progress').textContent = `Вопрос ${num} из ${totalQuestions}`;
+        
+        // Управление кнопками навигации
+        document.getElementById('prevBtn').disabled = (num === 1);
+        
+        if (num === totalQuestions) {
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('submitBtn').style.display = 'inline-block';
+        } else {
+            document.getElementById('nextBtn').style.display = 'inline-block';
+            document.getElementById('submitBtn').style.display = 'none';
+        }
+
+        // Показать/скрыть заголовки блоков
+        document.getElementById('cat1').classList.toggle('active', num >= 1 && num <= 2);
+        document.getElementById('cat2').classList.toggle('active', num >= 3 && num <= 7);
+        document.getElementById('cat3').classList.toggle('active', num >= 8 && num <= 10);
+    }
+
+    function nextQuestion() {
+        if (currentQuestion < totalQuestions) {
+            currentQuestion++;
+            showQuestion(currentQuestion);
+        }
+    }
+
+    function prevQuestion() {
+        if (currentQuestion > 1) {
+            currentQuestion--;
+            showQuestion(currentQuestion);
+        }
+    }
+
+    function checkTest() {
+        let score = 0;
+        const resultsDiv = document.getElementById('results');
+        
+        // Сброс предыдущих стилей
+        document.querySelectorAll('.question-block').forEach(block => {
+            block.classList.remove('correct', 'incorrect');
+        });
+        document.querySelectorAll('.option-label').forEach(label => {
+            label.classList.remove('correct-answer');
+        });
+
+        // Проверка ответов
+        for (let q in correctAnswers) {
+            const selected = document.querySelector(`input[name="${q}"]:checked`);
+            const questionBlock = document.getElementById(`block_${q}`);
+            
+            if (selected && selected.value === correctAnswers[q]) {
+                score++;
+                questionBlock.classList.add('correct');
+            } else {
+                questionBlock.classList.add('incorrect');
+                const correctInput = document.querySelector(`input[name="${q}"][value="${correctAnswers[q]}"]`);
+                if (correctInput) {
+                    correctInput.closest('.option-label').classList.add('correct-answer');
+                }
+            }
+        }
+
+        // Отображение результата
+        let gradeClass = '';
+        let gradeText = '';
+        let message = '';
+
+        if (score >= 9) {
+            gradeClass = 'grade-5'; gradeText = 'Оценка: 5 (Отлично)'; message = 'Превосходно! Вы отлично усвоили алгебру логики.';
+        } else if (score >= 7) {
+            gradeClass = 'grade-4'; gradeText = 'Оценка: 4 (Хорошо)'; message = 'Хороший результат! Но есть над чем подумать.';
+        } else if (score >= 5) {
+            gradeClass = 'grade-3'; gradeText = 'Оценка: 3 (Удовлетворительно)'; message = 'Неплохо, но рекомендуем повторить таблицы истинности.';
+        } else {
+            gradeClass = 'grade-2'; gradeText = 'Оценка: 2 (Нужно повторить)'; message = 'Не расстраивайтесь! Повторите тему и попробуйте снова.';
+        }
+
+        resultsDiv.className = gradeClass;
+        resultsDiv.innerHTML = `
+            <p style="font-size: 1.5rem; margin-bottom: 10px;">Ваш результат: ${score} из ${totalQuestions}</p>
+            <p style="font-size: 1.2rem; margin-bottom: 15px;">${gradeText}</p>
+            <p style="font-size: 1rem; font-weight: normal;">${message}</p>
+        `;
+        resultsDiv.style.display = 'block';
+
+        // Показать все вопросы для просмотра результатов
+        document.querySelectorAll('.question-block').forEach(block => {
+            block.classList.add('active');
+        });
+        document.querySelectorAll('.category-title').forEach(cat => {
+            cat.classList.add('active');
+        });
+
+        // Смена кнопок
+        document.getElementById('nextBtn').style.display = 'none';
+        document.getElementById('prevBtn').style.display = 'none';
+        document.getElementById('submitBtn').style.display = 'none';
+        document.getElementById('resetBtn').style.display = 'inline-block';
+        document.getElementById('progress').textContent = 'Тест завершён';
+        
+        resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetTest() {
+        document.getElementById('testForm').reset();
+        document.getElementById('results').style.display = 'none';
+        currentQuestion = 1;
+        showQuestion(currentQuestion);
+        
+        document.querySelectorAll('.question-block').forEach(block => {
+            block.classList.remove('correct', 'incorrect');
+        });
+        document.querySelectorAll('.option-label').forEach(label => {
+            label.classList.remove('correct-answer');
+        });
+
+        document.getElementById('resetBtn').style.display = 'none';
+        document.getElementById('prevBtn').style.display = 'inline-block';
+        document.getElementById('nextBtn').style.display = 'inline-block';
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Инициализация
+    showQuestion(currentQuestion);
+</script>
+
+</body>
+</html>
