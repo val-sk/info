@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Алгоритмы с ветвлением · 6 класс · algo.lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#070b16; --bg1:#0d1326;
+  --ink:#eef2ff; --muted:#93a1c8; --dim:#5b6b96;
+  --cyan:#22d3ee; --lime:#a3e635; --magenta:#e879f9;
+  --violet:#8b5cf6; --amber:#fbbf24; --blue:#60a5fa;
+  --green:#34d399; --red:#fb7185;
+  --line:rgba(148,163,255,.14);
+  --glass:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+  --r:20px;
+  --head:64px; --foot:78px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--bg0); color:var(--ink);
+  overflow:hidden; -webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(34,211,238,.35)}
+button{font-family:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:8px}
+
+/* ---------- background ---------- */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:
+  radial-gradient(1200px 800px at 80% -10%,#141b3a 0%,transparent 60%),
+  radial-gradient(1000px 700px at -10% 110%,#101736 0%,transparent 55%),
+  var(--bg0);}
+.blob{position:absolute;border-radius:50%;filter:blur(110px);opacity:.5;will-change:transform}
+.b1{width:52vw;height:52vw;left:-14vw;top:-18vw;background:radial-gradient(circle,#4c1d95,transparent 65%);animation:drift1 26s ease-in-out infinite alternate}
+.b2{width:44vw;height:44vw;right:-12vw;top:6vh;background:radial-gradient(circle,#0e7490,transparent 65%);animation:drift2 32s ease-in-out infinite alternate}
+.b3{width:40vw;height:40vw;left:26vw;bottom:-22vw;background:radial-gradient(circle,#86198f,transparent 65%);opacity:.35;animation:drift3 38s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(9vw,7vh) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-8vw,10vh) scale(.9)}}
+@keyframes drift3{to{transform:translate(-10vw,-8vh) scale(1.15)}}
+.gridlay{position:absolute;inset:0;background-image:
+  linear-gradient(rgba(120,140,255,.07) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(120,140,255,.07) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 80% at 50% 40%,#000 30%,transparent 100%);
+          mask-image:radial-gradient(ellipse 90% 80% at 50% 40%,#000 30%,transparent 100%);}
+.noise{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+.vign{position:absolute;inset:0;background:radial-gradient(ellipse 120% 100% at 50% 45%,transparent 55%,rgba(4,6,14,.75) 100%)}
+
+/* ---------- app frame ---------- */
+.app{position:relative;z-index:1;height:100dvh;display:grid;grid-template-rows:var(--head) 1fr var(--foot)}
+.top{display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid var(--line);
+  background:rgba(9,12,26,.55);backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Unbounded';font-weight:700;font-size:.95rem;letter-spacing:.02em;white-space:nowrap}
+.brand .dot{width:12px;height:12px;border-radius:4px;background:conic-gradient(from 40deg,var(--cyan),var(--violet),var(--magenta),var(--cyan));box-shadow:0 0 14px rgba(139,92,246,.8);animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.brand small{font-family:'Manrope';font-weight:700;font-size:.68rem;color:var(--muted);border:1px solid var(--line);padding:3px 8px;border-radius:99px}
+.progress{flex:1;display:flex;gap:4px;align-items:center;min-width:0}
+.seg{flex:1;height:6px;border:none;border-radius:99px;background:rgba(148,163,255,.14);cursor:pointer;transition:.25s;padding:0}
+.seg:hover{background:rgba(148,163,255,.35);transform:scaleY(1.5)}
+.seg.done{background:rgba(34,211,238,.4)}
+.seg.now{background:linear-gradient(90deg,var(--cyan),var(--magenta));box-shadow:0 0 10px rgba(34,211,238,.6);transform:scaleY(1.6)}
+.tools{display:flex;align-items:center;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;font-weight:800;font-size:.82rem;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);white-space:nowrap}
+.chip b{color:var(--lime)}
+.icobtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;font-size:1rem;display:grid;place-items:center;transition:.2s}
+.icobtn:hover{border-color:var(--cyan);box-shadow:0 0 12px rgba(34,211,238,.35);transform:translateY(-1px)}
+
+/* ---------- stage & slides ---------- */
+.stage{position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:30px clamp(16px,4vw,48px) 40px;display:none;scrollbar-width:thin;scrollbar-color:#3b4a75 transparent}
+.slide::-webkit-scrollbar{width:10px}
+.slide::-webkit-scrollbar-track{background:transparent}
+.slide::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--violet),var(--cyan));border-radius:99px;border:2px solid var(--bg0)}
+.slide::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--magenta),var(--cyan))}
+.slide.active{display:block}
+.wrap{max-width:1080px;margin:0 auto}
+.slide.active .rise{animation:rise .65s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+
+.kicker{font-family:'Unbounded';font-weight:500;font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);margin-bottom:14px}
+h1.display{font-family:'Unbounded';font-weight:900;font-size:clamp(2rem,5.6vw,3.9rem);line-height:1.08;
+  background:linear-gradient(92deg,#7dd3fc 0%,#a78bfa 45%,#f0abfc 80%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:18px}
+h2{font-family:'Unbounded';font-weight:700;font-size:clamp(1.15rem,2.6vw,1.7rem);line-height:1.25;margin-bottom:8px}
+h2 .em{margin-right:8px}
+.sub{color:var(--muted);font-size:1.02rem;line-height:1.65;max-width:64ch}
+p,li{font-size:1.02rem;line-height:1.65}
+.hl{background:linear-gradient(90deg,rgba(34,211,238,.22),rgba(232,121,249,.22));border:1px solid rgba(34,211,238,.35);padding:1px 8px;border-radius:8px;font-weight:800;white-space:nowrap}
+
+.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:24px;backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(3,5,12,.45)}
+.duo{display:grid;grid-template-columns:minmax(300px,470px) 1fr;gap:20px;align-items:start;margin-top:18px}
+.full{grid-column:1/-1}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center;min-height:calc(100dvh - var(--head) - var(--foot) - 80px)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 26px}
+.tag{font-size:.78rem;font-weight:800;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted)}
+.tag.c{color:var(--cyan);border-color:rgba(34,211,238,.4)}
+.tag.m{color:var(--magenta);border-color:rgba(232,121,249,.4)}
+.tag.l{color:var(--lime);border-color:rgba(163,230,53,.4)}
+.cta{display:inline-flex;align-items:center;gap:10px;font-family:'Unbounded';font-weight:700;font-size:.95rem;
+  padding:16px 28px;border:none;border-radius:16px;cursor:pointer;color:#06121a;
+  background:linear-gradient(92deg,var(--cyan),var(--lime));box-shadow:0 8px 30px rgba(34,211,238,.4);transition:.2s}
+.cta:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(163,230,53,.5)}
+.heroart{position:relative}
+.floatchip{position:absolute;font-family:'Unbounded';font-size:.62rem;font-weight:700;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(10,14,30,.8);backdrop-filter:blur(6px);animation:bob 5s ease-in-out infinite}
+.fc1{top:6%;left:-4%;color:var(--lime)}
+.fc2{bottom:10%;right:-2%;color:var(--magenta);animation-delay:1.4s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+/* ---------- flowcharts ---------- */
+.fc{width:100%;height:auto;display:block}
+.fc text{font-family:'Manrope';font-size:13px;font-weight:700;fill:#e6ecff}
+.fc .n-start{fill:#171233;stroke:var(--violet);stroke-width:2;filter:drop-shadow(0 0 8px rgba(139,92,246,.55))}
+.fc .n-act{fill:#0e1b2e;stroke:var(--cyan);stroke-width:2;filter:drop-shadow(0 0 8px rgba(34,211,238,.45))}
+.fc .n-cond{fill:#221a08;stroke:var(--amber);stroke-width:2;filter:drop-shadow(0 0 9px rgba(251,191,36,.5));animation:condpulse 2.6s ease-in-out infinite}
+@keyframes condpulse{0%,100%{filter:drop-shadow(0 0 6px rgba(251,191,36,.4))}50%{filter:drop-shadow(0 0 14px rgba(251,191,36,.8))}}
+.fc .n-err{fill:#2a0f16;stroke:var(--red);stroke-width:2;stroke-dasharray:6 4;filter:drop-shadow(0 0 9px rgba(251,113,133,.6))}
+.fc .n-mys{fill:#241026;stroke:var(--magenta);stroke-width:2;stroke-dasharray:6 4;filter:drop-shadow(0 0 10px rgba(232,121,249,.6));animation:condpulse 2s ease-in-out infinite}
+.fc .edge{fill:none;stroke:#44538a;stroke-width:2}
+.fc .edge-flow{fill:none;stroke:var(--cyan);stroke-width:2;opacity:.55;stroke-dasharray:5 11;animation:flow 1.1s linear infinite;pointer-events:none}
+@keyframes flow{to{stroke-dashoffset:-16}}
+.fc .yes{fill:var(--lime);font-size:12px;font-weight:800}
+.fc .no{fill:var(--red);font-size:12px;font-weight:800}
+.fc .mys-t{fill:var(--magenta);font-weight:800;font-size:15px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.lg{display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:rgba(255,255,255,.03)}
+.lg i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.lg .oval{border-radius:99px;background:#171233;border:2px solid var(--violet)}
+.lg .diam{background:#221a08;border:2px solid var(--amber);transform:rotate(45deg);border-radius:3px}
+.lg .rect{background:#0e1b2e;border:2px solid var(--cyan)}
+
+/* ---------- quiz ---------- */
+.qtext{font-size:1.08rem;font-weight:700;line-height:1.6;margin-bottom:16px}
+.qtext em{color:var(--cyan);font-style:normal}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border-radius:14px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(255,255,255,.035);font-size:.98rem;font-weight:600;line-height:1.45;transition:.18s}
+.opt .let{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:'Unbounded';font-weight:700;font-size:.8rem;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#c4b5fd}
+.opt:hover:not(:disabled){transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 6px 22px rgba(34,211,238,.25)}
+.opt:disabled{cursor:default;opacity:.55}
+.opt.correct{opacity:1;border-color:var(--green);background:rgba(52,211,153,.12);box-shadow:0 0 24px rgba(52,211,153,.35)}
+.opt.correct .let{background:rgba(52,211,153,.25);border-color:var(--green);color:#a7f3d0}
+.opt.wrong{opacity:1;border-color:var(--red);background:rgba(251,113,133,.1);animation:shake .4s}
+.opt.wrong .let{background:rgba(251,113,133,.22);border-color:var(--red);color:#fecdd3}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{display:none;margin-top:14px;padding:14px 16px;border-radius:14px;font-size:.95rem;line-height:1.6;border:1px solid}
+.fb.show{display:block;animation:rise .45s both}
+.fb.good{background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.4);color:#bbf7d0}
+.fb.bad{background:rgba(251,113,133,.08);border-color:rgba(251,113,133,.4);color:#fecdd3}
+
+/* ---------- riddle ---------- */
+.riddlecard{max-width:640px;margin:26px auto 0;text-align:center;padding:38px 30px}
+.poem{font-size:clamp(1.1rem,2.4vw,1.4rem);line-height:2;font-weight:600;font-style:italic;color:#dbe4ff}
+.answer{margin-top:28px;font-family:'Unbounded';font-weight:900;font-size:clamp(1.6rem,4.5vw,2.6rem);letter-spacing:.18em;
+  background:linear-gradient(92deg,var(--lime),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:blur(16px);opacity:.6;transition:filter .8s,opacity .8s;user-select:none}
+.answer.open{filter:blur(0);opacity:1;user-select:auto}
+.ghostbtn{margin-top:22px;padding:12px 24px;border-radius:14px;border:1px solid rgba(34,211,238,.5);background:rgba(34,211,238,.1);color:var(--cyan);font-weight:800;font-size:.92rem;cursor:pointer;transition:.2s}
+.ghostbtn:hover{background:rgba(34,211,238,.2);box-shadow:0 0 18px rgba(34,211,238,.35)}
+.rnote{display:none;margin-top:16px;color:var(--muted);font-size:.95rem}
+.rnote.show{display:block;animation:rise .5s both}
+
+/* ---------- plan ---------- */
+.plan{list-style:none;margin-top:24px;position:relative;max-width:760px}
+.plan::before{content:"";position:absolute;left:25px;top:14px;bottom:14px;width:2px;background:linear-gradient(180deg,var(--cyan),var(--violet),var(--magenta))}
+.plan li{position:relative;display:flex;gap:18px;align-items:flex-start;padding:14px 0}
+.plan .pic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:1.4rem;background:var(--bg1);border:1px solid var(--line);box-shadow:0 0 0 5px var(--bg0),0 0 18px rgba(139,92,246,.3);position:relative;z-index:1}
+.plan .pt{padding-top:4px}
+.plan .pt b{display:block;font-size:1.06rem;margin-bottom:2px}
+.plan .pt span{color:var(--muted);font-size:.9rem}
+.plan .num{font-family:'Unbounded';font-size:.62rem;color:var(--dim);letter-spacing:.2em;display:block;margin-bottom:3px}
+
+/* ---------- delivery phone ---------- */
+.phone{max-width:400px;margin:0 auto;border-radius:28px;border:1px solid rgba(148,163,255,.25);background:linear-gradient(170deg,#131a36,#0b1024);padding:20px;box-shadow:0 24px 60px rgba(3,5,12,.6),0 0 0 6px rgba(148,163,255,.06)}
+.pbar{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.95rem;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.pbar .live{font-size:.68rem;color:var(--lime);border:1px solid rgba(163,230,53,.4);padding:3px 9px;border-radius:99px;animation:condpulse 2s infinite}
+.porder{display:flex;justify-content:space-between;padding:14px 0;color:var(--muted);font-size:.92rem;font-weight:600}
+.porder b{color:var(--ink)}
+.pq{text-align:center;font-weight:800;font-size:1.05rem;padding:14px;border-radius:14px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);margin-bottom:14px}
+.pbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pbtn{padding:13px;border-radius:13px;font-weight:800;font-size:.92rem;cursor:pointer;transition:.18s;border:1px solid}
+.pbtn.yes{background:rgba(163,230,53,.12);border-color:rgba(163,230,53,.5);color:var(--lime)}
+.pbtn.no{background:rgba(96,165,250,.1);border-color:rgba(96,165,250,.5);color:var(--blue)}
+.pbtn:hover{transform:translateY(-2px)}
+.pbtn.sel{box-shadow:0 0 20px currentColor}
+.presult{display:none;margin-top:14px;padding:13px 15px;border-radius:13px;font-size:.9rem;line-height:1.55;font-weight:600;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.presult.show{display:block;animation:rise .4s both}
+
+/* ---------- robot sim ---------- */
+.simhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.simhead b{font-size:.95rem}
+.simctl{display:flex;gap:8px}
+.sbtn{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer;font-size:.95rem;display:grid;place-items:center;transition:.18s}
+.sbtn:hover{border-color:var(--cyan);box-shadow:0 0 12px rgba(34,211,238,.35)}
+.sbtn.spd{width:auto;padding:0 12px;font-weight:800;font-size:.78rem;color:var(--amber)}
+.simcanvas{width:100%;aspect-ratio:1;border-radius:16px;border:1px solid var(--line);background:#0a0f22;display:block}
+.simhud{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:.82rem;font-weight:700;color:var(--muted);flex-wrap:wrap}
+.simhud .step{color:var(--cyan);font-family:'Unbounded';font-size:.72rem}
+.loopbadge{display:none;margin-top:10px;padding:9px 14px;border-radius:99px;font-weight:800;font-size:.82rem;text-align:center;
+  background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.5);color:var(--red);animation:condpulse 1.6s infinite}
+.loopbadge.show{display:block}
+
+/* ---------- final & yandex ---------- */
+.center{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100dvh - var(--head) - var(--foot) - 90px)}
+.trophy{font-size:4.2rem;animation:bob 3.5s ease-in-out infinite;filter:drop-shadow(0 0 24px rgba(251,191,36,.6))}
+.scorebig{font-family:'Unbounded';font-weight:900;font-size:clamp(2.4rem,7vw,4.4rem);margin:14px 0 6px;
+  background:linear-gradient(92deg,var(--lime),var(--cyan),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+.yandex{background:linear-gradient(135deg,#ffdb4d 0%,#ffcc00 45%,#ffb800 100%);border-radius:28px;color:#1a1a1a;
+  padding:clamp(34px,6vw,70px);text-align:center;box-shadow:0 30px 80px rgba(255,204,0,.25);position:relative;overflow:hidden}
+.yandex::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px);background-size:38px 38px}
+.yandex h1{font-family:'Unbounded';font-weight:900;font-size:clamp(1.7rem,5vw,3rem);position:relative;margin-bottom:14px}
+.yandex p{font-size:clamp(1.05rem,2.6vw,1.5rem);font-weight:800;position:relative}
+.yandex .ya{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:16px;background:#1a1a1a;color:#ffcc00;font-family:'Unbounded';font-weight:900;font-size:2rem;margin-bottom:20px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+
+/* ---------- footer nav ---------- */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 22px;border-top:1px solid var(--line);background:rgba(9,12,26,.55);backdrop-filter:blur(14px)}
+.navbtn{display:flex;align-items:center;gap:9px;padding:12px 22px;border-radius:14px;font-weight:800;font-size:.9rem;cursor:pointer;transition:.2s;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.navbtn:hover:not(:disabled){border-color:var(--cyan);box-shadow:0 0 16px rgba(34,211,238,.3);transform:translateY(-1px)}
+.navbtn:disabled{opacity:.3;cursor:default}
+.navbtn.next{background:linear-gradient(92deg,rgba(34,211,238,.18),rgba(232,121,249,.18));border-color:rgba(34,211,238,.45)}
+.navmid{text-align:center;min-width:0}
+.counter{font-family:'Unbounded';font-weight:700;font-size:.95rem;letter-spacing:.12em}
+.counter b{color:var(--cyan)}
+.sect{font-size:.7rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-top:2px}
+.hint{font-size:.7rem;color:var(--dim);font-weight:700;white-space:nowrap}
+kbd{border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:rgba(255,255,255,.05);font-family:inherit}
+
+#confetti{position:fixed;inset:0;z-index:60;pointer-events:none}
+
+@media (max-width:920px){
+  .duo{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr;gap:20px;min-height:0;padding-top:8px}
+  .heroart{max-width:420px;margin:0 auto}
+}
+@media (max-width:640px){
+  :root{--head:58px;--foot:70px}
+  .brand small,.hint{display:none}
+  .brand{font-size:.8rem}
+  .chip{font-size:.72rem;padding:6px 9px}
+  .navbtn{padding:11px 15px;font-size:.82rem}
+  .card{padding:18px}
+  .top,.nav{padding:0 14px;gap:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="gridlay"></div><div class="noise"></div><div class="vign"></div>
+</div>
+
+<!-- shared svg defs -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto">
+      <path d="M0 0 L10 4 L0 8 Z" fill="#5b6b96"/>
+    </marker>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="dot"></span>algo.lab <small>6 класс</small></div>
+    <div class="progress" id="progress" role="tablist" aria-label="Слайды"></div>
+    <div class="tools">
+      <div class="chip" title="Верные ответы">⭐ <b id="score">0</b>/8</div>
+      <button class="icobtn" id="sndBtn" aria-pressed="true" title="Звук (M)">🔊</button>
+      <button class="icobtn" id="fsBtn" title="На весь экран (F)">⛶</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+
+    <!-- 1 · HERO -->
+    <section class="slide active" data-sect="старт">
+      <div class="wrap hero">
+        <div>
+          <div class="kicker rise" style="--d:.05s">информатика · 6 класс · урок-исследование</div>
+          <h1 class="display rise" style="--d:.12s">Алгоритмы<br>с ветвлением</h1>
+          <p class="sub rise" style="--d:.2s">Сегодня научимся составлять алгоритмы, которые умеют <span class="hl">🤔 принимать решения</span> — и проверять, адекватен ли результат.</p>
+          <div class="meta rise" style="--d:.28s">
+            <span class="tag c">15 слайдов</span><span class="tag l">8 задач</span><span class="tag m">2 симуляции робота</span><span class="tag">🍕 живые примеры</span>
+          </div>
+          <button class="cta rise" style="--d:.36s" onclick="go(1)">Начать урок <span>→</span></button>
+        </div>
+        <div class="heroart rise" style="--d:.3s">
+          <svg class="fc" viewBox="0 0 460 380" role="img" aria-label="Пример блок-схемы с ветвлением">
+            <ellipse cx="230" cy="30" rx="52" ry="18" class="n-start"/><text x="230" y="35" text-anchor="middle">Начало</text>
+            <path class="edge" d="M230 48 V72" marker-end="url(#arr)"/>
+            <polygon points="230,72 316,116 230,160 144,116" class="n-cond"/>
+            <text x="230" y="112" text-anchor="middle">На улице</text><text x="230" y="128" text-anchor="middle">холодно? 🥶</text>
+            <path class="edge" d="M316 116 H392 V196" marker-end="url(#arr)"/><text x="334" y="108" class="yes">да</text>
+            <rect x="332" y="196" width="120" height="44" rx="10" class="n-act"/>
+            <text x="392" y="214" text-anchor="middle">Надеть</text><text x="392" y="230" text-anchor="middle">шапку 🧢</text>
+            <path class="edge" d="M392 240 V318 H230 V330" marker-end="url(#arr)"/>
+            <path class="edge" d="M144 116 H68 V196" marker-end="url(#arr)"/><text x="118" y="108" class="no">нет</text>
+            <rect x="8" y="196" width="120" height="44" rx="10" class="n-act"/>
+            <text x="68" y="214" text-anchor="middle">Идти без</text><text x="68" y="230" text-anchor="middle">шапки 😎</text>
+            <path class="edge" d="M68 240 V318 H230 V330" marker-end="url(#arr)"/>
+            <ellipse cx="230" cy="348" rx="52" ry="18" class="n-start"/><text x="230" y="353" text-anchor="middle">Конец</text>
+          </svg>
+          <span class="floatchip fc1">ЕСЛИ → ТО</span>
+          <span class="floatchip fc2">ДА / НЕТ 🔀</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 · RIDDLE -->
+    <section class="slide" data-sect="разминка">
+      <div class="wrap">
+        <div class="kicker rise">разминка</div>
+        <h2 class="rise" style="--d:.06s"><span class="em">🧩</span>Отгадайте слова</h2>
+		<div class="card riddlecard rise" style="--d:.14s">
+          <p class="poem"><img src='algoritm.png'></p>
+		  <p class="poem"><img src='vetvl.png'></p>
+          <button class="ghostbtn" id="rBtn" onclick="revealRiddle()">✨ Показать ответ</button>
+          <p class="rnote" id="rNote">💡 Это слово вы знаете с 5 класса. Сегодня оно научится <b>выбирать путь</b>!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · PLAN -->
+    <section class="slide" data-sect="план">
+      <div class="wrap">
+        <div class="kicker rise">маршрут урока</div>
+        <h2 class="rise" style="--d:.06s"><span class="em">📋</span>План нашего урока</h2>
+        <ol class="plan">
+          <li class="rise" style="--d:.12s"><span class="pic">🔍</span><div class="pt"><span class="num">ШАГ 01</span><b>Проверка знаний</b><span>Вспомним алгоритмы и линейные алгоритмы — 3 вопроса.</span></div></li>
+          <li class="rise" style="--d:.2s"><span class="pic">🍕</span><div class="pt"><span class="num">ШАГ 02</span><b>Ситуация из жизни</b><span>Заказ пиццы: зачем приложению ветвление.</span></div></li>
+          <li class="rise" style="--d:.28s"><span class="pic">📊</span><div class="pt"><span class="num">ШАГ 03</span><b>Блок-схемы</b><span>Ромб, стрелки «да» и «нет» — графический язык алгоритмов.</span></div></li>
+          <li class="rise" style="--d:.36s"><span class="pic">🤖</span><div class="pt"><span class="num">ШАГ 04</span><b>Анализ и симуляции</b><span>5 задач: найдём ошибки и посмотрим, как робот застревает у стен.</span></div></li>
+          <li class="rise" style="--d:.44s"><span class="pic">💻</span><div class="pt"><span class="num">ШАГ 05</span><b>Практика</b><span>Яндекс-учебник: практическая работа «Алгоритмы с ветвлением».</span></div></li>
+        </ol>
+        <p class="sub rise" style="--d:.52s;margin-top:18px">🎯 Цель: каждый сможет <b>составлять и анализировать</b> алгоритмы с ветвлением.</p>
+      </div>
+    </section>
+
+    <!-- 4 · Q1 -->
+    <section class="slide" data-sect="проверка">
+      <div class="wrap" style="max-width:760px">
+        <div class="kicker rise">проверка знаний · 1/3</div>
+        <h2 class="rise" style="--d:.06s"><span class="em">🔍</span>Что такое алгоритм?</h2>
+        <div class="card rise" style="--d:.14s;margin-top:16px">
+          <p class="qtext">Что из перечисленного является <em>алгоритмом</em>?</p>
+          <div class="opts" data-q="fb1">
+            <button class="opt" data-ok="0"><span class="let">А</span>🖼️ Красивая картина в рамке</button>
+            <button class="opt" data-ok="1"><span class="let">Б</span>🧱 Пошаговая инструкция по сборке конструктора LEGO</button>
+            <button class="opt" data-ok="0"><span class="let">В</span>📚 Толстый учебник математики</button>
+          </div>
+          <div class="fb" id="fb1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · Q2 -->
+    <section class="slide" data-sect="проверка">
+      <div class="wrap" style="max-width:760px">
+        <div class="kicker rise">проверка знаний · 2/3</div>
+        <h2 class="rise" style="--d:.06s"><span class="em">🔍</span>Линейный алгоритм</h2>
+        <div class="card rise" style="--d:.14s;margin-top:16px">
+          <p class="qtext">Какой пример описывает <em>линейный</em> алгоритм — все действия строго по порядку, без условий?</p>
+          <div class="opts" data-q="fb2">
+            <button class="opt" data-ok="0"><span class="let">А</span>☔ Утренние сборы: если дождь — взять зонт, иначе — кепку</button>
+            <button class="opt" data-ok="1"><span class="let">Б</span>🥪 Бутерброд: 1. Отрезать хлеб → 2. Положить сыр → 3. Убрать нож</button>
+            <button class="opt" data-ok="0"><span class="let">В</span>🚗 Маршрут: если пробки — через парк, иначе — по главной</button>
+          </div>
+          <div class="fb" id="fb2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · Q3 -->
+    <section class="slide" data-sect="проверка">
+      <div class="wrap" style="max-width:760px">
+        <div class="kicker rise">проверка знаний · 3/3</div>
+        <h2 class="rise" style="--d:.06s"><span class="em">🔍</span>Оцени результат</h2>
+        <div class="card rise" style="--d:.14s;margin-top:16px">
+          <p class="qtext">Суп по рецепту: 1. Налить воду → 2. Поставить на плиту → 3. Засыпать овощи 🍲<br>Что будет с <em>результатом</em>, если выполнить шаги в обратном порядке (3-2-1)?</p>
+          <div class="opts" data-q="fb3">
+            <button class="opt" data-ok="0"><span class="let">А</span>😋 Суп получится даже вкуснее</button>
+            <button class="opt" data-ok="0"><span class="let">Б</span>🥶 Алгоритм сработает, просто суп будет холодным</button>
+            <button class="opt" data-ok="1"><span class="let">В</span>🔥 Результат неадекватен: овощи сгорят в пустой кастрюле</button>
+          </div>
+          <div class="fb" id="fb3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 · LIFE SITUATION -->
+    <section class="slide" data-sect="ситуация">
+      <div class="wrap">
+        <div class="kicker rise">ситуация из современной жизни</div>
+        <h2 class="rise" style="--d:.06s"><span class="em">🍕</span>Заказ пиццы: приложение принимает решение</h2>
+        <div class="duo">
+          <div class="phone rise" style="--d:.14s">
+            <div class="pbar">🍕 Пицца Go <span class="live">● оформление</span></div>
+            <div class="porder"><span>Пицца «Маргарита»</span><b>690 ₽</b></div>
+            <div class="pq">💬 Нужна сдача с 5000 ₽?</div>
+            <div class="pbtns">
+              <button class="pbtn yes" id="pYes" onclick="pickBranch(true)">✅ Да, нужна</button>
+              <button class="pbtn no" id="pNo" onclick="pickBranch(false)">💳 Нет, картой</button>
+            </div>
+            <div class="presult" id="pResult"></div>
+          </div>
+          <div class="card rise" style="--d:.22s">
+            <p style="margin-bottom:12px">Линейный алгоритм здесь <b>не подходит</b>! Исполнитель — приложение и курьер — должен <b>выбрать путь</b> по условию:</p>
+            <p style="margin-bottom:8px"><span style="color:var(--lime);font-weight:800">ЕСЛИ</span> «Да» → подготовить купюры для сдачи 🛵</p>
+            <p style="margin-bottom:16px"><span style="color:var(--red);font-weight:800">ЕСЛИ</span> «Нет» → просто привезти пиццу 💳</p>
+            <p>👆 Нажми кнопку в телефоне — и увидишь, какая <b>ветка</b> выполнится.</p>
+            <p style="margin-top:16px;font-weight:800;color:var(--cyan)">🔀 Такой выбор пути называется <span class="hl">ветвлением</span>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 · FLOWCHART BASICS -->
+    <section class="slide" data-sect="блок-схема">
+      <div class="wrap">
+        <div class="kicker rise">графический язык алгоритмов</div>
+        <h2 class="rise" style="--d:.06s"><span class="em">📊</span>Блок-схема: ромб принимает решение</h2>
+        <div class="duo">
+          <div class="card rise" style="--d:.14s">
+            <svg class="fc" viewBox="0 0 460 380" role="img" aria-label="Блок-схема: холодно ли на улице">
+              <ellipse cx="230" cy="30" rx="52" ry="18" class="n-start"/><text x="230" y="35" text-anchor="middle">Начало</text>
+              <path class="edge" d="M230 48 V72" marker-end="url(#arr)"/>
+              <polygon points="230,72 316,116 230,160 144,116" class="n-cond"/>
+              <text x="230" y="112" text-anchor="middle">На улице</text><text x="230" y="128" text-anchor="middle">холодно? 🥶</text>
+              <path class="edge" d="M316 116 H392 V196" marker-end="url(#arr)"/><text x="334" y="108" class="yes">да</text>
+              <rect x="332" y="196" width="120" height="44" rx="10" class="n-act"/>
+              <text x="392" y="214" text-anchor="middle">Надеть</text><text x="392" y="230" text-anchor="middle">шапку 🧢</text>
+              <path class="edge" d="M392 240 V318 H230 V330" marker-end="url(#arr)"/>
+              <path class="edge" d="M144 116 H68 V196" marker-end="url(#arr)"/><text x="118" y="108" class="no">нет</text>
+              <rect x="8" y="196" width="120" height="44" rx="10" class="n-act"/>
+              <text x="68" y="214" text-anchor="middle">Идти без</text><text x="68" y="230" text-anchor="middle">шапки 😎</text>
+              <path class="edge" d="M68 240 V318 H230 V330" marker-end="url(#arr)"/>
+              <ellipse cx="230" cy="348" rx="52" ry="18" class="n-start"/><text x="230" y="353" text-anchor="middle">Конец</text>
+            </svg>
+          </div>
+          <div class="card rise" style="--d:.22s">
+            <p style="margin-bottom:14px">Условие изображается <b>ромбом</b> 💎. Из него всегда выходят <b>две стрелки</b>: «да» и «нет». По стрелкам бегут импульсы — так «течёт» выполнение алгоритма.</p>
+            <p style="margin-bottom:16px">Выполняется <b>только одна ветка</b> — та, которую выбрало условие. Потом пути снова соединяются.</p>
+            <div class="legend">
+              <span class="lg"><i class="oval"></i>начало / конец</span>
+              <span class="lg"><i class="diam"></i>условие</span>
+              <span class="lg"><i class="rect"></i>действие</span>
+            </div>
+            <p style="margin-top:16px;color:var(--muted);font-size:.9rem">🟢 «да» — зелёная метка · 🔴 «нет» — красная метка</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 · GRAPH Q1 traffic -->
+    <section class="slide" data-sect="анализ">
+      <div class="wrap">
+        <div class="kicker rise">анализ блок-схемы · 1/5</div>
+        <h2 class="rise" style="--d:.06s"><span class="em">🚦</span>Найди ошибку: переход дороги</h2>
+        <div class="duo">
+          <div class="card rise" style="--d:.14s">
+            <svg class="fc" viewBox="0 0 460 380" role="img" aria-label="Ошибочная блок-схема перехода дороги">
+              <ellipse cx="230" cy="30" rx="52" ry="18" class="n-start"/><text x="230" y="35" text-anchor="middle">Начало</text>
+              <path class="edge" d="M230 48 V72" marker-end="url(#arr)"/>
+              <polygon points="230,72 316,116 230,160 144,116" class="n-cond"/>
+              <text x="230" y="112" text-anchor="middle">Горит</text><text x="230" y="128" text-anchor="middle">зелёный? 🚦</text>
+              <path class="edge" d="M316 116 H392 V196" marker-end="url(#arr)"/><text x="334" y="108" class="yes">да</text>
+              <rect x="332" y="196" width="120" height="44" rx="10" class="n-act"/>
+              <text x="392" y="214" text-anchor="middle">Переходи</text><text x="392" y="230" text-anchor="middle">дорогу 🚶</text>
+              <path class="edge" d="M392 240 V318 H230 V330" marker-end="url(#arr)"/>
+              <path class="edge" d="M144 116 H68 V196" marker-end="url(#arr)"/><text x="118" y="108" class="no">нет</text>
+              <rect x="8" y="196" width="120" height="44" rx="10" class="n-err"/>
+              <text x="68" y="214" text-anchor="middle">Переходи</text><text x="68" y="230" text-anchor="middle">дорогу 🚶</text>
+              <path class="edge" d="M68 240 V318 H230 V330" marker-end="url(#arr)"/>
+              <ellipse cx="230" cy="348" rx="52" ry="18" class="n-start"/><text x="230" y="353" text-anchor="middle">Конец</text>
+            </svg>
+          </div>
+          <div class="card rise" style="--d:.22s">
+            <p class="qtext">Ученик составил этот алгоритм. Почему результат будет <em>неадекватным (опасным)</em>?</p>
+            <div class="opts" data-q="fb4">
+              <button class="opt" data-ok="0"><span class="let">А</span>Нужно было использовать линейный алгоритм</button>
+              <button class="opt" data-ok="1"><span class="let">Б</span>В ветке «нет» (красный свет) должно быть «Ждать», а не «Переходи»</button>
+              <button class="opt" data-ok="0"><span class="let">В</span>Алгоритм не учитывает жёлтый свет</button>
+            </div>
+            <div class="fb" id="fb4"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 · GRAPH Q2 vacuum (all branches drawn) -->
+    <section class="slide" data-sect="анализ">
+      <div class="wrap">
+        <div class="kicker rise">анализ блок-схемы · 2/5</div>
+        <h2 class="rise" style="--d:.06s"><span class="em">🤖</span>Дополни ветку: умный пылесос</h2>
+        <div class="duo">
+          <div class="card rise" style="--d:.14s">
+            <svg class="fc" viewBox="0 0 480 420" role="img" aria-label="Блок-схема пылесоса с пропущенным действием">
+              <ellipse cx="240" cy="26" rx="48" ry="17" class="n-start"/><text x="240" y="31" text-anchor="middle">Начало</text>
+              <path class="edge" d="M240 43 V58" marker-end="url(#arr)"/>
+              <polygon points="240,58 330,100 240,142 150,100" class="n-cond"/>
+              <text x="240" y="95" text-anchor="middle">Встретил</text><text x="240" y="111" text-anchor="middle">препятствие?</text>
+              <path class="edge" d="M330 100 H400 V176" marker-end="url(#arr)"/><text x="348" y="92" class="yes">да</text>
+              <rect x="340" y="176" width="120" height="44" rx="10" class="n-act"/>
+              <text x="400" y="194" text-anchor="middle">Поверни</text><text x="400" y="210" text-anchor="middle">налево ↩</text>
+              <path class="edge" d="M400 220 V360 H240"/>
+              <path class="edge" d="M150 100 H110 V166" marker-end="url(#arr)"/><text x="126" y="92" class="no">нет</text>
+              <polygon points="110,166 180,208 110,250 40,208" class="n-cond"/>
+              <text x="110" y="203" text-anchor="middle">Батарея</text><text x="110" y="219" text-anchor="middle">&lt; 10%? 🔋</text>
+              <path class="edge" d="M110 250 V292" marker-end="url(#arr)"/><text x="120" y="274" class="yes">да</text>
+              <rect x="50" y="292" width="120" height="40" rx="10" class="n-mys"/>
+              <text x="110" y="317" text-anchor="middle" class="mys-t">? ? ?</text>
+              <path class="edge" d="M110 332 V360 H240"/>
+              <path class="edge" d="M180 208 H240 V290" marker-end="url(#arr)"/><text x="196" y="200" class="no">нет</text>
+              <rect x="180" y="290" width="120" height="40" rx="10" class="n-act"/>
+              <text x="240" y="306" text-anchor="middle">Продолжай</text><text x="240" y="322" text-anchor="middle">уборку 🧹</text>
+              <path class="edge" d="M240 330 V360"/>
+              <path class="edge" d="M240 360 V373" marker-end="url(#arr)"/>
+              <ellipse cx="240" cy="390" rx="48" ry="17" class="n-start"/><text x="240" y="395" text-anchor="middle">Конец</text>
+            </svg>
+          </div>
+          <div class="card rise" style="--d:.22s">
+            <p class="qtext">Какое действие вписать в <em>розовый блок «? ? ?»</em>, чтобы алгоритм был полным и результат — адекватным?</p>
+            <div class="opts" data-q="fb5">
+              <button class="opt" data-ok="0"><span class="let">А</span>…продолжай уборку 🧹</button>
+              <button class="opt" data-ok="0"><span class="let">Б</span>…поверни направо ↪</button>
+              <button class="opt" data-ok="1"><span class="let">В</span>…вернись на базу для зарядки 🔋</button>
+            </div>
+            <div class="fb" id="fb5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 · GRAPH Q3 umbrella (all branches drawn) -->
+    <section class="slide" data-sect="анализ">
+      <div class="wrap">
+        <div class="kicker rise">анализ блок-схемы · 3/5</div>
+        <h2 class="rise" style="--d:.06s"><span class="em">☂️</span>Лишнее ветвление: зонт</h2>
+        <div class="duo">
+          <div class="card rise" style="--d:.14s">
+            <svg class="fc" viewBox="0 0 480 420" role="img" aria-label="Блок-схема с лишним ветвлением про зонт">
+              <ellipse cx="240" cy="26" rx="48" ry="17" class="n-start"/><text x="240" y="31" text-anchor="middle">Начало</text>
+              <path class="edge" d="M240 43 V58" marker-end="url(#arr)"/>
+              <polygon points="240,58 330,100 240,142 150,100" class="n-cond"/>
+              <text x="240" y="95" text-anchor="middle">Идёт</text><text x="240" y="111" text-anchor="middle">дождь? 🌧</text>
+              <path class="edge" d="M330 100 H400 V176" marker-end="url(#arr)"/><text x="348" y="92" class="yes">да</text>
+              <rect x="340" y="176" width="120" height="44" rx="10" class="n-act"/>
+              <text x="400" y="194" text-anchor="middle">Возьми</text><text x="400" y="210" text-anchor="middle">зонт ☂</text>
+              <path class="edge" d="M400 220 V360 H240"/>
+              <path class="edge" d="M150 100 H110 V166" marker-end="url(#arr)"/><text x="126" y="92" class="no">нет</text>
+              <polygon points="110,166 180,208 110,250 40,208" class="n-cond"/>
+              <text x="110" y="203" text-anchor="middle">Светит</text><text x="110" y="219" text-anchor="middle">солнце? ☀</text>
+              <path class="edge" d="M110 250 V292" marker-end="url(#arr)"/><text x="120" y="274" class="yes">да</text>
+              <rect x="50" y="292" width="120" height="40" rx="10" class="n-err"/>
+              <text x="110" y="308" text-anchor="middle">Возьми</text><text x="110" y="324" text-anchor="middle">зонт ☂</text>
+              <path class="edge" d="M110 332 V360 H240"/>
+              <path class="edge" d="M180 208 H240 V290" marker-end="url(#arr)"/><text x="196" y="200" class="no">нет</text>
+              <rect x="180" y="290" width="120" height="40" rx="10" class="n-act"/>
+              <text x="240" y="306" text-anchor="middle">Иди без</text><text x="240" y="322" text-anchor="middle">зонта 😎</text>
+              <path class="edge" d="M240 330 V360"/>
+              <path class="edge" d="M240 360 V373" marker-end="url(#arr)"/>
+              <ellipse cx="240" cy="390" rx="48" ry="17" class="n-start"/><text x="240" y="395" text-anchor="middle">Конец</text>
+            </svg>
+          </div>
+          <div class="card rise" style="--d:.22s">
+            <p class="qtext">В чём <em>ошибка процесса</em> составления этого алгоритма?</p>
+            <div class="opts" data-q="fb6">
+              <button class="opt" data-ok="0"><span class="let">А</span>Зонт нужно брать только если идёт снег ❄️</button>
+              <button class="opt" data-ok="1"><span class="let">Б</span>В ветках «дождь» и «солнце» одно и то же действие — зонт. Проверка погоды не меняет результат</button>
+              <button class="opt" data-ok="0"><span class="let">В</span>Ошибок нет, это отличный линейный алгоритм 👍</button>
+            </div>
+            <div class="fb" id="fb6"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 · ROBOT LEFT -->
+    <section class="slide" data-sect="робот">
+      <div class="wrap">
+        <div class="kicker rise">симуляция · 4/5</div>
+        <h2 class="rise" style="--d:.06s"><span class="em">🤖</span>Робот в тупике: поворот налево</h2>
+        <div class="duo">
+          <div class="card rise" style="--d:.14s">
+            <svg class="fc" viewBox="0 0 460 310" role="img" aria-label="Алгоритм робота: стена — поверни налево">
+              <ellipse cx="230" cy="24" rx="48" ry="16" class="n-start"/><text x="230" y="29" text-anchor="middle">Начало</text>
+              <path class="edge" d="M230 40 V56" marker-end="url(#arr)"/>
+              <polygon points="230,56 314,98 230,140 146,98" class="n-cond"/>
+              <text x="230" y="94" text-anchor="middle">Впереди</text><text x="230" y="110" text-anchor="middle">стена? 🧱</text>
+              <path class="edge" d="M314 98 H386 V168" marker-end="url(#arr)"/><text x="330" y="90" class="yes">да</text>
+              <rect x="326" y="168" width="120" height="42" rx="10" class="n-act"/>
+              <text x="386" y="185" text-anchor="middle">Поверни</text><text x="386" y="201" text-anchor="middle">налево ↩</text>
+              <path class="edge" d="M386 210 V262 H230 V276" marker-end="url(#arr)"/>
+              <path class="edge" d="M146 98 H74 V168" marker-end="url(#arr)"/><text x="122" y="90" class="no">нет</text>
+              <rect x="14" y="168" width="120" height="42" rx="10" class="n-act"/>
+              <text x="74" y="185" text-anchor="middle">Едь</text><text x="74" y="201" text-anchor="middle">вперёд →</text>
+              <path class="edge" d="M74 210 V262 H230 V276" marker-end="url(#arr)"/>
+              <ellipse cx="230" cy="292" rx="48" ry="16" class="n-start"/><text x="230" y="297" text-anchor="middle">Конец</text>
+            </svg>
+          </div>
+          <div class="card rise" style="--d:.22s">
+            <div class="simhead"><b>🔬 Симуляция: тупик 2×2</b>
+              <div class="simctl">
+                <button class="sbtn" data-sim="0" data-act="play" title="Пуск / пауза">⏸</button>
+                <button class="sbtn" data-sim="0" data-act="reset" title="Сначала">↺</button>
+                <button class="sbtn spd" data-sim="0" data-act="speed" title="Скорость">1×</button>
+              </div>
+            </div>
+            <canvas class="simcanvas" id="sim0"></canvas>
+            <div class="simhud"><span class="step" id="sim0step">шаг 0</span><span id="sim0log">робот готов к запуску…</span></div>
+            <div class="loopbadge" id="sim0loop">🔁 Бесконечный цикл: робот не выберется из тупика!</div>
+          </div>
+          <div class="card full rise" style="--d:.3s">
+            <p class="qtext">Робот оказался в тупике — стены со всех сторон. Что произойдёт при выполнении этого алгоритма?</p>
+            <div class="opts" data-q="fb7">
+              <button class="opt" data-ok="0"><span class="let">А</span>Робот повернёт влево и найдёт выход 🚪</button>
+              <button class="opt" data-ok="0"><span class="let">Б</span>Робот развернётся и поедет назад 🔙</button>
+              <button class="opt" data-ok="1"><span class="let">В</span>Робот будет бесконечно поворачивать налево, оставаясь в тупике 🔄</button>
+            </div>
+            <div class="fb" id="fb7"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13 · ROBOT U-TURN -->
+    <section class="slide" data-sect="робот">
+      <div class="wrap">
+        <div class="kicker rise">симуляция · 5/5</div>
+        <h2 class="rise" style="--d:.06s"><span class="em">🤖</span>Робот в коридоре: разворот</h2>
+        <div class="duo">
+          <div class="card rise" style="--d:.14s">
+            <svg class="fc" viewBox="0 0 460 310" role="img" aria-label="Алгоритм робота: стена — развернись">
+              <ellipse cx="230" cy="24" rx="48" ry="16" class="n-start"/><text x="230" y="29" text-anchor="middle">Начало</text>
+              <path class="edge" d="M230 40 V56" marker-end="url(#arr)"/>
+              <polygon points="230,56 314,98 230,140 146,98" class="n-cond"/>
+              <text x="230" y="94" text-anchor="middle">Впереди</text><text x="230" y="110" text-anchor="middle">стена? 🧱</text>
+              <path class="edge" d="M314 98 H386 V168" marker-end="url(#arr)"/><text x="330" y="90" class="yes">да</text>
+              <rect x="326" y="168" width="120" height="42" rx="10" class="n-err"/>
+              <text x="386" y="185" text-anchor="middle">Развернись</text><text x="386" y="201" text-anchor="middle">↩↪</text>
+              <path class="edge" d="M386 210 V262 H230 V276" marker-end="url(#arr)"/>
+              <path class="edge" d="M146 98 H74 V168" marker-end="url(#arr)"/><text x="122" y="90" class="no">нет</text>
+              <rect x="14" y="168" width="120" height="42" rx="10" class="n-act"/>
+              <text x="74" y="185" text-anchor="middle">Едь</text><text x="74" y="201" text-anchor="middle">вперёд →</text>
+              <path class="edge" d="M74 210 V262 H230 V276" marker-end="url(#arr)"/>
+              <ellipse cx="230" cy="292" rx="48" ry="16" class="n-start"/><text x="230" y="297" text-anchor="middle">Конец</text>
+            </svg>
+          </div>
+          <div class="card rise" style="--d:.22s">
+            <div class="simhead"><b>🔬 Симуляция: узкий коридор</b>
+              <div class="simctl">
+                <button class="sbtn" data-sim="1" data-act="play" title="Пуск / пауза">⏸</button>
+                <button class="sbtn" data-sim="1" data-act="reset" title="Сначала">↺</button>
+                <button class="sbtn spd" data-sim="1" data-act="speed" title="Скорость">1×</button>
+              </div>
+            </div>
+            <canvas class="simcanvas" id="sim1"></canvas>
+            <div class="simhud"><span class="step" id="sim1step">шаг 0</span><span id="sim1log">робот готов к запуску…</span></div>
+            <div class="loopbadge" id="sim1loop">🔁 Робот застрял: разворот за разворотом между стенами!</div>
+          </div>
+          <div class="card full rise" style="--d:.3s">
+            <p class="qtext">В какой ситуации этот алгоритм даст <em>неадекватный результат</em>?</p>
+            <div class="opts" data-q="fb8">
+              <button class="opt" data-ok="0"><span class="let">А</span>Робот будет двигаться по кругу 🔄</button>
+              <button class="opt" data-ok="1"><span class="let">Б</span>Робот застрянет в узком коридоре / углу и будет разворачиваться бесконечно 🔁</button>
+              <button class="opt" data-ok="0"><span class="let">В</span>Робот выедет из комнаты 🚪</button>
+            </div>
+            <div class="fb" id="fb8"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 · FINAL -->
+    <section class="slide" data-sect="итог">
+      <div class="wrap center">
+        <div class="trophy rise">🏆</div>
+        <div class="kicker rise" style="--d:.1s">итог урока</div>
+        <h2 class="rise" style="--d:.16s">Отличная работа!</h2>
+        <div class="scorebig rise" style="--d:.22s" id="finalScore">0 / 8</div>
+        <p class="sub rise" style="--d:.28s" id="finalMsg" style="text-align:center">верных ответов</p>
+        <p class="sub rise" style="--d:.34s;margin-top:10px">Вы научились анализировать условия и видеть, когда исполнителю необходимо <span class="hl">ветвление 🔀</span></p>
+        <div class="rise" style="--d:.42s;display:flex;gap:12px;margin-top:26px;flex-wrap:wrap;justify-content:center">
+          <button class="ghostbtn" onclick="retryQuizzes()">↺ Пройти тесты ещё раз</button>
+          <button class="cta" onclick="go(14)">К практике →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15 · YANDEX -->
+    <section class="slide" data-sect="практика">
+      <div class="wrap center">
+        <div class="yandex rise" style="max-width:760px;width:100%">
+          <span class="ya">Я</span>
+          <h1>Яндекс-учебник</h1>
+          <p>Практическая работа<br>«Алгоритмы с ветвлением» 💻✨</p>
+        </div>
+        <p class="sub rise" style="--d:.2s;margin-top:22px;text-align:center">Откройте учебник и выполните работу. Помните главное: <b>важен не только ответ, но и процесс решения</b> 🧠</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="nav">
+    <button class="navbtn" id="prevBtn" onclick="go(idx-1)">← Назад</button>
+    <div class="navmid">
+      <div class="counter"><b id="cur">01</b> / <span id="tot">15</span></div>
+      <div class="sect" id="sect">старт</div>
+    </div>
+    <span class="hint"><kbd>←</kbd> <kbd>→</kbd> · <kbd>F</kbd> экран · <kbd>M</kbd> звук</span>
+    <button class="navbtn next" id="nextBtn" onclick="go(idx+1)">Вперёд →</button>
+  </footer>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+/* ================= state & navigation ================= */
+const slides=[...document.querySelectorAll('.slide')];
+const N=slides.length; let idx=0, score=0; const answered=new Set();
+const progress=document.getElementById('progress');
+for(let i=0;i<N;i++){const b=document.createElement('button');b.className='seg';b.title='Слайд '+(i+1);b.setAttribute('aria-label','Слайд '+(i+1));b.onclick=()=>go(i);progress.appendChild(b);}
+const segs=[...progress.children];
+document.getElementById('tot').textContent=String(N).padStart(2,'0');
+
+function go(n){
+  n=Math.max(0,Math.min(N-1,n));
+  if(n===idx && slides[idx].classList.contains('active')) { /* still refresh */ }
+  idx=n;
+  slides.forEach((s,i)=>s.classList.toggle('active',i===idx));
+  slides[idx].scrollTop=0;
+  segs.forEach((s,i)=>{s.classList.toggle('now',i===idx);s.classList.toggle('done',i<idx);});
+  document.getElementById('cur').textContent=String(idx+1).padStart(2,'0');
+  document.getElementById('sect').textContent=slides[idx].dataset.sect;
+  document.getElementById('prevBtn').disabled=idx===0;
+  document.getElementById('nextBtn').disabled=idx===N-1;
+  sims.forEach(s=>s.setActive(s.slideIndex===idx));
+  if(idx===13){updateFinal();burst(innerWidth/2,innerHeight*0.35,140);}
+  tick();
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(idx+1);}
+  else if(e.key==='ArrowLeft'){go(idx-1);}
+  else if(e.key==='Home'){go(0);} else if(e.key==='End'){go(N-1);}
+  else if(e.key==='f'||e.key==='F'||e.key==='а'||e.key==='А'){toggleFS();}
+  else if(e.key==='m'||e.key==='M'||e.key==='ь'||e.key==='Ь'){toggleSound();}
+});
+let tx=0,ty=0;
+document.getElementById('stage').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+document.getElementById('stage').addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4){go(idx+(dx<0?1:-1));}
+},{passive:true});
+
+/* ================= sound (WebAudio, no assets) ================= */
+let AC=null, soundOn=true;
+try{soundOn=localStorage.getItem('algolab-snd')!=='0';}catch(e){}
+const sndBtn=document.getElementById('sndBtn');
+function paintSnd(){sndBtn.textContent=soundOn?'🔊':'🔇';sndBtn.setAttribute('aria-pressed',soundOn);}
+paintSnd();
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function tone(f,t0,d,type,g){const c=ac();if(!c||!soundOn)return;const o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.value=f;
+  v.gain.setValueAtTime(0.0001,c.currentTime+t0);v.gain.exponentialRampToValueAtTime(g,c.currentTime+t0+0.015);
+  v.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t0+d);o.connect(v).connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+d+0.05);}
+const tick=()=>tone(880,0,.05,'square',.03);
+const sndGood=()=>{tone(523,0,.12,'sine',.08);tone(659,.09,.12,'sine',.08);tone(784,.18,.2,'sine',.09);};
+const sndBad=()=>{tone(196,0,.16,'sawtooth',.05);tone(147,.12,.22,'sawtooth',.05);};
+const sndReveal=()=>{[660,880,990,1320].forEach((f,i)=>tone(f,i*.07,.14,'triangle',.06));};
+function toggleSound(){soundOn=!soundOn;try{localStorage.setItem('algolab-snd',soundOn?'1':'0');}catch(e){}paintSnd();if(soundOn)tick();}
+sndBtn.onclick=toggleSound;
+document.addEventListener('pointerdown',()=>ac(),{once:true});
+
+/* ================= fullscreen ================= */
+const fsBtn=document.getElementById('fsBtn');
+function toggleFS(){if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}else{document.exitFullscreen&&document.exitFullscreen();}}
+fsBtn.onclick=toggleFS;
+document.addEventListener('fullscreenchange',()=>{fsBtn.textContent=document.fullscreenElement?'🡼':'⛶';});
+
+/* ================= confetti ================= */
+const cv=document.getElementById('confetti'),cx=cv.getContext('2d');
+let parts=[],craf=null;
+const COLORS=['#22d3ee','#a3e635','#e879f9','#fbbf24','#8b5cf6','#60a5fa'];
+function sizeCv(){const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0);}
+sizeCv();addEventListener('resize',sizeCv);
+function burst(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=3+Math.random()*7;
+  parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,g:.22,l:1,d:.012+Math.random()*.015,c:COLORS[i%6],r:3+Math.random()*4,rot:Math.random()*6,vr:(Math.random()-.5)*.3});}
+  if(!craf)craf=requestAnimationFrame(cloop);}
+function cloop(){cx.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>p.l>0);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.985;p.l-=p.d;p.rot+=p.vr;
+    cx.save();cx.globalAlpha=Math.max(p.l,0);cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);cx.restore();}
+  if(parts.length){craf=requestAnimationFrame(cloop);}else{craf=null;cx.clearRect(0,0,innerWidth,innerHeight);}}
+
+/* ================= quizzes ================= */
+const MSG={
+ fb1:{g:'✅ <b>Верно!</b> 🧱 Алгоритм — чёткая последовательность действий, ведущая к результату. Картина и книга — объекты, а не процесс.',
+      b:'❌ <b>Не совсем.</b> 🤔 Алгоритм — это последовательность действий. Книга — источник информации, а инструкция по сборке — чёткий план действий.'},
+ fb2:{g:'✅ <b>Отлично!</b> 🥪 В линейном алгоритме нет условий «если… то…». Все шаги выполняются строго друг за другом.',
+      b:'❌ <b>Подумайте ещё.</b> 🧐 Линейный алгоритм не содержит проверок условий. Ищите вариант, где действия идут просто по порядку.'},
+ fb3:{g:'✅ <b>Правильно!</b> 🔥 Вы оценили адекватность результата: нарушение порядка в алгоритме часто приводит к ошибке или поломке.',
+      b:'❌ <b>Ошибка.</b> 🍲 Представьте процесс физически: овощи в пустой кастрюле на плите… результат будет неадекватным!'},
+ fb4:{g:'✅ <b>Верно!</b> 🚦 Каждое условие должно вести к правильному действию. На красный свет — «Ждать», иначе результат опасен.',
+      b:'❌ <b>Неверно.</b> 🚦 Посмотрите на ветку «нет»: переходить дорогу на красный — опасно. Алгоритм даёт неадекватный результат.'},
+ fb5:{g:'✅ <b>Отлично!</b> 🔋 Алгоритм должен быть полным: если батарея села, пылесос обязан знать, что делать — ехать на зарядку.',
+      b:'❌ <b>Неправильно.</b> 🤖 Если батарея почти села, пылесосу нужно восполнить энергию, иначе он встанет посреди комнаты.'},
+ fb6:{g:'✅ <b>Верно!</b> ☂️ Смысл ветвления — менять процесс по условию. Если действие одинаково и в дождь, и в солнце — проверка погоды бесполезна.',
+      b:'❌ <b>Подумайте.</b> ☂️ И в дождь, и в солнце берём зонт. Зачем тогда проверять погоду? Условие не влияет на действия.'},
+ fb7:{g:'✅ <b>Верно!</b> 🤖 Симуляция подтверждает: в тупике поворот налево не помогает — за каждой стеной ещё стена. Это бесконечный цикл.',
+      b:'❌ <b>Неверно.</b> 🧱 Робот в тупике: повернул налево — стена, ещё раз — стена… Выхода нет, алгоритм зацикливается. Посмотрите симуляцию!'},
+ fb8:{g:'✅ <b>Отлично!</b> 🏠 В узком коридоре робот упирается в стену, разворачивается — и снова упирается. Бесконечные развороты вместо дела.',
+      b:'❌ <b>Подумайте.</b> 🏠 В коридоре стены с двух сторон: разворот не открывает новый путь. Робот мечется между стенами бесконечно.'}
+};
+document.querySelectorAll('.opts').forEach(box=>{
+  const qid=box.dataset.q;
+  box.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('click',ev=>{
+      if(answered.has(qid))return;
+      answered.add(qid);
+      const ok=btn.dataset.ok==='1';
+      box.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(o.dataset.ok==='1')o.classList.add('correct');});
+      if(!ok)btn.classList.add('wrong');
+      const fb=document.getElementById(qid);
+      fb.className='fb show '+(ok?'good':'bad');
+      fb.innerHTML=ok?MSG[qid].g:MSG[qid].b;
+      if(ok){score++;document.getElementById('score').textContent=score;sndGood();
+        const r=btn.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,70);}
+      else sndBad();
+    });
+  });
+});
+function retryQuizzes(){
+  answered.clear();score=0;document.getElementById('score').textContent=0;
+  document.querySelectorAll('.opts .opt').forEach(o=>{o.disabled=false;o.classList.remove('correct','wrong');});
+  document.querySelectorAll('.fb').forEach(f=>{f.className='fb';f.innerHTML='';});
+  go(3);
+}
+function updateFinal(){
+  document.getElementById('finalScore').textContent=score+' / 8';
+  const m=document.getElementById('finalMsg');
+  m.textContent=score===8?'🌟 Безупречно! Все 8 задач решены верно.':score>=6?'🔥 Отлично! Почти всё верно.':score>=4?'👍 Хороший результат! Ошибки — повод разобраться глубже.':'💪 Попробуйте пройти тесты ещё раз — теперь вы знаете, на что смотреть.';
+}
+
+/* ================= riddle ================= */
+function revealRiddle(){
+  document.getElementById('rAnswer').classList.add('open');
+  document.getElementById('rNote').classList.add('show');
+  document.getElementById('rBtn').style.display='none';
+  sndReveal();
+  const r=document.getElementById('rAnswer').getBoundingClientRect();
+  burst(r.left+r.width/2,r.top+r.height/2,50);
+}
+
+/* ================= delivery branches ================= */
+function pickBranch(yes){
+  const y=document.getElementById('pYes'),n=document.getElementById('pNo'),res=document.getElementById('pResult');
+  y.classList.toggle('sel',yes);n.classList.toggle('sel',!yes);
+  res.className='presult show';
+  res.innerHTML=yes
+    ?'🛵 Выполнена ветка <b style="color:var(--lime)">«ДА»</b>: курьер подготовит сдачу <b>5000 − 690 = 4310 ₽</b>. Условие изменило действия!'
+    :'💳 Выполнена ветка <b style="color:var(--blue)">«НЕТ»</b>: оплата картой — сдача не нужна, курьер просто привезёт пиццу. Другой путь — другие действия!';
+  tick();
+}
+
+/* ================= animated edge flow ================= */
+document.querySelectorAll('path.edge').forEach(p=>{
+  const c=p.cloneNode();c.removeAttribute('marker-end');c.setAttribute('class','edge-flow');
+  p.parentNode.insertBefore(c,p.nextSibling);
+});
+
+/* ================= robot simulations ================= */
+class Sim{
+  constructor(canvasId,slideIndex,cfg){
+    this.cv=document.getElementById(canvasId);this.ctx=this.cv.getContext('2d');
+    this.slideIndex=slideIndex;this.cfg=cfg;this.id=canvasId;
+    this.speed=1;this.playing=false;this.active=false;this.raf=null;this.started=false;
+    this.reset();this.resize();
+  }
+  reset(){
+    this.pos={...this.cfg.start};this.dir=this.cfg.dir;
+    this.from={...this.pos};this.fromDir=this.dir;this.to=null;this.toDir=null;
+    this.t=0;this.dur=1;this.mode='idle';this.steps=0;this.trail=[];this.wait=300;
+    this.log('робот готов к запуску…');this.stepLabel();
+    document.getElementById(this.id+'loop').classList.remove('show');
+  }
+  resize(){
+    const w=this.cv.clientWidth||300,d=Math.min(devicePixelRatio||1,2);
+    this.cv.width=w*d;this.cv.height=w*d;this.ctx.setTransform(d,0,0,d,0,0);
+    this.size=w;this.cell=w/this.cfg.n;this.draw();
+  }
+  wall(x,y){return this.cfg.walls.has(x+','+y);}
+  ahead(){const d=[[1,0],[0,1],[-1,0],[0,-1]][this.dir];return{x:this.pos.x+d[0],y:this.pos.y+d[1]};}
+  plan(){
+    const a=this.ahead();
+    this.trail.push({x:this.pos.x,y:this.pos.y,l:1});
+    if(this.trail.length>26)this.trail.shift();
+    if(this.wall(a.x,a.y)){
+      this.mode='turn';this.fromDir=this.dir;
+      this.toDir=this.cfg.strategy==='left'?(this.dir+3)%4:(this.dir+2)%4;
+      this.dur=(this.cfg.strategy==='left'?340:480)/this.speed;
+      this.log(this.cfg.strategy==='left'?'стена! поворот налево ↩':'стена! разворот ↩↪');
+    }else{
+      this.mode='move';this.from={...this.pos};this.to=a;this.dur=400/this.speed;
+      this.log('вперёд → ('+a.x+', '+a.y+')');
+    }
+    this.t=0;this.steps++;this.stepLabel();
+    if(this.steps>=this.cfg.loopAt)document.getElementById(this.id+'loop').classList.add('show');
+  }
+  stepLabel(){document.getElementById(this.id+'step').textContent='шаг '+this.steps;}
+  log(s){document.getElementById(this.id+'log').textContent=s;}
+  angleOf(d){return d*Math.PI/2;}
+  lerpAngle(a,b,k){let diff=b-a;while(diff>Math.PI)diff-=2*Math.PI;while(diff<-Math.PI)diff+=2*Math.PI;return a+diff*k;}
+  frame(ts){
+    if(!this.playing||!this.active){this.raf=null;return;}
+    if(this.last==null)this.last=ts;
+    const dt=Math.min(ts-this.last,50);this.last=ts;
+    if(this.mode==='idle'){this.wait-=dt;if(this.wait<=0){this.plan();this.wait=120/this.speed;}}
+    else{
+      this.t+=dt;const k=Math.min(this.t/this.dur,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      if(this.mode==='move'){this.pos={x:this.from.x+(this.to.x-this.from.x)*e,y:this.from.y+(this.to.y-this.from.y)*e};}
+      else{this.curAngle=this.lerpAngle(this.angleOf(this.fromDir),this.angleOf(this.toDir),e);}
+      if(k>=1){if(this.mode==='move')this.pos={...this.to};else this.dir=this.toDir;this.mode='idle';}
+    }
+    this.trail.forEach(t=>t.l-=0.004);
+    this.draw();
+    this.raf=requestAnimationFrame(t=>this.frame(t));
+  }
+  draw(){
+    const c=this.ctx,s=this.cell,n=this.cfg.n;
+    c.clearRect(0,0,this.size,this.size);
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      if(this.wall(x,y)){
+        c.fillStyle='#161f3d';c.fillRect(x*s+1,y*s+1,s-2,s-2);
+        c.strokeStyle='rgba(120,140,255,.28)';c.lineWidth=1;c.strokeRect(x*s+1.5,y*s+1.5,s-3,s-3);
+        c.fillStyle='rgba(120,140,255,.10)';c.fillRect(x*s+1,y*s+1,s-2,3);
+      }else{
+        c.fillStyle='rgba(148,163,255,.045)';c.fillRect(x*s+1,y*s+1,s-2,s-2);
+        c.strokeStyle='rgba(148,163,255,.10)';c.strokeRect(x*s+1.5,y*s+1.5,s-3,s-3);
+      }
+    }
+    for(const t of this.trail){if(t.l<=0)continue;
+      c.globalAlpha=t.l*.5;c.fillStyle='#22d3ee';
+      c.beginPath();c.arc((t.x+.5)*s,(t.y+.5)*s,s*.09,0,7);c.fill();c.globalAlpha=1;}
+    const ang=this.mode==='turn'?this.curAngle:this.angleOf(this.dir);
+    const px=(this.pos.x+.5)*s,py=(this.pos.y+.5)*s,r=s*.3;
+    c.save();c.translate(px,py);c.rotate(ang);
+    c.shadowColor='#22d3ee';c.shadowBlur=16;
+    c.fillStyle='#22d3ee';c.beginPath();
+    c.moveTo(r,0);c.lineTo(-r*.7,-r*.75);c.lineTo(-r*.35,0);c.lineTo(-r*.7,r*.75);c.closePath();c.fill();
+    c.shadowBlur=0;c.fillStyle='#06202a';c.beginPath();c.arc(r*.15,0,r*.16,0,7);c.fill();
+    c.restore();
+  }
+  play(){if(this.playing)return;this.playing=true;this.last=null;if(!this.raf)this.raf=requestAnimationFrame(t=>this.frame(t));this.paintBtn();}
+  pause(){this.playing=false;if(this.raf){cancelAnimationFrame(this.raf);this.raf=null;}this.paintBtn();}
+  paintBtn(){const b=document.querySelector('[data-sim="'+this.simIdx+'"][data-act="play"]');if(b)b.textContent=this.playing?'⏸':'▶';}
+  setActive(on){this.active=on;if(on){this.resize();if(!this.started){this.started=true;this.play();}else if(this.playing){this.last=null;if(!this.raf)this.raf=requestAnimationFrame(t=>this.frame(t));}}else{if(this.raf){cancelAnimationFrame(this.raf);this.raf=null;}}}
+}
+function pocketWalls(open,n){const w=new Set();for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!open.has(x+','+y))w.add(x+','+y);return w;}
+const sim0=new Sim('sim0',11,{n:6,start:{x:2,y:2},dir:0,strategy:'left',loopAt:16,
+  walls:pocketWalls(new Set(['2,2','3,2','2,3','3,3']),6)});
+const sim1=new Sim('sim1',12,{n:6,start:{x:2,y:2},dir:0,strategy:'uturn',loopAt:12,
+  walls:pocketWalls(new Set(['1,2','2,2','3,2','4,2']),6)});
+const sims=[sim0,sim1];sims.forEach((s,i)=>s.simIdx=i);
+document.querySelectorAll('.sbtn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const s=sims[+b.dataset.sim],act=b.dataset.act;
+    if(act==='play'){s.playing?s.pause():s.play();tick();}
+    else if(act==='reset'){s.reset();s.draw();if(!s.playing)s.play();tick();}
+    else if(act==='speed'){s.speed=s.speed===1?2:1;b.textContent=s.speed+'×';tick();}
+  });
+});
+addEventListener('resize',()=>sims.forEach(s=>{if(s.active)s.resize();}));
+
+/* ================= init ================= */
+go(0);
+</script>
+</body>
+</html>
