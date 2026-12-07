@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Исполнитель Черепаха · 8 класс · урок-путешествие</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Golos+Text:wght@400;500;600;700;800&family=Neucha&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#12303f; --ink-soft:#41606f; --ink-faint:#7c93a0;
+  --paper:#fffdf7; --sand:#fff3dc; --sand-deep:#ffe8c2;
+  --sea:#0e7490; --sea-bright:#06b6d4; --sea-light:#d9f3f8;
+  --coral:#e11d48; --coral-light:#ffe4e6;
+  --amber:#f59e0b; --amber-deep:#b45309; --amber-light:#fff1cf;
+  --space:#4f46e5; --space-deep:#4338ca; --space-light:#e9ecfb;
+  --mars:#ea580c; --mars-deep:#c2410c; --mars-light:#ffe9dc;
+  --moon:#8b93b8; --moon-light:#eef0f7;
+  --earth:#16a34a; --earth-deep:#166534; --earth-light:#e3f6e8;
+  --ice:#0ea5e9; --ice-deep:#0284c7; --ice-light:#e8f7ff;
+  --success:#16a34a; --danger:#e11d48; --warning:#d97706; --info:#2563eb;
+  --display:'Unbounded',system-ui,sans-serif;
+  --body:'Golos Text',system-ui,sans-serif;
+  --hand:'Neucha',cursive;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --shadow-comic:7px 7px 0 rgba(18,48,63,.14);
+  --nav-h:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);color:var(--ink);background:var(--paper);line-height:1.6;overflow-x:hidden}
+[hidden]{display:none!important}
+img,svg{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--sea)}
+::selection{background:var(--sea-light);color:var(--ink)}
+:focus-visible{outline:3px dashed var(--coral);outline-offset:3px;border-radius:6px}
+/* ---- скроллбары в стиле палитры ---- */
+html{scrollbar-color:var(--sea) var(--sand)}
+::-webkit-scrollbar{width:12px;height:10px}
+::-webkit-scrollbar-track{background:linear-gradient(180deg,var(--sand),var(--sea-light))}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--sea-bright),var(--space));border-radius:8px;border:2px solid var(--paper)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--sea),var(--space-deep))}
+.code-scroll::-webkit-scrollbar,.editor::-webkit-scrollbar{width:9px;height:9px}
+.code-scroll::-webkit-scrollbar-track,.editor::-webkit-scrollbar-track{background:#eef4f8}
+.code-scroll::-webkit-scrollbar-thumb,.editor::-webkit-scrollbar-thumb{background:var(--sea-bright);border:2px solid #eef4f8}
+/* ---- прогресс и навигация ---- */
+#progressBar{position:fixed;top:0;left:0;height:4px;width:0;z-index:1001;background:linear-gradient(90deg,var(--sea-bright),var(--space),var(--mars),var(--earth));border-radius:0 3px 3px 0;transition:width .1s linear}
+#navbar{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;display:flex;align-items:center;gap:14px;padding:0 clamp(12px,3vw,28px);background:rgba(255,253,247,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:2px solid rgba(18,48,63,.08)}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em;white-space:nowrap}
+.logo svg{width:30px;height:30px;color:var(--sea)}
+.logo b{color:var(--sea)}
+.nav-links{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-link{font-weight:600;font-size:13.5px;color:var(--ink-soft);text-decoration:none;padding:8px 13px;border-radius:999px;white-space:nowrap;transition:.25s}
+.nav-link:hover{color:var(--sea);background:var(--sea-light)}
+.nav-link.active{color:#fff;background:linear-gradient(135deg,var(--sea),var(--sea-bright));box-shadow:0 4px 12px rgba(14,116,144,.35)}
+/* ---- общее ---- */
+main{padding-top:var(--nav-h)}
+section{position:relative;padding:clamp(56px,8vw,100px) clamp(16px,4vw,40px);scroll-margin-top:calc(var(--nav-h) + 12px);overflow:hidden}
+section::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{max-width:1180px;margin:0 auto;position:relative;z-index:2}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:7px 14px;border-radius:999px;border:2px solid currentColor;margin-bottom:18px}
+.kicker svg{width:15px;height:15px}
+h1,h2,h3{font-family:var(--display);line-height:1.15}
+h2{font-size:clamp(25px,3.6vw,42px);font-weight:700;margin-bottom:16px}
+.lead{font-size:clamp(15.5px,1.6vw,18.5px);color:var(--ink-soft);max-width:760px;margin-bottom:36px}
+.chapter-num{position:absolute;top:26px;right:2vw;font-family:var(--display);font-weight:900;font-size:clamp(80px,12vw,150px);line-height:1;color:transparent;-webkit-text-stroke:2px rgba(14,116,144,.14);pointer-events:none;user-select:none;z-index:1}
+.btn{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:15px;padding:13px 24px;border-radius:14px;border:none;text-decoration:none;transition:.25s;line-height:1.2}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-sea{background:linear-gradient(135deg,var(--sea),#0891b2);color:#fff;box-shadow:0 8px 20px rgba(14,116,144,.32)}
+.btn-sea:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(14,116,144,.42)}
+.btn-space{background:linear-gradient(135deg,var(--space),#7c3aed);color:#fff;box-shadow:0 8px 20px rgba(79,70,229,.32)}
+.btn-space:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(79,70,229,.42)}
+.btn-earth{background:linear-gradient(135deg,var(--earth-deep),var(--earth));color:#fff;box-shadow:0 8px 20px rgba(22,163,74,.3)}
+.btn-earth:hover{transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.7);color:var(--ink);border:2px solid rgba(18,48,63,.2)}
+.btn-ghost:hover{border-color:var(--sea);color:var(--sea);transform:translateY(-2px)}
+.btn-sm{padding:9px 16px;font-size:13.5px;border-radius:11px}
+.btn:active{transform:translateY(1px) scale(.98)}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.3,1)}
+.reveal.inview{opacity:1;transform:none}
+/* ---- герой: море ---- */
+#hero{min-height:calc(100vh - var(--nav-h));display:flex;align-items:center;background:
+  radial-gradient(700px 420px at 12% 8%,rgba(6,182,212,.16),transparent 65%),
+  radial-gradient(640px 420px at 92% 30%,rgba(245,158,11,.15),transparent 60%),
+  linear-gradient(180deg,#e6f8fd 0%,#f6fbf4 55%,var(--sand) 100%);
+  padding-bottom:120px}
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(24px,4vw,56px);align-items:center;width:100%}
+.hero-kicker{color:var(--sea);background:rgba(255,255,255,.65)}
+#hero h1{font-size:clamp(32px,5.4vw,62px);font-weight:900;letter-spacing:-.01em;margin-bottom:20px}
+#hero h1 .grad{background:linear-gradient(100deg,var(--sea) 10%,var(--sea-bright) 45%,var(--space) 90);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-lead{font-size:clamp(16px,1.8vw,19px);color:var(--ink-soft);margin-bottom:28px;max-width:540px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat-chip{font-family:var(--mono);font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.75);border:1.5px solid rgba(14,116,144,.25);color:var(--sea)}
+.stat-chip:nth-child(2){color:var(--space-deep);border-color:rgba(79,70,229,.3)}
+.stat-chip:nth-child(3){color:var(--mars-deep);border-color:rgba(234,88,12,.3)}
+.stat-chip:nth-child(4){color:var(--earth-deep);border-color:rgba(22,163,74,.3)}
+.hero-art{position:relative}
+.hero-art>svg{width:100%;height:auto;filter:drop-shadow(0 18px 30px rgba(14,116,144,.14))}
+.float-chip{position:absolute;font-family:var(--mono);font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:11px;background:#fff;border:2px solid var(--ink);box-shadow:4px 4px 0 rgba(18,48,63,.15);animation:floaty 5s ease-in-out infinite;white-space:nowrap}
+.fc1{top:6%;left:2%;color:var(--sea)}
+.fc2{top:2%;right:6%;color:var(--coral);animation-delay:-1.6s}
+.fc3{bottom:14%;left:0;color:var(--amber-deep);animation-delay:-3.1s}
+.fc4{bottom:4%;right:2%;color:var(--space-deep);animation-delay:-2.3s}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-11px) rotate(1.5deg)}}
+.hero-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:heroLoop 10s ease-in-out infinite}
+@keyframes heroLoop{0%{stroke-dashoffset:1;opacity:1}26%{stroke-dashoffset:0;opacity:1}78%{stroke-dashoffset:0;opacity:1}88%{opacity:0}89%{stroke-dashoffset:1;opacity:0}100%{stroke-dashoffset:1;opacity:1}}
+.bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-1.2deg)}}
+.waves{position:absolute;left:0;right:0;bottom:-2px;height:90px;overflow:hidden;z-index:3;pointer-events:none}
+.wave-track{position:absolute;bottom:0;left:0;width:200%;height:100%;animation:waveMove 14s linear infinite}
+.wave-track.w2{animation-duration:22s;animation-direction:reverse;opacity:.55;bottom:8px}
+@keyframes waveMove{to{transform:translateX(-50%)}}
+.scroll-cue{position:absolute;bottom:104px;left:50%;transform:translateX(-50%);z-index:4;color:var(--sea);font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none}
+.scroll-cue svg{width:18px;height:18px;animation:cue 1.6s ease-in-out infinite}
+@keyframes cue{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(6px);opacity:1}}
+/* ---- комикс ---- */
+#comic{background:linear-gradient(180deg,var(--sand) 0%,#fdf1e0 26%,#f3ecf7 62%,var(--space-light) 100%)}
+#comic .kicker{color:var(--amber-deep);background:rgba(255,255,255,.6)}
+#comic .chapter-num{-webkit-text-stroke-color:rgba(180,83,9,.16)}
+.comic-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(18px,2.6vw,30px)}
+.panel{grid-column:span 3;position:relative;background:#fff;border:3px solid var(--ink);border-radius:14px 22px 16px 20px;box-shadow:var(--shadow-comic);opacity:0;transform:rotate(var(--tilt,0deg)) translateY(30px);transition:opacity .7s ease,transform .55s cubic-bezier(.2,.7,.3,1),box-shadow .35s}
+.panel.inview{opacity:1;transform:rotate(var(--tilt,0deg)) translateY(0)}
+.panel.inview:hover{transform:rotate(0deg) translateY(-6px);box-shadow:11px 13px 0 rgba(18,48,63,.16);z-index:5}
+.panel.wide{grid-column:span 6}
+.panel-num{position:absolute;top:-16px;left:-13px;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--coral),#f43f5e);color:#fff;font-family:var(--display);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;border:3px solid var(--ink);z-index:6;box-shadow:3px 3px 0 rgba(18,48,63,.2)}
+.panel-caption{font-family:var(--hand);font-size:clamp(16.5px,1.7vw,19.5px);line-height:1.35;padding:13px 18px 11px;border-bottom:3px solid var(--ink);background:var(--sand);border-radius:11px 19px 0 0}
+.panel:nth-child(n+4) .panel-caption{background:var(--moon-light)}
+.panel:nth-child(6) .panel-caption{background:var(--earth-light)}
+.panel:nth-child(8) .panel-caption{background:var(--mars-light)}
+.panel-art{position:relative;border-radius:0 0 13px 17px;overflow:hidden}
+.panel-art>svg{width:100%;height:auto}
+.bubble{position:absolute;max-width:47%;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:8px 12px;font-family:var(--hand);font-size:clamp(14px,1.5vw,17.5px);line-height:1.25;box-shadow:3px 3px 0 rgba(18,48,63,.14);z-index:4}
+.bubble::after{content:"";position:absolute;bottom:-8px;left:22px;width:13px;height:13px;background:#fff;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg)}
+.draw{stroke-dasharray:1;stroke-dashoffset:1}
+.panel.inview .draw{animation:drawline 1.3s ease forwards;animation-delay:var(--d,0s)}
+@keyframes drawline{to{stroke-dashoffset:0}}
+.comic-moral{margin-top:34px;text-align:center;font-family:var(--hand);font-size:clamp(19px,2.4vw,26px);color:var(--space-deep)}
+.comic-moral b{color:var(--coral)}
+/* ---- мостики ---- */
+.bridge{display:flex;align-items:center;gap:18px;margin:0 auto 40px;max-width:860px}
+.bridge p{font-family:var(--hand);font-size:clamp(17px,2vw,22px);color:var(--ink-soft);flex:1}
+.bridge svg{flex:none}
+.bridge-dash{stroke-dasharray:7 9;animation:dashmove 1.4s linear infinite}
+@keyframes dashmove{to{stroke-dashoffset:-16}}
+/* ---- тест: космос ---- */
+#quiz{background:linear-gradient(180deg,var(--space-light) 0%,#f0edfc 40%,#eaf1ff 100%)}
+#quiz .kicker{color:var(--space-deep);background:rgba(255,255,255,.65)}
+#quiz .chapter-num{-webkit-text-stroke-color:rgba(79,70,229,.16)}
+.quiz-layout{display:grid;grid-template-columns:1fr 320px;gap:clamp(20px,3vw,36px);align-items:start}
+.quiz-card{background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:var(--shadow-comic);padding:clamp(20px,3vw,34px);position:relative}
+.q-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.q-count{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--space-deep);background:var(--space-light);padding:6px 12px;border-radius:999px}
+.q-topic{font-family:var(--mono);font-size:12px;color:var(--ink-faint);letter-spacing:.06em;text-transform:uppercase}
+.q-dots{display:flex;gap:7px;margin-left:auto}
+.qdot{width:12px;height:12px;border-radius:50%;background:#dde4ee;border:2px solid transparent;transition:.3s}
+.qdot.cur{border-color:var(--space);background:#fff;animation:pulse 1.5s ease-in-out infinite}
+.qdot.ok{background:var(--success)}
+.qdot.bad{background:var(--danger)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(79,70,229,.35)}50%{box-shadow:0 0 0 6px rgba(79,70,229,0)}}
+.q-text{font-family:var(--display);font-weight:700;font-size:clamp(17px,2vw,21.5px);line-height:1.35;margin-bottom:20px}
+.q-options{display:grid;gap:11px}
+.opt{display:flex;gap:13px;align-items:flex-start;text-align:left;background:#fbfcff;border:2.5px solid rgba(18,48,63,.16);border-radius:14px;padding:13px 16px;font-size:15px;font-weight:500;color:var(--ink);transition:.22s;line-height:1.45}
+.opt:hover:not(:disabled){border-color:var(--space);background:var(--space-light);transform:translateX(4px)}
+.opt-letter{flex:none;width:29px;height:29px;border-radius:50%;background:var(--space-light);color:var(--space-deep);font-family:var(--display);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.opt.correct{border-color:var(--success);background:var(--earth-light)}
+.opt.correct .opt-letter{background:var(--success);color:#fff}
+.opt.wrong{border-color:var(--danger);background:var(--coral-light);animation:shake .4s}
+.opt.wrong .opt-letter{background:var(--danger);color:#fff}
+.opt.dim{opacity:.5}
+.opt:disabled{cursor:default}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.q-explain{margin-top:18px;padding:14px 17px;border-radius:13px;background:var(--amber-light);border:2px dashed var(--amber);font-size:14.5px;display:none}
+.q-explain.show{display:block;animation:fadeUp .4s ease}
+.q-explain b{color:var(--amber-deep)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.q-next{margin-top:20px}
+.quiz-aside{position:sticky;top:calc(var(--nav-h) + 20px)}
+.star-card{background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:var(--shadow-comic);padding:22px;text-align:center}
+.star-card h3{font-size:15px;font-weight:700;margin-bottom:6px}
+.star-card p{font-size:13px;color:var(--ink-soft);margin-bottom:12px}
+.star-svg{width:170px;margin:0 auto}
+.star-seg{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .7s ease .1s}
+.star-seg.lit{stroke-dashoffset:0}
+.star-fill{opacity:0;transition:opacity .8s ease .4s}
+.star-card.full .star-fill{opacity:.92}
+.star-count{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--amber-deep);margin-top:10px}
+.star-card.pop .star-svg{animation:starpop .5s ease}
+@keyframes starpop{40%{transform:scale(1.12) rotate(3deg)}}
+.quiz-result{text-align:center}
+.res-score{font-family:var(--display);font-weight:900;font-size:clamp(44px,6vw,64px);background:linear-gradient(120deg,var(--space),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.res-title{font-family:var(--display);font-weight:700;font-size:clamp(19px,2.4vw,26px);margin:8px 0 10px}
+.res-text{color:var(--ink-soft);max-width:520px;margin:0 auto 24px}
+.passport{background:linear-gradient(160deg,#fbfcff,var(--space-light));border:2.5px solid var(--space);border-radius:18px;padding:20px;margin:0 auto 24px;max-width:560px;text-align:left}
+.passport h4{font-family:var(--display);font-size:14px;font-weight:700;color:var(--space-deep);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.passport h4 svg{width:17px;height:17px}
+.ski-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ski-item{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:11px;padding:9px 11px;border:1.5px solid rgba(79,70,229,.2)}
+.ski-item svg{width:19px;height:19px;flex:none;color:var(--sea);margin-top:2px}
+.ski-item b{font-family:var(--mono);font-size:12.5px;display:block;color:var(--ink)}
+.ski-item span{font-size:11.5px;color:var(--ink-soft);line-height:1.35;display:block}
+.res-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+/* ---- лаборатория: Земля ---- */
+#lab{background:linear-gradient(180deg,#eaf1ff 0%,#eef8f1 26%,var(--earth-light) 68%,#f2fbf4 100%)}
+#lab .kicker{color:var(--earth-deep);background:rgba(255,255,255,.65)}
+#lab .chapter-num{-webkit-text-stroke-color:rgba(22,163,74,.16)}
+.idle-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.step{background:#fff;border:2.5px solid rgba(18,48,63,.15);border-radius:16px;padding:16px 18px;display:flex;gap:13px;align-items:flex-start}
+.step-num{flex:none;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--earth-deep),var(--earth));color:#fff;font-family:var(--display);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.step b{display:block;font-size:14.5px;margin-bottom:2px}
+.step span{font-size:13px;color:var(--ink-soft)}
+.step code{font-family:var(--mono);font-size:12px;background:var(--earth-light);padding:1px 6px;border-radius:6px;color:var(--earth-deep)}
+.warn-card{display:flex;gap:12px;align-items:flex-start;background:var(--amber-light);border:2px dashed var(--amber);border-radius:14px;padding:13px 17px;font-size:13.5px;margin-bottom:34px}
+.warn-card svg{width:20px;height:20px;flex:none;color:var(--warning);margin-top:2px}
+.warn-card code{font-family:var(--mono);font-size:12.5px;background:#fff;padding:1px 6px;border-radius:6px;color:var(--danger)}
+.lab-window{background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:0 26px 60px rgba(18,48,63,.16),var(--shadow-comic);overflow:hidden}
+.lab-window.err-shake{animation:shake .4s}
+.lab-titlebar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:linear-gradient(90deg,var(--sand),#fff);border-bottom:3px solid var(--ink)}
+.tdots{display:flex;gap:7px}
+.tdots i{width:13px;height:13px;border-radius:50%;border:2px solid var(--ink)}
+.tdots i:nth-child(1){background:#fb7185}.tdots i:nth-child(2){background:#fbbf24}.tdots i:nth-child(3){background:#4ade80}
+.lab-file{font-family:var(--mono);font-size:13px;font-weight:600}
+.lab-badge{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--earth-deep);background:var(--earth-light);padding:4px 11px;border-radius:999px;border:1.5px solid rgba(22,163,74,.35)}
+.lab-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:2px solid rgba(18,48,63,.1);background:#fbfdff}
+.presets{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;max-width:100%;padding-bottom:2px}
+.presets::-webkit-scrollbar{display:none}
+.preset{font-family:var(--mono);font-size:12px;font-weight:600;padding:7px 13px;border-radius:999px;border:2px solid rgba(14,116,144,.3);background:#fff;color:var(--sea);white-space:nowrap;transition:.2s}
+.preset:hover{background:var(--sea-light);transform:translateY(-1px)}
+.preset.active{background:var(--sea);color:#fff;border-color:var(--sea)}
+.lab-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-left:auto}
+.speed-box{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--ink-soft)}
+.speed-box input[type=range]{width:110px;accent-color:var(--sea);cursor:pointer}
+#speedVal{min-width:22px;text-align:center;color:var(--sea);font-weight:600}
+.icon-btn{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:10px;border:2px solid rgba(18,48,63,.2);background:#fff;color:var(--ink-soft);transition:.2s}
+.icon-btn svg{width:15px;height:15px}
+.icon-btn:hover{border-color:var(--sea);color:var(--sea)}
+.icon-btn[aria-pressed="true"]{background:var(--sea-light);border-color:var(--sea);color:var(--sea)}
+#runBtn.running{opacity:.85}
+.lab-body{display:grid;grid-template-columns:46% 54%}
+.editor-pane{border-right:2px solid rgba(18,48,63,.12);display:flex;flex-direction:column;background:#fbfdff}
+.editor-tab{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);padding:8px 16px;border-bottom:1.5px solid rgba(18,48,63,.08);display:flex;justify-content:space-between;gap:8px}
+.editor-tab kbd{font-family:var(--mono);font-size:10.5px;background:var(--moon-light);border:1px solid rgba(18,48,63,.15);border-radius:5px;padding:1px 6px}
+.editor{flex:1;width:100%;min-height:380px;resize:none;border:none;background:transparent;font-family:var(--mono);font-size:13.5px;line-height:1.6;color:var(--ink);padding:14px 16px;caret-color:var(--sea);white-space:pre;overflow:auto}
+.editor:focus{outline:none;background:#fff}
+.canvas-pane{display:flex;flex-direction:column}
+.canvas-wrap{position:relative;flex:1;--paper-lab:#fffdf7;background-color:var(--paper-lab);background-image:linear-gradient(rgba(14,116,144,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(14,116,144,.09) 1px,transparent 1px);background-size:24px 24px;background-position:center center}
+.canvas-wrap.nogrid{background-image:none}
+.canvas-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.status-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;padding:9px 16px;border-top:2px solid rgba(18,48,63,.1);background:#fbfdff;color:var(--ink-soft)}
+#statusMsg{flex:1;min-width:180px}
+#statusMsg.err{color:var(--danger);font-weight:600}
+#statusMsg.ok{color:var(--earth-deep);font-weight:600}
+.pen-chip{padding:3px 10px;border-radius:999px;font-weight:600;background:var(--earth-light);color:var(--earth-deep)}
+.pen-chip.up{background:var(--amber-light);color:var(--amber-deep)}
+.lab-hint{font-size:13px;color:var(--ink-soft);margin-top:14px;display:flex;gap:8px;align-items:flex-start}
+.lab-hint svg{width:16px;height:16px;flex:none;color:var(--amber);margin-top:3px}
+/* ---- справка команд ---- */
+.ref-title{font-family:var(--display);font-weight:700;font-size:clamp(18px,2.2vw,23px);margin:44px 0 8px;display:flex;align-items:center;gap:10px}
+.ref-title svg{width:22px;height:22px;color:var(--sea)}
+.ref-sub{font-size:14px;color:var(--ink-soft);margin-bottom:20px}
+.ref-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.ref-card{background:#fff;border:2.5px solid rgba(18,48,63,.16);border-radius:17px;padding:17px;transition:.25s}
+.ref-card:hover{border-color:var(--sea);box-shadow:0 12px 26px rgba(14,116,144,.12);transform:translateY(-3px)}
+.ref-card h4{font-family:var(--display);font-size:13.5px;font-weight:700;margin-bottom:13px;display:flex;align-items:center;gap:8px}
+.ref-card h4 svg{width:17px;height:17px}
+.ref-card:nth-child(1) h4{color:var(--sea)}.ref-card:nth-child(2) h4{color:var(--coral)}
+.ref-card:nth-child(3) h4{color:var(--amber-deep)}.ref-card:nth-child(4) h4{color:var(--space-deep)}
+.ref-row{display:flex;flex-direction:column;gap:2px;padding:7px 0;border-top:1.5px dashed rgba(18,48,63,.12)}
+.cmd{align-self:flex-start;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--sea-light);color:var(--sea);border:1.5px solid transparent;border-radius:8px;padding:3px 9px;transition:.2s;text-align:left}
+.cmd:hover{border-color:var(--sea);background:#fff}
+.cmd.flash{background:var(--earth-light);color:var(--earth-deep);border-color:var(--earth)}
+.ref-row span{font-size:12px;color:var(--ink-soft);line-height:1.4}
+/* ---- задачи ---- */
+#tasks{background:linear-gradient(180deg,#f2fbf4 0%,#eef8ff 42%,var(--ice-light) 78%,#f4fbff 100%)}
+#tasks .kicker{color:var(--ice-deep);background:rgba(255,255,255,.65)}
+#tasks .chapter-num{-webkit-text-stroke-color:rgba(14,165,233,.18)}
+.tasks-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(16px,2.4vw,26px)}
+.task-card{grid-column:span 2;background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 rgba(18,48,63,.12);display:flex;flex-direction:column;overflow:hidden;transition:.3s}
+.task-card:hover{transform:translateY(-5px);box-shadow:9px 11px 0 rgba(18,48,63,.14)}
+.task-card.big{grid-column:span 3}
+.task-head{display:flex;align-items:center;gap:12px;padding:15px 17px;background:linear-gradient(90deg,var(--sea-light),#fff);border-bottom:2.5px solid var(--ink)}
+.task-card.big .task-head{background:linear-gradient(90deg,var(--earth-light),#fff)}
+.task-card.winter .task-head{background:linear-gradient(90deg,var(--ice-light),#fff)}
+.task-num{flex:none;width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--sea),var(--sea-bright));color:#fff;font-family:var(--display);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink)}
+.task-card.big .task-num{background:linear-gradient(135deg,var(--earth-deep),var(--earth))}
+.task-card.winter .task-num{background:linear-gradient(135deg,var(--ice-deep),var(--ice))}
+.task-head h3{font-size:15.5px;font-weight:700;line-height:1.25}
+.task-diff{margin-left:auto;color:var(--amber);font-size:13px;letter-spacing:2px;white-space:nowrap}
+.task-preview{background:#fffdf7;border-bottom:2px dashed rgba(18,48,63,.18);display:flex;justify-content:center;padding:10px}
+.task-preview svg{height:130px;width:auto;max-width:100%}
+.task-body{padding:15px 17px 17px;display:flex;flex-direction:column;gap:12px;flex:1}
+.task-body>p{font-size:13.8px;color:var(--ink-soft);line-height:1.55}
+.task-skills{display:flex;gap:6px;flex-wrap:wrap}
+.skill{font-family:var(--mono);font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--moon-light);color:var(--ink-soft);border:1px solid rgba(18,48,63,.12)}
+details{border:2px solid rgba(18,48,63,.14);border-radius:12px;overflow:hidden;background:#fbfdff}
+summary{list-style:none;display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;padding:10px 14px;cursor:pointer;color:var(--ink-soft);transition:.2s}
+summary::-webkit-details-marker{display:none}
+summary:hover{color:var(--sea);background:var(--sea-light)}
+summary svg{width:16px;height:16px;flex:none}
+details.hint summary svg{color:var(--amber)}
+details[open] summary{border-bottom:2px solid rgba(18,48,63,.1)}
+details .inner{padding:12px 14px;font-size:13px;color:var(--ink-soft);line-height:1.55}
+pre.code{font-family:var(--mono);font-size:12px;line-height:1.6;background:#f6f9fc;border-radius:10px;padding:13px 15px;overflow:auto;max-height:280px;color:var(--ink);border:1.5px solid rgba(18,48,63,.1)}
+.tok-k{color:var(--space-deep);font-weight:600}
+.tok-f{color:var(--sea)}
+.tok-s{color:var(--amber-deep)}
+.tok-n{color:var(--coral)}
+.tok-c{color:#8296a6;font-style:italic}
+.tok-m{color:#7c3aed}
+.sol-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.task-open{margin-top:auto}
+.flake{position:absolute;top:-40px;color:var(--ice);opacity:.5;animation:fall linear infinite;pointer-events:none;z-index:1}
+@keyframes fall{to{transform:translateY(110vh) rotate(200deg)}}
+.sparkle{position:absolute;pointer-events:none;z-index:1;color:var(--space);animation:twinkle 3.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.75)}50%{opacity:.85;transform:scale(1.1)}}
+/* ---- финал ---- */
+#finale{background:linear-gradient(180deg,#f4fbff 0%,var(--earth-light) 52%,#d5f1dd 100%);text-align:center}
+#finale .kicker{color:var(--earth-deep);background:rgba(255,255,255,.65)}
+.finale-art{max-width:720px;margin:0 auto 30px}
+.recap{display:flex;gap:11px;justify-content:center;flex-wrap:wrap;margin-bottom:30px}
+.recap-chip{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;background:#fff;border:2px solid rgba(22,163,74,.4);color:var(--earth-deep);padding:9px 16px;border-radius:999px}
+.recap-chip svg{width:16px;height:16px;color:var(--success)}
+.homework{max-width:640px;margin:0 auto 32px;background:#fff;border:2.5px dashed var(--earth);border-radius:17px;padding:18px 22px;font-size:14.5px;color:var(--ink-soft);text-align:left;display:flex;gap:13px}
+.homework svg{width:22px;height:22px;flex:none;color:var(--earth);margin-top:2px}
+.homework b{color:var(--earth-deep)}
+.finale-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+footer{background:var(--ink);color:#cfe3ec;padding:34px 24px;text-align:center}
+footer .f-logo{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--display);font-weight:700;font-size:14px;color:#fff;margin-bottom:10px}
+footer .f-logo svg{width:26px;height:26px;color:var(--sea-bright)}
+footer p{font-size:13px;opacity:.85}
+footer .f-hand{font-family:var(--hand);font-size:17px;color:#9fd8e8;margin-top:8px;opacity:1}
+/* ---- адаптив ---- */
+@media (max-width:1024px){
+  .hero-grid{grid-template-columns:1fr;gap:30px}
+  .hero-art{max-width:620px;margin:0 auto}
+  .quiz-layout{grid-template-columns:1fr}
+  .quiz-aside{position:static;max-width:380px;margin:0 auto}
+  .ref-grid{grid-template-columns:1fr 1fr}
+  .task-card{grid-column:span 3}
+  .task-card.big{grid-column:span 3}
+  .idle-steps{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .panel,.panel.wide{grid-column:span 6}
+  .lab-body{grid-template-columns:1fr}
+  .editor-pane{border-right:none;border-bottom:2px solid rgba(18,48,63,.12)}
+  .editor{min-height:250px}
+  .chapter-num{display:none}
+}
+@media (max-width:760px){
+  .task-card,.task-card.big{grid-column:span 6}
+  .ski-grid{grid-template-columns:1fr}
+  .ref-grid{grid-template-columns:1fr}
+  .lab-controls{margin-left:0}
+  .scroll-cue{display:none}
+}
+@media (max-width:480px){
+  .logo span{display:none}
+  .nav-link{padding:7px 10px;font-size:12.5px}
+  .bubble{font-size:13px;padding:6px 9px}
+  .hero-cta .btn{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .bob,.wave-track,.sparkle,.flake,.float-chip,.hero-draw,.draw,.qdot.cur,.bridge-dash,.scroll-cue svg{animation:none!important}
+  .hero-draw,.draw{stroke-dashoffset:0!important;opacity:1!important}
+  .reveal,.panel{opacity:1!important;transform:none!important;transition:none!important}
+  .flake{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ======= SVG-библиотека ======= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- черепашка, нарисованная линиями -->
+    <g id="turtle">
+      <path d="M32 64 Q32 26 74 24 Q116 26 116 64 Z" fill="#dff3e8" stroke="#12303f" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M60 27 L56 64 M88 27 L92 64 M38 46 Q74 38 110 46" fill="none" stroke="#12303f" stroke-width="3" stroke-linecap="round"/>
+      <path d="M28 64 L120 64" stroke="#12303f" stroke-width="4" stroke-linecap="round"/>
+      <path d="M98 64 L98 76 Q98 82 104 82 L108 82 Q113 82 113 76 L113 64" fill="#dff3e8" stroke="#12303f" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M44 64 L44 76 Q44 82 50 82 L54 82 Q59 82 59 76 L59 64" fill="#dff3e8" stroke="#12303f" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M72 64 L72 74 M84 64 L84 74" stroke="#12303f" stroke-width="3.5" stroke-linecap="round" opacity=".45"/>
+      <path d="M32 64 Q22 66 18 72 Q27 71 33 67" fill="#dff3e8" stroke="#12303f" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="130" cy="54" r="12" fill="#dff3e8" stroke="#12303f" stroke-width="4"/>
+      <circle cx="133.5" cy="51" r="1.9" fill="#12303f"/>
+      <path d="M129 60 q3.5 3 7 .5" fill="none" stroke="#12303f" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="125" cy="60" r="2.4" fill="#ffc9d4" opacity=".85"/>
+    </g>
+    <g id="turtle-astro">
+      <rect x="60" y="8" width="26" height="16" rx="5" fill="#cfe0ff" stroke="#12303f" stroke-width="3.5"/>
+      <path d="M64 24 L62 31 M82 24 L84 31" stroke="#12303f" stroke-width="3"/>
+      <path d="M88 8 L94 3" stroke="#12303f" stroke-width="2.5"/><circle cx="94" cy="3" r="2.2" fill="#e11d48"/>
+      <use href="#turtle"/>
+      <circle cx="130" cy="52" r="20" fill="rgba(191,230,255,.4)" stroke="#12303f" stroke-width="3.5"/>
+      <path d="M119 44 q4 -6 10 -7" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
+    </g>
+    <path id="spark" d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z" fill="currentColor"/>
+    <g id="flake-sym" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M12 2 V22 M3.3 7 L20.7 17 M20.7 7 L3.3 17"/>
+      <path d="M12 2 l-3 3 M12 2 l3 3 M12 22 l-3 -3 M12 22 l3 -3"/>
+    </g>
+    <path id="gull" d="M0 8 Q7 0 14 8 M14 8 Q21 0 28 8" fill="none" stroke="#12303f" stroke-width="3" stroke-linecap="round"/>
+    <g id="crab">
+      <circle cx="0" cy="0" r="7" fill="#ffd9c2" stroke="#e11d48" stroke-width="2.5"/>
+      <path d="M-7 2 l-6 4 M-6 5 l-4 6 M7 2 l6 4 M6 5 l4 6" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M-8 -5 q-6 -6 -2 -10 M8 -5 q6 -6 2 -10" stroke="#e11d48" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <circle cx="-2.5" cy="-2" r="1.2" fill="#12303f"/><circle cx="2.5" cy="-2" r="1.2" fill="#12303f"/>
+    </g>
+    <path id="starfish" d="M0 -12 L3.5 -3.7 L12 -3.7 L5.2 1.9 L7.4 10 L0 5.2 L-7.4 10 L-5.2 1.9 L-12 -3.7 L-3.5 -3.7 Z"/>
+    <!-- иконки интерфейса -->
+    <g id="i-play"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></g>
+    <g id="i-reset" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></g>
+    <g id="i-download" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></g>
+    <g id="i-bulb" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 1 3.6 10.8c-.7.5-1.1 1.3-1.1 2.2h-5c0-.9-.4-1.7-1.1-2.2A6 6 0 0 1 12 3ZM10 19h4M10.5 21.5h3"/></g>
+    <g id="i-check" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 7"/></g>
+    <g id="i-arrow" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14m-6-6 6 6-6 6"/></g>
+    <g id="i-flask" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3.5L14 8V3M7.5 15h9"/></g>
+    <g id="i-rocket" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2 5 6 5 10l-2.5 2.5h-5L7 12c0-4 2-8 5-10Z"/><circle cx="12" cy="9" r="1.6"/><path d="M9.5 14.5 6 18l3.5-.5M14.5 14.5 18 18l-3.5-.5M12 17v4"/></g>
+    <g id="i-star"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8Z" fill="currentColor"/></g>
+    <g id="i-pen" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l3.5-1 11-11a2 2 0 0 0-3-3l-11 11L4 20Z"/></g>
+    <g id="i-repeat" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h12a4 4 0 0 1 4 4M4 8l4-4M4 8l4 4M20 16H8a4 4 0 0 1-4-4M20 16l-4 4M20 16l-4-4"/></g>
+    <g id="i-grid" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></g>
+    <g id="i-copy" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></g>
+    <g id="i-code" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></g>
+    <g id="i-up" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></g>
+    <g id="i-down" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m6-6-6 6-6-6"/></g>
+    <g id="i-turn" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4v5h-5M18 9a8 8 0 1 0 2.2 6"/></g>
+    <g id="i-penup" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l3-.9 9.5-9.5a1.8 1.8 0 0 0-2.6-2.6L3.4 17.5 3 21ZM19 9V3m-2.5 2.5L19 3l2.5 2.5"/></g>
+    <g id="i-pendown" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l3-.9 9.5-9.5a1.8 1.8 0 0 0-2.6-2.6L3.4 17.5 3 21ZM19 3v6m-2.5-2.5L19 9l2.5-2.5"/></g>
+    <g id="i-turtle-logo" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a8 8 0 0 1 16 0H4ZM12 7v8M7 15v3M17 15v3"/><circle cx="21.5" cy="13.5" r="2"/></g>
+    <g id="i-chute" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 0 1 16 0M4 10l6 8M20 10l-6 8M12 10v8"/><circle cx="12" cy="20" r="2"/></g>
+    <g id="i-warn" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3ZM12 10v4.5M12 17.6v.4"/></g>
+    <g id="i-chev" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></g>
+  </defs>
+</svg>
+
+<div id="progressBar"></div>
+<nav id="navbar" aria-label="Навигация по уроку">
+  <a class="logo" href="#hero"><svg><use href="#i-turtle-logo"/></svg><span>ЧЕРЕПАХА<b>·8</b></span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="#comic" data-target="comic">Комикс</a>
+    <a class="nav-link" href="#quiz" data-target="quiz">Стань учёным</a>
+    <a class="nav-link" href="#lab" data-target="lab">Python</a>
+    <a class="nav-link" href="#tasks" data-target="tasks">5 задач</a>
+  </div>
+</nav>
+
+<main>
+<!-- ================= ГЕРОЙ: МОРЕ ================= -->
+<section id="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker hero-kicker"><svg><use href="#i-turtle-logo"/></svg>Урок-путешествие · информатика · 8 класс</span>
+      <h1>Исполнитель<br><span class="grad">ЧЕРЕПАХА</span></h1>
+      <p class="hero-lead">Трогательная история одной черепашки, которая рисовала на песке — и дорисовалась до профессора информатики с картинами на Земле, Луне и Марсе. А в конце вы сами станете учёными и создадите её систему команд.</p>
+      <div class="hero-cta">
+        <a class="btn btn-sea" href="#comic"><svg><use href="#i-play"/></svg>Читать комикс</a>
+        <a class="btn btn-ghost" href="#tasks">Сразу к задачам<svg><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="hero-stats">
+        <span class="stat-chip">8 панелей комикса</span>
+        <span class="stat-chip">5 вопросов теста</span>
+        <span class="stat-chip">живая Python-лаборатория</span>
+        <span class="stat-chip">5 задач</span>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 560 430">
+        <defs>
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#dff5fc"/><stop offset="1" stop-color="#fdfaf0"/>
+          </linearGradient>
+        </defs>
+        <rect width="560" height="230" rx="26" fill="url(#skyG)"/>
+        <g stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round">
+          <circle cx="470" cy="72" r="28" fill="#ffd166"/>
+          <path d="M470 30v-12M470 114v12M428 72h-12M512 72h12M440 42l-8-8M500 102l8 8M500 42l8-8M440 102l-8 8"/>
+        </g>
+        <use href="#gull" transform="translate(90,58) scale(.9)"/>
+        <use href="#gull" transform="translate(140,84) scale(.65)"/>
+        <use href="#gull" transform="translate(300,44) scale(.75)"/>
+        <path d="M0 168 Q70 156 140 168 T280 168 T420 168 T560 168 L560 240 L0 240 Z" fill="#bfe9f2"/>
+        <path d="M0 182 Q35 175 70 182 T140 182 T210 182 T280 182 T350 182 T420 182 T490 182 T560 182" fill="none" stroke="#7fd0e0" stroke-width="3"/>
+        <path d="M0 218 Q140 206 280 218 T560 212 L560 430 L0 430 Z" fill="#ffedc9"/>
+        <path d="M60 330 Q220 250 340 300 T520 290" fill="none" stroke="#12303f" stroke-width="2.5" stroke-dasharray="5 9" opacity=".3"/>
+        <path class="hero-draw" pathLength="1" d="M70 340 L140 340 L105 279 Z" fill="none" stroke="#0e7490" stroke-width="5" stroke-linejoin="round"/>
+        <path class="hero-draw" pathLength="1" style="animation-delay:1.1s" d="M180 285 h62 v62 h-62 Z" fill="none" stroke="#e11d48" stroke-width="5" stroke-linejoin="round"/>
+        <circle class="hero-draw" pathLength="1" style="animation-delay:2.2s" cx="330" cy="315" r="36" fill="none" stroke="#4f46e5" stroke-width="5"/>
+        <path class="hero-draw" pathLength="1" style="animation-delay:3.3s" d="M448 268 L425 338 L485 294 L411 294 L471 338 Z" fill="none" stroke="#b45309" stroke-width="5" stroke-linejoin="round"/>
+        <g class="bob"><use href="#turtle" transform="translate(200,168) scale(1.18)"/></g>
+        <use href="#crab" transform="translate(62,388)"/>
+        <use href="#starfish" transform="translate(520,392) rotate(18)" fill="#ffd166" stroke="#d97706" stroke-width="2.5"/>
+        <ellipse cx="150" cy="392" rx="16" ry="5" fill="#f5d9a8"/>
+        <ellipse cx="260" cy="404" rx="22" ry="6" fill="#f5d9a8"/>
+      </svg>
+      <span class="float-chip fc1">forward(120)</span>
+      <span class="float-chip fc2">left(90)</span>
+      <span class="float-chip fc3">begin_fill()</span>
+      <span class="float-chip fc4">circle(60)</span>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#comic">листай вниз<svg><use href="#i-chev"/></svg></a>
+  <div class="waves" aria-hidden="true">
+    <svg class="wave-track w2" viewBox="0 0 2400 90" preserveAspectRatio="none"><path d="M0 50 Q150 20 300 50 T600 50 T900 50 T1200 50 T1500 50 T1800 50 T2100 50 T2400 50 L2400 90 L0 90 Z" fill="#ffe8c2"/></svg>
+    <svg class="wave-track" viewBox="0 0 2400 90" preserveAspectRatio="none"><path d="M0 55 Q150 30 300 55 T600 55 T900 55 T1200 55 T1500 55 T1800 55 T2100 55 T2400 55 L2400 90 L0 90 Z" fill="#fff3dc"/></svg>
+  </div>
+</section>
+
+<!-- ================= КОМИКС ================= -->
+<section id="comic">
+  <span class="chapter-num" aria-hidden="true">01</span>
+  <div class="wrap">
+    <span class="kicker reveal"><svg><use href="#i-star"/></svg>Глава 1 · Комикс</span>
+    <h2 class="reveal">История одной черепашки</h2>
+    <p class="lead reveal">Восемь панелей — от тёплого пляжа до двух планет. Читайте подписи и реплики: именно так рождается исполнитель, которого поймёт даже компьютер.</p>
+
+    <div class="comic-grid">
+      <!-- 1 -->
+      <article class="panel" style="--tilt:-0.7deg">
+        <span class="panel-num">1</span>
+        <p class="panel-caption">Тёплое утро. Из яйца на пляже вылупилась крошечная черепашка Тортилла — всего с ладошку.</p>
+        <div class="panel-art">
+          <svg viewBox="0 0 400 250">
+            <rect width="400" height="160" fill="#e6f7fc"/>
+            <path d="M0 118 Q50 108 100 118 T200 118 T300 118 T400 118 L400 165 L0 165 Z" fill="#bfe9f2"/>
+            <path d="M0 130 Q25 124 50 130 T100 130 T150 130 T200 130 T250 130 T300 130 T350 130 T400 130" fill="none" stroke="#7fd0e0" stroke-width="2.5"/>
+            <path d="M0 152 Q100 144 200 152 T400 148 L400 250 L0 250 Z" fill="#ffedc9"/>
+            <g stroke="#f59e0b" stroke-width="3" stroke-linecap="round">
+              <circle cx="332" cy="44" r="20" fill="#ffd166"/>
+              <path d="M332 14v-8M332 74v8M302 44h-8M362 44h8M311 23l-6-6M353 65l6 6M353 23l6-6M311 65l-6 6"/>
+            </g>
+            <use href="#gull" transform="translate(56,42) scale(.8)"/>
+            <use href="#gull" transform="translate(100,62) scale(.6)"/>
+            <path d="M-14 0 Q-14 -16 0 -16 Q14 -16 14 0 L10 -4 L6 0 L2 -4 L-2 0 L-6 -4 L-10 0 Z" transform="translate(140,204) rotate(-14)" fill="#fff" stroke="#12303f" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M-14 0 Q-14 -16 0 -16 Q14 -16 14 0 L10 -4 L6 0 L2 -4 L-2 0 L-6 -4 L-10 0 Z" transform="translate(170,210) rotate(15) scale(.85)" fill="#fff" stroke="#12303f" stroke-width="3" stroke-linejoin="round"/>
+            <g fill="#e8cf9e"><ellipse cx="196" cy="212" rx="4" ry="2.4"/><ellipse cx="206" cy="206" rx="4" ry="2.4"/><ellipse cx="216" cy="212" rx="4" ry="2.4"/></g>
+            <g class="bob"><use href="#turtle" transform="translate(214,158) scale(.58)"/></g>
+            <use href="#crab" transform="translate(316,216) scale(.9)"/>
+            <use href="#starfish" transform="translate(58,218) rotate(-12) scale(.9)" fill="#ffd166" stroke="#d97706" stroke-width="2.5"/>
+          </svg>
+          <div class="bubble" style="left:5%;top:9%">Ого, какой большой мир!</div>
+        </div>
+      </article>
+      <!-- 2 -->
+      <article class="panel" style="--tilt:0.6deg">
+        <span class="panel-num">2</span>
+        <p class="panel-caption">Тортилла обжилась: домик из ракушки, зонтик из пальмы… А в лапку взяла палочку.</p>
+        <div class="panel-art">
+          <svg viewBox="0 0 400 250">
+            <rect width="400" height="250" fill="#fff0d2"/>
+            <path d="M0 0 H400 V44 Q300 56 200 46 T0 52 Z" fill="#bfe9f2"/>
+            <path d="M70 158 Q62 104 80 60" fill="none" stroke="#b45309" stroke-width="6" stroke-linecap="round"/>
+            <g fill="none" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round">
+              <path d="M80 60 Q50 44 24 52"/><path d="M80 60 Q60 30 34 26"/><path d="M80 60 Q92 26 122 24"/><path d="M80 60 Q112 40 138 52"/><path d="M80 60 Q108 58 124 76"/>
+            </g>
+            <circle cx="76" cy="66" r="4.5" fill="#b45309"/><circle cx="87" cy="68" r="4.5" fill="#b45309"/>
+            <path d="M262 192 Q262 132 302 130 Q342 132 342 192 Z" fill="#ffe4e6" stroke="#12303f" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M302 130 L282 190 M302 130 L302 190 M302 130 L322 190" stroke="#12303f" stroke-width="2.5" opacity=".55"/>
+            <path d="M289 192 Q302 170 315 192" fill="#fff7ea" stroke="#12303f" stroke-width="3"/>
+            <path d="M302 130 V108 L320 114 L302 120" fill="#e11d48" stroke="#12303f" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M236 200 L242 224 H262 L268 200 Z" fill="#d9f3f8" stroke="#12303f" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M238 200 Q252 186 266 200" fill="none" stroke="#12303f" stroke-width="3"/>
+            <path d="M118 210 q-15 -13 -30 0 q-15 13 -30 0" fill="none" stroke="#0e7490" stroke-width="4" stroke-linecap="round" class="draw" pathLength="1"/>
+            <path d="M196 196 L206 212" stroke="#b45309" stroke-width="3.5" stroke-linecap="round"/>
+            <g class="bob"><use href="#turtle" transform="translate(118,160) scale(.6)"/></g>
+          </svg>
+          <div class="bubble" style="right:4%;top:24%;max-width:42%">А что, если рисовать?..</div>
+        </div>
+      </article>
+      <!-- 3 широкая -->
+      <article class="panel wide" style="--tilt:-0.4deg">
+        <span class="panel-num">3</span>
+        <p class="panel-caption">Каждый день — новая картина из геометрических фигур. Линия за линией песок превращался в музей.</p>
+        <div class="panel-art">
+          <svg viewBox="0 0 820 250">
+            <rect width="820" height="250" fill="#ffefcf"/>
+            <path d="M140 120 Q300 40 430 90 T720 110" fill="none" stroke="#12303f" stroke-width="2.5" stroke-dasharray="5 9" opacity=".3"/>
+            <path class="draw" pathLength="1" d="M60 195 L150 195 L105 117 Z" fill="none" stroke="#0e7490" stroke-width="5" stroke-linejoin="round"/>
+            <path class="draw" pathLength="1" style="--d:.2s" d="M195 115 h80 v80 h-80 Z" fill="none" stroke="#e11d48" stroke-width="5" stroke-linejoin="round"/>
+            <circle class="draw" pathLength="1" style="--d:.4s" cx="350" cy="155" r="44" fill="none" stroke="#4f46e5" stroke-width="5"/>
+            <path class="draw" pathLength="1" style="--d:.6s" d="M470 155 a8 8 0 0 1 16 0 a16 16 0 0 1 -32 0 a24 24 0 0 1 48 0 a32 32 0 0 1 -64 0" fill="none" stroke="#b45309" stroke-width="4.5" stroke-linecap="round"/>
+            <path class="draw" pathLength="1" style="--d:.8s" d="M614 112 L586 198 L658 144 L570 144 L642 198 Z" fill="none" stroke="#ea580c" stroke-width="5" stroke-linejoin="round"/>
+            <g fill="none" stroke="#16a34a" stroke-width="4">
+              <circle class="draw" pathLength="1" style="--d:1s" cx="736" cy="152" r="20"/>
+              <circle class="draw" pathLength="1" style="--d:1.15s" cx="736" cy="152" r="34"/>
+              <circle class="draw" pathLength="1" style="--d:1.3s" cx="736" cy="152" r="48"/>
+            </g>
+            <g class="bob"><use href="#turtle" transform="translate(360,26) scale(.62)"/></g>
+            <use href="#starfish" transform="translate(46,222) rotate(14) scale(.8)" fill="#ffd166" stroke="#d97706" stroke-width="2.5"/>
+            <use href="#crab" transform="translate(788,224) scale(.8)"/>
+          </svg>
+          <div class="bubble" style="left:3%;top:8%">Квадрат… круг… звезда!</div>
+        </div>
+      </article>
+      <!-- 4 -->
+      <article class="panel" style="--tilt:0.8deg">
+        <span class="panel-num">4</span>
+        <p class="panel-caption">Однажды на пляж приехала экспедиция учёных. Увидев рисунки, они ахнули…</p>
+        <div class="panel-art">
+          <svg viewBox="0 0 400 250">
+            <rect width="400" height="250" fill="#eaf2fb"/>
+            <rect y="196" width="400" height="54" fill="#ffedc9"/>
+            <g transform="rotate(-4 220 185)">
+              <rect x="150" y="152" width="140" height="66" rx="4" fill="#ffedc9" stroke="#12303f" stroke-width="3"/>
+              <path d="M168 200 h30 v-30 h-30 Z M215 200 l18 -30 l18 30 Z" fill="none" stroke="#0e7490" stroke-width="3"/>
+              <circle cx="268" cy="182" r="13" fill="none" stroke="#e11d48" stroke-width="3"/>
+            </g>
+            <g stroke="#12303f" stroke-width="3.5" fill="#fff" stroke-linejoin="round">
+              <path d="M104 112 L100 172 L142 172 L138 112 Z"/>
+              <circle cx="121" cy="94" r="16"/>
+              <path d="M108 82 q13 -10 26 0" fill="none"/>
+              <path d="M138 126 L168 150" fill="none"/>
+              <path d="M106 172 L104 196 M136 172 L146 190 L166 192" fill="none"/>
+            </g>
+            <circle cx="115" cy="93" r="5" fill="none" stroke="#12303f" stroke-width="2.5"/>
+            <circle cx="128" cy="93" r="5" fill="none" stroke="#12303f" stroke-width="2.5"/>
+            <path d="M120 93 h3" stroke="#12303f" stroke-width="2.5"/>
+            <circle cx="176" cy="158" r="14" fill="rgba(217,243,248,.55)" stroke="#12303f" stroke-width="4"/>
+            <path d="M186 168 L198 180" stroke="#12303f" stroke-width="5" stroke-linecap="round"/>
+            <g stroke="#12303f" stroke-width="3.5" fill="#fff" stroke-linejoin="round">
+              <path d="M284 96 L280 182 L322 182 L318 96 Z"/>
+              <circle cx="301" cy="78" r="16"/>
+              <path d="M288 66 q13 -10 26 0" fill="none"/>
+              <path d="M318 112 L330 128" fill="none"/>
+              <path d="M290 182 L290 200 M312 182 L312 200" fill="none"/>
+            </g>
+            <circle cx="295" cy="77" r="5" fill="none" stroke="#12303f" stroke-width="2.5"/>
+            <circle cx="308" cy="77" r="5" fill="none" stroke="#12303f" stroke-width="2.5"/>
+            <path d="M300 77 h3" stroke="#12303f" stroke-width="2.5"/>
+            <g transform="rotate(8 335 137)">
+              <rect x="322" y="120" width="26" height="34" rx="3" fill="#fff" stroke="#12303f" stroke-width="3"/>
+              <path d="M327 130 h16 M327 138 h16 M327 146 h10" stroke="#8b93b8" stroke-width="2.5"/>
+            </g>
+            <path d="M266 44 v14 M266 64 v2 M338 36 v14 M338 56 v2" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/>
+            <g class="bob"><use href="#turtle" transform="translate(30,168) scale(.46)"/></g>
+          </svg>
+          <div class="bubble" style="right:3%;top:5%;max-width:52%">Идеальные углы! Это же готовый исполнитель!</div>
+        </div>
+      </article>
+      <!-- 5 -->
+      <article class="panel" style="--tilt:-0.6deg">
+        <span class="panel-num">5</span>
+        <p class="panel-caption">Учёные позвали Тортиллу в школу. Теперь она — профессор Черепаха, и ученики её обожают.</p>
+        <div class="panel-art">
+          <svg viewBox="0 0 400 250">
+            <rect width="400" height="250" fill="#fff4e0"/>
+            <rect x="38" y="38" width="244" height="124" rx="8" fill="#14424f" stroke="#12303f" stroke-width="4"/>
+            <text x="58" y="80" font-family="Neucha, cursive" font-size="23" fill="#eaf7fb">вперёд 100</text>
+            <text x="58" y="112" font-family="Neucha, cursive" font-size="23" fill="#eaf7fb">поверни 90°</text>
+            <path d="M204 70 h52 v52 h-52 Z" fill="none" stroke="#ffd166" stroke-width="3"/>
+            <path d="M204 70 l14 -8 M256 70 l10 -10" stroke="#ffd166" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M70 162 L60 190 M250 162 L260 190" stroke="#12303f" stroke-width="4" stroke-linecap="round"/>
+            <path d="M292 140 L272 118" stroke="#b45309" stroke-width="3.5" stroke-linecap="round"/>
+            <g class="bob"><use href="#turtle" transform="translate(368,116) scale(-0.52,0.52)"/></g>
+            <g stroke="#12303f" stroke-width="3" stroke-linejoin="round">
+              <circle cx="92" cy="202" r="11" fill="#fff"/><path d="M82 196 q10 -9 20 0" fill="none"/>
+              <rect x="70" y="214" width="46" height="15" rx="3" fill="#ffd9a8"/>
+              <circle cx="156" cy="206" r="11" fill="#fff"/><path d="M146 200 q10 -9 20 0" fill="none"/>
+              <rect x="134" y="218" width="46" height="15" rx="3" fill="#ffd9a8"/>
+              <path d="M167 206 L178 188" fill="none" stroke-linecap="round"/>
+              <circle cx="222" cy="202" r="11" fill="#fff"/><path d="M212 196 q10 -9 20 0" fill="none"/>
+              <rect x="200" y="214" width="46" height="15" rx="3" fill="#ffd9a8"/>
+            </g>
+          </svg>
+          <div class="bubble" style="right:3%;top:6%;max-width:44%">Сначала команда — потом шаг!</div>
+        </div>
+      </article>
+      <!-- 6 широкая -->
+      <article class="panel wide" style="--tilt:0.4deg">
+        <span class="panel-num">6</span>
+        <p class="panel-caption">Летом профессор рисует гигантские узоры прямо на полях Земли. Их видно из самолёта!</p>
+        <div class="panel-art">
+          <svg viewBox="0 0 820 250">
+            <rect width="820" height="250" fill="#dff0d0"/>
+            <rect x="0" y="0" width="260" height="132" fill="#cde8c0"/>
+            <rect x="260" y="0" width="300" height="112" fill="#e8f5d9"/>
+            <rect x="560" y="0" width="260" height="150" fill="#d5edcb"/>
+            <rect x="0" y="132" width="300" height="118" fill="#e2f2d5"/>
+            <rect x="300" y="112" width="280" height="138" fill="#c9e6bd"/>
+            <rect x="580" y="150" width="240" height="100" fill="#ddf0d2"/>
+            <g stroke="#166534" stroke-width="1.5" opacity=".22">
+              <path d="M20 20 h220 M20 44 h220 M20 68 h220 M20 92 h220"/>
+              <path d="M600 24 h200 M600 48 h200 M600 72 h200"/>
+              <path d="M24 160 h250 M24 184 h250 M24 208 h250"/>
+            </g>
+            <path d="M0 134 L820 118" stroke="#fff" stroke-width="7" opacity=".7"/>
+            <circle cx="430" cy="132" r="85" fill="rgba(74,222,128,.18)" stroke="#166534" stroke-width="6"/>
+            <path d="M430 47 L356 175 L504 175 Z" fill="none" stroke="#166534" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="430" cy="132" r="40" fill="none" stroke="#15803d" stroke-width="4"/>
+            <g fill="none" stroke="#16a34a" stroke-width="3" opacity=".8">
+              <circle cx="430" cy="74" r="26"/><circle cx="480" cy="103" r="26"/><circle cx="480" cy="161" r="26"/>
+              <circle cx="430" cy="190" r="26"/><circle cx="380" cy="161" r="26"/><circle cx="380" cy="103" r="26"/>
+            </g>
+            <path d="M300 214 Q380 240 470 208 T565 178" fill="none" stroke="#12303f" stroke-width="3" stroke-dasharray="5 8" opacity=".4"/>
+            <g class="bob"><use href="#turtle" transform="translate(548,160) scale(.34)"/></g>
+            <g stroke="#12303f" stroke-width="3" stroke-linejoin="round">
+              <path d="M690 44 L736 36 L746 44 L736 52 Z" fill="#fff"/>
+              <path d="M712 42 L700 26 L718 38" fill="#fff"/>
+              <path d="M694 44 L686 34 L698 40" fill="#fff"/>
+            </g>
+            <path d="M580 56 Q640 50 684 47" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round" opacity=".9"/>
+          </svg>
+          <div class="bubble" style="left:3%;top:8%">Видно даже с самолёта!</div>
+        </div>
+      </article>
+      <!-- 7 -->
+      <article class="panel" style="--tilt:-0.8deg">
+        <span class="panel-num">7</span>
+        <p class="panel-caption">Потом — рейс на Луну. Скафандр, лунная пыль… и круги, которые видно с орбиты.</p>
+        <div class="panel-art">
+          <svg viewBox="0 0 400 250">
+            <rect width="400" height="250" fill="#e9ecf7"/>
+            <use href="#spark" transform="translate(40,30) scale(.55)" color="#6366f1" opacity=".7"/>
+            <use href="#spark" transform="translate(120,64) scale(.4)" color="#6366f1" opacity=".55"/>
+            <use href="#spark" transform="translate(220,26) scale(.6)" color="#6366f1" opacity=".7"/>
+            <use href="#spark" transform="translate(280,90) scale(.35)" color="#6366f1" opacity=".5"/>
+            <circle cx="180" cy="90" r="2" fill="#12303f" opacity=".3"/><circle cx="70" cy="110" r="2" fill="#12303f" opacity=".3"/><circle cx="360" cy="120" r="2" fill="#12303f" opacity=".3"/>
+            <circle cx="330" cy="50" r="24" fill="#bfe3ff" stroke="#2563eb" stroke-width="3"/>
+            <path d="M318 40 q8 -6 14 0 q6 6 -2 10 q-10 4 -12 -10 Z M334 60 q8 -2 10 6 q-6 6 -12 2 Z" fill="#4ade80" opacity=".9"/>
+            <path d="M0 178 Q100 168 200 178 T400 172 L400 250 L0 250 Z" fill="#dfe3ee"/>
+            <ellipse cx="80" cy="212" rx="22" ry="8" fill="#eef0f7" stroke="#8b93b8" stroke-width="3"/>
+            <ellipse cx="258" cy="222" rx="30" ry="10" fill="#eef0f7" stroke="#8b93b8" stroke-width="3"/>
+            <ellipse cx="338" cy="198" rx="14" ry="5" fill="#eef0f7" stroke="#8b93b8" stroke-width="3"/>
+            <ellipse class="draw" pathLength="1" cx="160" cy="208" rx="55" ry="16" fill="none" stroke="#4f46e5" stroke-width="4"/>
+            <ellipse class="draw" pathLength="1" style="--d:.35s" cx="160" cy="208" rx="28" ry="8" fill="none" stroke="#4f46e5" stroke-width="3.5"/>
+            <path d="M60 140 V182" stroke="#12303f" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M60 140 Q78 144 92 140 Q78 152 60 152 Z" fill="#e11d48" stroke="#12303f" stroke-width="2.5"/>
+            <g class="bob"><use href="#turtle-astro" transform="translate(214,146) scale(.56)"/></g>
+          </svg>
+          <div class="bubble" style="left:4%;top:6%;max-width:52%">Гравитация маленькая — старание большое!</div>
+        </div>
+      </article>
+      <!-- 8 -->
+      <article class="panel" style="--tilt:0.5deg">
+        <span class="panel-num">8</span>
+        <p class="panel-caption">А весной — Марс! Красный песок ждёт узоров. От пляжа до двух планет — вот что умеет Черепаха.</p>
+        <div class="panel-art">
+          <svg viewBox="0 0 400 250">
+            <rect width="400" height="250" fill="#ffe9dc"/>
+            <use href="#spark" transform="translate(50,26) scale(.5)" color="#c2410c" opacity=".5"/>
+            <use href="#spark" transform="translate(150,54) scale(.38)" color="#c2410c" opacity=".45"/>
+            <use href="#spark" transform="translate(240,20) scale(.5)" color="#c2410c" opacity=".5"/>
+            <circle cx="304" cy="40" r="10" fill="#ffd9c2" stroke="#c2410c" stroke-width="2.5"/>
+            <circle cx="344" cy="64" r="6" fill="#ffd9c2" stroke="#c2410c" stroke-width="2.5"/>
+            <path d="M0 170 Q120 150 240 172 T400 165 L400 250 L0 250 Z" fill="#ffd9c2"/>
+            <path d="M0 206 Q150 190 300 208 T400 200 L400 250 L0 250 Z" fill="#ffcdb0"/>
+            <ellipse class="draw" pathLength="1" cx="150" cy="206" rx="80" ry="22" fill="none" stroke="#ea580c" stroke-width="3.5"/>
+            <path class="draw" pathLength="1" style="--d:.3s" d="M150 168 L128 226 L188 190 L112 190 L172 226 Z" fill="none" stroke="#c2410c" stroke-width="4.5" stroke-linejoin="round"/>
+            <g class="bob"><use href="#turtle-astro" transform="translate(206,142) scale(.56)"/></g>
+            <g stroke="#12303f" stroke-width="3" stroke-linejoin="round">
+              <rect x="300" y="180" width="44" height="22" rx="5" fill="#fff"/>
+              <circle cx="309" cy="206" r="6" fill="#ffd9c2"/><circle cx="322" cy="206" r="6" fill="#ffd9c2"/><circle cx="335" cy="206" r="6" fill="#ffd9c2"/>
+              <path d="M334 180 V166" fill="none"/>
+              <rect x="326" y="157" width="16" height="10" rx="3" fill="#fff"/>
+            </g>
+            <circle cx="331" cy="162" r="1.8" fill="#12303f"/>
+            <path d="M316 148 c-3 -6 -11 -2 -7 4 l7 6 l7 -6 c4 -6 -4 -10 -7 -4 Z" fill="#e11d48"/>
+          </svg>
+          <div class="bubble" style="left:4%;top:6%;max-width:48%">Главное — точная система команд!</div>
+        </div>
+      </article>
+    </div>
+    <p class="comic-moral reveal">Так маленькая черепашка доказала: <b>точные команды + старание = красота любого масштаба.</b></p>
+  </div>
+</section>
+
+<!-- ================= ТЕСТ: КОСМОС ================= -->
+<section id="quiz">
+  <span class="chapter-num" aria-hidden="true">02</span>
+  <svg class="sparkle" data-plx="0.08" style="top:8%;left:4%" width="26" height="26"><use href="#spark"/></svg>
+  <svg class="sparkle" data-plx="-0.06" style="top:16%;right:6%;animation-delay:-1.2s" width="20" height="20" color="#e11d48"><use href="#spark"/></svg>
+  <svg class="sparkle" data-plx="0.1" style="bottom:14%;left:8%;animation-delay:-2s" width="18" height="18" color="#f59e0b"><use href="#spark"/></svg>
+  <svg class="sparkle" data-plx="-0.08" style="bottom:24%;right:4%;animation-delay:-.6s" width="24" height="24"><use href="#spark"/></svg>
+  <div class="wrap">
+    <div class="bridge reveal">
+      <svg width="120" height="46" viewBox="0 0 120 46" aria-hidden="true">
+        <path class="bridge-dash" d="M4 40 Q60 40 100 12" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linecap="round"/>
+        <g transform="translate(96,2) scale(1.1)" color="#4f46e5"><use href="#i-rocket"/></g>
+      </svg>
+      <p>Учёные набрали стажёров в лабораторию робототехники. Теперь ваша очередь!</p>
+    </div>
+    <span class="kicker reveal"><svg><use href="#i-flask"/></svg>Глава 2 · Испытание</span>
+    <h2 class="reveal">Стань учёным: придумай систему команд</h2>
+    <p class="lead reveal">Вы — инженеры космической лаборатории. Нужно построить робот-черепашку для рисования на планетах. Но сначала спроектируйте её <b>СКИ — систему команд исполнителя</b>. Ответьте на 5 вопросов: за каждый верный ответ Тортилла дорисовывает луч вашей звезды учёного.</p>
+
+    <div class="quiz-layout">
+      <div class="quiz-card reveal">
+        <div id="quizPlay">
+          <div class="q-top">
+            <span class="q-count" id="qNum">Вопрос 1 из 5</span>
+            <span class="q-topic" id="qTopic"></span>
+            <div class="q-dots" id="qDots" aria-hidden="true"></div>
+          </div>
+          <p class="q-text" id="qText"></p>
+          <div class="q-options" id="qOptions"></div>
+          <div class="q-explain" id="qExplain"></div>
+          <button type="button" class="btn btn-space q-next" id="qNext" hidden>Следующий вопрос<svg><use href="#i-arrow"/></svg></button>
+        </div>
+        <div id="quizResult" class="quiz-result" hidden>
+          <div class="res-score" id="resScore">5 / 5</div>
+          <div class="res-title" id="resTitle"></div>
+          <p class="res-text" id="resText"></p>
+          <div class="passport">
+            <h4><svg><use href="#i-flask"/></svg>Паспорт исполнителя «Тортилла-1» · СКИ готова</h4>
+            <div class="ski-grid">
+              <div class="ski-item"><svg><use href="#i-up"/></svg><div><b>Вперёд(шаги)</b><span>движение, перо рисует след</span></div></div>
+              <div class="ski-item"><svg><use href="#i-down"/></svg><div><b>Назад(шаги)</b><span>движение в обратную сторону</span></div></div>
+              <div class="ski-item"><svg><use href="#i-turn"/></svg><div><b>Поверни(градусы)</b><span>поворот на месте</span></div></div>
+              <div class="ski-item"><svg><use href="#i-penup"/></svg><div><b>Подними перо</b><span>переход без следа</span></div></div>
+              <div class="ski-item"><svg><use href="#i-pendown"/></svg><div><b>Опусти перо</b><span>снова рисовать при движении</span></div></div>
+              <div class="ski-item"><svg><use href="#i-repeat"/></svg><div><b>Повтори N [команды]</b><span>цикл сокращает программу</span></div></div>
+            </div>
+          </div>
+          <div class="res-actions">
+            <button type="button" class="btn btn-ghost" id="retryQuiz"><svg><use href="#i-reset"/></svg>Пройти ещё раз</button>
+            <a class="btn btn-earth" href="#lab">В лабораторию<svg><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </div>
+      <aside class="quiz-aside reveal">
+        <div class="star-card" id="starCard">
+          <h3>Звезда учёного</h3>
+          <p>Каждый верный ответ — один луч. Соберите звезду целиком!</p>
+          <svg class="star-svg" viewBox="0 0 100 100" role="img" aria-label="Звезда учёного: заполняется за верные ответы">
+            <polygon class="star-fill" points="50,10 39.9,41.1 7.2,41.1 33.6,60.3 23.5,91.4 50,72.2 76.5,91.4 66.4,60.3 92.8,41.1 60.1,41.1" fill="#ffd166"/>
+            <g fill="none" stroke="#12303f" stroke-width="2" opacity=".14" stroke-dasharray="3 4">
+              <path d="M50 10 L23.5 91.4 M23.5 91.4 L92.8 41.1 M92.8 41.1 L7.2 41.1 M7.2 41.1 L76.5 91.4 M76.5 91.4 L50 10"/>
+            </g>
+            <g fill="none" stroke="#b45309" stroke-width="4" stroke-linecap="round">
+              <path class="star-seg" pathLength="1" d="M50 10 L23.5 91.4"/>
+              <path class="star-seg" pathLength="1" d="M23.5 91.4 L92.8 41.1"/>
+              <path class="star-seg" pathLength="1" d="M92.8 41.1 L7.2 41.1"/>
+              <path class="star-seg" pathLength="1" d="M7.2 41.1 L76.5 91.4"/>
+              <path class="star-seg" pathLength="1" d="M76.5 91.4 L50 10"/>
+            </g>
+          </svg>
+          <div class="star-count" id="starCount">Лучей: 0 / 5</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ЛАБОРАТОРИЯ: ЗЕМЛЯ ================= -->
+<section id="lab">
+  <span class="chapter-num" aria-hidden="true">03</span>
+  <div class="wrap">
+    <div class="bridge reveal">
+      <svg width="120" height="50" viewBox="0 0 120 50" aria-hidden="true">
+        <path class="bridge-dash" d="M4 8 Q60 8 100 36" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/>
+        <g transform="translate(94,24) scale(1.15)" color="#166534"><use href="#i-chute"/></g>
+      </svg>
+      <p>Спускаемся на Землю: у Черепахи есть версия для каждого компьютера — модуль turtle в Python!</p>
+    </div>
+    <span class="kicker reveal"><svg><use href="#i-code"/></svg>Глава 3 · Земная версия</span>
+    <h2 class="reveal">Черепаха в IDLE Python</h2>
+    <p class="lead reveal">Настоящая земная Черепаха живёт в модуле <b>turtle</b> языка Python. Откройте IDLE — и она послушно поползёт по экрану, выполняя вашу СКИ. Ниже — встроенная мини-лаборатория: пишите код слева и сразу смотрите, как рисует черепашка.</p>
+
+    <div class="idle-steps reveal">
+      <div class="step"><span class="step-num">1</span><div><b>Открой IDLE</b><span>Меню <code>File → New File</code> — появится окно редактора.</span></div></div>
+      <div class="step"><span class="step-num">2</span><div><b>Сохрани файл</b><span>Например, <code>my_turtle.py</code>, и набери код программы.</span></div></div>
+      <div class="step"><span class="step-num">3</span><div><b>Нажми F5</b><span>Откроется окно Черепахи, и программа оживёт. <code>turtle.done()</code> не даёт окну закрыться.</span></div></div>
+    </div>
+    <div class="warn-card reveal">
+      <svg><use href="#i-warn"/></svg>
+      <div><b>Ловушка для новичков:</b> никогда не называйте свой файл <code>turtle.py</code> — Python запутается и импортирует ваш файл вместо настоящего модуля. И не забывайте <code>import turtle</code> в первой строке!</div>
+    </div>
+
+    <div class="lab-window reveal" id="labWindow">
+      <div class="lab-titlebar">
+        <div class="tdots"><i></i><i></i><i></i></div>
+        <span class="lab-file">turtle_lab.py</span>
+        <span class="lab-badge">мини-IDLE · Python 3 · turtle</span>
+      </div>
+      <div class="lab-toolbar">
+        <div class="presets" role="group" aria-label="Примеры программ">
+          <button type="button" class="preset" data-preset="steps">Линия</button>
+          <button type="button" class="preset active" data-preset="square">Квадрат</button>
+          <button type="button" class="preset" data-preset="triangle">Треугольник</button>
+          <button type="button" class="preset" data-preset="circle">Круг</button>
+          <button type="button" class="preset" data-preset="fill">Заливка</button>
+          <button type="button" class="preset" data-preset="spiral">Спираль</button>
+        </div>
+        <div class="lab-controls">
+          <label class="speed-box">Скорость
+            <input type="range" id="speedRange" min="1" max="10" value="6" aria-label="Скорость рисования">
+            <span id="speedVal">6</span>
+          </label>
+          <button type="button" class="icon-btn" id="gridToggle" aria-pressed="true"><svg><use href="#i-grid"/></svg>Сетка</button>
+          <button type="button" class="icon-btn" id="resetBtn"><svg><use href="#i-reset"/></svg>Сброс</button>
+          <button type="button" class="icon-btn" id="exportBtn"><svg><use href="#i-download"/></svg>PNG</button>
+          <button type="button" class="btn btn-sea btn-sm" id="runBtn"><svg><use href="#i-play"/></svg><span id="runLabel">Запустить</span></button>
+        </div>
+      </div>
+      <div class="lab-body">
+        <div class="editor-pane">
+          <div class="editor-tab"><span>Редактор · пиши команды здесь</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> — запуск</span></div>
+          <textarea id="editor" class="editor" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Редактор кода Python"></textarea>
+        </div>
+        <div class="canvas-pane">
+          <div class="canvas-wrap" id="canvasWrap" role="img" aria-label="Холст Черепахи: здесь появляется рисунок">
+            <canvas id="trailCanvas"></canvas>
+            <canvas id="spriteCanvas"></canvas>
+          </div>
+          <div class="status-bar">
+            <span id="statusMsg">Готово к запуску. Черепашка в центре, перо опущено.</span>
+            <span id="statusPos">x: 0 · y: 0 · 0°</span>
+            <span class="pen-chip" id="statusPen">перо: рисует</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="lab-hint reveal"><svg><use href="#i-bulb"/></svg>Мини-лаборатория понимает команды turtle, циклы <b>for … in range(…)</b>, переменные и выражения. Ползунок скорости меняет анимацию прямо во время рисования, а кнопка «PNG» скачает вашу картину.</p>
+
+    <h3 class="ref-title reveal"><svg><use href="#i-pen"/></svg>Справочник команд: линии, фигуры, закраска</h3>
+    <p class="ref-sub reveal">Нажмите на команду — она вставится в редактор в месте курсора.</p>
+    <div class="ref-grid reveal">
+      <div class="ref-card">
+        <h4><svg><use href="#i-up"/></svg>Движение и линии</h4>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="forward(120)">forward(120)</button><span>вперёд на 120 шагов — рисует линию</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="backward(60)">backward(60)</button><span>назад на 60 шагов</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="left(90)">left(90)</button><span>поворот налево на 90°</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="right(45)">right(45)</button><span>поворот направо на 45°</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="goto(0, 0)">goto(x, y)</button><span>перейти в точку с координатами</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="setheading(60)">setheading(60)</button><span>смотреть в направлении 60°</span></div>
+      </div>
+      <div class="ref-card">
+        <h4><svg><use href="#i-penup"/></svg>Перо</h4>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="penup()">penup()</button><span>поднять перо — переход без следа</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="pendown()">pendown()</button><span>опустить перо — снова рисовать</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="pensize(4)">pensize(4)</button><span>толщина линии 4 пункта</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd='pencolor("red")'>pencolor("red")</button><span>цвет линии: имя или "#0e7490"</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="home()">home()</button><span>вернуться в центр, курсор на восток</span></div>
+      </div>
+      <div class="ref-card">
+        <h4><svg><use href="#i-star"/></svg>Фигуры и закраска</h4>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="circle(60)">circle(60)</button><span>окружность радиусом 60</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd='dot(20, "blue")'>dot(20, "blue")</button><span>точка-круг диаметром 20</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd='fillcolor("gold")'>fillcolor("gold")</button><span>цвет закраски фигуры</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="begin_fill()">begin_fill()</button><span>начать закраску перед фигурой</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="end_fill()">end_fill()</button><span>закрасить фигуру после контура</span></div>
+      </div>
+      <div class="ref-card">
+        <h4><svg><use href="#i-repeat"/></svg>Управление</h4>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="speed(0)">speed(0)</button><span>максимальная скорость в IDLE</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="for i in range(4):">for i in range(4):</button><span>цикл: повтори блок 4 раза</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="hideturtle()">hideturtle()</button><span>спрятать черепашку с рисунка</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="reset()">reset()</button><span>очистить экран и вернуться в центр</span></div>
+        <div class="ref-row"><button type="button" class="cmd" data-cmd="done()">done()</button><span>не закрывать окно рисунка</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ЗАДАЧИ ================= -->
+<section id="tasks">
+  <span class="chapter-num" aria-hidden="true">04</span>
+  <svg class="flake" style="left:6%;animation-duration:16s" width="20" height="20"><use href="#flake-sym"/></svg>
+  <svg class="flake" style="left:22%;animation-duration:21s;animation-delay:-6s" width="14" height="14"><use href="#flake-sym"/></svg>
+  <svg class="flake" style="left:44%;animation-duration:18s;animation-delay:-3s" width="18" height="18"><use href="#flake-sym"/></svg>
+  <svg class="flake" style="left:63%;animation-duration:24s;animation-delay:-11s" width="13" height="13"><use href="#flake-sym"/></svg>
+  <svg class="flake" style="left:78%;animation-duration:15s;animation-delay:-8s" width="22" height="22"><use href="#flake-sym"/></svg>
+  <svg class="flake" style="left:92%;animation-duration:20s;animation-delay:-2s" width="16" height="16"><use href="#flake-sym"/></svg>
+  <div class="wrap">
+    <span class="kicker reveal"><svg><use href="#i-flask"/></svg>Глава 4 · Практика</span>
+    <h2 class="reveal">Пять задач от профессора Черепахи</h2>
+    <p class="lead reveal">Первые три — разминка <b>без циклов</b>. Дальше — циклы: ёлка и лес, снежинка и снегопад. Кнопка «Каркас в лабораторию» подставит заготовку программы — допишите её сами. Решение можно подсмотреть, но сначала попробуйте честно!</p>
+
+    <div class="tasks-grid">
+      <!-- 1 -->
+      <article class="task-card reveal">
+        <div class="task-head"><span class="task-num">1</span><h3>Домик мечты</h3><span class="task-diff" aria-label="Сложность 1 из 4">★</span></div>
+        <div class="task-preview"><svg viewBox="0 0 200 140">
+          <path d="M40 120 h120 v-70 h-120 Z" fill="none" stroke="#0e7490" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M40 50 L100 -2 M100 -2 L160 50" fill="none" stroke="#e11d48" stroke-width="4" stroke-linecap="round" transform="translate(0,8)"/>
+          <rect x="86" y="86" width="28" height="34" fill="none" stroke="#0e7490" stroke-width="3"/>
+        </svg></div>
+        <div class="task-body">
+          <p>Нарисуй домик: квадрат со стороной 120 и равностороннюю крышу другим цветом. <b>Циклы запрещены</b> — только движение, повороты и переходы с поднятым пером.</p>
+          <div class="task-skills"><span class="skill">forward</span><span class="skill">left(90)</span><span class="skill">penup · goto</span><span class="skill">без циклов</span></div>
+          <details class="hint"><summary><svg><use href="#i-bulb"/></svg>Подсказка</summary><div class="inner">Квадрат: четыре раза «вперёд 120, налево 90°» — но запиши все команды явно. Крыша начинается из левого верхнего угла: <b>setheading(60)</b>, вперёд 120, направо 120°, вперёд 120.</div></details>
+          <details><summary><svg><use href="#i-code"/></svg>Решение</summary><div class="inner"><pre class="code code-scroll" id="sol-house"></pre><div class="sol-actions"><button type="button" class="icon-btn copy-btn" data-copy="sol-house"><svg><use href="#i-copy"/></svg>Копировать</button><button type="button" class="btn btn-earth btn-sm" data-sol="house"><svg><use href="#i-play"/></svg>Запустить решение</button></div></div></details>
+          <button type="button" class="btn btn-sea btn-sm task-open" data-start="house"><svg><use href="#i-code"/></svg>Каркас в лабораторию</button>
+        </div>
+      </article>
+      <!-- 2 -->
+      <article class="task-card reveal">
+        <div class="task-head"><span class="task-num">2</span><h3>Светофор</h3><span class="task-diff" aria-label="Сложность 2 из 4">★★</span></div>
+        <div class="task-preview"><svg viewBox="0 0 200 140">
+          <rect x="72" y="8" width="56" height="124" rx="8" fill="#cbd5e1" stroke="#334155" stroke-width="4"/>
+          <circle cx="100" cy="34" r="16" fill="#ef4444"/><circle cx="100" cy="70" r="16" fill="#f59e0b"/><circle cx="100" cy="106" r="16" fill="#22c55e"/>
+        </svg></div>
+        <div class="task-body">
+          <p>Корпус — прямоугольник 70×180 с серой заливкой. Три огня — точки <b>dot(44, цвет)</b> в точках (0; 55), (0; 0) и (0; −55). Переходы между огнями — с поднятым пером!</p>
+          <div class="task-skills"><span class="skill">penup · goto</span><span class="skill">dot</span><span class="skill">begin_fill</span><span class="skill">без циклов</span></div>
+          <details class="hint"><summary><svg><use href="#i-bulb"/></svg>Подсказка</summary><div class="inner">Начни корпус из точки (−35; −90). Закраска: fillcolor → begin_fill → контур → end_fill. Огни ставь командой dot: она сама рисует закрашенный круг — контур не нужен.</div></details>
+          <details><summary><svg><use href="#i-code"/></svg>Решение</summary><div class="inner"><pre class="code code-scroll" id="sol-traffic"></pre><div class="sol-actions"><button type="button" class="icon-btn copy-btn" data-copy="sol-traffic"><svg><use href="#i-copy"/></svg>Копировать</button><button type="button" class="btn btn-earth btn-sm" data-sol="traffic"><svg><use href="#i-play"/></svg>Запустить решение</button></div></div></details>
+          <button type="button" class="btn btn-sea btn-sm task-open" data-start="traffic"><svg><use href="#i-code"/></svg>Каркас в лабораторию</button>
+        </div>
+      </article>
+      <!-- 3 -->
+      <article class="task-card reveal">
+        <div class="task-head"><span class="task-num">3</span><h3>Морская звезда</h3><span class="task-diff" aria-label="Сложность 2 из 4">★★</span></div>
+        <div class="task-preview"><svg viewBox="0 0 200 140">
+          <path d="M100 12 L79 122 L166 52 L34 52 L121 122 Z" fill="#ffd166" stroke="#b45309" stroke-width="4" stroke-linejoin="round"/>
+        </svg></div>
+        <div class="task-body">
+          <p>Любимая картина Тортиллы с пляжа! Пятиконечная звезда: пять пар «вперёд 160, направо 144°» — <b>запиши все пять пар без цикла</b>. Залей звезду золотым цветом.</p>
+          <div class="task-skills"><span class="skill">right(144)</span><span class="skill">fillcolor</span><span class="skill">begin_fill · end_fill</span><span class="skill">без циклов</span></div>
+          <details class="hint"><summary><svg><use href="#i-bulb"/></svg>Подсказка</summary><div class="inner">У пятиконечной звезды угол поворота между лучами — <b>144°</b>. Начни из точки (−80; 40), чтобы звезда оказалась в центре. Закраску открой до первой линии и закрой после пятой.</div></details>
+          <details><summary><svg><use href="#i-code"/></svg>Решение</summary><div class="inner"><pre class="code code-scroll" id="sol-star"></pre><div class="sol-actions"><button type="button" class="icon-btn copy-btn" data-copy="sol-star"><svg><use href="#i-copy"/></svg>Копировать</button><button type="button" class="btn btn-earth btn-sm" data-sol="star"><svg><use href="#i-play"/></svg>Запустить решение</button></div></div></details>
+          <button type="button" class="btn btn-sea btn-sm task-open" data-start="star"><svg><use href="#i-code"/></svg>Каркас в лабораторию</button>
+        </div>
+      </article>
+      <!-- 4 -->
+      <article class="task-card big reveal">
+        <div class="task-head"><span class="task-num">4</span><h3>Ёлка и лес из ёлок</h3><span class="task-diff" aria-label="Сложность 3 из 4">★★★</span></div>
+        <div class="task-preview"><svg viewBox="0 0 260 140">
+          <path d="M0 126 H260" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+          <g stroke-linejoin="round">
+            <rect x="26" y="106" width="14" height="18" fill="#a9743c" stroke="#7c4a21" stroke-width="2.5"/>
+            <path d="M4 106 L62 106 L33 62 Z" fill="#4ade80" stroke="#166534" stroke-width="3"/>
+            <path d="M9 82 L57 82 L33 44 Z" fill="#4ade80" stroke="#166534" stroke-width="3"/>
+            <path d="M14 60 L52 60 L33 28 Z" fill="#4ade80" stroke="#166534" stroke-width="3"/>
+            <rect x="96" y="106" width="14" height="18" fill="#a9743c" stroke="#7c4a21" stroke-width="2.5"/>
+            <path d="M74 106 L132 106 L103 62 Z" fill="#4ade80" stroke="#166534" stroke-width="3"/>
+            <path d="M79 82 L127 82 L103 44 Z" fill="#4ade80" stroke="#166534" stroke-width="3"/>
+            <path d="M84 60 L122 60 L103 28 Z" fill="#4ade80" stroke="#166534" stroke-width="3"/>
+            <rect x="166" y="106" width="14" height="18" fill="#a9743c" stroke="#7c4a21" stroke-width="2.5"/>
+            <path d="M144 106 L202 106 L173 62 Z" fill="#4ade80" stroke="#166534" stroke-width="3"/>
+            <path d="M149 82 L197 82 L173 44 Z" fill="#4ade80" stroke="#166534" stroke-width="3"/>
+            <path d="M154 60 L192 60 L173 28 Z" fill="#4ade80" stroke="#166534" stroke-width="3"/>
+            <rect x="226" y="106" width="14" height="18" fill="#a9743c" stroke="#7c4a21" stroke-width="2.5"/>
+            <path d="M208 106 L258 106 L233 66 Z" fill="#4ade80" stroke="#166534" stroke-width="3"/>
+            <path d="M213 84 L253 84 L233 50 Z" fill="#4ade80" stroke="#166534" stroke-width="3"/>
+          </g>
+        </svg></div>
+        <div class="task-body">
+          <p>Сначала одна ёлка: ствол-квадрат и <b>три яруса-треугольника</b> (цикл!). Сторона яруса уменьшается: 130 − ярус·30. Затем оберни ёлку в цикл по деревьям с переходом <b>goto</b> — и вырасти лес из четырёх ёлок.</p>
+          <div class="task-skills"><span class="skill">for · range</span><span class="skill">вложенные циклы</span><span class="skill">переменные</span><span class="skill">goto</span><span class="skill">закраска</span></div>
+          <details class="hint"><summary><svg><use href="#i-bulb"/></svg>Подсказка</summary><div class="inner">Один ярус — треугольник: цикл 3 раза «вперёд storona, налево 120°». Левый нижний угол яруса: <b>(x − storona/2; −90 + yarus·45)</b>. Лес — внешний цикл <b>for derevo in range(4)</b> с x = −210 + derevo·140. Не забудь setheading(0) перед каждым ярусом!</div></details>
+          <details><summary><svg><use href="#i-code"/></svg>Решение</summary><div class="inner"><pre class="code code-scroll" id="sol-forest"></pre><div class="sol-actions"><button type="button" class="icon-btn copy-btn" data-copy="sol-forest"><svg><use href="#i-copy"/></svg>Копировать</button><button type="button" class="btn btn-earth btn-sm" data-sol="forest"><svg><use href="#i-play"/></svg>Запустить решение</button></div></div></details>
+          <button type="button" class="btn btn-sea btn-sm task-open" data-start="forest"><svg><use href="#i-code"/></svg>Каркас в лабораторию</button>
+        </div>
+      </article>
+      <!-- 5 -->
+      <article class="task-card big winter reveal">
+        <div class="task-head"><span class="task-num">5</span><h3>Снежинка и снегопад</h3><span class="task-diff" aria-label="Сложность 4 из 4">★★★★</span></div>
+        <div class="task-preview"><svg viewBox="0 0 260 140">
+          <g color="#0ea5e9">
+            <use href="#flake-sym" transform="translate(20,14) scale(1.5)"/>
+            <use href="#flake-sym" transform="translate(84,10) scale(1.2)"/>
+            <use href="#flake-sym" transform="translate(146,16) scale(1.6)"/>
+            <use href="#flake-sym" transform="translate(212,10) scale(1.2)"/>
+            <use href="#flake-sym" transform="translate(46,64) scale(1.3)"/>
+            <use href="#flake-sym" transform="translate(112,60) scale(1.7)"/>
+            <use href="#flake-sym" transform="translate(184,64) scale(1.3)"/>
+            <use href="#flake-sym" transform="translate(16,104) scale(1.2)"/>
+            <use href="#flake-sym" transform="translate(84,102) scale(1.4)"/>
+            <use href="#flake-sym" transform="translate(150,106) scale(1.2)"/>
+            <use href="#flake-sym" transform="translate(214,100) scale(1.5)"/>
+          </g>
+        </svg></div>
+        <div class="task-body">
+          <p>Снежинка — <b>6 лучей с веточками</b>: цикл 6 раз, поворот 60°. Луч: вперёд 35, назад 17, две веточки под 45°, назад 18. Затем два вложенных цикла по рядам и колонкам — и весь экран в снегу!</p>
+          <div class="task-skills"><span class="skill">вложенные циклы</span><span class="skill">выражения</span><span class="skill">penup · goto</span><span class="skill">backward</span></div>
+          <details class="hint"><summary><svg><use href="#i-bulb"/></svg>Подсказка</summary><div class="inner">Веточка: налево 45°, вперёд 12, назад 12, направо 90°, вперёд 12, назад 12, налево 45° — и луч дорисован. Снегопад: <b>for ryad in range(3)</b>, внутри <b>for kolonka in range(4)</b>, центр снежинки: (−180 + kolonka·120; 120 − ryad·120).</div></details>
+          <details><summary><svg><use href="#i-code"/></svg>Решение</summary><div class="inner"><pre class="code code-scroll" id="sol-snow"></pre><div class="sol-actions"><button type="button" class="icon-btn copy-btn" data-copy="sol-snow"><svg><use href="#i-copy"/></svg>Копировать</button><button type="button" class="btn btn-earth btn-sm" data-sol="snow"><svg><use href="#i-play"/></svg>Запустить решение</button></div></div></details>
+          <button type="button" class="btn btn-sea btn-sm task-open" data-start="snow"><svg><use href="#i-code"/></svg>Каркас в лабораторию</button>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ФИНАЛ ================= -->
+<section id="finale">
+  <div class="wrap">
+    <span class="kicker reveal"><svg><use href="#i-check"/></svg>Эпилог</span>
+    <h2 class="reveal">От пляжа — до двух планет</h2>
+    <div class="finale-art reveal" aria-hidden="true">
+      <svg viewBox="0 0 720 240">
+        <circle cx="620" cy="52" r="26" fill="#ffd166" stroke="#f59e0b" stroke-width="3.5"/>
+        <g stroke="#f59e0b" stroke-width="3" stroke-linecap="round"><path d="M620 14v-8M658 52h8M582 52h-8M647 25l6-6M593 25l-6-6"/></g>
+        <use href="#gull" transform="translate(120,40) scale(.8)"/>
+        <use href="#gull" transform="translate(170,62) scale(.6)"/>
+        <path d="M0 190 Q180 130 360 176 T720 168 L720 240 L0 240 Z" fill="#bfe8c8"/>
+        <path d="M0 214 Q240 176 480 210 T720 202 L720 240 L0 240 Z" fill="#9fdcae"/>
+        <path d="M368 96 V176" stroke="#12303f" stroke-width="4" stroke-linecap="round"/>
+        <path d="M368 96 Q420 102 470 96 Q420 122 368 122 Z" fill="#e11d48" stroke="#12303f" stroke-width="3"/>
+        <text x="382" y="114" font-family="Neucha, cursive" font-size="17" fill="#fff">СКИ готова!</text>
+        <g class="bob">
+          <use href="#turtle" transform="translate(210,118) scale(1.05)"/>
+          <g transform="translate(210,118) scale(1.05)">
+            <polygon points="44,20 74,8 104,20 74,30" fill="#12303f"/>
+            <path d="M104 20 L110 34" stroke="#12303f" stroke-width="2.5"/><circle cx="110" cy="36" r="2.6" fill="#f59e0b"/>
+          </g>
+        </g>
+        <use href="#starfish" transform="translate(90,214) rotate(-10)" fill="#ffd166" stroke="#d97706" stroke-width="2.5"/>
+        <use href="#flake-sym" transform="translate(560,196) scale(1.1)" color="#0ea5e9"/>
+        <use href="#spark" transform="translate(500,120) scale(.6)" color="#4f46e5" opacity=".6"/>
+      </svg>
+    </div>
+    <div class="recap reveal">
+      <span class="recap-chip"><svg><use href="#i-check"/></svg>Комикс прочитан</span>
+      <span class="recap-chip"><svg><use href="#i-check"/></svg>СКИ придумана</span>
+      <span class="recap-chip"><svg><use href="#i-check"/></svg>Python освоен</span>
+      <span class="recap-chip"><svg><use href="#i-check"/></svg>5 задач покорены</span>
+    </div>
+    <div class="homework reveal">
+      <svg><use href="#i-bulb"/></svg>
+      <div><b>Домашнее задание:</b> придумай собственную картину в лаборатории, скачай её кнопкой «PNG» и покажи классу. Подпиши работу: какие команды СКИ ты использовал и где пригодился цикл?</div>
+    </div>
+    <div class="finale-actions reveal">
+      <a class="btn btn-ghost" href="#hero"><svg><use href="#i-up"/></svg>Пройти путь заново</a>
+      <a class="btn btn-earth" href="#lab"><svg><use href="#i-code"/></svg>В лабораторию</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="f-logo"><svg><use href="#i-turtle-logo"/></svg>Исполнитель Черепаха · 8 класс</div>
+  <p>Урок-презентация по информатике: исполнитель, система команд, циклы и Python turtle.</p>
+  <p class="f-hand">Черепаха рисует линиями — а мы учимся мыслить шагами.</p>
+</footer>
+<noscript><div style="position:fixed;bottom:0;left:0;right:0;background:#e11d48;color:#fff;padding:12px;text-align:center;z-index:2000">Включите JavaScript: тест и Python-лаборатория работают на нём.</div></noscript>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,el){return (el||document).querySelector(s);};
+var $$=function(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s));};
+var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= КОД: примеры, каркасы, решения ================= */
+var CODE={
+steps:'import turtle\n\nturtle.penup()\nturtle.goto(-120, -40)\nturtle.pendown()\nturtle.pensize(5)\nturtle.pencolor("#0e7490")\n\n# линия и угол — первые шаги\nturtle.forward(160)\nturtle.left(90)\nturtle.pencolor("#e11d48")\nturtle.forward(110)\nturtle.dot(18, "#f59e0b")\n\nturtle.done()',
+square:'import turtle\n\nturtle.penup()\nturtle.goto(-60, -60)\nturtle.pendown()\nturtle.pensize(4)\nturtle.pencolor("#0e7490")\n\n# квадрат: 4 стороны, поворот 90°\nfor storona in range(4):\n    turtle.forward(120)\n    turtle.left(90)\n\nturtle.done()',
+triangle:'import turtle\n\nturtle.penup()\nturtle.goto(-65, -50)\nturtle.pendown()\nturtle.pensize(4)\nturtle.pencolor("#16a34a")\n\n# равносторонний треугольник\nfor ugol in range(3):\n    turtle.forward(130)\n    turtle.left(120)\n\nturtle.done()',
+circle:'import turtle\n\nturtle.pensize(4)\nturtle.pencolor("#4f46e5")\n\n# окружность и точка-центр\nturtle.circle(70)\nturtle.penup()\nturtle.goto(0, 70)\nturtle.pendown()\nturtle.dot(18, "#e11d48")\n\nturtle.done()',
+fill:'import turtle\n\nturtle.penup()\nturtle.goto(-130, -55)\nturtle.pendown()\nturtle.pensize(4)\nturtle.pencolor("#b45309")\nturtle.fillcolor("#ffd166")\n\n# закрашенный квадрат\nturtle.begin_fill()\nfor storona in range(4):\n    turtle.forward(110)\n    turtle.left(90)\nturtle.end_fill()\n\n# закрашенный круг рядом\nturtle.penup()\nturtle.goto(90, 0)\nturtle.pendown()\nturtle.pencolor("#e11d48")\nturtle.fillcolor("#fda4af")\nturtle.begin_fill()\nturtle.circle(55)\nturtle.end_fill()\n\nturtle.done()',
+spiral:'import turtle\n\nturtle.speed(0)\nturtle.pensize(3)\nturtle.pencolor("#4f46e5")\n\n# спираль: шаг растёт, угол 89°\nfor shag in range(60):\n    turtle.forward(shag * 2)\n    turtle.left(89)\n\nturtle.done()',
+house:'import turtle\n\nturtle.penup()\nturtle.goto(-60, -120)\nturtle.pendown()\nturtle.pensize(4)\nturtle.pencolor("#0e7490")\n\n# стены — квадрат 120, без цикла\nturtle.forward(120)\nturtle.left(90)\nturtle.forward(120)\nturtle.left(90)\nturtle.forward(120)\nturtle.left(90)\nturtle.forward(120)\n\n# крыша — два ската\nturtle.penup()\nturtle.goto(-60, 0)\nturtle.setheading(60)\nturtle.pendown()\nturtle.pencolor("#e11d48")\nturtle.forward(120)\nturtle.right(120)\nturtle.forward(120)\n\nturtle.done()',
+house_start:'import turtle\n\nturtle.penup()\nturtle.goto(-60, -120)\nturtle.pendown()\nturtle.pensize(4)\nturtle.pencolor("#0e7490")\n\n# стены: квадрат 120, без цикла\nturtle.forward(120)\nturtle.left(90)\n# ...добавь ещё три стороны\n\n# крыша: перейди в (-60; 0),\n# setheading(60), вперёд 120,\n# направо 120, вперёд 120\n\nturtle.done()',
+traffic:'import turtle\n\nturtle.pensize(4)\nturtle.pencolor("#334155")\n\n# корпус 70 на 180 с заливкой\nturtle.penup()\nturtle.goto(-35, -90)\nturtle.pendown()\nturtle.fillcolor("#cbd5e1")\nturtle.begin_fill()\nturtle.forward(70)\nturtle.left(90)\nturtle.forward(180)\nturtle.left(90)\nturtle.forward(70)\nturtle.left(90)\nturtle.forward(180)\nturtle.left(90)\nturtle.end_fill()\n\n# три огня — точки\nturtle.penup()\nturtle.goto(0, 55)\nturtle.dot(44, "#ef4444")\nturtle.goto(0, 0)\nturtle.dot(44, "#f59e0b")\nturtle.goto(0, -55)\nturtle.dot(44, "#22c55e")\n\nturtle.hideturtle()\nturtle.done()',
+traffic_start:'import turtle\n\nturtle.pensize(4)\nturtle.pencolor("#334155")\n\n# корпус: прямоугольник 70 на 180\nturtle.penup()\nturtle.goto(-35, -90)\nturtle.pendown()\n# ...четыре стороны и заливка "#cbd5e1"\n\n# огни: подними перо и поставь точки\n# dot(44, "#ef4444") в точке (0; 55)\n# жёлтый в (0; 0), зелёный в (0; -55)\n\nturtle.done()',
+star:'import turtle\n\nturtle.penup()\nturtle.goto(-80, 40)\nturtle.pendown()\nturtle.pensize(4)\nturtle.pencolor("#b45309")\nturtle.fillcolor("#ffd166")\n\n# пять пар команд — без цикла!\nturtle.begin_fill()\nturtle.forward(160)\nturtle.right(144)\nturtle.forward(160)\nturtle.right(144)\nturtle.forward(160)\nturtle.right(144)\nturtle.forward(160)\nturtle.right(144)\nturtle.forward(160)\nturtle.right(144)\nturtle.end_fill()\n\nturtle.hideturtle()\nturtle.done()',
+star_start:'import turtle\n\nturtle.penup()\nturtle.goto(-80, 40)\nturtle.pendown()\nturtle.pensize(4)\nturtle.pencolor("#b45309")\nturtle.fillcolor("#ffd166")\nturtle.begin_fill()\nturtle.forward(160)\nturtle.right(144)\n# ...ещё четыре пары\n# «вперёд 160, направо 144»\nturtle.end_fill()\n\nturtle.done()',
+forest:'import turtle\n\nturtle.speed(0)\nturtle.pensize(3)\n\nfor derevo in range(4):\n    x = -210 + derevo * 140\n    # ствол — квадрат 20\n    turtle.penup()\n    turtle.goto(x - 10, -110)\n    turtle.setheading(0)\n    turtle.pendown()\n    turtle.pencolor("#7c4a21")\n    turtle.fillcolor("#a9743c")\n    turtle.begin_fill()\n    for storona in range(4):\n        turtle.forward(20)\n        turtle.left(90)\n    turtle.end_fill()\n    # три яруса-треугольника\n    turtle.pencolor("#166534")\n    turtle.fillcolor("#4ade80")\n    for yarus in range(3):\n        storona = 130 - yarus * 30\n        turtle.penup()\n        turtle.goto(x - storona / 2, -90 + yarus * 45)\n        turtle.setheading(0)\n        turtle.pendown()\n        turtle.begin_fill()\n        for ugol in range(3):\n            turtle.forward(storona)\n            turtle.left(120)\n        turtle.end_fill()\n\nturtle.hideturtle()\nturtle.done()',
+forest_start:'import turtle\n\nturtle.speed(0)\nturtle.pensize(3)\n\nfor derevo in range(4):\n    x = -210 + derevo * 140\n    turtle.penup()\n    turtle.goto(x - 10, -110)\n    turtle.setheading(0)\n    turtle.pendown()\n    turtle.forward(20)\n    # ...дострой ствол (квадрат 20)\n    # ярусы: for yarus in range(3)\n    # storona = 130 - yarus * 30\n    # угол: (x - storona/2; -90 + yarus*45)\n    # треугольник: 3 раза вперёд + left(120)\n\nturtle.done()',
+snow:'import turtle\n\nturtle.speed(0)\nturtle.pensize(2)\nturtle.pencolor("#0ea5e9")\n\nfor ryad in range(3):\n    for kolonka in range(4):\n        turtle.penup()\n        turtle.goto(-180 + kolonka * 120, 120 - ryad * 120)\n        turtle.setheading(0)\n        turtle.pendown()\n        # снежинка: 6 лучей с веточками\n        for luch in range(6):\n            turtle.forward(35)\n            turtle.backward(17)\n            turtle.left(45)\n            turtle.forward(12)\n            turtle.backward(12)\n            turtle.right(90)\n            turtle.forward(12)\n            turtle.backward(12)\n            turtle.left(45)\n            turtle.backward(18)\n            turtle.left(60)\n\nturtle.hideturtle()\nturtle.done()',
+snow_start:'import turtle\n\nturtle.speed(0)\nturtle.pensize(2)\nturtle.pencolor("#0ea5e9")\n\nfor ryad in range(3):\n    for kolonka in range(4):\n        turtle.penup()\n        turtle.goto(-180 + kolonka * 120, 120 - ryad * 120)\n        turtle.setheading(0)\n        turtle.pendown()\n        # снежинка: for luch in range(6)\n        # луч: вперёд 35, назад 17,\n        # веточки под 45°, назад 18, left(60)\n        turtle.forward(35)\n        turtle.backward(35)\n        # ...замени на полный луч с веточками\n\nturtle.hideturtle()\nturtle.done()'
+};
+
+/* ================= подсветка кода ================= */
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function commentSplit(line){
+  var q=null;
+  for(var i=0;i<line.length;i++){
+    var c=line[i];
+    if(q){if(c===q)q=null;}
+    else if(c==='"'||c==="'"){q=c;}
+    else if(c==='#'){return i;}
+  }
+  return -1;
+}
+function highlight(src){
+  return src.split('\n').map(function(line){
+    var ci=commentSplit(line), code=line, com='';
+    if(ci>=0){code=line.slice(0,ci);com=line.slice(ci);}
+    var stash=[];
+    code=esc(code).replace(/("[^"]*"|'[^']*')/g,function(m){stash.push('<span class="tok-s">'+m+'</span>');return '\u0000'+String.fromCharCode(65+stash.length-1)+'\u0000';});
+    code=code.replace(/\b(forward|fd|backward|bk|back|left|lt|right|rt|penup|pu|pendown|pd|pensize|width|pencolor|fillcolor|color|begin_fill|end_fill|circle|dot|goto|setpos|setheading|seth|setx|sety|home|speed|hideturtle|ht|showturtle|st|reset|clear|bgcolor|done|mainloop|exitonclick|tracer|update|Turtle|Screen)\b/g,'<span class="tok-f">$1</span>');
+    code=code.replace(/\b(import|from|for|in|range|def|while|True|False)\b/g,'<span class="tok-k">$1</span>');
+    code=code.replace(/\b(turtle)\b/g,'<span class="tok-m">$1</span>');
+    code=code.replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="tok-n">$1</span>');
+    code=code.replace(/\u0000([A-Z])\u0000/g,function(m,ch){return stash[ch.charCodeAt(0)-65];});
+    if(com)code+='<span class="tok-c">'+esc(com)+'</span>';
+    return code;
+  }).join('\n');
+}
+['house','traffic','star','forest','snow'].forEach(function(k){
+  var el=$('#sol-'+k); if(el)el.innerHTML=highlight(CODE[k]);
+});
+
+/* ================= появление / навигация / параллакс ================= */
+var revealEls=$$('.reveal, .panel');
+if('IntersectionObserver' in window){
+  var ro=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('inview');ro.unobserve(e.target);}});
+  },{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  revealEls.forEach(function(el){ro.observe(el);});
+}else{revealEls.forEach(function(el){el.classList.add('inview');});}
+
+var navLinks=$$('.nav-link');
+if('IntersectionObserver' in window){
+  var so=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        var id=e.target.id;
+        navLinks.forEach(function(l){l.classList.toggle('active',l.getAttribute('data-target')===id);});
+      }
+    });
+  },{rootMargin:'-40% 0px -55% 0px'});
+  $$('main section[id]').forEach(function(s){so.observe(s);});
+}
+
+var plxEls=$$('[data-plx]'), ticking=false;
+function onScroll(){
+  if(ticking)return; ticking=true;
+  requestAnimationFrame(function(){
+    ticking=false;
+    var st=window.pageYOffset||document.documentElement.scrollTop;
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    $('#progressBar').style.width=(h>0?(st/h*100):0)+'%';
+    if(!reduceMotion&&window.innerWidth>760){
+      var vh=window.innerHeight;
+      plxEls.forEach(function(el){
+        var r=el.getBoundingClientRect();
+        if(r.bottom<-80||r.top>vh+80)return;
+        var off=(r.top+r.height/2-vh/2)*parseFloat(el.getAttribute('data-plx')||'0');
+        el.style.transform='translate3d(0,'+off.toFixed(1)+'px,0)';
+      });
+    }
+  });
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+onScroll();
+
+/* ================= ТЕСТ ================= */
+var QUIZ=[
+{topic:'Что такое СКИ',q:'С чего начать проектирование? Что такое система команд исполнителя (СКИ)?',
+ opts:['Скорость, с которой черепашка ползёт по песку','Все команды, которые исполнитель понимает и умеет выполнять','Список картинок, которые черепашка уже нарисовала','Название языка программирования'],
+ ok:1,ex:'СКИ — это «алфавит» исполнителя: что не входит в СКИ, то черепашка выполнить не может.'},
+{topic:'Точность команд',q:'Инженер предложил команду «Нарисуй красиво!». Почему она не годится?',
+ opts:['Она слишком короткая — нужно минимум три слова','Команды должны быть только на английском','Она неоднозначная: исполнитель не умеет догадываться, что такое «красиво»','Красиво рисовать вредно для песка'],
+ ok:2,ex:'Каждая команда СКИ должна быть точной и однозначной: «вперёд 100» понятно, а «нарисуй красиво» — нет.'},
+{topic:'Перо и след',q:'Чтобы черепашка оставляла линию, когда ползёт, добавим команду…',
+ opts:['«Опусти перо» — и след появится при движении','«Подними перо»','«Поверни направо на 90°»','«Сотри экран»'],
+ ok:0,ex:'Опущенное перо касается песка и рисует след. В Python это команда pendown().'},
+{topic:'Переход без следа',q:'Нужно переползти в другой угол картины, не испортив её. Какая команда поможет?',
+ opts:['Опусти перо и ползи быстрее','«Подними перо» — черепашка переместится, не рисуя','Повтори 100 раз команду «вперёд»','Поверни налево на 360°'],
+ ok:1,ex:'Поднятое перо (penup()) — переходы без линий. Так рисуют отдельные детали картины.'},
+{topic:'Циклы',q:'Финальный штрих: как коротко записать рисование квадрата со стороной 100?',
+ opts:['Повтори 4 раза [вперёд 100; поверни на 90°]','Повтори 4 раза [вперёд 100; поверни на 45°]','Вперёд 100; поверни на 90°','Повтори 100 раз [вперёд 4]'],
+ ok:0,ex:'У квадрата 4 стороны и повороты на 90°. Цикл записывает длинную программу коротко — в Python это for … in range(4).'}
+];
+var LETTERS=['А','Б','В','Г'];
+var qState={i:0,score:0,locked:false,answers:[]};
+var qNum=$('#qNum'),qTopic=$('#qTopic'),qText=$('#qText'),qOptions=$('#qOptions'),
+    qExplain=$('#qExplain'),qNext=$('#qNext'),qDots=$('#qDots'),
+    starSegs=$$('.star-seg'),starCard=$('#starCard'),starCount=$('#starCount');
+function buildDots(){
+  qDots.innerHTML='';
+  for(var i=0;i<5;i++){
+    var d=document.createElement('span');d.className='qdot';
+    if(qState.answers[i]===true)d.classList.add('ok');
+    else if(qState.answers[i]===false)d.classList.add('bad');
+    else if(i===qState.i&&qState.i<5)d.classList.add('cur');
+    qDots.appendChild(d);
+  }
+}
+function renderQ(){
+  var item=QUIZ[qState.i];
+  qState.locked=false;
+  qNum.textContent='Вопрос '+(qState.i+1)+' из 5';
+  qTopic.textContent=item.topic;
+  qText.textContent=item.q;
+  qExplain.className='q-explain';qExplain.innerHTML='';
+  qNext.hidden=true;
+  qOptions.innerHTML='';
+  item.opts.forEach(function(text,idx){
+    var b=document.createElement('button');
+    b.type='button';b.className='opt';
+    b.innerHTML='<span class="opt-letter">'+LETTERS[idx]+'</span><span>'+text+'</span>';
+    b.addEventListener('click',function(){answer(idx,b);});
+    qOptions.appendChild(b);
+  });
+  buildDots();
+}
+function answer(idx,btn){
+  if(qState.locked)return;
+  qState.locked=true;
+  var item=QUIZ[qState.i], good=(idx===item.ok);
+  qState.answers[qState.i]=good;
+  $$('.opt',qOptions).forEach(function(b,j){
+    b.disabled=true;
+    if(j===item.ok)b.classList.add('correct');
+    else if(j===idx)b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  if(good){
+    qState.score++;
+    if(starSegs[qState.score-1])starSegs[qState.score-1].classList.add('lit');
+    starCount.textContent='Лучей: '+qState.score+' / 5';
+    starCard.classList.remove('pop');void starCard.offsetWidth;starCard.classList.add('pop');
+  }
+  qExplain.innerHTML=(good?'<b>Верно!</b> ':'<b>Не совсем.</b> ')+item.ex;
+  qExplain.classList.add('show');
+  qNext.hidden=false;
+  qNext.innerHTML=(qState.i===4?'Показать результат':'Следующий вопрос')+'<svg style="width:18px;height:18px"><use href="#i-arrow"/></svg>';
+  buildDots();
+}
+qNext.addEventListener('click',function(){
+  if(qState.i<4){qState.i++;renderQ();}
+  else finishQuiz();
+});
+function finishQuiz(){
+  $('#quizPlay').hidden=true;
+  var res=$('#quizResult');res.hidden=false;
+  var s=qState.score;
+  $('#resScore').textContent=s+' / 5';
+  var title,text;
+  if(s===5){title='Профессор Черепахи';text='Безупречно! СКИ спроектирована без ошибок. Тортилла берёт вас в экспедицию на Марс!';starCard.classList.add('full');}
+  else if(s===4){title='Ведущий инженер';text='Отличная работа! Одна неточность — и её уже исправили коллеги. СКИ готова к испытаниям.';}
+  else if(s===3){title='Инженер-стажёр';text='Хороший старт! Загляните в объяснения и попробуйте ещё раз — настоящие учёные именно так и делают.';}
+  else{title='Юный исследователь';text='Каждый профессор когда-то начинал с ошибок. Прочитайте объяснения — и вперёд, к новой попытке!';}
+  $('#resTitle').textContent=title;
+  $('#resText').textContent=text;
+}
+$('#retryQuiz').addEventListener('click',function(){
+  qState={i:0,score:0,locked:false,answers:[]};
+  starSegs.forEach(function(s){s.classList.remove('lit');});
+  starCard.classList.remove('full','pop');
+  starCount.textContent='Лучей: 0 / 5';
+  $('#quizResult').hidden=true;$('#quizPlay').hidden=false;
+  renderQ();
+});
+renderQ();
+
+/* ================= ДВИЖОК ЧЕРЕПАХИ ================= */
+var W=560,H=480,DEF_COLOR='#0e7490',DEF_PAPER='#fffdf7';
+var wrap=$('#canvasWrap'),trail=$('#trailCanvas'),sprite=$('#spriteCanvas');
+var tctx=trail.getContext('2d'),sctx=sprite.getContext('2d');
+var cssW=0,cssH=0,k=1,dpr=Math.min(window.devicePixelRatio||1,2);
+var paper=DEF_PAPER,primitives=[];
+var cur={x:0,y:0,h:0,pen:true,visible:true,color:DEF_COLOR,size:3};
+var disp={x:0,y:0,h:0};
+var anim={ops:[],i:0,prog:0,running:false,raf:0,lastT:0,total:0,frames:0};
+var PXSEC=[40,70,110,170,260,400,620,950,1500,2400];
+var editor=$('#editor'),runBtn=$('#runBtn'),runLabel=$('#runLabel'),
+    speedRange=$('#speedRange'),speedVal=$('#speedVal'),
+    statusMsg=$('#statusMsg'),statusPos=$('#statusPos'),statusPen=$('#statusPen');
+var hasRun=false;
+
+function X(x){return cssW/2+x*k;}
+function Y(y){return cssH/2-y*k;}
+function rad(d){return d*Math.PI/180;}
+function norm(h){return ((h%360)+360)%360;}
+function setStatus(msg,cls){statusMsg.textContent=msg;statusMsg.className=cls||'';}
+function updStatus(){
+  statusPos.textContent='x: '+Math.round(disp.x)+' · y: '+Math.round(disp.y)+' · '+Math.round(norm(disp.h))+'°';
+  statusPen.textContent=cur.pen?'перо: рисует':'перо: поднято';
+  statusPen.classList.toggle('up',!cur.pen);
+}
+function strokeLine(x1,y1,x2,y2,color,size){
+  tctx.beginPath();tctx.moveTo(X(x1),Y(y1));tctx.lineTo(X(x2),Y(y2));
+  tctx.strokeStyle=color;tctx.lineWidth=Math.max(size*k,.6);
+  tctx.lineCap='round';tctx.lineJoin='round';tctx.stroke();
+}
+function strokeArc(cx,cy,r,a0,sweep,color,size){
+  if(Math.abs(sweep)<.01)return;
+  tctx.beginPath();
+  if(Math.abs(sweep)>=359.99){tctx.arc(X(cx),Y(cy),r*k,0,Math.PI*2);}
+  else{tctx.arc(X(cx),Y(cy),r*k,-rad(a0),-rad(a0+sweep),sweep>0);}
+  tctx.strokeStyle=color;tctx.lineWidth=Math.max(size*k,.6);
+  tctx.lineCap='round';tctx.stroke();
+}
+function drawDot(x,y,r,color){
+  tctx.beginPath();tctx.arc(X(x),Y(y),Math.max(r*k,.5),0,Math.PI*2);
+  tctx.fillStyle=color;tctx.fill();
+}
+function drawFill(pts,color){
+  if(!pts||pts.length<3)return;
+  tctx.save();tctx.globalCompositeOperation='destination-over';
+  tctx.beginPath();tctx.moveTo(X(pts[0][0]),Y(pts[0][1]));
+  for(var i=1;i<pts.length;i++)tctx.lineTo(X(pts[i][0]),Y(pts[i][1]));
+  tctx.closePath();tctx.fillStyle=color;tctx.fill();tctx.restore();
+}
+function clearTrail(){tctx.clearRect(0,0,cssW,cssH);}
+function drawPrimitive(p){
+  if(p.t==='line'){if(p.pen)strokeLine(p.x1,p.y1,p.x2,p.y2,p.color,p.size);}
+  else if(p.t==='arc'){if(p.pen)strokeArc(p.cx,p.cy,p.r,p.a0,p.sweep,p.color,p.size);}
+  else if(p.t==='dot'){drawDot(p.x,p.y,p.r,p.color);}
+  else if(p.t==='fill'){drawFill(p.pts,p.color);}
+  else if(p.t==='bg'){paper=p.color;wrap.style.setProperty('--paper-lab',paper);}
+  else if(p.t==='clear'){clearTrail();}
+}
+function drawPartial(op,p0,p1){
+  if(p1<=p0)return;
+  if(op.t==='line'&&op.pen){
+    strokeLine(op.x1+(op.x2-op.x1)*p0,op.y1+(op.y2-op.y1)*p0,
+               op.x1+(op.x2-op.x1)*p1,op.y1+(op.y2-op.y1)*p1,op.color,op.size);
+  }else if(op.t==='arc'&&op.pen){
+    strokeArc(op.cx,op.cy,op.r,op.a0+op.sweep*p0,op.sweep*(p1-p0),op.color,op.size);
+  }
+}
+function repaint(){
+  clearTrail();
+  paper=DEF_PAPER;wrap.style.setProperty('--paper-lab',paper);
+  primitives.forEach(drawPrimitive);
+  if(anim.running&&anim.i<anim.ops.length)drawPartial(anim.ops[anim.i],0,anim.prog);
+}
+function drawSprite(){
+  sctx.clearRect(0,0,cssW,cssH);
+  if(!cur.visible)return;
+  sctx.save();
+  sctx.translate(X(disp.x),Y(disp.y));
+  sctx.rotate(-rad(disp.h));
+  sctx.scale(k,k);
+  sctx.lineWidth=1.7;sctx.strokeStyle='#12303f';sctx.lineJoin='round';
+  var flip=[[-5,-6,-40],[5,-6,40],[-5,6,40],[5,6,-40]];
+  sctx.fillStyle='#86efac';
+  flip.forEach(function(f){
+    sctx.save();sctx.translate(f[0],f[1]);sctx.rotate(rad(f[2]));
+    sctx.beginPath();sctx.ellipse(0,0,3.4,2,0,0,Math.PI*2);sctx.fill();sctx.stroke();sctx.restore();
+  });
+  sctx.beginPath();sctx.moveTo(-8,0);sctx.lineTo(-12,-2);sctx.lineTo(-12,2);sctx.closePath();sctx.fill();sctx.stroke();
+  sctx.fillStyle='#34d399';
+  sctx.beginPath();sctx.ellipse(0,0,8,6.4,0,0,Math.PI*2);sctx.fill();sctx.stroke();
+  sctx.beginPath();sctx.moveTo(-3,-5.6);sctx.lineTo(-3,5.6);sctx.moveTo(3,-5.6);sctx.lineTo(3,5.6);
+  sctx.lineWidth=1.1;sctx.stroke();sctx.lineWidth=1.7;
+  sctx.fillStyle='#86efac';
+  sctx.beginPath();sctx.arc(10.5,0,3.4,0,Math.PI*2);sctx.fill();sctx.stroke();
+  sctx.fillStyle='#12303f';sctx.beginPath();sctx.arc(11.6,-1.1,.85,0,Math.PI*2);sctx.fill();
+  if(cur.pen){sctx.fillStyle=cur.color;sctx.beginPath();sctx.arc(0,0,1.9,0,Math.PI*2);sctx.fill();}
+  sctx.restore();
+}
+function resize(){
+  var w=wrap.clientWidth;if(w<10)return;
+  cssW=w;cssH=Math.round(w*H/W);
+  wrap.style.height=cssH+'px';
+  [trail,sprite].forEach(function(c){
+    c.width=Math.round(cssW*dpr);c.height=Math.round(cssH*dpr);
+    c.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+  });
+  k=cssW/W;
+  repaint();drawSprite();
+}
+var resizePend=false;
+function queueResize(){if(resizePend)return;resizePend=true;requestAnimationFrame(function(){resizePend=false;resize();});}
+if('ResizeObserver' in window){new ResizeObserver(queueResize).observe(wrap);}
+window.addEventListener('resize',queueResize);
+
+/* ---- парсер мини-Python ---- */
+function stripComment(line){
+  var q=null;
+  for(var i=0;i<line.length;i++){
+    var c=line[i];
+    if(q){if(c===q)q=null;}
+    else if(c==='"'||c==="'"){q=c;}
+    else if(c==='#'){return line.slice(0,i);}
+  }
+  return line;
+}
+function splitArgs(s){
+  s=s.trim();if(!s)return[];
+  var out=[],depth=0,q=null,buf='';
+  for(var i=0;i<s.length;i++){
+    var c=s[i];
+    if(q){buf+=c;if(c===q)q=null;continue;}
+    if(c==='"'||c==="'"){q=c;buf+=c;continue;}
+    if(c==='('||c==='[')depth++;
+    if(c===')'||c===']')depth--;
+    if(c===','&&depth===0){out.push(buf.trim());buf='';}
+    else buf+=c;
+  }
+  if(buf.trim())out.push(buf.trim());
+  return out;
+}
+function err(num,msg){var e=new Error(msg);e.line=num;throw e;}
+function evalVal(tok,env,num){
+  tok=tok.trim();
+  var m=tok.match(/^"([^"]*)"$/)||tok.match(/^'([^']*)'$/);
+  if(m)return m[1];
+  var expr=tok.replace(/[A-Za-z_][A-Za-z0-9_]*/g,function(name){
+    if(Object.prototype.hasOwnProperty.call(env,name))return '('+env[name]+')';
+    err(num,'Неизвестное имя «'+name+'». Сначала присвой значение: '+name+' = 10');
+  });
+  if(!/^[-+*/%().\d\s]+$/.test(expr))err(num,'Не поняла выражение «'+tok+'»');
+  var v;
+  try{v=Function('"use strict";return ('+expr+')')();}catch(e){err(num,'Ошибка в выражении «'+tok+'»');}
+  if(typeof v!=='number'||!isFinite(v))err(num,'Выражение «'+tok+'» не даёт числа');
+  return v;
+}
+function parseProgram(src){
+  var lines=[];
+  src.split(/\r?\n/).forEach(function(raw,idx){
+    var t=stripComment(raw).replace(/\s+$/,'');
+    if(!t.trim())return;
+    var indent=t.match(/^\s*/)[0].replace(/\t/g,'    ').length;
+    lines.push({indent:indent,text:t.trim(),num:idx+1});
+  });
+  var ops=[],aliases={turtle:true};
+  var st={x:0,y:0,h:0,pen:true,color:DEF_COLOR,size:3,fill:DEF_COLOR,fillOn:false,fillPts:null,visible:true};
+  function push(op,num){ops.push(op);if(ops.length>20000)err(num,'Слишком много команд (больше 20 000). Уменьши число повторений.');}
+  function moveTo(nx,ny,num){
+    var d=Math.hypot(nx-st.x,ny-st.y);
+    push({t:'line',x1:st.x,y1:st.y,x2:nx,y2:ny,hh:st.h,pen:st.pen,color:st.color,size:st.size,cost:Math.max(st.pen?d:d*.25,1)},num);
+    if(st.fillOn)st.fillPts.push([nx,ny]);
+    st.x=nx;st.y=ny;
+  }
+  function turnBy(a,num){
+    var from=st.h,to=from+a;
+    push({t:'turn',from:from,to:to,cost:Math.max(Math.abs(a)*.4,1)},num);
+    st.h=norm(to);
+  }
+  function turnTo(a,num){var d=((a-st.h+540)%360)-180;turnBy(d,num);}
+  function numArg(args,i,name,num){
+    if(args.length<=i)err(num,name+': не хватает числа');
+    var v=evalVal(args[i],curEnv,num);
+    if(typeof v!=='number')err(num,name+': нужно число, а не строка');
+    return v;
+  }
+  function colArg(args,i,num){
+    if(args.length>i+2){
+      var r=numArg(args,i,'цвет',num),g=numArg(args,i+1,'цвет',num),b=numArg(args,i+2,'цвет',num);
+      return 'rgb('+Math.round(r)+','+Math.round(g)+','+Math.round(b)+')';
+    }
+    var v=evalVal(args[i],curEnv,num);
+    if(typeof v!=='string')err(num,'Цвет — строка, например "red" или "#0e7490"');
+    return v;
+  }
+  var curEnv={};
+  var NOOP={done:1,mainloop:1,exitonclick:1,tracer:1,update:1,colormode:1,setup:1,screensize:1,speed:1,listen:1};
+  function execCmd(name,args,num){
+    var a=args;
+    switch(name){
+      case 'forward':case 'fd':{var d=numArg(a,0,'forward',num);moveTo(st.x+d*Math.cos(rad(st.h)),st.y+d*Math.sin(rad(st.h)),num);break;}
+      case 'backward':case 'bk':case 'back':{var d2=numArg(a,0,'backward',num);moveTo(st.x-d2*Math.cos(rad(st.h)),st.y-d2*Math.sin(rad(st.h)),num);break;}
+      case 'left':case 'lt':turnBy(numArg(a,0,'left',num),num);break;
+      case 'right':case 'rt':turnBy(-numArg(a,0,'right',num),num);break;
+      case 'penup':case 'pu':case 'up':st.pen=false;push({t:'pen',down:false,cost:1},num);break;
+      case 'pendown':case 'pd':case 'down':st.pen=true;push({t:'pen',down:true,cost:1},num);break;
+      case 'pensize':case 'width':st.size=Math.max(numArg(a,0,'pensize',num),.5);push({t:'size',v:st.size,cost:1},num);break;
+      case 'pencolor':case 'pcolor':st.color=colArg(a,0,num);push({t:'pcolor',v:st.color,cost:1},num);break;
+      case 'fillcolor':st.fill=colArg(a,0,num);push({t:'fcolor',v:st.fill,cost:1},num);break;
+      case 'color':{
+        var c1=colArg(a,0,num);st.color=c1;
+        st.fill=(a.length===2)?colArg(a,1,num):(a.length>2?c1:c1);
+        push({t:'pcolor',v:st.color,cost:1},num);break;}
+      case 'begin_fill':st.fillOn=true;st.fillPts=[[st.x,st.y]];push({t:'beginfill',cost:1},num);break;
+      case 'end_fill':push({t:'fill',pts:(st.fillPts||[]).slice(),color:st.fill,cost:8},num);st.fillOn=false;st.fillPts=null;break;
+      case 'circle':{
+        var r=numArg(a,0,'circle',num),ext=(a.length>1)?numArg(a,1,'circle',num):360;
+        if(r===0)err(num,'circle: радиус не может быть 0');
+        var s=r>0?1:-1,ar=Math.abs(r);
+        var cx=st.x+ar*Math.cos(rad(st.h+90*s)),cy=st.y+ar*Math.sin(rad(st.h+90*s));
+        var a0=st.h-90*s,sweep=ext*s,a1=a0+sweep;
+        var nx=cx+ar*Math.cos(rad(a1)),ny=cy+ar*Math.sin(rad(a1));
+        var len=Math.abs(rad(sweep))*ar;
+        push({t:'arc',cx:cx,cy:cy,r:ar,a0:a0,sweep:sweep,h0:st.h,hDelta:sweep,pen:st.pen,color:st.color,size:st.size,x2:nx,y2:ny,cost:Math.max(st.pen?len:len*.25,2)},num);
+        if(st.fillOn){var n=Math.max(8,Math.ceil(Math.abs(ext)/8));for(var q=1;q<=n;q++){var aa=a0+sweep*q/n;st.fillPts.push([cx+ar*Math.cos(rad(aa)),cy+ar*Math.sin(rad(aa))]);}}
+        st.x=nx;st.y=ny;st.h=norm(st.h+sweep);break;}
+      case 'dot':{
+        var sz=(a.length>0&&a[0]!=='')?numArg(a,0,'dot',num):10;
+        var dc=(a.length>1)?colArg(a,1,num):st.color;
+        push({t:'dot',x:st.x,y:st.y,r:Math.max(sz,1)/2,color:dc,cost:6},num);break;}
+      case 'goto':case 'setpos':case 'setposition':moveTo(numArg(a,0,'goto',num),numArg(a,1,'goto',num),num);break;
+      case 'setx':moveTo(numArg(a,0,'setx',num),st.y,num);break;
+      case 'sety':moveTo(st.x,numArg(a,0,'sety',num),num);break;
+      case 'setheading':case 'seth':turnTo(norm(numArg(a,0,'setheading',num)),num);break;
+      case 'home':moveTo(0,0,num);turnTo(0,num);break;
+      case 'hideturtle':case 'ht':st.visible=false;push({t:'vis',v:false,cost:1},num);break;
+      case 'showturtle':case 'st':st.visible=true;push({t:'vis',v:true,cost:1},num);break;
+      case 'clear':push({t:'clear',cost:1},num);break;
+      case 'reset':push({t:'clear',cost:1},num);st.x=0;st.y=0;st.h=0;st.pen=true;st.color=DEF_COLOR;st.size=3;st.visible=true;push({t:'resetstate',cost:1},num);break;
+      case 'bgcolor':push({t:'bg',color:colArg(a,0,num),cost:1},num);break;
+      default:
+        if(NOOP[name])break;
+        err(num,'Неизвестная команда «'+name+'». Загляни в справочник под лабораторией.');
+    }
+  }
+  function execRange(start,end,baseIndent,env,depth){
+    if(depth>8)err(lines[start]?lines[start].num:1,'Слишком глубокая вложенность циклов');
+    var prevEnv=curEnv;curEnv=env;
+    var i=start;
+    while(i<end){
+      var L=lines[i];
+      if(L.indent>baseIndent)err(L.num,'Лишний отступ: команда должна стоять на одном уровне с соседями');
+      if(L.indent<baseIndent)err(L.num,'Неровный отступ внутри блока');
+      var t=L.text,m;
+      if(/^(import\s+turtle|from\s+turtle\s+import\s+\*)$/.test(t)){i++;continue;}
+      if((m=t.match(/^for\s+([A-Za-z_][A-Za-z0-9_]*)\s+in\s+range\s*\((.*)\)\s*:$/))){
+        var varName=m[1],rargs=splitArgs(m[2]).map(function(x){
+          var v=evalVal(x,env,L.num);
+          if(typeof v!=='number'||!Number.isInteger(v))err(L.num,'range() ждёт целые числа');
+          return v;
+        });
+        var startV=0,stopV,stepV=1;
+        if(rargs.length===1)stopV=rargs[0];
+        else if(rargs.length===2){startV=rargs[0];stopV=rargs[1];}
+        else if(rargs.length===3){startV=rargs[0];stopV=rargs[1];stepV=rargs[2];}
+        else err(L.num,'range(): от 1 до 3 чисел');
+        if(stepV===0)err(L.num,'range(): шаг не может быть 0');
+        var count=Math.max(0,Math.ceil((stopV-startV)/stepV));
+        if(count>2000)err(L.num,'Слишком много повторений (больше 2000)');
+        var bodyStart=i+1,bodyEnd=bodyStart;
+        if(bodyStart>=end||lines[bodyStart].indent<=L.indent)err(L.num,'После for нужен блок с отступом в 4 пробела');
+        var bodyIndent=lines[bodyStart].indent;
+        while(bodyEnd<end&&lines[bodyEnd].indent>L.indent)bodyEnd++;
+        for(var it=0;it<count;it++){
+          var child={};for(var kk in env)child[kk]=env[kk];
+          child[varName]=startV+it*stepV;
+          execRange(bodyStart,bodyEnd,bodyIndent,child,depth+1);
+        }
+        i=bodyEnd;continue;
+      }
+      if(/^while\b/.test(t))err(L.num,'Цикл while не поддерживается в мини-лаборатории — используй for');
+      if(/^def\b/.test(t))err(L.num,'Функции def пока не поддерживаются — используй вложенные циклы for');
+      if((m=t.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/))){
+        if(/^(turtle\.)?(Turtle|Screen|Pen)\(\)$/.test(m[2].trim())){aliases[m[1]]=true;i++;continue;}
+        env[m[1]]=evalVal(m[2],env,L.num);i++;continue;
+      }
+      if((m=t.match(/^(?:([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*)?([A-Za-z_][A-Za-z0-9_]*)\s*\((.*)\)$/))){
+        var prefix=m[1],name=m[2],args=splitArgs(m[3]);
+        if(prefix&&!aliases[prefix])err(L.num,'Исполнитель «'+prefix+'» не создан. Используй turtle. или создай: '+prefix+' = turtle.Turtle()');
+        if(name==='Turtle'||name==='Screen'){i++;continue;}
+        execCmd(name,args,L.num);i++;continue;
+      }
+      err(L.num,'Не понимаю строку: «'+t+'». Команды выглядят так: turtle.forward(100)');
+    }
+    curEnv=prevEnv;
+  }
+  if(lines.length)execRange(0,lines.length,lines[0].indent,{},0);
+  var total=0;ops.forEach(function(o){total+=o.cost||0;});
+  return {ops:ops,total:total};
+}
+
+/* ---- анимация ---- */
+function finalize(op){
+  switch(op.t){
+    case 'line':cur.x=op.x2;cur.y=op.y2;cur.h=op.hh;primitives.push(op);drawPrimitive(op);break;
+    case 'arc':cur.x=op.x2;cur.y=op.y2;cur.h=norm(op.h0+op.hDelta);primitives.push(op);drawPrimitive(op);break;
+    case 'turn':cur.h=norm(op.to);break;
+    case 'dot':primitives.push(op);drawPrimitive(op);break;
+    case 'fill':primitives.push(op);drawPrimitive(op);break;
+    case 'pen':cur.pen=op.down;break;
+    case 'size':cur.size=op.v;break;
+    case 'pcolor':cur.color=op.v;break;
+    case 'vis':cur.visible=op.v;break;
+    case 'bg':primitives.push(op);paper=op.color;wrap.style.setProperty('--paper-lab',paper);break;
+    case 'clear':primitives=[];clearTrail();break;
+    case 'resetstate':cur.x=0;cur.y=0;cur.h=0;cur.pen=true;cur.color=DEF_COLOR;cur.size=3;cur.visible=true;break;
+  }
+  disp.x=cur.x;disp.y=cur.y;disp.h=cur.h;
+}
+function partialDisp(op,p){
+  if(op.t==='line'){disp.x=op.x1+(op.x2-op.x1)*p;disp.y=op.y1+(op.y2-op.y1)*p;disp.h=op.hh;}
+  else if(op.t==='arc'){
+    var aa=op.a0+op.sweep*p;
+    disp.x=op.cx+op.r*Math.cos(rad(aa));disp.y=op.cy+op.r*Math.sin(rad(aa));
+    disp.h=op.h0+op.hDelta*p;
+  }
+  else if(op.t==='turn'){disp.h=op.from+(op.to-op.from)*p;}
+}
+function frame(t){
+  if(!anim.running)return;
+  var dt=Math.min((t-anim.lastT)/1000,.06);anim.lastT=t;
+  var speed=parseInt(speedRange.value,10)||6;
+  var budget=PXSEC[speed-1]*dt;
+  while(budget>0&&anim.i<anim.ops.length){
+    var op=anim.ops[anim.i],cost=Math.max(op.cost,.001),remain=cost*(1-anim.prog);
+    if(budget>=remain){budget-=remain;finalize(op);anim.i++;anim.prog=0;}
+    else{
+      var prev=anim.prog;anim.prog+=budget/cost;budget=0;
+      drawPartial(op,prev,anim.prog);partialDisp(op,anim.prog);
+    }
+  }
+  drawSprite();
+  anim.frames++;
+  if(anim.frames%12===0)updStatus();
+  if(anim.i>=anim.ops.length){finishRun();return;}
+  anim.raf=requestAnimationFrame(frame);
+}
+function finishRun(){
+  anim.running=false;
+  runBtn.classList.remove('running');runLabel.textContent='Запустить';
+  setStatus('Готово! Выполнено команд: '+anim.ops.length+'. Скачай рисунок кнопкой PNG.','ok');
+  updStatus();drawSprite();
+}
+function stopAnim(){anim.running=false;cancelAnimationFrame(anim.raf);}
+function resetStage(){
+  stopAnim();primitives=[];paper=DEF_PAPER;wrap.style.setProperty('--paper-lab',paper);
+  clearTrail();
+  cur={x:0,y:0,h:0,pen:true,visible:true,color:DEF_COLOR,size:3};
+  disp={x:0,y:0,h:0};
+  runBtn.classList.remove('running');runLabel.textContent='Запустить';
+  updStatus();drawSprite();
+}
+function run(){
+  hasRun=true;
+  var parsed;
+  try{parsed=parseProgram(editor.value);}
+  catch(e){
+    stopAnim();
+    setStatus('Строка '+(e.line||'?')+': '+e.message,'err');
+    var w=$('#labWindow');w.classList.remove('err-shake');void w.offsetWidth;w.classList.add('err-shake');
+    return;
+  }
+  if(!parsed.ops.length){setStatus('Программа пуста — добавь хотя бы одну команду.','err');return;}
+  resetStage();
+  anim.ops=parsed.ops;anim.i=0;anim.prog=0;anim.total=parsed.total;anim.frames=0;
+  if(reduceMotion||parsed.total>9000)speedRange.value=10;
+  else if(parsed.total>3500&&parseInt(speedRange.value,10)<9)speedRange.value=9;
+  speedVal.textContent=speedRange.value==='10'?'⚡':speedRange.value;
+  anim.running=true;
+  runBtn.classList.add('running');runLabel.textContent='Рисую…';
+  setStatus('Черепашка рисует… команд в программе: '+parsed.ops.length);
+  anim.lastT=performance.now();
+  anim.raf=requestAnimationFrame(frame);
+}
+runBtn.addEventListener('click',run);
+$('#resetBtn').addEventListener('click',function(){resetStage();setStatus('Холст чист. Черепашка в центре, перо опущено.');});
+speedRange.addEventListener('input',function(){speedVal.textContent=speedRange.value==='10'?'⚡':speedRange.value;});
+$('#gridToggle').addEventListener('click',function(){
+  var on=this.getAttribute('aria-pressed')==='true';
+  this.setAttribute('aria-pressed',on?'false':'true');
+  wrap.classList.toggle('nogrid',on);
+});
+$('#exportBtn').addEventListener('click',function(){
+  var tmp=document.createElement('canvas');
+  tmp.width=trail.width;tmp.height=trail.height;
+  var c=tmp.getContext('2d');
+  c.fillStyle=paper;c.fillRect(0,0,tmp.width,tmp.height);
+  c.drawImage(trail,0,0);
+  var a=document.createElement('a');
+  a.download='risunok-cherepahi.png';
+  a.href=tmp.toDataURL('image/png');
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setStatus('Рисунок сохранён в PNG — покажи его классу!','ok');
+});
+editor.addEventListener('keydown',function(e){
+  if(e.key==='Tab'){
+    e.preventDefault();
+    var s=this.selectionStart;
+    this.setRangeText('    ',s,this.selectionEnd,'end');
+  }else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();}
+});
+/* пресеты */
+$$('.preset').forEach(function(b){
+  b.addEventListener('click',function(){
+    $$('.preset').forEach(function(x){x.classList.remove('active');});
+    b.classList.add('active');
+    editor.value=CODE[b.getAttribute('data-preset')];
+    run();
+  });
+});
+/* справочник: вставка команд */
+$$('.cmd').forEach(function(b){
+  b.addEventListener('click',function(){
+    var cmd=b.getAttribute('data-cmd');
+    var snippet=(cmd==='for i in range(4):')?'for i in range(4):\n    ':'turtle.'+cmd+'\n';
+    var s=editor.selectionStart||editor.value.length;
+    var needNL=s>0&&editor.value[s-1]!=='\n';
+    editor.setRangeText((needNL?'\n':'')+snippet,s,editor.selectionEnd||s,'end');
+    editor.focus();
+    b.classList.add('flash');setTimeout(function(){b.classList.remove('flash');},600);
+  });
+});
+/* задачи: каркас и решение */
+function openInLab(code){
+  editor.value=code;
+  $$('.preset').forEach(function(x){x.classList.remove('active');});
+  $('#lab').scrollIntoView({behavior:reduceMotion?'auto':'smooth'});
+  setTimeout(run,reduceMotion?150:700);
+}
+$$('[data-start]').forEach(function(b){
+  b.addEventListener('click',function(){openInLab(CODE[b.getAttribute('data-start')+'_start']);});
+});
+$$('[data-sol]').forEach(function(b){
+  b.addEventListener('click',function(){openInLab(CODE[b.getAttribute('data-sol')]);});
+});
+/* копирование */
+$$('.copy-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+    var pre=document.getElementById(b.getAttribute('data-copy'));
+    var text=pre?pre.textContent:'';
+    function done(){
+      var old=b.innerHTML;
+      b.innerHTML='<svg style="width:15px;height:15px"><use href="#i-check"/></svg>Скопировано';
+      setTimeout(function(){b.innerHTML=old;},1400);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,done);}
+    else{
+      var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);
+      ta.select();try{document.execCommand('copy');}catch(e){}
+      document.body.removeChild(ta);done();
+    }
+  });
+});
+/* старт */
+editor.value=CODE.square;
+resize();updStatus();
+if('IntersectionObserver' in window){
+  var lo=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting&&!hasRun){lo.disconnect();run();}
+    });
+  },{threshold:.3});
+  lo.observe($('#labWindow'));
+}
+})();
+</script>
+</body>
+</html>
