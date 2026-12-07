@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ветвление · слайд-лист по информатике, 6 класс</title>
+<!-- УЧИТЕЛЮ: письмо с результатом и файлом-вложением уходит на skvg6@yandex.ru через FormSubmit.
+     При самой первой отправке на почту приходит письмо-активация — нажмите в нём кнопку один раз.
+     Кнопки «Скачать файл» и «Поделиться файлом» работают всегда, даже без активации сервиса. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Rubik:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════ ПАЛИТРА: тетрадь в клетку + блок-схема ═══════════ */
+:root{
+  --paper:#f4f7f0; --grid:rgba(47,111,176,.13); --card:#ffffff; --card2:#fffdf5;
+  --ink:#1e2f42; --soft:#5d7085; --line:#d6dfe8;
+  --orange:#f26522; --orange-l:#ffe4d3; --orange-t:#a63c10;
+  --teal:#0d8a7c;   --teal-l:#d7f0ec;   --teal-t:#08655b;
+  --sun:#ffd23f;    --sun-l:#fff3c4;    --sun-t:#8a6a00;
+  --blue:#2f6fb0;   --blue-l:#e4eefb;   --blue-t:#1f568f;
+  --violet:#7a4fb0; --violet-l:#efe6fb; --violet-t:#5f3a91;
+  --good:#2f9e44;   --good-l:#e2f5e6;   --good-t:#1f7a33;
+  --bad:#d9403a;    --bad-l:#fde6e4;    --bad-t:#b32b26;
+  --btn-bg:#c9481a; --btn-fg:#ffffff; --btn2-bg:#0a7a6e; --btn2-fg:#ffffff;
+  --shadow:rgba(30,47,66,.15); --scrim:rgba(30,47,66,.55);
+  --top:64px; --bottom:96px; --fs:1;
+}
+body[data-theme="dark"]{
+  --paper:#0f1c28; --grid:rgba(122,172,222,.10); --card:#17293a; --card2:#1b3044;
+  --ink:#e9f1f7; --soft:#9fb3c6; --line:#2c4459;
+  --orange:#ff8a4c; --orange-l:#43261a; --orange-t:#ffb083;
+  --teal:#3ec9b4;   --teal-l:#123833;   --teal-t:#6fe0cd;
+  --sun:#ffd23f;    --sun-l:#3d3413;    --sun-t:#ffdf8a;
+  --blue:#6aa9e8;   --blue-l:#16304a;   --blue-t:#9ccaf5;
+  --violet:#b48ce0; --violet-l:#2b2044; --violet-t:#cdb0ee;
+  --good:#57c46b;   --good-l:#16351f;   --good-t:#8ade9b;
+  --bad:#ff6b63;    --bad-l:#3d1e1c;    --bad-t:#ff9d97;
+  --btn-bg:#ff8a4c; --btn-fg:#10202e; --btn2-bg:#3ec9b4; --btn2-fg:#0f1c28;
+  --shadow:rgba(0,0,0,.5); --scrim:rgba(4,10,16,.7);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:var(--paper);
+  overflow:hidden;-webkit-tap-highlight-color:transparent;
+  transition:background .4s ease,color .4s ease;
+}
+::selection{background:var(--sun);color:#1e2f42}
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:disabled{cursor:not-allowed}
+input,select{font-family:inherit;color:var(--ink)}
+
+/* ═══════════ ФОНОВЫЕ СЛОИ ═══════════ */
+.bg-grid,.bg-aurora,.bg-grain{position:fixed;inset:0;pointer-events:none;z-index:0}
+.bg-grid{
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;
+}
+.bg-grid::after{content:"";position:absolute;top:0;bottom:0;left:72px;width:2px;background:rgba(217,64,58,.28)}
+.bg-aurora span{position:absolute;border-radius:50%;filter:blur(70px);opacity:.30;animation:drift 22s ease-in-out infinite}
+.bg-aurora .a1{width:46vw;height:46vw;left:-10vw;top:-12vw;background:radial-gradient(circle,var(--teal),transparent 68%)}
+.bg-aurora .a2{width:40vw;height:40vw;right:-8vw;top:18vh;background:radial-gradient(circle,var(--orange),transparent 68%);animation-delay:-7s}
+.bg-aurora .a3{width:38vw;height:38vw;left:26vw;bottom:-16vw;background:radial-gradient(circle,var(--blue),transparent 68%);animation-delay:-14s}
+body[data-theme="dark"] .bg-aurora span{opacity:.24}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(5vw,-4vh) scale(1.12)}66%{transform:translate(-4vw,5vh) scale(.94)}}
+.bg-grain{opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ═══════════ ВЕРХНЯЯ ПАНЕЛЬ ═══════════ */
+#top{position:fixed;top:0;left:0;right:0;height:var(--top);z-index:40;display:flex;align-items:center;gap:12px;
+  padding:0 16px;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);
+  border-bottom:2px solid var(--ink)}
+.logo{width:18px;height:18px;flex:none;background:linear-gradient(135deg,var(--orange),var(--sun));transform:rotate(45deg);
+  border:2px solid var(--ink);border-radius:4px;animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(405deg)}}
+.ttl{font-family:'Unbounded';font-weight:700;font-size:14px;letter-spacing:.5px;line-height:1.15;white-space:nowrap}
+.ttl small{display:block;font-family:'Rubik';font-weight:500;font-size:10.5px;letter-spacing:1.4px;color:var(--soft);text-transform:uppercase}
+#top .sp{flex:1}
+.hud{display:flex;gap:7px}
+.hchip{font-size:12.5px;font-weight:600;border:2px solid var(--ink);border-radius:99px;padding:3px 11px;background:var(--card);white-space:nowrap}
+.hchip.sun{background:var(--sun-l)}
+.hchip b{font-weight:800}
+.tools{display:flex;gap:6px}
+.tool{width:34px;height:34px;flex:none;border:2px solid var(--ink);border-radius:10px;background:var(--card);
+  font-size:13px;font-weight:700;display:grid;place-items:center;box-shadow:2px 2px 0 var(--shadow);transition:transform .14s,background .2s}
+.tool:hover{transform:translate(-1px,-1px);background:var(--sun-l)}
+.tool:active{transform:translate(1px,1px);box-shadow:none}
+.tool.off{opacity:.5}
+#topline{position:fixed;top:var(--top);left:0;right:0;height:5px;background:color-mix(in srgb,var(--ink) 12%,transparent);z-index:40}
+#topfill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--blue),var(--orange));
+  transition:width .55s cubic-bezier(.6,0,.2,1)}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+.pop{animation:pop .35s}
+
+/* ═══════════ КОЛОДА СЛАЙДОВ ═══════════ */
+#deck{position:fixed;top:calc(var(--top) + 5px);bottom:var(--bottom);left:0;right:0;z-index:10}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateX(var(--ex,52px)) scale(.985);
+  transition:opacity .34s ease,transform .46s cubic-bezier(.2,.85,.25,1),visibility 0s linear .46s;
+  scrollbar-width:thin;scrollbar-color:var(--teal) transparent}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;
+  transition:opacity .34s ease,transform .46s cubic-bezier(.2,.85,.25,1),visibility 0s}
+.slide.leaving{opacity:0;visibility:visible;transform:translateX(calc(var(--ex,52px) * -1)) scale(.985)}
+.slide::-webkit-scrollbar{width:12px}
+.slide::-webkit-scrollbar-track{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.slide::-webkit-scrollbar-thumb{background:linear-gradient(var(--teal),var(--blue));border:3px solid var(--paper);border-radius:99px}
+.slide::-webkit-scrollbar-thumb:hover{background:linear-gradient(var(--orange),var(--sun))}
+.inner{width:100%;max-width:1060px;margin:auto;padding:26px 26px 34px;font-size:calc(17px * var(--fs));line-height:1.55}
+@media(min-width:1100px){.inner{padding-left:96px}}
+.slide.active [data-anim]{animation:rise .5s cubic-bezier(.2,.85,.25,1) both;animation-delay:calc(var(--i,0) * 65ms)}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+/* ═══════════ ОБЩИЕ ЭЛЕМЕНТЫ ═══════════ */
+.kicker{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:12px;letter-spacing:2.2px;text-transform:uppercase;color:var(--teal-t)}
+.kicker::before{content:"";width:10px;height:10px;background:var(--teal);transform:rotate(45deg)}
+.shead{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.snum{width:44px;height:44px;flex:none;background:var(--ink);color:var(--card);display:grid;place-items:center;transform:rotate(45deg);border-radius:9px}
+.snum span{transform:rotate(-45deg);font-family:'Unbounded';font-weight:700;font-size:16px}
+.shead h2{font-family:'Unbounded';font-weight:700;font-size:clamp(19px,2.6vw,27px);line-height:1.15}
+.shead .rule{flex:1;border-top:2px dashed color-mix(in srgb,var(--ink) 30%,transparent);min-width:40px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--shadow);padding:22px 24px}
+.hand{font-family:'Caveat';font-weight:700;color:var(--teal-t)}
+.hl{background:linear-gradient(transparent 60%,var(--sun) 60%);font-weight:600;padding:0 2px}
+body[data-theme="dark"] .hl{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--sun) 45%,transparent) 60%)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15.5px;border:2px solid var(--ink);
+  border-radius:12px;padding:11px 20px;background:var(--btn-bg);color:var(--btn-fg);box-shadow:4px 4px 0 var(--shadow);
+  transition:transform .14s,box-shadow .14s,filter .2s;text-decoration:none}
+.btn:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--shadow)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.btn.teal{background:var(--btn2-bg);color:var(--btn2-fg)}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn:disabled{opacity:.45;box-shadow:none}
+.btn.sm{font-size:14px;padding:9px 15px}
+.meta{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}
+.mchip{font-size:12.5px;font-weight:600;border:2px solid var(--ink);padding:3px 12px;border-radius:99px;background:var(--card);box-shadow:2px 2px 0 var(--shadow)}
+.mchip.o{background:var(--orange-l)} .mchip.t{background:var(--teal-l)} .mchip.y{background:var(--sun-l)} .mchip.b{background:var(--blue-l)}
+
+/* SVG-схемы */
+.s-ink{fill:var(--ink)} .s-cond{fill:var(--sun);stroke:var(--ink);stroke-width:2.5}
+.s-by{fill:var(--teal-l);stroke:var(--teal);stroke-width:2.5}
+.s-bn{fill:var(--orange-l);stroke:var(--orange);stroke-width:2.5}
+.s-l{stroke:var(--ink);stroke-width:2;fill:none}
+.s-ly{stroke:var(--teal);stroke-width:2.5;fill:none}
+.s-ln{stroke:var(--orange);stroke-width:2.5;fill:none}
+.s-t{font-family:'Rubik',sans-serif;font-size:12.5px;font-weight:700;fill:var(--ink)}
+.s-tw{font-family:'Rubik',sans-serif;font-size:12.5px;font-weight:600;fill:var(--card)}
+.s-ty{font-family:'Rubik',sans-serif;font-size:12px;font-weight:700;fill:var(--teal-t)}
+.s-tn{font-family:'Rubik',sans-serif;font-size:12px;font-weight:700;fill:var(--orange-t)}
+.s-dy{fill:var(--teal)} .s-dn{fill:var(--orange)}
+.scheme{border:2px solid var(--ink);border-radius:12px;background:var(--card2);padding:10px}
+.scheme svg{width:100%;height:auto;display:block}
+
+/* ═══════════ СЛАЙД 0 · ОБЛОЖКА ═══════════ */
+.cover{display:grid;grid-template-columns:1.05fr .95fr;gap:32px;align-items:center}
+h1{font-family:'Unbounded';font-weight:800;font-size:clamp(40px,6vw,70px);line-height:1;margin:12px 0 10px}
+h1 .mark{background:linear-gradient(transparent 56%,var(--sun) 56%);padding:0 6px}
+body[data-theme="dark"] h1 .mark{background:linear-gradient(transparent 56%,color-mix(in srgb,var(--sun) 40%,transparent) 56%)}
+.sub{font-size:1.06em;color:var(--soft);max-width:44ch}
+.sign{background:var(--sun-l);border:2px solid var(--ink);border-radius:8px;box-shadow:5px 5px 0 var(--shadow);
+  padding:18px 20px;max-width:520px;margin:18px 0;transform:rotate(-1deg);position:relative}
+.sign::before{content:"";position:absolute;top:-12px;left:34px;width:90px;height:24px;background:color-mix(in srgb,var(--sun) 60%,transparent);
+  border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);transform:rotate(-3deg)}
+.sign h3{font-family:'Caveat';font-size:25px;margin-bottom:9px}
+.sign .row{display:flex;gap:10px;flex-wrap:wrap}
+.sign input,.sign select,.rfield input,.rfield select{font-size:15.5px;padding:9px 12px;border:2px solid var(--ink);border-radius:9px;background:var(--card);min-width:0}
+.sign input{flex:1;min-width:190px}
+.sign input:focus,.sign select:focus,.rfield input:focus,.rfield select:focus{outline:3px solid var(--orange);outline-offset:1px}
+.sign small{display:block;margin-top:7px;color:var(--soft);font-size:12.5px}
+.artwrap{position:relative}
+.artwrap svg{width:100%;height:auto;display:block}
+.fd{position:absolute;border:2px solid;transform:rotate(45deg);opacity:.6;animation:float 5.5s ease-in-out infinite}
+.fd1{width:24px;height:24px;border-color:var(--teal);top:-6px;left:-2px}
+.fd2{width:15px;height:15px;border-color:var(--orange);bottom:10px;left:10px;animation-delay:1.3s}
+.fd3{width:19px;height:19px;background:var(--sun);border-color:var(--ink);top:40%;right:-12px;animation-delay:2.4s}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -13px}}
+
+/* ═══════════ СЛАЙД 1 · СИТУАЦИЯ ═══════════ */
+.life{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+.life .card p+p{margin-top:11px}
+.panels{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:12px 8px;text-align:center;box-shadow:3px 3px 0 var(--shadow)}
+.panel .em{font-size:31px;display:block;margin-bottom:4px}
+.panel b{font-size:12.5px;display:block}
+.panel small{font-size:11px;color:var(--soft);display:block}
+.panel.p1{transform:rotate(-1.6deg)} .panel.p2{transform:rotate(1deg) translateY(5px)} .panel.p3{transform:rotate(-.8deg)}
+.demo{background:var(--card);border:2px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--shadow);padding:20px;position:relative}
+.taghand{position:absolute;top:-15px;right:16px;font-family:'Caveat';font-size:20px;font-weight:700;background:var(--sun);color:#1e2f42;
+  border:2px solid var(--ink);padding:1px 13px;transform:rotate(2deg);border-radius:8px}
+.diamond{width:132px;height:132px;margin:4px auto 16px;background:var(--sun);border:2.5px solid var(--ink);transform:rotate(45deg);
+  border-radius:12px;display:grid;place-items:center;box-shadow:4px 4px 0 var(--shadow)}
+.diamond span{transform:rotate(-45deg);font-weight:700;font-size:14px;text-align:center;width:120px;color:#1e2f42}
+.wbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.wbtn{font-size:15px;font-weight:700;border:2px solid var(--ink);background:var(--card);border-radius:12px;padding:10px 18px;
+  box-shadow:3px 3px 0 var(--shadow);transition:all .15s}
+.wbtn:hover{transform:translate(-2px,-2px)}
+.wbtn.act{background:var(--ink);color:var(--card)}
+.dres{min-height:92px;border:2px dashed color-mix(in srgb,var(--ink) 35%,transparent);border-radius:12px;display:grid;place-items:center;padding:12px;text-align:center}
+.dres .stamp{animation:stamp .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes stamp{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+.dres .big{font-size:36px;line-height:1}
+.br{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:99px;padding:2px 11px;margin-bottom:5px}
+.br.yes{background:var(--teal-l);color:var(--teal-t);border:1.5px solid var(--teal)}
+.br.no{background:var(--orange-l);color:var(--orange-t);border:1.5px solid var(--orange)}
+
+/* ═══════════ ТЕОРИЯ ═══════════ */
+.thgrid{display:grid;grid-template-columns:.95fr 1.05fr;gap:24px;align-items:start}
+.defbox{background:var(--teal-l);border:2px solid var(--teal);border-radius:14px;padding:18px 20px;position:relative}
+.defbox b{color:var(--teal-t)}
+.defbox .hand{position:absolute;right:14px;top:-13px;background:var(--paper);padding:0 8px;font-size:19px}
+.kw{font-weight:700;border-radius:6px;padding:1px 7px;display:inline-block;margin:6px 0}
+.kw.t{background:var(--teal-l);color:var(--teal-t)} .kw.o{background:var(--orange-l);color:var(--orange-t)}
+.note-sticky{display:inline-block;background:var(--sun);color:#1e2f42;font-family:'Caveat';font-weight:700;font-size:19px;
+  border:2px solid var(--ink);border-radius:8px;padding:2px 12px;transform:rotate(-2deg);box-shadow:3px 3px 0 var(--shadow);margin-bottom:10px}
+.ex{font-size:.9em;color:var(--soft);border-top:2px dashed color-mix(in srgb,var(--ink) 22%,transparent);padding-top:10px;margin-top:10px}
+.ex b{color:var(--ink)}
+.cmp{width:100%;border-collapse:collapse;font-size:.86em;margin-top:14px;background:var(--card)}
+.cmp th,.cmp td{border:2px solid var(--ink);padding:9px 12px;text-align:left;vertical-align:top}
+.cmp th{background:var(--sun-l);font-size:.92em;text-transform:uppercase;letter-spacing:.6px}
+.warn{background:var(--bad-l);border:2px solid var(--bad);border-radius:12px;padding:13px 18px;font-size:.9em;margin-top:14px}
+.warn b{color:var(--bad-t)}
+.life-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.life-chips span{border:2px solid var(--ink);background:var(--card);border-radius:99px;padding:5px 14px;font-size:.8em;font-weight:600;box-shadow:2px 2px 0 var(--shadow);transition:transform .15s}
+.life-chips span:hover{transform:translateY(-3px) rotate(-1deg)}
+
+/* ═══════════ ВОПРОСЫ ═══════════ */
+.qtop{display:flex;align-items:center;gap:13px;margin-bottom:14px;flex-wrap:wrap}
+.qnum{width:38px;height:38px;flex:none;background:linear-gradient(135deg,var(--orange),var(--sun));color:#1e2f42;transform:rotate(45deg);
+  border:2px solid var(--ink);border-radius:8px;display:grid;place-items:center;margin:4px}
+.qnum span{transform:rotate(-45deg);font-family:'Unbounded';font-weight:800;font-size:14px}
+.qof{font-family:'Unbounded';font-weight:700;font-size:15px}
+.qof small{display:block;font-family:'Rubik';font-weight:500;font-size:11px;color:var(--soft);letter-spacing:1.2px;text-transform:uppercase}
+.qtags{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tag{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;border-radius:99px;padding:3px 10px;border:1.5px solid}
+.tag.fig{background:var(--blue-l);color:var(--blue-t);border-color:var(--blue)}
+.tag.inc{background:var(--teal-l);color:var(--teal-t);border-color:var(--teal)}
+.tag.ful{background:var(--orange-l);color:var(--orange-t);border-color:var(--orange)}
+.tag.mat{background:var(--violet-l);color:var(--violet-t);border-color:var(--violet)}
+.tag.grp{background:var(--sun-l);color:var(--sun-t);border-color:var(--sun)}
+.tag.att{background:var(--bad-l);color:var(--bad-t);border-color:var(--bad)}
+.qcard{background:var(--card);border:2px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--shadow);padding:22px 24px}
+.qtext{font-size:1.02em;margin-bottom:16px}
+.qtext b{background:linear-gradient(transparent 62%,var(--sun) 62%)}
+body[data-theme="dark"] .qtext b{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--sun) 40%,transparent) 62%)}
+.qsplit{display:grid;grid-template-columns:.85fr 1.15fr;gap:22px;align-items:center}
+.opts{display:grid;gap:9px}
+.opt{display:flex;align-items:center;gap:11px;text-align:left;font-size:.95em;border:2px solid color-mix(in srgb,var(--ink) 28%,transparent);
+  border-radius:11px;background:var(--card);padding:11px 15px;transition:all .15s;font-weight:500}
+.opt:hover{border-color:var(--ink);transform:translateX(4px);background:var(--card2)}
+.opt .ltr{width:27px;height:27px;flex:none;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12.5px;background:var(--paper)}
+.opt.good{background:var(--good-l);border-color:var(--good);font-weight:600}
+.opt.good .ltr{background:var(--good);color:#fff;border-color:var(--good)}
+.opt.bad{background:var(--bad-l);border-color:var(--bad)}
+.opt.bad .ltr{background:var(--bad);color:#fff;border-color:var(--bad)}
+.qcard.done .opt{pointer-events:none}
+.explain{display:none;margin-top:15px;background:var(--sun-l);border-left:5px solid var(--sun);border-radius:0 10px 10px 0;padding:12px 16px;font-size:.88em}
+.explain.show{display:block;animation:stamp .4s}
+.explain b{color:var(--sun-t)}
+.numrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.numrow input{width:140px;font-size:1.1em;font-weight:700;padding:10px 14px;border:2px solid var(--ink);border-radius:10px;text-align:center;background:var(--card)}
+.numrow input:focus{outline:3px solid var(--orange)}
+.numrow input.good{background:var(--good-l);border-color:var(--good)}
+.numrow input.bad{background:var(--bad-l);border-color:var(--bad)}
+.mini-schemes{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.ms{flex:1;min-width:170px;border:2px solid var(--ink);border-radius:12px;background:var(--card2);padding:10px;text-align:center}
+.ms b{font-family:'Unbounded';font-size:13px;display:block;margin-bottom:4px}
+.q6row{border:2px dashed color-mix(in srgb,var(--ink) 30%,transparent);border-radius:12px;padding:12px 15px;margin-bottom:10px}
+.q6row p{margin-bottom:9px;font-size:.93em}
+.q6row .pair{display:flex;gap:9px;flex-wrap:wrap}
+.q6row .opt{padding:8px 15px;font-size:.88em}
+.q7grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 30px}
+.q7col h5{font-size:11.5px;text-transform:uppercase;letter-spacing:1.4px;color:var(--soft);margin-bottom:9px}
+.p7{display:block;width:100%;text-align:left;font-size:.92em;font-weight:600;border:2px solid color-mix(in srgb,var(--ink) 30%,transparent);
+  border-radius:11px;background:var(--card);padding:11px 15px;margin-bottom:9px;transition:all .15s;position:relative}
+.p7:hover:not(:disabled){border-color:var(--ink)}
+.p7.sel{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-l);transform:translateX(4px)}
+.p7.pk0{border-color:var(--teal);background:var(--teal-l)}
+.p7.pk1{border-color:var(--orange);background:var(--orange-l)}
+.p7.pk2{border-color:var(--violet);background:var(--violet-l)}
+.p7 .mk{position:absolute;right:11px;top:50%;translate:0 -50%;font-weight:800}
+.p7 .mk.ok{color:var(--good-t)} .p7 .mk.err{color:var(--bad-t)}
+.q7hint{font-family:'Caveat';font-size:20px;color:var(--blue-t);margin-bottom:10px}
+.pool{border:2px dashed color-mix(in srgb,var(--ink) 35%,transparent);border-radius:12px;padding:12px;display:flex;flex-wrap:wrap;gap:9px;min-height:56px;background:color-mix(in srgb,var(--card) 55%,transparent)}
+.chip{font-size:.84em;font-weight:600;border:2px solid var(--ink);background:var(--card);border-radius:99px;padding:7px 15px;
+  box-shadow:2px 2px 0 var(--shadow);transition:transform .15s,background .2s;user-select:none;text-align:left}
+.chip:hover{transform:translateY(-2px)}
+.chip.sel{background:var(--sun);color:#1e2f42;box-shadow:0 0 0 3px var(--sun-l),2px 2px 0 var(--shadow);transform:scale(1.04)}
+.chip.ok{background:var(--good-l);border-color:var(--good)}
+.chip.err{background:var(--bad-l);border-color:var(--bad);animation:shake .4s}
+@keyframes shake{0%,100%{translate:0}25%{translate:-5px 0}75%{translate:5px 0}}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.zone{border:2.5px solid;border-radius:13px;padding:11px;min-height:112px;transition:box-shadow .15s}
+.zone.zinc{border-color:var(--teal);background:color-mix(in srgb,var(--teal-l) 60%,transparent)}
+.zone.zful{border-color:var(--orange);background:color-mix(in srgb,var(--orange-l) 60%,transparent)}
+.zone.zman{border-color:var(--blue);background:color-mix(in srgb,var(--blue-l) 60%,transparent)}
+.zone.zprog{border-color:var(--violet);background:color-mix(in srgb,var(--violet-l) 60%,transparent)}
+.zone:hover{box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 8%,transparent)}
+.zone h5{font-size:.82em;margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.zone h5 i{width:11px;height:11px;transform:rotate(45deg);border-radius:3px;flex:none}
+.zinc h5 i{background:var(--teal)} .zful h5 i{background:var(--orange)} .zman h5 i{background:var(--blue)} .zprog h5 i{background:var(--violet)}
+.zbody{display:flex;flex-wrap:wrap;gap:7px;min-height:40px}
+.qfoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px}
+.ghint{font-size:.76em;color:var(--soft)}
+.chk{display:flex;align-items:flex-start;gap:11px;border:2px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:11px;
+  padding:11px 15px;margin-bottom:9px;cursor:pointer;transition:all .15s;font-size:.94em;background:var(--card)}
+.chk:hover{border-color:var(--ink)}
+.chk input{appearance:none;width:22px;height:22px;flex:none;border:2px solid var(--ink);border-radius:6px;margin-top:1px;display:grid;place-items:center;background:var(--card);transition:background .15s}
+.chk input:checked{background:var(--orange)}
+.chk input:checked::after{content:"✓";color:#fff;font-weight:800;font-size:13px}
+.chk.good{background:var(--good-l);border-color:var(--good)}
+.chk.bad{background:var(--bad-l);border-color:var(--bad)}
+.chk.miss{border-color:var(--good);border-style:dashed;background:var(--good-l)}
+.qcard.done .chk{pointer-events:none}
+
+/* ═══════════ ИТОГ ═══════════ */
+.rcard{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(--shadow);padding:26px;position:relative;overflow:hidden}
+.rtop{display:flex;gap:26px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.gauge{position:relative;width:138px;height:138px;flex:none}
+.gauge svg{transform:rotate(-90deg)}
+.gauge .gnum{position:absolute;inset:0;display:grid;place-items:center;font-family:'Unbounded';font-weight:800;font-size:24px}
+.gauge .gnum small{display:block;font-family:'Rubik';font-weight:600;font-size:11.5px;color:var(--soft);text-align:center}
+.bigmark{display:inline-grid;place-items:center;width:52px;height:52px;font-family:'Unbounded';font-weight:800;font-size:24px;color:#fff;
+  transform:rotate(45deg);border-radius:12px;border:2px solid var(--ink);margin-right:16px;vertical-align:middle}
+.bigmark span{transform:rotate(-45deg)}
+.bm5{background:var(--good)} .bm4{background:var(--teal)} .bm3{background:var(--orange)} .bm2{background:var(--bad)}
+.rgrade h3{font-family:'Unbounded';font-size:clamp(20px,2.6vw,27px);margin-bottom:6px}
+.rtime{font-size:.8em;color:var(--soft);margin-bottom:12px}
+.rbrk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px;margin-bottom:20px}
+.rb{display:flex;align-items:center;gap:9px;font-size:.76em;border:1.5px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:9px;padding:6px 11px;background:var(--paper)}
+.rb .ic{font-weight:800}
+.rb.ok .ic{color:var(--good-t)} .rb.no .ic{color:var(--bad-t)}
+.rblock{border-top:2px dashed color-mix(in srgb,var(--ink) 30%,transparent);padding-top:18px;margin-top:18px}
+.rblock h4{font-family:'Unbounded';font-size:15px;margin-bottom:8px}
+.rfield{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+.rfield input{flex:1;min-width:210px}
+.rrow{display:flex;gap:10px;flex-wrap:wrap}
+.hintline{font-size:.78em;color:var(--soft);max-width:70ch;margin-top:8px}
+#sendstatus,#dlstatus{margin-top:11px;font-weight:600;font-size:.85em;min-height:20px}
+#sendstatus.okk,#dlstatus{color:var(--good-t)} #sendstatus.err{color:var(--bad-t)}
+.teachnote{margin-top:14px;font-size:.74em;color:var(--soft);border-left:4px solid var(--blue);padding-left:11px}
+.confetti{position:absolute;top:-12px;width:9px;height:14px;animation:fall linear forwards;z-index:5;border-radius:2px}
+@keyframes fall{to{transform:translateY(620px) rotate(760deg);opacity:0}}
+
+/* ═══════════ НИЖНЯЯ НАВИГАЦИЯ ═══════════ */
+#bottom{position:fixed;left:0;right:0;bottom:0;height:var(--bottom);z-index:40;display:flex;align-items:center;gap:12px;padding:0 16px;
+  background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(10px);border-top:2px solid var(--ink)}
+.navbtn{flex:none;display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:15px;border:2px solid var(--ink);border-radius:12px;
+  padding:11px 18px;background:var(--card);box-shadow:3px 3px 0 var(--shadow);transition:transform .14s,box-shadow .14s,opacity .2s}
+.navbtn:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--shadow)}
+.navbtn:disabled{opacity:.35;box-shadow:none}
+.navbtn.primary{background:var(--btn-bg);color:var(--btn-fg)}
+.navbtn.ready{animation:glow 1.5s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:3px 3px 0 var(--shadow)}50%{box-shadow:3px 3px 0 var(--shadow),0 0 0 6px color-mix(in srgb,var(--orange) 30%,transparent)}}
+.railwrap{flex:1;min-width:0}
+.railmeta{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:11.5px;color:var(--soft);margin-bottom:6px;padding:0 2px}
+.railmeta b{font-family:'Unbounded';font-size:11.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lockHint{color:var(--orange-t);font-weight:600;white-space:nowrap}
+.rail{display:flex;gap:6px;overflow-x:auto;padding:5px 2px 7px;scrollbar-width:thin;scrollbar-color:var(--blue) transparent}
+.rail::-webkit-scrollbar{height:6px}
+.rail::-webkit-scrollbar-track{background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:99px}
+.rail::-webkit-scrollbar-thumb{background:var(--blue);border-radius:99px}
+.rail::-webkit-scrollbar-thumb:hover{background:var(--orange)}
+.ri{width:26px;height:26px;flex:none;border:2px solid var(--ink);background:var(--card);display:grid;place-items:center;
+  font-size:11px;font-weight:700;border-radius:6px;transition:all .18s;position:relative}
+.ri.q{transform:rotate(45deg);border-radius:5px}
+.ri.q span{transform:rotate(-45deg)}
+.ri:hover:not(:disabled){background:var(--sun-l)}
+.ri.ok{background:var(--good);color:#fff;border-color:var(--good)}
+.ri.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+.ri.cur{outline:3px solid var(--orange);outline-offset:2px}
+.ri:disabled{opacity:.32}
+.ri.res{background:linear-gradient(135deg,var(--sun),var(--orange));color:#1e2f42}
+
+/* ═══════════ ТОСТ ═══════════ */
+#toast{position:fixed;left:50%;bottom:calc(var(--bottom) + 16px);translate:-50% 0;z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.tst{background:var(--ink);color:var(--card);font-size:14px;font-weight:600;border-radius:12px;padding:11px 18px;
+  box-shadow:0 8px 24px var(--scrim);animation:tin .3s cubic-bezier(.2,.9,.3,1);max-width:min(90vw,460px);text-align:center}
+.tst.ok{background:var(--good);color:#fff} .tst.err{background:var(--bad);color:#fff}
+@keyframes tin{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+
+@media(max-width:900px){
+  .cover,.life,.thgrid,.qsplit,.q7grid{grid-template-columns:1fr}
+  .zones{grid-template-columns:1fr}
+  .bg-grid::after{display:none}
+  .artwrap{max-width:400px;margin:0 auto}
+}
+@media(max-width:640px){
+  :root{--top:60px;--bottom:92px}
+  .ttl small{display:none}
+  .ttl{font-size:12px}
+  .hchip{font-size:11px;padding:2px 8px}
+  .tool{width:30px;height:30px;font-size:12px}
+  .inner{padding:18px 15px 26px;font-size:calc(16px * var(--fs))}
+  .navbtn{padding:11px 14px;font-size:0;gap:0}
+  .navbtn i{font-size:19px;font-style:normal}
+  .qtags{margin-left:0;width:100%}
+  .qcard,.rcard{padding:17px 15px}
+  .card{padding:17px 16px}
+  .ri{width:23px;height:23px;font-size:10px}
+  .gauge{width:118px;height:118px}
+  .gauge svg{width:118px;height:118px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body data-theme="light">
+
+<div class="bg-grid"></div>
+<div class="bg-aurora"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+<div class="bg-grain"></div>
+
+<header id="top">
+  <span class="logo"></span>
+  <div class="ttl">ВЕТВЛЕНИЕ<small>информатика · 6 класс</small></div>
+  <span class="sp"></span>
+  <div class="hud">
+    <span class="hchip">Вопросы <b id="hDone">0</b>/10</span>
+    <span class="hchip sun" id="scoreChip">Баллы <b id="hScore">0</b></span>
+  </div>
+  <div class="tools">
+    <button class="tool" id="tSound" title="Звук включён / выключен" aria-label="Звук">🔊</button>
+    <button class="tool" id="tMinus" title="Уменьшить текст" aria-label="Уменьшить текст">A−</button>
+    <button class="tool" id="tPlus" title="Увеличить текст" aria-label="Увеличить текст">A+</button>
+    <button class="tool" id="tTheme" title="Тетрадь / ночной режим" aria-label="Сменить тему">◐</button>
+  </div>
+</header>
+<div id="topline"><i id="topfill"></i></div>
+
+<main id="deck">
+
+  <!-- ═══ 0 · ОБЛОЖКА ═══ -->
+  <section class="slide" data-slide="cover">
+    <div class="inner cover">
+      <div>
+        <span class="kicker" data-anim>Алгоритмы · рабочий лист</span>
+        <h1 data-anim><span class="mark">ВЕТВЛЕНИЕ</span></h1>
+        <p class="sub" data-anim>Как алгоритм делает выбор: «да» или «нет» — и что happens дальше. Один вопрос — один слайд.</p>
+        <div class="meta" data-anim>
+          <span class="mchip o">6 класс</span><span class="mchip t">≈ 20 минут</span>
+          <span class="mchip y">10 вопросов</span><span class="mchip b">15 слайдов</span>
+        </div>
+        <div class="sign" data-anim>
+          <h3>✏️ Подпиши лист, как тетрадь</h3>
+          <div class="row">
+            <input type="text" data-sync="name" placeholder="Фамилия и имя: Иванов Петя" autocomplete="name">
+            <select data-sync="cls">
+              <option value="">Класс…</option><option>6 «А»</option><option>6 «Б»</option><option>6 «В»</option><option>6 «Г»</option><option>другой</option>
+            </select>
+          </div>
+          <small>Имя попадёт в итог и в файл, который уйдёт учителю.</small>
+        </div>
+        <div data-anim><button class="btn" data-go="1">Начать лист ◇</button></div>
+      </div>
+      <div class="artwrap" data-anim>
+        <span class="fd fd1"></span><span class="fd fd2"></span><span class="fd fd3"></span>
+        <svg viewBox="0 0 420 322" aria-label="Живая схема ветвления">
+          <defs><marker id="mHero" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="s-ink" d="M0 0L10 5L0 10z"/></marker></defs>
+          <rect class="s-ink" x="155" y="12" width="110" height="32" rx="16"/>
+          <text class="s-tw" x="210" y="33" text-anchor="middle">начало</text>
+          <line class="s-l" x1="210" y1="44" x2="210" y2="60" marker-end="url(#mHero)"/>
+          <polygon class="s-cond" points="210,62 322,112 210,162 98,112"/>
+          <text class="s-t" x="210" y="107" text-anchor="middle">хочется</text>
+          <text class="s-t" x="210" y="125" text-anchor="middle">гулять?</text>
+          <path class="s-ly" d="M98 112 L98 196" marker-end="url(#mHero)"/>
+          <text class="s-ty" x="74" y="152">да</text>
+          <path class="s-ln" d="M322 112 L322 196" marker-end="url(#mHero)"/>
+          <text class="s-tn" x="332" y="152">нет</text>
+          <rect class="s-by" x="28" y="198" width="140" height="44" rx="9"/>
+          <text class="s-t" x="98" y="217" text-anchor="middle">🛴 парк</text>
+          <text class="s-t" x="98" y="233" text-anchor="middle" font-weight="400">и мороженое</text>
+          <rect class="s-bn" x="252" y="198" width="140" height="44" rx="9"/>
+          <text class="s-t" x="322" y="217" text-anchor="middle">🎬 фильм</text>
+          <text class="s-t" x="322" y="233" text-anchor="middle" font-weight="400">дома</text>
+          <path class="s-l" d="M98 242 L98 268 L206 268"/>
+          <path class="s-l" d="M322 242 L322 268 L214 268"/>
+          <line class="s-l" x1="210" y1="268" x2="210" y2="284" marker-end="url(#mHero)"/>
+          <rect class="s-ink" x="155" y="286" width="110" height="28" rx="14"/>
+          <text class="s-tw" x="210" y="305" text-anchor="middle">конец</text>
+          <circle class="s-dy" r="6"><animateMotion dur="4s" repeatCount="indefinite" path="M210 30 L210 112 L98 112 L98 220 L98 268 L210 268 L210 296"/></circle>
+          <circle class="s-dn" r="6"><animateMotion dur="4s" begin="2s" repeatCount="indefinite" path="M210 30 L210 112 L322 112 L322 220 L322 268 L210 268 L210 296"/></circle>
+        </svg>
+        <p class="hand" style="text-align:center;font-size:21px;margin-top:6px">алгоритм выбирает только одну дорогу!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 1 · СИТУАЦИЯ ═══ -->
+  <section class="slide" data-slide="life">
+    <div class="inner">
+      <div class="shead" data-anim><span class="snum"><span>1</span></span><h2>Ситуация из жизни: умное утро Дани</h2><span class="rule"></span></div>
+      <div class="life">
+        <div class="card" data-anim>
+          <p>Суббота. Даня собрался кататься на самокате с друзьями. Он глянул в смартфон — погодное приложение уже <span class="hl">подсказало, что взять с собой</span>:</p>
+          <p><b>ЕСЛИ</b> с утра идёт дождь — взять дождевик и перенести поездку;<br><b>ИНАЧЕ</b> — шлем на голову и вперёд!</p>
+          <p>Телефон не знает заранее, что делать. Он <span class="hl">ждёт ответа на условие</span> — «да» или «нет» — и по этому ответу выбирает действие. Такое место в алгоритме называют <b>ветвлением</b>.</p>
+          <div class="life-chips">
+            <span>🚦 светофор</span><span>🫖 чайник</span><span>🎮 выбор в игре</span><span>📱 автояркость</span>
+          </div>
+        </div>
+        <div data-anim>
+          <div class="panels">
+            <div class="panel p1"><span class="em">☀️</span><b>Солнце</b><small>шлем и вперёд</small></div>
+            <div class="panel p2"><span class="em">🌧️</span><b>Дождь</b><small>дождевик + план Б</small></div>
+            <div class="panel p3"><span class="em">🛴</span><b>Самокат</b><small>ждёт решения</small></div>
+          </div>
+          <div class="demo">
+            <span class="taghand">попробуй сам!</span>
+            <div class="diamond"><span>условие: на улице дождь?</span></div>
+            <div class="wbtns">
+              <button class="wbtn" data-w="sun">☀️ Дождя нет</button>
+              <button class="wbtn" data-w="rain">🌧️ Идёт дождь</button>
+            </div>
+            <div class="dres" id="dres"><p class="hand" style="font-size:19px;color:var(--soft)">↑ нажми на погоду — алгоритм выберет ветку</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 2 · ТЕОРИЯ 1 ═══ -->
+  <section class="slide" data-slide="th1">
+    <div class="inner">
+      <div class="shead" data-anim><span class="snum"><span>2</span></span><h2>Теория 1/2 · Неполное ветвление</h2><span class="rule"></span></div>
+      <div class="thgrid">
+        <div data-anim>
+          <div class="defbox">
+            <span class="hand">запомни!</span>
+            <b>Ветвление</b> — структура алгоритма, где после проверки <b>условия</b> выполнение идёт по одному из путей. Условие — вопрос, на который есть только <b>«да»</b> или <b>«нет»</b>. В блок-схемах условие рисуют <b>ромбом ◇</b>.
+          </div>
+          <div class="card" style="margin-top:16px">
+            <span class="note-sticky">«нет» — просто идём дальше!</span>
+            <p><span class="kw t">ЕСЛИ</span> &lt;условие&gt; <span class="kw t">ТО</span> &lt;действие&gt;</p>
+            <div class="ex">Действие выполняется <b>только если условие истинно</b>. Если оно ложно — ничего не происходит, алгоритм спокойно продолжает работу. Ветки «иначе» здесь <b>нет</b>.<br><br><b>Пример:</b> «ЕСЛИ робот взял деталь, ТО положи её в коробку». Не взял — так и стоит с пустыми руками.</div>
+          </div>
+        </div>
+        <div class="scheme" data-anim>
+          <svg viewBox="0 0 320 252">
+            <defs><marker id="mT1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="s-ink" d="M0 0L10 5L0 10z"/></marker></defs>
+            <rect class="s-ink" x="110" y="6" width="100" height="28" rx="14"/><text class="s-tw" x="160" y="25" text-anchor="middle">начало</text>
+            <line class="s-l" x1="160" y1="34" x2="160" y2="56" marker-end="url(#mT1)"/>
+            <polygon class="s-cond" points="160,58 262,100 160,142 58,100"/>
+            <text class="s-t" x="160" y="96" text-anchor="middle">заряд</text><text class="s-t" x="160" y="113" text-anchor="middle">&lt; 20% ?</text>
+            <line class="s-ly" x1="160" y1="142" x2="160" y2="166" marker-end="url(#mT1)"/><text class="s-ty" x="170" y="158">да</text>
+            <rect class="s-by" x="80" y="168" width="160" height="36" rx="9"/><text class="s-t" x="160" y="190" text-anchor="middle">включить экорежим</text>
+            <line class="s-l" x1="160" y1="204" x2="160" y2="220" marker-end="url(#mT1)"/>
+            <path class="s-l" d="M262 100 L298 100 L298 233 L214 233" marker-end="url(#mT1)"/><text class="s-tn" x="266" y="92">нет</text>
+            <rect class="s-ink" x="110" y="222" width="100" height="26" rx="13"/><text class="s-tw" x="160" y="240" text-anchor="middle">конец</text>
+            <circle class="s-dn" r="5"><animateMotion dur="3.4s" repeatCount="indefinite" path="M160 20 L160 100 L298 100 L298 233 L160 233"/></circle>
+          </svg>
+          <p class="hand" style="text-align:center;font-size:19px;margin-top:6px">ветка «нет» обходит действие стороной</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 3 · ТЕОРИЯ 2 ═══ -->
+  <section class="slide" data-slide="th2">
+    <div class="inner">
+      <div class="shead" data-anim><span class="snum"><span>3</span></span><h2>Теория 2/2 · Полное ветвление</h2><span class="rule"></span></div>
+      <div class="thgrid">
+        <div class="scheme" data-anim>
+          <svg viewBox="0 0 340 262">
+            <defs><marker id="mT2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="s-ink" d="M0 0L10 5L0 10z"/></marker></defs>
+            <rect class="s-ink" x="120" y="6" width="100" height="28" rx="14"/><text class="s-tw" x="170" y="25" text-anchor="middle">начало</text>
+            <line class="s-l" x1="170" y1="34" x2="170" y2="54" marker-end="url(#mT2)"/>
+            <polygon class="s-cond" points="170,56 268,98 170,140 72,98"/><text class="s-t" x="170" y="102" text-anchor="middle">дождь?</text>
+            <path class="s-ly" d="M72 98 L72 148" marker-end="url(#mT2)"/><text class="s-ty" x="48" y="128">да</text>
+            <path class="s-ln" d="M268 98 L268 148" marker-end="url(#mT2)"/><text class="s-tn" x="278" y="128">нет</text>
+            <rect class="s-by" x="12" y="150" width="120" height="38" rx="9"/><text class="s-t" x="72" y="174" text-anchor="middle">взять зонт</text>
+            <rect class="s-bn" x="208" y="150" width="120" height="38" rx="9"/><text class="s-t" x="268" y="174" text-anchor="middle">взять кепку</text>
+            <path class="s-l" d="M72 188 L72 214 L170 214"/><path class="s-l" d="M268 188 L268 214 L170 214"/>
+            <line class="s-l" x1="170" y1="214" x2="170" y2="228" marker-end="url(#mT2)"/>
+            <rect class="s-ink" x="120" y="230" width="100" height="26" rx="13"/><text class="s-tw" x="170" y="248" text-anchor="middle">конец</text>
+            <circle class="s-dy" r="5"><animateMotion dur="3.6s" repeatCount="indefinite" path="M170 20 L170 98 L72 98 L72 170 L72 214 L170 214 L170 244"/></circle>
+            <circle class="s-dn" r="5"><animateMotion dur="3.6s" begin="1.8s" repeatCount="indefinite" path="M170 20 L170 98 L268 98 L268 170 L268 214 L170 214 L170 244"/></circle>
+          </svg>
+        </div>
+        <div data-anim>
+          <div class="card">
+            <span class="note-sticky">всегда ровно ОДНО действие</span>
+            <p><span class="kw t">ЕСЛИ</span> &lt;условие&gt; <span class="kw t">ТО</span> &lt;действие&nbsp;1&gt; <span class="kw o">ИНАЧЕ</span> &lt;действие&nbsp;2&gt;</p>
+            <div class="ex">Есть <b>обе ветки</b>: для «да» и для «нет». Какая-то одна выполнится <b>всегда</b>.<br><b>Пример:</b> «ЕСЛИ ролик досмотрен, ТО покажи следующую серию, ИНАЧЕ предложи досмотреть позже».</div>
+          </div>
+          <table class="cmp">
+            <tr><th>Признак</th><th>Неполное</th><th>Полное</th></tr>
+            <tr><td>Слов «ИНАЧЕ»</td><td>нет</td><td>есть</td></tr>
+            <tr><td>Веток с действием</td><td>одна</td><td>две</td></tr>
+            <tr><td>Если условие ложно</td><td>ничего</td><td>действие 2</td></tr>
+          </table>
+          <div class="warn">⚠️ <b>Частая ошибка:</b> думать, что «ИНАЧЕ» срабатывает при истинном условии. Наоборот — только когда условие <b>ложно</b>!</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 4 · ВОПРОС 1 ═══ -->
+  <section class="slide" data-slide="q1">
+    <div class="inner">
+      <div class="qtop" data-anim>
+        <span class="qnum"><span>1</span></span>
+        <div class="qof">Вопрос 1<small>из 10</small></div>
+        <div class="qtags"><span class="tag fig">📐 рисунок</span><span class="tag inc">неполное ветвление</span></div>
+      </div>
+      <div class="qcard q-radio" data-q="1" data-anim>
+        <p class="qtext">На схеме — алгоритм смартфона. <b>Что произойдёт, если заряд батареи 35%?</b></p>
+        <div class="qsplit">
+          <div class="scheme"><svg viewBox="0 0 320 252">
+            <defs><marker id="mQ1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="s-ink" d="M0 0L10 5L0 10z"/></marker></defs>
+            <rect class="s-ink" x="110" y="6" width="100" height="28" rx="14"/><text class="s-tw" x="160" y="25" text-anchor="middle">начало</text>
+            <line class="s-l" x1="160" y1="34" x2="160" y2="56" marker-end="url(#mQ1)"/>
+            <polygon class="s-cond" points="160,58 262,100 160,142 58,100"/>
+            <text class="s-t" x="160" y="96" text-anchor="middle">заряд</text><text class="s-t" x="160" y="113" text-anchor="middle">&lt; 20% ?</text>
+            <line class="s-ly" x1="160" y1="142" x2="160" y2="166" marker-end="url(#mQ1)"/><text class="s-ty" x="170" y="158">да</text>
+            <rect class="s-by" x="80" y="168" width="160" height="36" rx="9"/><text class="s-t" x="160" y="190" text-anchor="middle">включить экорежим</text>
+            <line class="s-l" x1="160" y1="204" x2="160" y2="220" marker-end="url(#mQ1)"/>
+            <path class="s-l" d="M262 100 L298 100 L298 233 L214 233" marker-end="url(#mQ1)"/><text class="s-tn" x="266" y="92">нет</text>
+            <rect class="s-ink" x="110" y="222" width="100" height="26" rx="13"/><text class="s-tw" x="160" y="240" text-anchor="middle">конец</text>
+          </svg></div>
+          <div class="opts">
+            <button class="opt"><span class="ltr">а</span>Смартфон включит режим энергосбережения</button>
+            <button class="opt" data-ok="1"><span class="ltr">б</span>Ничего не произойдёт: команды для случая «нет» в схеме нет</button>
+            <button class="opt"><span class="ltr">в</span>Смартфон выключится</button>
+            <button class="opt"><span class="ltr">г</span>Смартфон начнёт заряжаться</button>
+          </div>
+        </div>
+        <div class="explain"><b>Разбор:</b> это неполное ветвление. 35% — НЕ меньше 20%, условие ложно. Действие пропускается, алгоритм идёт к концу. «Запасной» команды тут нет.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 5 · ВОПРОС 2 ═══ -->
+  <section class="slide" data-slide="q2">
+    <div class="inner">
+      <div class="qtop" data-anim>
+        <span class="qnum"><span>2</span></span>
+        <div class="qof">Вопрос 2<small>из 10</small></div>
+        <div class="qtags"><span class="tag fig">📐 рисунок</span><span class="tag ful">полное ветвление</span></div>
+      </div>
+      <div class="qcard q-radio" data-q="2" data-anim>
+        <p class="qtext">Алгоритм Дани перед прогулкой. <b>На улице ясно, дождя нет. Что алгоритм скажет взять?</b></p>
+        <div class="qsplit">
+          <div class="scheme"><svg viewBox="0 0 340 262">
+            <defs><marker id="mQ2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="s-ink" d="M0 0L10 5L0 10z"/></marker></defs>
+            <rect class="s-ink" x="120" y="6" width="100" height="28" rx="14"/><text class="s-tw" x="170" y="25" text-anchor="middle">начало</text>
+            <line class="s-l" x1="170" y1="34" x2="170" y2="54" marker-end="url(#mQ2)"/>
+            <polygon class="s-cond" points="170,56 268,98 170,140 72,98"/><text class="s-t" x="170" y="102" text-anchor="middle">дождь?</text>
+            <path class="s-ly" d="M72 98 L72 148" marker-end="url(#mQ2)"/><text class="s-ty" x="48" y="128">да</text>
+            <path class="s-ln" d="M268 98 L268 148" marker-end="url(#mQ2)"/><text class="s-tn" x="278" y="128">нет</text>
+            <rect class="s-by" x="12" y="150" width="120" height="38" rx="9"/><text class="s-t" x="72" y="174" text-anchor="middle">взять зонт</text>
+            <rect class="s-bn" x="208" y="150" width="120" height="38" rx="9"/><text class="s-t" x="268" y="174" text-anchor="middle">взять кепку</text>
+            <path class="s-l" d="M72 188 L72 214 L170 214"/><path class="s-l" d="M268 188 L268 214 L170 214"/>
+            <line class="s-l" x1="170" y1="214" x2="170" y2="228" marker-end="url(#mQ2)"/>
+            <rect class="s-ink" x="120" y="230" width="100" height="26" rx="13"/><text class="s-tw" x="170" y="248" text-anchor="middle">конец</text>
+          </svg></div>
+          <div class="opts">
+            <button class="opt"><span class="ltr">а</span>Зонт</button>
+            <button class="opt" data-ok="1"><span class="ltr">б</span>Кепку</button>
+            <button class="opt"><span class="ltr">в</span>И зонт, и кепку</button>
+            <button class="opt"><span class="ltr">г</span>Ничего не скажет — условие не выполнено</button>
+          </div>
+        </div>
+        <div class="explain"><b>Разбор:</b> ветвление полное. Дождя нет → ответ «нет» → работает ветка <b>ИНАЧЕ</b>: кепка. Ровно одна ветка, не обе!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 6 · ВОПРОС 3 ═══ -->
+  <section class="slide" data-slide="q3">
+    <div class="inner">
+      <div class="qtop" data-anim>
+        <span class="qnum"><span>3</span></span>
+        <div class="qof">Вопрос 3<small>из 10</small></div>
+        <div class="qtags"><span class="tag inc">неполное ветвление</span></div>
+      </div>
+      <div class="qcard q-radio" data-q="3" data-anim>
+        <p class="qtext">Стример пообещал: <b>ЕСЛИ</b> стрим наберёт 100 лайков, <b>ТО</b> покажет прохождение нового уровня. К вечеру лайков стало <b>87</b>. Что будет?</p>
+        <div class="opts">
+          <button class="opt"><span class="ltr">а</span>Стример покажет новый уровень</button>
+          <button class="opt" data-ok="1"><span class="ltr">б</span>Ничего — прохождения не будет, ветки «иначе» нет</button>
+          <button class="opt"><span class="ltr">в</span>Стрим закончится</button>
+          <button class="opt"><span class="ltr">г</span>Лайки обнулятся</button>
+        </div>
+        <div class="explain"><b>Разбор:</b> 87 &lt; 100 — условие ложно. В неполном ветвлении на этот случай просто нет команды: алгоритм идёт дальше.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 7 · ВОПРОС 4 ═══ -->
+  <section class="slide" data-slide="q4">
+    <div class="inner">
+      <div class="qtop" data-anim>
+        <span class="qnum"><span>4</span></span>
+        <div class="qof">Вопрос 4<small>из 10</small></div>
+        <div class="qtags"><span class="tag ful">полное ветвление</span></div>
+      </div>
+      <div class="qcard q-radio" data-q="4" data-anim>
+        <p class="qtext">Онлайн-квест: <b>ЕСЛИ</b> герой открыл сундук, <b>ТО</b> получает щит, <b>ИНАЧЕ</b> теряет 10 монет. Герой прошёл мимо и сундук <b>не открыл</b>. Что произойдёт?</p>
+        <div class="opts">
+          <button class="opt"><span class="ltr">а</span>Герой получит щит</button>
+          <button class="opt"><span class="ltr">б</span>Ничего не изменится</button>
+          <button class="opt" data-ok="1"><span class="ltr">в</span>Герой потеряет 10 монет</button>
+          <button class="opt"><span class="ltr">г</span>Сундук откроется сам</button>
+        </div>
+        <div class="explain"><b>Разбор:</b> условие ложно, ветвление полное → обязательно сработает ИНАЧЕ: −10 монет. Без действия не останешься!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 8 · ВОПРОС 5 ═══ -->
+  <section class="slide" data-slide="q5">
+    <div class="inner">
+      <div class="qtop" data-anim>
+        <span class="qnum"><span>5</span></span>
+        <div class="qof">Вопрос 5<small>из 10</small></div>
+        <div class="qtags"><span class="tag ful">полное ветвление</span><span class="tag att">посчитай</span></div>
+      </div>
+      <div class="qcard" data-q="5" id="q5" data-anim>
+        <p class="qtext">Робокафе «Батарейка-бургер»: <b>ЕСЛИ</b> заказ стоит 900 ₽ или больше, <b>ТО</b> доставка бесплатная, <b>ИНАЧЕ</b> доставка стоит 149 ₽. Гоша заказал картошку и милкшейк на <b>800 ₽</b>. Сколько стоит доставка? <i>(впиши только число)</i></p>
+        <div class="numrow">
+          <input type="text" inputmode="numeric" id="q5in" placeholder="число" aria-label="Стоимость доставки">
+          <button class="btn teal" id="q5btn">Проверить ✓</button>
+          <span class="ghint">можно нажать Enter</span>
+        </div>
+        <div class="explain" id="q5ex"><b>Разбор:</b> 800 &lt; 900 — условие не выполнено, сработала ветка ИНАЧЕ: доставка <b>149 ₽</b>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 9 · ВОПРОС 6 ═══ -->
+  <section class="slide" data-slide="q6">
+    <div class="inner">
+      <div class="qtop" data-anim>
+        <span class="qnum"><span>6</span></span>
+        <div class="qof">Вопрос 6<small>из 10</small></div>
+        <div class="qtags"><span class="tag mat">соответствие</span><span class="tag fig">схемы</span></div>
+      </div>
+      <div class="qcard" data-q="6" id="q6" data-anim>
+        <p class="qtext"><b>Подбери схему к каждой ситуации.</b> Посмотри на схемы А и Б:</p>
+        <div class="mini-schemes">
+          <div class="ms"><b>Схема А</b>
+            <svg viewBox="0 0 150 118"><defs><marker id="m6a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="s-ink" d="M0 0L10 5L0 10z"/></marker></defs>
+              <polygon class="s-cond" points="75,8 118,30 75,52 32,30"/>
+              <line class="s-ly" x1="75" y1="52" x2="75" y2="72" marker-end="url(#m6a)"/><text class="s-ty" x="82" y="66" font-size="10">да</text>
+              <rect class="s-by" x="40" y="74" width="70" height="24" rx="6"/><text class="s-t" x="75" y="90" text-anchor="middle" font-size="10">действие</text>
+              <path class="s-l" d="M118 30 L138 30 L138 86 L114 86" marker-end="url(#m6a)"/><text class="s-tn" x="120" y="24" font-size="10">нет</text>
+            </svg>
+          </div>
+          <div class="ms"><b>Схема Б</b>
+            <svg viewBox="0 0 150 118"><defs><marker id="m6b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="s-ink" d="M0 0L10 5L0 10z"/></marker></defs>
+              <polygon class="s-cond" points="75,8 118,30 75,52 32,30"/>
+              <path class="s-ly" d="M32 30 L20 30 L20 72" marker-end="url(#m6b)"/><text class="s-ty" x="2" y="52" font-size="10">да</text>
+              <path class="s-ln" d="M118 30 L130 30 L130 72" marker-end="url(#m6b)"/><text class="s-tn" x="120" y="52" font-size="10">нет</text>
+              <rect class="s-by" x="2" y="74" width="46" height="24" rx="6"/><rect class="s-bn" x="102" y="74" width="46" height="24" rx="6"/>
+            </svg>
+          </div>
+        </div>
+        <div class="q6row" data-ok="A"><p>1. «ЕСЛИ пройти уровень меньше чем за минуту, ТО получить значок „Молния“».</p>
+          <div class="pair"><button class="opt" data-v="A">Схема А</button><button class="opt" data-v="B">Схема Б</button></div></div>
+        <div class="q6row" data-ok="B"><p>2. «ЕСЛИ сегодня выходной, ТО идём в парк, ИНАЧЕ — в гости к бабушке».</p>
+          <div class="pair"><button class="opt" data-v="A">Схема А</button><button class="opt" data-v="B">Схема Б</button></div></div>
+        <div class="q6row" data-ok="A"><p>3. «ЕСЛИ котёнок спит, ТО не включать пылесос».</p>
+          <div class="pair"><button class="opt" data-v="A">Схема А</button><button class="opt" data-v="B">Схема Б</button></div></div>
+        <div class="explain" id="q6ex"><b>Разбор:</b> в ситуациях 1 и 3 действие есть только для «да» — <b>неполное</b> (схема А). В ситуации 2 есть обе ветки — <b>полное</b> (схема Б).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 10 · ВОПРОС 7 ═══ -->
+  <section class="slide" data-slide="q7">
+    <div class="inner">
+      <div class="qtop" data-anim>
+        <span class="qnum"><span>7</span></span>
+        <div class="qof">Вопрос 7<small>из 10</small></div>
+        <div class="qtags"><span class="tag mat">соответствие</span><span class="tag inc">ключевые слова</span></div>
+      </div>
+      <div class="qcard" data-q="7" id="q7" data-anim>
+        <p class="qtext"><b>Соедини ключевое слово с его ролью в ветвлении.</b></p>
+        <p class="q7hint">нажми слово слева, потом его пару справа ✏️</p>
+        <div class="q7grid">
+          <div class="q7col"><h5>Слово</h5>
+            <button class="p7 l7" data-k="if">ЕСЛИ</button>
+            <button class="p7 l7" data-k="then">ТО</button>
+            <button class="p7 l7" data-k="else">ИНАЧЕ</button>
+          </div>
+          <div class="q7col"><h5>Роль в схеме</h5>
+            <button class="p7 r7" data-k="then">действие, когда ответ «да»</button>
+            <button class="p7 r7" data-k="else">действие, когда ответ «нет»</button>
+            <button class="p7 r7" data-k="if">проверяется условие</button>
+          </div>
+        </div>
+        <div class="explain" id="q7ex"><b>Разбор:</b> ЕСЛИ — ромб с вопросом; ТО — действие при «да»; ИНАЧЕ — действие при «нет» (только в полном ветвлении).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 11 · ВОПРОС 8 ═══ -->
+  <section class="slide" data-slide="q8">
+    <div class="inner">
+      <div class="qtop" data-anim>
+        <span class="qnum"><span>8</span></span>
+        <div class="qof">Вопрос 8<small>из 10</small></div>
+        <div class="qtags"><span class="tag grp">группировка</span></div>
+      </div>
+      <div class="qcard" data-q="8" id="g8" data-anim>
+        <p class="qtext"><b>Разложи фразы по корзинам.</b> Нажми карточку, потом корзину (или перетащи мышью).</p>
+        <div class="pool">
+          <button class="chip" data-group="inc">ЕСЛИ чайник закипел, ТО он отключается</button>
+          <button class="chip" data-group="full">ЕСЛИ пароль верный, ТО входим в аккаунт, ИНАЧЕ — «попробуй снова»</button>
+          <button class="chip" data-group="inc">ЕСЛИ любимая команда победила, ТО надеть её шарф</button>
+          <button class="chip" data-group="full">ЕСЛИ день солнечный, ТО кататься на велике, ИНАЧЕ — в кино</button>
+          <button class="chip" data-group="inc">ЕСЛИ на часах 7:30, ТО будильник звонит</button>
+          <button class="chip" data-group="full">ЕСЛИ сделал уроки до 18:00, ТО гуляешь, ИНАЧЕ — сидишь дома</button>
+        </div>
+        <div class="zones">
+          <div class="zone zinc" data-accept="inc"><h5><i></i>Неполное ветвление (без «иначе»)</h5><div class="zbody"></div></div>
+          <div class="zone zful" data-accept="full"><h5><i></i>Полное ветвление (есть «иначе»)</h5><div class="zbody"></div></div>
+        </div>
+        <div class="qfoot"><button class="btn teal gcheck">Проверить ✓</button>
+          <span class="ghint">Вернуть карточку: клик по ней в корзине, затем по верхней стопке.</span></div>
+        <div class="explain"><b>Разбор:</b> ищи слово <b>ИНАЧЕ</b>! Есть — полное ветвление (две ветки), нет — неполное (одна ветка для «да»).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 12 · ВОПРОС 9 ═══ -->
+  <section class="slide" data-slide="q9">
+    <div class="inner">
+      <div class="qtop" data-anim>
+        <span class="qnum"><span>9</span></span>
+        <div class="qof">Вопрос 9<small>из 10</small></div>
+        <div class="qtags"><span class="tag grp">группировка</span><span class="tag att">кто решает?</span></div>
+      </div>
+      <div class="qcard" data-q="9" id="g9" data-anim>
+        <p class="qtext"><b>Кто выполняет ветвление — человек или программа?</b></p>
+        <div class="pool">
+          <button class="chip" data-group="prog">Умные часы: час сидишь — говорят «Пора пройтись!»</button>
+          <button class="chip" data-group="man">Ты выбираешь, что заказать: пиццу или суши</button>
+          <button class="chip" data-group="prog">Лента сама подсовывает видео с котиками</button>
+          <button class="chip" data-group="man">Ты решаешь, в какую секцию записаться</button>
+          <button class="chip" data-group="prog">Робот-пылесос едет на базу при низком заряде</button>
+          <button class="chip" data-group="man">Ты выбираешь фильм на вечер</button>
+        </div>
+        <div class="zones">
+          <div class="zone zman" data-accept="man"><h5><i></i>🧑 Решает человек</h5><div class="zbody"></div></div>
+          <div class="zone zprog" data-accept="prog"><h5><i></i>🤖 Решает программа</h5><div class="zbody"></div></div>
+        </div>
+        <div class="qfoot"><button class="btn teal gcheck">Проверить ✓</button>
+          <span class="ghint">Вернуть карточку: клик по ней в корзине, затем по верхней стопке.</span></div>
+        <div class="explain"><b>Разбор:</b> ветвление всюду — и в голове человека, и в коде программы. Поэтому его и изучают в информатике.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 13 · ВОПРОС 10 ═══ -->
+  <section class="slide" data-slide="q10">
+    <div class="inner">
+      <div class="qtop" data-anim>
+        <span class="qnum"><span>10</span></span>
+        <div class="qof">Вопрос 10<small>из 10 · последний</small></div>
+        <div class="qtags"><span class="tag att">внимательность</span><span class="tag mat">несколько ответов</span></div>
+      </div>
+      <div class="qcard" data-q="10" id="q10" data-anim>
+        <p class="qtext"><b>Отметь ВСЕ верные утверждения</b> — их ровно два.</p>
+        <label class="chk"><input type="checkbox" data-ok="1"><span>В полном ветвлении выполняется ровно одна ветка из двух.</span></label>
+        <label class="chk"><input type="checkbox"><span>Ветка «ИНАЧЕ» выполняется, когда условие истинно.</span></label>
+        <label class="chk"><input type="checkbox" data-ok="1"><span>В неполном ветвлении при ложном условии алгоритм просто продолжает работу.</span></label>
+        <label class="chk"><input type="checkbox"><span>Ветвление бывает только в программах, в жизни его не существует.</span></label>
+        <div class="qfoot"><button class="btn teal" id="q10btn">Проверить ✓</button>
+          <span class="ghint">Отметь два пункта и нажми «Проверить».</span></div>
+        <div class="explain"><b>Разбор:</b> верны 1-е и 3-е. «ИНАЧЕ» работает только при <b>ложном</b> условии, а ветвление в жизни — на каждом шагу.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 14 · ИТОГ ═══ -->
+  <section class="slide" data-slide="result">
+    <div class="inner">
+      <div class="shead" data-anim><span class="snum"><span>★</span></span><h2>Итог рабочего листа</h2><span class="rule"></span></div>
+      <div class="rcard" data-anim>
+        <div class="rtop">
+          <div class="gauge">
+            <svg width="138" height="138" viewBox="0 0 138 138">
+              <circle cx="69" cy="69" r="56" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="12"/>
+              <circle id="gring" cx="69" cy="69" r="56" fill="none" stroke="#f26522" stroke-width="12" stroke-linecap="round"
+                stroke-dasharray="352" stroke-dashoffset="352" style="transition:stroke-dashoffset 1.2s cubic-bezier(.6,0,.2,1)"/>
+            </svg>
+            <div class="gnum"><div><span id="rpct">0%</span><small id="rfrac">0 из 10</small></div></div>
+          </div>
+          <div class="rgrade">
+            <h3><span class="bigmark bm5" id="rmark"><span>5</span></span><span id="rtitle">Итог</span></h3>
+            <p id="rmsg" style="max-width:52ch;font-size:.92em"></p>
+            <p class="hand" style="font-size:20px;margin-top:5px" id="rsub"></p>
+          </div>
+        </div>
+        <p class="rtime">⏱ Время: <b id="rtime">—</b> · 📅 <span id="rdate"></span> · 👤 <span id="rwho">не подписан</span></p>
+        <div class="rbrk" id="rbrk"></div>
+
+        <div class="rblock">
+          <h4>📁 Файл с результатом</h4>
+          <p class="hintline">В файле — твои ответы по всем 10 вопросам, верные ответы, балл, оценка и время. Файл .html открывается в любом браузере, его можно распечатать или сохранить в PDF.</p>
+          <div class="rfield" style="margin-top:12px">
+            <input type="text" data-sync="name" placeholder="Фамилия и имя" autocomplete="name">
+            <select data-sync="cls"><option value="">Класс…</option><option>6 «А»</option><option>6 «Б»</option><option>6 «В»</option><option>6 «Г»</option><option>другой</option></select>
+          </div>
+          <div class="rrow">
+            <button class="btn teal" id="dlhtml">⬇️ Скачать файл (.html)</button>
+            <button class="btn ghost sm" id="dltxt">📄 Скачать .txt</button>
+            <button class="btn ghost sm" id="shareBtn">📤 Поделиться файлом</button>
+            <button class="btn ghost sm" id="printBtn">🖨 Печать / PDF</button>
+          </div>
+          <div id="dlstatus"></div>
+        </div>
+
+        <div class="rblock">
+          <h4>📨 Отправить учителю на skvg6@yandex.ru</h4>
+          <p class="hintline">Кнопка отправляет письмо с результатом <b>и файлом-вложением</b>. Если интернет подведёт — скачай файл выше и пришли его вручную.</p>
+          <div class="rrow" style="margin-top:12px">
+            <button class="btn" id="send">📨 Отправить результат и файл</button>
+            <a class="btn ghost sm" id="mailtoBtn" href="#">✉️ Открыть свою почту</a>
+            <button class="btn ghost sm" id="copyBtn">📋 Скопировать текст</button>
+          </div>
+          <div id="sendstatus"></div>
+          <p class="teachnote">Учителю: при самой первой отправке сервис FormSubmit пришлёт на почту письмо-активацию — нужно один раз нажать в нём кнопку, дальше письма с файлами приходят автоматически.</p>
+        </div>
+
+        <div class="rblock">
+          <div class="rrow">
+            <button class="btn ghost sm" id="reviewBtn">↩ Вернуться к вопросам</button>
+            <button class="btn ghost sm" id="restartBtn">🔁 Пройти лист заново</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav id="bottom">
+  <button class="navbtn" id="prev"><i>←</i> Назад</button>
+  <div class="railwrap">
+    <div class="railmeta"><b id="slideLabel">Старт</b><span id="lockHint"></span><span id="slideCount">1 / 15</span></div>
+    <div class="rail" id="rail"></div>
+  </div>
+  <button class="navbtn primary" id="next">Дальше <i>→</i></button>
+</nav>
+
+<div id="toast"></div>
+
+<iframe name="fsink" id="fsink" title="Отправка результата" style="position:absolute;width:0;height:0;border:0;left:-9999px" aria-hidden="true"></iframe>
+<form id="fsform" action="https://formsubmit.co/skvg6@yandex.ru" method="POST" enctype="multipart/form-data" target="fsink" style="display:none">
+  <input type="hidden" name="_subject" id="fs_subject">
+  <input type="hidden" name="_captcha" value="false">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="Ученик" id="fs_name">
+  <input type="hidden" name="Класс" id="fs_class">
+  <input type="hidden" name="Результат" id="fs_score">
+  <input type="hidden" name="Оценка" id="fs_grade">
+  <input type="hidden" name="Время" id="fs_time">
+  <input type="hidden" name="Дата" id="fs_date">
+  <textarea name="Подробности" id="fs_details"></textarea>
+  <input type="file" name="attachment" id="fsfile">
+</form>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const deck=$('#deck'), DECK_HTML=deck.innerHTML, MAIL='skvg6@yandex.ru';
+const SLIDES=[
+  {id:'cover',t:'intro',label:'Старт'},
+  {id:'life',t:'intro',label:'Ситуация из жизни'},
+  {id:'th1',t:'intro',label:'Теория · неполное'},
+  {id:'th2',t:'intro',label:'Теория · полное'},
+  ...Array.from({length:10},(_,i)=>({id:'q'+(i+1),t:'q',n:i+1,label:'Вопрос '+(i+1)})),
+  {id:'result',t:'result',label:'Итог и отправка'}
+];
+const QMETA={1:'рисунок · неполное ветвление',2:'рисунок · полное ветвление',3:'неполное ветвление',4:'полное ветвление',
+  5:'полное ветвление · расчёт',6:'соответствие со схемами',7:'соответствие · слова',8:'группировка · формы ветвления',
+  9:'группировка · кто решает',10:'внимательность · несколько ответов'};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+let S, cur=0, slideEls=[];
+
+/* ─── звук ─── */
+const Snd={
+  on:localStorage.getItem('v-sound')!=='0', ctx:null,
+  ensure(){ if(!this.ctx){ try{ this.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; } }
+    if(this.ctx.state==='suspended')this.ctx.resume(); },
+  tone(f,start,dur,type,vol){ if(!this.on)return; this.ensure(); if(!this.ctx)return;
+    const t=this.ctx.currentTime+start, o=this.ctx.createOscillator(), g=this.ctx.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol||.05,t+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t+dur+.03); },
+  click(){ this.tone(520,0,.09,'triangle',.035); },
+  slide(){ this.tone(340,0,.12,'sine',.03); this.tone(470,.05,.12,'sine',.025); },
+  ok(){ this.tone(660,0,.14,'sine',.05); this.tone(880,.09,.2,'sine',.045); },
+  no(){ this.tone(200,0,.18,'sawtooth',.035); this.tone(150,.1,.2,'sawtooth',.03); },
+  win(){ [523,659,784,1047].forEach((f,i)=>this.tone(f,i*.11,.32,'triangle',.05)); }
+};
+function toast(msg,kind){
+  const el=document.createElement('div'); el.className='tst'+(kind?' '+kind:''); el.textContent=msg;
+  $('#toast').appendChild(el);
+  setTimeout(()=>{el.style.transition='opacity .3s,transform .3s';el.style.opacity='0';el.style.transform='translateY(10px)';
+    setTimeout(()=>el.remove(),320);},2600);
+}
+
+/* ─── состояние ─── */
+function fresh(){ return {done:{},score:0,answers:{},startedAt:null,finishedAt:null}; }
+function maxIndex(){ for(let i=1;i<=10;i++){ if(S.done[i]===undefined) return 3+i; } return SLIDES.length-1; }
+function gradeOf(s){ return s>=9?5:s>=7?4:s>=5?3:2; }
+function durationText(){
+  if(!S.startedAt||!S.finishedAt)return '—';
+  const ms=S.finishedAt-S.startedAt, m=Math.floor(ms/60000), s=Math.round(ms%60000/1000);
+  return m>0?`${m} мин ${s} с`:`${s} с`;
+}
+function record(q,ok,given,correct){ S.answers[q]={ok,given,correct}; }
+function finishQ(q,earned){
+  if(S.done[q]!==undefined)return;
+  if(!S.startedAt)S.startedAt=Date.now();
+  S.done[q]=earned; S.score+=earned;
+  earned?Snd.ok():Snd.no();
+  updateNav();
+  const chip=$('#scoreChip'); chip.classList.remove('pop'); void chip.offsetWidth; chip.classList.add('pop');
+  if(Object.keys(S.done).length===10){
+    S.finishedAt=Date.now();
+    setTimeout(()=>{ toast('Все 10 вопросов готовы! Жми «К итогу ★»','ok'); Snd.win(); },500);
+  }
+}
+
+/* ─── навигация ─── */
+function buildRail(){
+  const rail=$('#rail'); rail.innerHTML='';
+  SLIDES.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.className='ri'+(s.t==='q'?' q':'')+(s.t==='result'?' res':'');
+    b.innerHTML='<span>'+(s.t==='q'?s.n:s.t==='result'?'★':'·')+'</span>';
+    b.title=s.label; b.setAttribute('aria-label',s.label);
+    b.addEventListener('click',()=>{ if(i<=maxIndex()) goTo(i); else toast('Сначала ответь на предыдущие вопросы'); });
+    rail.appendChild(b);
+  });
+}
+function updateNav(){
+  const mi=maxIndex(), answered=Object.keys(S.done).length;
+  $('#hDone').textContent=answered; $('#hScore').textContent=S.score;
+  $('#topfill').style.width=(answered/10*100)+'%';
+  $('#slideLabel').textContent=SLIDES[cur].label;
+  $('#slideCount').textContent=(cur+1)+' / '+SLIDES.length;
+  $('#prev').disabled=cur===0;
+  const canNext=cur<mi;
+  $('#next').disabled=!canNext;
+  $('#next').innerHTML=(cur===13&&answered===10?'К итогу ★':'Дальше <i>→</i>');
+  $('#next').classList.toggle('ready',canNext&&SLIDES[cur].t==='q'&&S.done[SLIDES[cur].n]!==undefined);
+  $('#lockHint').textContent=(!canNext&&SLIDES[cur].t==='q')?'ответь, чтобы идти дальше':'';
+  [...$('#rail').children].forEach((b,i)=>{
+    b.disabled=i>mi;
+    b.classList.toggle('cur',i===cur);
+    const s=SLIDES[i];
+    b.classList.remove('ok','no');
+    if(s.t==='q'&&S.done[s.n]!==undefined) b.classList.add(S.done[s.n]?'ok':'no');
+  });
+  const item=$('#rail').children[cur];
+  if(item) $('#rail').scrollTo({left:item.offsetLeft-$('#rail').clientWidth/2+item.offsetWidth/2,behavior:'smooth'});
+}
+function goTo(i){
+  i=Math.max(0,Math.min(SLIDES.length-1,i));
+  if(i===cur)return;
+  if(i>maxIndex()){ toast('Сначала ответь на текущий вопрос'); return; }
+  const dir=i>cur?'fwd':'back';
+  deck.style.setProperty('--ex',dir==='fwd'?'52px':'-52px');
+  const old=slideEls[cur], nw=slideEls[i];
+  old.classList.remove('active'); old.classList.add('leaving');
+  setTimeout(()=>old.classList.remove('leaving'),480);
+  nw.querySelectorAll('[data-anim]').forEach((el,k)=>el.style.setProperty('--i',k));
+  nw.scrollTop=0; nw.classList.add('active');
+  cur=i; Snd.slide(); updateNav();
+  if(SLIDES[i].t==='result') renderResult();
+  const f=nw.querySelector('input,button'); if(f&&SLIDES[i].t!=='q') setTimeout(()=>f.focus({preventScroll:true}),450);
+}
+
+/* ─── привязка слайдов ─── */
+function bindDeck(){
+  slideEls=$$('#deck .slide');
+  const savedName=localStorage.getItem('v-name')||'', savedCls=localStorage.getItem('v-cls')||'';
+  $$('#deck [data-sync]').forEach(el=>{
+    el.value=el.dataset.sync==='name'?savedName:savedCls;
+    el.addEventListener('input',()=>{
+      localStorage.setItem(el.dataset.sync==='name'?'v-name':'v-cls',el.value);
+      $$('#deck [data-sync="'+el.dataset.sync+'"]').forEach(o=>{if(o!==el)o.value=el.value;});
+      const who=$('#rwho'); if(who) who.textContent=whoText();
+    });
+  });
+  $$('#deck [data-go]').forEach(b=>b.addEventListener('click',()=>{Snd.click();goTo(+b.dataset.go);}));
+
+  /* демо погоды */
+  const dres=$('#dres');
+  const wd={sun:{c:'no',t:'ветка «иначе»',e:'🛴',x:'Дождя нет → условие ложно → шлем на голову и вперёд!'},
+            rain:{c:'yes',t:'ветка «да»',e:'☔',x:'Дождь идёт → условие истинно → берём дождевик, поездку переносим.'}};
+  $$('#deck .wbtn').forEach(b=>b.addEventListener('click',()=>{
+    $$('#deck .wbtn').forEach(x=>x.classList.remove('act')); b.classList.add('act'); Snd.click();
+    const d=wd[b.dataset.w];
+    dres.innerHTML=`<div class="stamp"><span class="br ${d.c}">${d.t}</span><div class="big">${d.e}</div><p><b>${d.x}</b></p></div>`;
+  }));
+
+  /* одиночный выбор */
+  $$('#deck .q-radio').forEach(card=>{
+    const q=+card.dataset.q;
+    card.querySelectorAll('.opt').forEach(btn=>btn.addEventListener('click',()=>{
+      if(card.classList.contains('done'))return;
+      card.classList.add('done');
+      const ok=btn.dataset.ok==='1', good=card.querySelector('.opt[data-ok="1"]');
+      record(q,ok,label(btn),label(good));
+      btn.classList.add(ok?'good':'bad'); btn.insertAdjacentHTML('beforeend',ok?' <b>✓</b>':' <b>✗</b>');
+      if(!ok){ good.classList.add('good'); good.insertAdjacentHTML('beforeend',' <b>✓</b>'); }
+      card.querySelector('.explain').classList.add('show');
+      finishQ(q,ok?1:0);
+    }));
+  });
+  function label(b){ const l=b.querySelector('.ltr').textContent; return l+') '+b.textContent.slice(l.length).trim(); }
+
+  /* Q5 */
+  const q5=$('#q5'), q5in=$('#q5in'), q5btn=$('#q5btn');
+  function check5(){
+    if(q5.dataset.done)return;
+    const raw=q5in.value.trim(), v=raw.replace(/\s+/g,'').replace(/[₽р.]/gi,'');
+    if(!v){ q5in.classList.add('bad'); setTimeout(()=>q5in.classList.remove('bad'),600); toast('Впиши число — стоимость доставки'); return; }
+    const ok=v==='149'; q5.dataset.done='1';
+    record(5,ok,raw,'149');
+    q5in.classList.add(ok?'good':'bad'); q5in.disabled=true; q5btn.disabled=true;
+    if(!ok)q5in.value=raw+' → 149';
+    $('#q5ex').classList.add('show'); finishQ(5,ok?1:0);
+  }
+  q5btn.addEventListener('click',check5);
+  q5in.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check5();}});
+
+  /* Q6 */
+  (function(){
+    const rows=$$('#q6 .q6row'); let ans=0,good=0; const given=[];
+    rows.forEach((row,i)=>row.querySelectorAll('.opt').forEach(btn=>btn.addEventListener('click',()=>{
+      if(row.dataset.done)return; row.dataset.done='1';
+      const ok=btn.dataset.v===row.dataset.ok;
+      given.push(`${i+1}: ${btn.dataset.v}${ok?' ✓':' ✗'}`);
+      row.querySelectorAll('.opt').forEach(b=>{
+        if(b===btn){ b.classList.add(ok?'good':'bad'); b.insertAdjacentHTML('beforeend',ok?' ✓':' ✗'); }
+        else if(!ok&&b.dataset.v===row.dataset.ok){ b.classList.add('good'); b.insertAdjacentHTML('beforeend',' ✓'); }
+      });
+      Snd.click(); ans++; if(ok)good++;
+      if(ans===rows.length){ record(6,good===rows.length,given.join('; '),'1: А; 2: Б; 3: А');
+        $('#q6ex').classList.add('show'); finishQ(6,good===rows.length?1:0); }
+    })));
+  })();
+
+  /* Q7 */
+  (function(){
+    const pairs=[]; let sel=null;
+    $$('#q7 .l7').forEach(l=>l.addEventListener('click',()=>{
+      if(l.disabled)return; Snd.click();
+      $$('#q7 .l7').forEach(x=>x.classList.remove('sel')); sel=l; l.classList.add('sel');
+    }));
+    $$('#q7 .r7').forEach(r=>r.addEventListener('click',()=>{
+      if(r.disabled)return;
+      if(!sel){ toast('Сначала выбери слово слева'); return; }
+      const ok=sel.dataset.k===r.dataset.k, lt=sel.textContent.trim(), rt=r.textContent.trim(), i=pairs.length;
+      sel.classList.remove('sel'); sel.disabled=true; r.disabled=true;
+      sel.classList.add('pk'+i); r.classList.add('pk'+i);
+      r.insertAdjacentHTML('beforeend',`<span class="mk ${ok?'ok':'err'}">${ok?'✓':'✗'}</span>`);
+      pairs.push({ok,l:lt,r:rt}); sel=null; ok?Snd.ok():Snd.no();
+      if(pairs.length===3){
+        const all=pairs.every(p=>p.ok);
+        record(7,all,pairs.map(p=>`${p.l} → ${p.r} ${p.ok?'✓':'✗'}`).join('; '),
+          'ЕСЛИ → проверяется условие; ТО → действие при «да»; ИНАЧЕ → действие при «нет»');
+        $('#q7ex').classList.add('show'); finishQ(7,all?1:0);
+      }
+    }));
+  })();
+
+  /* группировка */
+  function group(id){
+    const g=$(id); if(!g)return; const q=+g.dataset.q;
+    g.querySelectorAll('.chip').forEach(ch=>{
+      ch.draggable=true;
+      ch.addEventListener('click',()=>{
+        if(g.dataset.done)return; Snd.click();
+        const was=ch.classList.contains('sel');
+        g.querySelectorAll('.chip.sel').forEach(c=>c.classList.remove('sel'));
+        if(!was)ch.classList.add('sel');
+      });
+      ch.addEventListener('dragstart',()=>{g._drag=ch;});
+    });
+    g.querySelectorAll('.zone,.pool').forEach(z=>{
+      z.addEventListener('click',e=>{
+        if(g.dataset.done||e.target.closest('.chip'))return;
+        const s=g.querySelector('.chip.sel');
+        if(s){ (z.querySelector('.zbody')||z).appendChild(s); s.classList.remove('sel'); Snd.click(); }
+      });
+      z.addEventListener('dragover',e=>e.preventDefault());
+      z.addEventListener('drop',e=>{ e.preventDefault(); if(g._drag&&!g.dataset.done){ (z.querySelector('.zbody')||z).appendChild(g._drag); g._drag=null; Snd.click(); } });
+    });
+    g.querySelector('.gcheck').addEventListener('click',()=>{
+      if(g.dataset.done)return;
+      const chips=[...g.querySelectorAll('.chip')];
+      if(!chips.every(c=>c.closest('.zone'))){
+        g.querySelectorAll('.zone').forEach(z=>{z.style.boxShadow='0 0 0 4px color-mix(in srgb,var(--bad) 40%,transparent)';setTimeout(()=>z.style.boxShadow='',700);});
+        toast('Разложи все карточки по корзинам'); return;
+      }
+      g.dataset.done='1'; let all=true; const wrong=[];
+      chips.forEach(c=>{ const ok=c.closest('.zone').dataset.accept===c.dataset.group;
+        c.classList.add(ok?'ok':'err'); if(!ok){all=false;wrong.push('«'+c.textContent.trim()+'»');} });
+      const zn=a=>g.querySelector('.zone[data-accept="'+a+'"] h5').textContent.trim();
+      record(q,all,all?'Все карточки разложены верно':'Неверно размещены: '+wrong.join(', '),
+        chips.map(c=>`${c.textContent.trim()} → ${zn(c.dataset.group)}`).join('; '));
+      g.querySelector('.gcheck').disabled=true;
+      if(!all) setTimeout(()=>chips.forEach(c=>{
+        g.querySelector('.zone[data-accept="'+c.dataset.group+'"] .zbody').appendChild(c);
+        c.classList.remove('err'); c.classList.add('ok');
+      }),1500);
+      g.querySelector('.explain').classList.add('show');
+      finishQ(q,all?1:0);
+    });
+  }
+  group('#g8'); group('#g9');
+
+  /* Q10 */
+  $('#q10btn').addEventListener('click',()=>{
+    const card=$('#q10'); if(card.dataset.done)return;
+    const boxes=$$('#q10 input'), okSet=boxes.filter(b=>b.dataset.ok==='1'), sel=boxes.filter(b=>b.checked);
+    if(!sel.length){ toast('Отметь хотя бы одно утверждение'); return; }
+    const exact=sel.length===okSet.length&&sel.every(b=>okSet.includes(b));
+    card.dataset.done='1'; card.classList.add('done');
+    record(10,exact,sel.map(b=>b.closest('.chk').querySelector('span').textContent).join('; '),
+      okSet.map(b=>b.closest('.chk').querySelector('span').textContent).join('; '));
+    boxes.forEach(b=>{ b.disabled=true; const l=b.closest('.chk');
+      if(b.dataset.ok==='1'&&b.checked)l.classList.add('good');
+      else if(b.checked)l.classList.add('bad');
+      else if(b.dataset.ok==='1')l.classList.add('miss'); });
+    $('#q10btn').disabled=true;
+    card.querySelector('.explain').classList.add('show');
+    finishQ(10,exact?1:0);
+  });
+
+  /* итог: кнопки */
+  $('#dlhtml').addEventListener('click',()=>{ Snd.click(); dl(reportHTML(),'text/html;charset=utf-8','html');
+    $('#dlstatus').textContent='✅ Файл скачан. Прикрепи его к письму или сообщению учителю.'; });
+  $('#dltxt').addEventListener('click',()=>{ Snd.click(); dl(reportTXT(),'text/plain;charset=utf-8','txt');
+    $('#dlstatus').textContent='✅ Текстовый файл скачан. Отправь его учителю.'; });
+  $('#shareBtn').addEventListener('click',shareFile);
+  if(!(navigator.share&&window.File)) $('#shareBtn').style.display='none';
+  $('#printBtn').addEventListener('click',()=>{
+    const w=window.open('','_blank');
+    if(!w){ toast('Браузер заблокировал окно — скачай файл и открой его'); return; }
+    w.document.write(reportHTML()); w.document.close(); setTimeout(()=>w.print(),700);
+  });
+  $('#send').addEventListener('click',sendTeacher);
+  $('#copyBtn').addEventListener('click',()=>{
+    const t=reportTXT().replace(/^\ufeff/,'');
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject())
+      .then(()=>toast('Результат скопирован','ok')).catch(()=>toast('Не удалось скопировать — скачай файл'));
+  });
+  $('#reviewBtn').addEventListener('click',()=>goTo(4));
+  $('#restartBtn').addEventListener('click',restart);
+  updateMailto();
+}
+function whoText(){
+  const n=localStorage.getItem('v-name')||'', c=localStorage.getItem('v-cls')||'';
+  return n?(n+(c?', '+c:'')):'не подписан';
+}
+function updateMailto(){
+  const a=$('#mailtoBtn'); if(!a)return;
+  a.href='mailto:'+MAIL+'?subject='+encodeURIComponent(`Ветвление, 6 кл. — ${localStorage.getItem('v-name')||'ученик'}: ${S.score}/10`)
+    +'&body='+encodeURIComponent(reportTXT().replace(/^\ufeff/,''));
+}
+
+/* ─── итог ─── */
+function renderResult(){
+  const s=S.score, pct=s*10, g=gradeOf(s);
+  let cls,title,msg,sub;
+  if(s>=9){cls='bm5';title='Отлично!';msg='Ветвление тебе полностью подчинилось: и «да», и «нет» работают как надо.';sub='ты настоящий алгоритмист 🏆';}
+  else if(s>=7){cls='bm4';title='Хорошо!';msg='Почти всё верно. Загляни в разборы тех вопросов, где ошибся, — и будет 5.';sub='один шаг до пятёрки 👍';}
+  else if(s>=5){cls='bm3';title='Неплохо, но…';msg='Вернись к теории: перечитай две формы ветвления и рассмотри схемы ещё раз.';sub='теория — твой лучший друг 📖';}
+  else{cls='bm2';title='Нужно повторить';msg='Не расстраивайся! Перечитай слайды теории и пройди лист заново.';sub='всё получится 💪';}
+  $('#rmark').className='bigmark '+cls; $('#rmark').querySelector('span').textContent=g;
+  $('#rtitle').textContent=title; $('#rmsg').textContent=msg; $('#rsub').textContent=sub;
+  $('#rpct').textContent=pct+'%'; $('#rfrac').textContent=s+' из 10';
+  $('#rtime').textContent=durationText(); $('#rdate').textContent=new Date().toLocaleString('ru-RU');
+  $('#rwho').textContent=whoText();
+  $('#rbrk').innerHTML=Object.keys(QMETA).map(k=>
+    `<div class="rb ${S.done[k]?'ok':'no'}"><span class="ic">${S.done[k]?'✓':'✗'}</span><b>${k}.</b> ${QMETA[k]}</div>`).join('');
+  const ring=$('#gring');
+  ring.style.stroke=g>=4?'var(--teal)':g===3?'var(--orange)':'var(--bad)';
+  ring.style.strokeDashoffset=352;
+  setTimeout(()=>{ring.style.strokeDashoffset=352-352*pct/100;},120);
+  updateMailto();
+  const host=$('.rcard');
+  if(s>=7&&!host.dataset.conf){ host.dataset.conf='1'; confetti(host); }
+}
+function confetti(host){
+  const cs=['var(--orange)','var(--teal)','var(--sun)','var(--blue)','var(--violet)'];
+  for(let i=0;i<80;i++){
+    const c=document.createElement('span'); c.className='confetti';
+    c.style.left=Math.random()*100+'%'; c.style.background=cs[i%cs.length];
+    c.style.animationDuration=(1.8+Math.random()*1.8)+'s'; c.style.animationDelay=(Math.random()*.8)+'s';
+    host.appendChild(c); setTimeout(()=>c.remove(),4400);
+  }
+}
+
+/* ─── файлы ─── */
+function fileName(ext){
+  const n=(localStorage.getItem('v-name')||'ученик').replace(/[^\wа-яё\- ]/gi,'').trim().replace(/\s+/g,'-')||'ученик';
+  return `Ветвление_6кл_${n}_${S.score}-из-10.${ext}`;
+}
+function reportHTML(){
+  const name=localStorage.getItem('v-name')||'', cls=localStorage.getItem('v-cls')||'';
+  const s=S.score, g=gradeOf(s), gc=g>=4?'#0a7a6e':g===3?'#c9481a':'#c0332e';
+  const rows=Object.keys(QMETA).map(k=>{
+    const a=S.answers[k]||{ok:false,given:'—',correct:'—'};
+    return `<tr class="${a.ok?'ok':'no'}"><td class="n">${k}</td><td class="t">${esc(QMETA[k])}</td>
+      <td class="a">${esc(a.given)}${a.ok?'':`<div class="corr">Верный ответ: ${esc(a.correct)}</div>`}</td>
+      <td class="r">${a.ok?'✓':'✗'}</td></tr>`;
+  }).join('');
+  return `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Результат · Ветвление · ${esc(name||'ученик')}</title><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Rubik','Segoe UI',Arial,sans-serif;color:#1e2f42;line-height:1.5;background:#f4f7f0;
+background-image:linear-gradient(rgba(47,111,176,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(47,111,176,.13) 1px,transparent 1px);background-size:26px 26px;padding:26px}
+.sheet{max-width:880px;margin:0 auto;background:#fff;border:2px solid #1e2f42;border-radius:16px;box-shadow:6px 6px 0 rgba(30,47,66,.15);padding:34px}
+.kick{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#08655b}
+h1{font-size:29px;margin:8px 0 4px}.sub{color:#5d7085;margin-bottom:20px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:20px}
+.m{border:2px solid #1e2f42;border-radius:10px;padding:9px 13px;background:#fffdf5}
+.m small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:#5d7085}.m b{font-size:15.5px}
+.score{display:flex;align-items:center;gap:20px;flex-wrap:wrap;border:2px dashed rgba(30,47,66,.35);border-radius:12px;padding:16px 20px;margin-bottom:22px}
+.stamp{width:70px;height:70px;flex:none;display:grid;place-items:center;background:${gc};color:#fff;font-size:32px;font-weight:800;transform:rotate(45deg);border-radius:14px;border:2px solid #1e2f42}
+.stamp span{transform:rotate(-45deg)}.big{font-size:25px;font-weight:800}.pct{color:#5d7085}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:#fff3c4;text-align:left;padding:9px 11px;border:1.5px solid #1e2f42;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px}
+td{border:1.5px solid rgba(30,47,66,.35);padding:9px 11px;vertical-align:top}
+td.n{font-weight:800;width:32px;text-align:center}td.t{width:195px;font-weight:600}
+td.r{width:42px;text-align:center;font-weight:800;font-size:16px}
+tr.ok td.r{color:#1f7a33}tr.no td.r{color:#b32b26}tr.no td.a{background:#fde6e4}
+.corr{margin-top:5px;font-size:12px;color:#1f7a33;font-weight:600}
+footer{margin-top:22px;border-top:2px dashed rgba(30,47,66,.3);padding-top:14px;font-size:12.5px;color:#5d7085}
+.print{margin-top:16px;font:inherit;font-weight:700;font-size:15px;border:2px solid #1e2f42;border-radius:10px;background:#0a7a6e;color:#fff;padding:10px 20px;cursor:pointer}
+@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;border:none;max-width:none}.print{display:none}}
+</style></head><body><div class="sheet">
+<div class="kick">АНО «Павловская гимназия» · Информатика · 6 класс</div>
+<h1>Результат рабочего листа «Ветвление»</h1>
+<p class="sub">Неполное и полное ветвление · блок-схемы · соответствия · группировка · 10 вопросов</p>
+<div class="meta">
+<div class="m"><small>Ученик</small><b>${esc(name||'не указан')}</b></div>
+<div class="m"><small>Класс</small><b>${esc(cls||'не указан')}</b></div>
+<div class="m"><small>Дата и время</small><b>${esc(new Date().toLocaleString('ru-RU'))}</b></div>
+<div class="m"><small>Время выполнения</small><b>${esc(durationText())}</b></div></div>
+<div class="score"><div class="stamp"><span>${g}</span></div>
+<div><div class="big">${s} из 10 заданий</div><div class="pct">${s*10}% верных ответов · оценка ${g}</div></div></div>
+<table><thead><tr><th>№</th><th>Задание</th><th>Ответ ученика</th><th>Итог</th></tr></thead><tbody>${rows}</tbody></table>
+<footer>Учитель: В. Г. Соловьянюк-Кротова · проверка: <b>skvg6@yandex.ru</b><br>
+Файл сформирован автоматически интерактивным слайд-листом «Ветвление».</footer>
+<button class="print" onclick="window.print()">🖨 Распечатать / сохранить в PDF</button>
+</div></body></html>`;
+}
+function reportTXT(){
+  const name=localStorage.getItem('v-name')||'', cls=localStorage.getItem('v-cls')||'';
+  const lines=Object.keys(QMETA).map(k=>{
+    const a=S.answers[k]||{ok:false,given:'—',correct:'—'};
+    return `${k}. ${QMETA[k]}\n   Ответ ученика: ${a.given}\n   ${a.ok?'ВЕРНО ✓':'НЕВЕРНО ✗ · верный ответ: '+a.correct}`;
+  }).join('\n\n');
+  return `\ufeffРАБОЧИЙ ЛИСТ «ВЕТВЛЕНИЕ» — информатика, 6 класс
+АНО «Павловская гимназия», учитель В. Г. Соловьянюк-Кротова
+====================================================
+Ученик: ${name||'не указан'} (${cls||'класс не указан'})
+Дата: ${new Date().toLocaleString('ru-RU')}
+Время выполнения: ${durationText()}
+Результат: ${S.score} из 10 (${S.score*10}%)
+Оценка: ${gradeOf(S.score)}
+====================================================
+
+${lines}
+
+Проверка: skvg6@yandex.ru`;
+}
+function dl(content,mime,ext){
+  try{
+    const url=URL.createObjectURL(new Blob([content],{type:mime}));
+    const a=document.createElement('a'); a.href=url; a.download=fileName(ext);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),6000);
+    toast('Файл скачивается: '+fileName(ext),'ok');
+  }catch(e){ toast('Не удалось скачать файл — попробуй «Поделиться»'); }
+}
+async function shareFile(){
+  try{
+    const f=new File([reportHTML()],fileName('html'),{type:'text/html'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      await navigator.share({files:[f],title:'Ветвление — результат',text:`${whoText()} · ${S.score}/10`});
+      $('#dlstatus').textContent='✅ Файл отправлен через приложение.';
+    }else{ dl(reportHTML(),'text/html;charset=utf-8','html'); }
+  }catch(e){ if(e&&e.name!=='AbortError') toast('Приложение не открылось — скачай файл кнопкой'); }
+}
+function sendTeacher(){
+  const st=$('#sendstatus'), btn=$('#send');
+  const name=(localStorage.getItem('v-name')||'').trim(), cls=localStorage.getItem('v-cls')||'';
+  if(!name){ st.className='err'; st.textContent='Сначала подпиши лист: укажи фамилию и имя.';
+    const inp=$('#deck [data-slide="result"] [data-sync="name"]'); if(inp){inp.focus();inp.scrollIntoView({block:'center',behavior:'smooth'});} return; }
+  btn.disabled=true; btn.textContent='Отправляем…'; st.className=''; st.textContent='';
+  $('#fs_subject').value=`Ветвление, 6 кл. — ${name}: ${S.score}/10`;
+  $('#fs_name').value=`${name}, ${cls||'класс не указан'}`;
+  $('#fs_class').value=cls||'не указан';
+  $('#fs_score').value=`${S.score} из 10 (${S.score*10}%)`;
+  $('#fs_grade').value=String(gradeOf(S.score));
+  $('#fs_time').value=durationText();
+  $('#fs_date').value=new Date().toLocaleString('ru-RU');
+  $('#fs_details').value=Object.keys(QMETA).map(k=>{
+    const a=S.answers[k]; return `${k}) ${QMETA[k]} — ${S.done[k]?'верно':'неверно'}; ответ: ${a?a.given:'—'}`;
+  }).join('\n');
+  let attached=false;
+  try{
+    const dt=new DataTransfer();
+    dt.items.add(new File([reportHTML()],fileName('html'),{type:'text/html'}));
+    $('#fsfile').files=dt.files; attached=true;
+  }catch(e){ $('#fsfile').value=''; }
+  const sink=$('#fsink');
+  let settled=false;
+  const finish=(ok)=>{
+    if(settled)return; settled=true;
+    sink.removeEventListener('load',onLoad);
+    btn.disabled=false; btn.textContent='📨 Отправить результат и файл';
+    if(ok){
+      st.className='okk';
+      st.textContent=attached?'✅ Отправлено! Учитель получит письмо с файлом-вложением на '+MAIL+'.'
+        :'✅ Результат отправлен. Файл вложение не поддерживается браузером — скачай его кнопкой выше и пришли отдельно.';
+      toast('Результат отправлен учителю','ok'); Snd.ok();
+    }else{
+      st.className='err';
+      st.textContent='Не удалось подтвердить отправку. Скачай файл кнопкой выше и пришли его на '+MAIL+' — или открой свою почту.';
+      toast('Отправка не подтверждена — скачай файл');
+    }
+    updateMailto();
+  };
+  const onLoad=()=>finish(true);
+  sink.addEventListener('load',onLoad);
+  try{ $('#fsform').submit(); }catch(e){ finish(false); return; }
+  setTimeout(()=>finish(false),12000);
+}
+
+/* ─── перезапуск ─── */
+function restart(){
+  S=fresh(); deck.innerHTML=DECK_HTML; bindDeck();
+  slideEls.forEach(s=>s.classList.remove('active','leaving'));
+  cur=0; slideEls[0].classList.add('active');
+  slideEls[0].querySelectorAll('[data-anim]').forEach((el,k)=>el.style.setProperty('--i',k));
+  updateNav(); toast('Лист очищен — можно проходить заново','ok'); Snd.slide();
+}
+
+/* ─── верхние инструменты ─── */
+function applySound(){ const b=$('#tSound'); b.textContent=Snd.on?'🔊':'🔇'; b.classList.toggle('off',!Snd.on);
+  b.title=Snd.on?'Звук включён':'Звук выключен'; }
+$('#tSound').addEventListener('click',()=>{ Snd.on=!Snd.on; localStorage.setItem('v-sound',Snd.on?'1':'0'); applySound(); if(Snd.on)Snd.click(); });
+let fs=parseFloat(localStorage.getItem('v-fs')||'1');
+function applyFs(){ document.documentElement.style.setProperty('--fs',fs); localStorage.setItem('v-fs',fs); }
+$('#tMinus').addEventListener('click',()=>{ fs=Math.max(.85,+(fs-.1).toFixed(2)); applyFs(); Snd.click(); });
+$('#tPlus').addEventListener('click',()=>{ fs=Math.min(1.4,+(fs+.1).toFixed(2)); applyFs(); Snd.click(); });
+function applyTheme(){ const d=document.body.dataset.theme==='dark'; $('#tTheme').textContent=d?'☀':'◐';
+  $('#tTheme').title=d?'Вернуть тетрадь':'Ночной режим'; }
+$('#tTheme').addEventListener('click',()=>{
+  document.body.dataset.theme=document.body.dataset.theme==='dark'?'light':'dark';
+  localStorage.setItem('v-theme',document.body.dataset.theme); applyTheme(); Snd.click();
+});
+
+/* ─── управление ─── */
+$('#prev').addEventListener('click',()=>goTo(cur-1));
+$('#next').addEventListener('click',()=>{ if(cur<maxIndex())goTo(cur+1); else toast('Ответь на вопрос, чтобы идти дальше'); });
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'))return;
+  if(e.key==='ArrowRight'){ e.preventDefault(); if(cur<maxIndex())goTo(cur+1); }
+  if(e.key==='ArrowLeft'){ e.preventDefault(); goTo(cur-1); }
+});
+let tx=0,ty=0,tt=0;
+deck.addEventListener('touchstart',e=>{ const t=e.changedTouches[0]; tx=t.clientX; ty=t.clientY; tt=Date.now(); },{passive:true});
+deck.addEventListener('touchend',e=>{
+  if(e.target.closest('input,select,textarea,.chip,.opt,.p7,.chk'))return;
+  const t=e.changedTouches[0], dx=t.clientX-tx, dy=t.clientY-ty;
+  if(Date.now()-tt>700||Math.abs(dx)<65||Math.abs(dy)>Math.abs(dx)*.7)return;
+  if(dx<0){ if(cur<maxIndex())goTo(cur+1); else toast('Ответь на вопрос, чтобы идти дальше'); }
+  else goTo(cur-1);
+},{passive:true});
+
+/* ─── старт ─── */
+document.body.dataset.theme=localStorage.getItem('v-theme')||'light';
+applyTheme(); applySound(); applyFs();
+S=fresh(); buildRail(); bindDeck();
+slideEls[0].classList.add('active');
+slideEls[0].querySelectorAll('[data-anim]').forEach((el,k)=>el.style.setProperty('--i',k));
+updateNav();
+})();
+</script>
+</body>
+</html>
