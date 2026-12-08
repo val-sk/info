@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>СДНФ и СКНФ — интерактивная презентация | 10 класс</title>
+<style>
+:root{
+  --bg:#f6f8fc; --card:#ffffff; --ink:#1e2a3a; --muted:#5b6b80;
+  --accent:#4f6df5; --accent2:#7c3aed; --ok:#16a34a; --bad:#dc2626;
+  --soft:#eef2ff; --line:#e3e8f2; --amber:#f59e0b;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55;}
+header{position:sticky; top:0; z-index:50; background:rgba(255,255,255,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); padding:10px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+header .logo{font-weight:800; font-size:1.05rem; background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+nav{display:flex; gap:6px; flex-wrap:wrap;}
+nav button{border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:999px; padding:6px 13px; cursor:pointer; font-size:.85rem; transition:.2s;}
+nav button:hover{border-color:var(--accent); color:var(--accent);}
+nav button.active{background:var(--accent); border-color:var(--accent); color:#fff;}
+.progress{height:5px; background:var(--line);}
+.progress div{height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .4s;}
+main{max-width:1000px; margin:0 auto; padding:26px 18px 80px;}
+section.slide{display:none; animation:fade .45s ease;}
+section.slide.visible{display:block;}
+@keyframes fade{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+h1{font-size:2rem; margin-bottom:10px;}
+h2{font-size:1.5rem; margin-bottom:14px; display:flex; align-items:center; gap:10px;}
+h3{font-size:1.1rem; margin:14px 0 8px;}
+p{margin-bottom:10px;}
+.card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; margin-bottom:18px; box-shadow:0 4px 18px rgba(30,42,58,.05);}
+.hero{background:linear-gradient(135deg,#eef2ff,#fdf4ff); text-align:center; padding:44px 26px;}
+.hero .big{font-size:3rem;}
+.badge{display:inline-block; background:var(--soft); color:var(--accent); border-radius:999px; padding:4px 14px; font-size:.8rem; font-weight:700; margin-bottom:12px;}
+.muted{color:var(--muted);}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media(max-width:760px){.grid2{grid-template-columns:1fr;}}
+.timeline{border-left:3px solid var(--accent); padding-left:20px; margin:14px 0;}
+.timeline .ev{margin-bottom:16px; position:relative;}
+.timeline .ev::before{content:''; position:absolute; left:-27px; top:6px; width:11px; height:11px; border-radius:50%; background:var(--accent);}
+.timeline .year{font-weight:800; color:var(--accent);}
+.quote{background:var(--soft); border-left:4px solid var(--accent2); border-radius:0 12px 12px 0; padding:14px 18px; font-style:italic; margin:14px 0;}
+table.tt{border-collapse:collapse; margin:10px auto; font-size:.95rem;}
+table.tt th, table.tt td{border:1px solid var(--line); padding:6px 14px; text-align:center;}
+table.tt th{background:var(--soft); color:var(--accent); font-weight:700;}
+table.tt td.one{background:#dcfce7; color:#166534; font-weight:800; cursor:pointer;}
+table.tt td.zero{background:#fee2e2; color:#991b1b; font-weight:800; cursor:pointer;}
+table.tt tr.hl-one{outline:2px solid var(--ok);}
+.formula{font-family:'Cambria Math','Times New Roman',serif; font-size:1.12rem; background:#f8fafc; border:1px dashed #c7d2fe; border-radius:12px; padding:12px 16px; margin:10px 0; overflow-x:auto; white-space:nowrap;}
+.algo{counter-reset:step; list-style:none;}
+.algo li{position:relative; padding:10px 12px 10px 52px; margin-bottom:8px; background:#f8fafc; border-radius:12px; border:1px solid var(--line);}
+.algo li::before{counter-increment:step; content:counter(step); position:absolute; left:12px; top:10px; width:28px; height:28px; border-radius:50%; background:var(--accent); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:.9rem;}
+.algo.green li::before{background:var(--ok);}
+.algo.red li::before{background:var(--bad);}
+.btn{display:inline-block; border:none; border-radius:12px; padding:11px 22px; font-size:.95rem; font-weight:700; cursor:pointer; transition:.2s; background:var(--accent); color:#fff;}
+.btn:hover{transform:translateY(-2px); box-shadow:0 6px 16px rgba(79,109,245,.35);}
+.btn.ghost{background:#fff; color:var(--accent); border:2px solid var(--accent);}
+.btn.green{background:var(--ok);}
+.btn.small{padding:7px 14px; font-size:.85rem;}
+.navrow{display:flex; justify-content:space-between; margin-top:26px; gap:10px;}
+details{background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin:10px 0;}
+details summary{cursor:pointer; font-weight:700; color:var(--accent);}
+details[open]{border-color:var(--accent);}
+.task{border-left:5px solid var(--accent);}
+.task.sdnf{border-left-color:var(--ok);}
+.task.sknf{border-left-color:var(--bad);}
+.task textarea{width:100%; min-height:64px; border:1px solid var(--line); border-radius:10px; padding:10px; font-family:'Cambria Math',serif; font-size:1.05rem; resize:vertical; margin:8px 0;}
+.feedback{border-radius:10px; padding:10px 14px; margin-top:8px; display:none; font-weight:600;}
+.feedback.ok{display:block; background:#dcfce7; color:#166534;}
+.feedback.no{display:block; background:#fef3c7; color:#92400e;}
+.quiz .q{margin-bottom:18px;}
+.quiz label.opt{display:block; background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin:6px 0; cursor:pointer; transition:.15s;}
+.quiz label.opt:hover{border-color:var(--accent);}
+.quiz label.opt.correct{background:#dcfce7; border-color:var(--ok);}
+.quiz label.opt.wrong{background:#fee2e2; border-color:var(--bad);}
+.quiz input{margin-right:8px;}
+.score{font-size:1.3rem; font-weight:800; text-align:center; padding:16px; border-radius:14px; margin-top:12px; display:none;}
+.pill{display:inline-block; border-radius:999px; padding:2px 12px; font-size:.78rem; font-weight:700;}
+.pill.g{background:#dcfce7; color:#166534;}
+.pill.r{background:#fee2e2; color:#991b1b;}
+input[type=text], select{border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:1rem; width:100%; margin:6px 0;}
+.report-preview{background:#0f172a; color:#d1fae5; font-family:Consolas,monospace; font-size:.85rem; border-radius:12px; padding:16px; white-space:pre-wrap; max-height:320px; overflow:auto; margin:12px 0;}
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0;}
+.chip{background:var(--soft); border-radius:999px; padding:6px 14px; font-size:.85rem; font-weight:600; color:var(--accent);}
+.flip{perspective:900px; cursor:pointer; min-height:170px;}
+.flip-inner{position:relative; width:100%; min-height:170px; transition:transform .6s; transform-style:preserve-3d;}
+.flip.flipped .flip-inner{transform:rotateY(180deg);}
+.flip-face{position:absolute; inset:0; backface-visibility:hidden; border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:center; text-align:center;}
+.flip-front{background:linear-gradient(135deg,#eef2ff,#e0e7ff); border:1px solid #c7d2fe;}
+.flip-back{background:linear-gradient(135deg,#f0fdf4,#dcfce7); border:1px solid #bbf7d0; transform:rotateY(180deg);}
+.toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--ink); color:#fff; border-radius:12px; padding:12px 22px; opacity:0; transition:.35s; z-index:99; font-weight:600;}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+footer{max-width:1000px; margin:0 auto; padding:0 18px 30px; color:var(--muted); font-size:.85rem; text-align:center;}
+.stepbox{display:none;}
+.stepbox.on{display:block; animation:fade .4s; margin-bottom:8px;}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">⚡ Логика · 10 класс</span>
+  <nav id="nav"></nav>
+</header>
+<div class="progress"><div id="pbar"></div></div>
+
+<main>
+
+<!-- ================= SLIDE 0 : TITLE ================= -->
+<section class="slide visible" data-title="Старт 🚀">
+  <div class="card hero">
+    <div class="big">🧠✨</div>
+    <span class="badge">Информатика · 10 класс · Алгебра логики</span>
+    <h1>Канонические формы логических выражений</h1>
+    <p style="font-size:1.15rem;">Совершенные дизъюнктивные и конъюнктивные нормальные формы:<br><b>СДНФ</b> и <b>СКНФ</b> — строим по таблице истинности!</p>
+    <div class="chips" style="justify-content:center;">
+      <span class="chip">📜 История</span><span class="chip">📖 Теория</span><span class="chip">🔍 Разбор примеров</span>
+      <span class="chip">✏️ 10 задач</span><span class="chip">✅ Мини-тест</span><span class="chip">📨 Отчёт учителю</span>
+    </div>
+    <p class="muted">«Любую логическую функцию можно записать в канонической форме — значит, у каждой задачи есть надёжный путь к решению!» 💪</p>
+    <button class="btn" onclick="go(1)">Начать путешествие 🚀</button>
+  </div>
+  <div class="card">
+    <h3>🎯 Цели урока</h3>
+    <p>К концу занятия ты сможешь:</p>
+    <ul style="padding-left:22px;">
+      <li>объяснять, что такое ДНФ, КНФ и чем «совершенная» форма отличается от обычной;</li>
+      <li>строить СДНФ по строкам таблицы истинности, где <b>F = 1</b>;</li>
+      <li>строить СКНФ по строкам, где <b>F = 0</b>, не путая правило инверсии;</li>
+      <li><b>проверять адекватность результата</b>: подставлять контрольные наборы и сверять с таблицей. 🔎</li>
+    </ul>
+    <p class="muted">Главное сегодня — не просто ответ, а <b>процесс построения</b> и умение проверить себя! 🌟</p>
+  </div>
+</section>
+
+<!-- ================= SLIDE 1 : HISTORY ================= -->
+<section class="slide" data-title="История 📜">
+  <h2>📜 Исторический факт: как «истина» стала алгеброй</h2>
+  <div class="card">
+    <p>Представь: ещё 180 лет назад рассуждения «истинно / ложно» считались делом философов, а не математиков. Всё изменил сын сапожника из английского Линкольна — самоучка <b>Джордж Буль</b>. 🤯</p>
+    <div class="timeline">
+      <div class="ev"><span class="year">1815</span> — рождение Джорджа Буля. К 16 годам он уже преподаёт в школе, чтобы помогать семье, и изучает математику самостоятельно.</div>
+      <div class="ev"><span class="year">1847</span> — работа «Математический анализ логики»: Буль показывает, что логические рассуждения можно записывать <b>уравнениями</b>.</div>
+      <div class="ev"><span class="year">1854</span> — главная книга «Исследование законов мышления» (<i>An Investigation of the Laws of Thought</i>): рождается булева алгебра — алгебра из двух значений, 0 и 1. Именно она лежит в основе всей компьютерной логики.</div>
+      <div class="ev"><span class="year">1938</span> — спустя 74 года после смерти Буля, 22-летний <b>Клод Шеннон</b> в магистерской работе доказывает: булевой алгеброй идеально описываются <b>релейно-контактные схемы</b>. Логику можно «спаять» из проводов и переключателей! ⚡</div>
+      <div class="ev"><span class="year">1927–1950-е</span> — советский математик <b>Иван Иванович Жегалкин</b> развивает аппарат алгебры логики; его именем названы полиномы Жегалкина — ещё одна каноническая форма записи функций.</div>
+      <div class="ev"><span class="year">Сегодня</span> — каждый процессор выполняет миллиарды операций над 0 и 1 по законам, которые придумал скромный учитель-самоучка. Твои сегодняшние СДНФ и СКНФ — прямой потомок той идеи! 💻</div>
+    </div>
+    <div class="quote">💡 Мораль истории: великие идеи часто рождаются не в академиях, а в головах любознательных людей, которые не боятся задавать вопрос «а можно ли это записать формулой?»</div>
+    <details>
+      <summary>🎲 Интересный факт — раскрой карточку</summary>
+      <p>Буль использовал символы <b>1</b> (универсальный класс, «всё») и <b>0</b> («ничто»), а операцию, похожую на сложение, — для объединения классов. Магическая формула <b>x² = x</b> (верна только для 0 и 1!) стала для него законом мышления: высказывание, повторённое дважды, не меняет смысла. Проверь: 0·0=0 ✔, 1·1=1 ✔. Других чисел у логики нет! 😉</p>
+    </details>
+    <div class="grid2">
+      <div class="flip" onclick="this.classList.toggle('flipped')">
+        <div class="flip-inner">
+          <div class="flip-face flip-front"><div style="font-size:2rem;">🤔</div><b>Вопрос-разминка</b><p class="muted">Почему уравнение x² = x выделяет именно числа 0 и 1? Нажми, чтобы перевернуть!</p></div>
+          <div class="flip-face flip-back"><div style="font-size:2rem;">✅</div><p>x² − x = 0 → x(x−1) = 0 → корни только <b>0</b> и <b>1</b>. Вот и вся «вселенная» булевой алгебры!</p></div>
+        </div>
+      </div>
+      <div class="flip" onclick="this.classList.toggle('flipped')">
+        <div class="flip-inner">
+          <div class="flip-face flip-front"><div style="font-size:2rem;">🔗</div><b>Связь с жизнью</b><p class="muted">Где ты встречаешь булеву логику каждый день? Нажми!</p></div>
+          <div class="flip-face flip-back"><div style="font-size:2rem;">📱</div><p>Поиск с фильтрами «И / ИЛИ / НЕ», условия <b>if</b> в программах, умный дом («свет ВКЛ, ЕСЛИ темно И кто-то дома») — везде 0 и 1!</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="navrow"><button class="btn ghost" onclick="go(0)">← Назад</button><button class="btn" onclick="go(2)">К теории 📖 →</button></div>
+</section>
+
+<!-- ================= SLIDE 2 : THEORY ================= -->
+<section class="slide" data-title="Теория 📖">
+  <h2>📖 Теория: канонические формы</h2>
+
+  <div class="card">
+    <h3>🧱 Кирпичики: литералы, конъюнкции, дизъюнкции</h3>
+    <p><b>Литерал</b> — переменная или её отрицание: A, ¬A.</p>
+    <p><b>Элементарная конъюнкция</b> — «произведение» литералов через ∧: (A ∧ ¬B ∧ C).</p>
+    <p><b>Элементарная дизъюнкция</b> — «сумма» литералов через ∨: (A ∨ ¬B ∨ C).</p>
+    <div class="grid2">
+      <div class="card" style="margin:0; background:#f0fdf4;">
+        <b>ДНФ</b> — дизъюнкция конъюнкций: <span class="pill g">∨ снаружи, ∧ внутри</span>
+        <div class="formula">(A∧¬B) ∨ (¬A∧B)</div>
+      </div>
+      <div class="card" style="margin:0; background:#fef2f2;">
+        <b>КНФ</b> — конъюнкция дизъюнкций: <span class="pill r">∧ снаружи, ∨ внутри</span>
+        <div class="formula">(A∨B) ∧ (¬A∨¬B)</div>
+      </div>
+    </div>
+    <p style="margin-top:10px;"><b>Каноническая (совершенная) форма</b> — ДНФ или КНФ, в которой: ① каждое слагаемое/множитель содержит <b>все</b> переменные функции ровно по одному разу (как есть или с отрицанием); ② нет повторяющихся слагаемых/множителей. Отсюда буквы «С»: <b>С</b>ДНФ и <b>С</b>КНФ. ✨</p>
+    <div class="quote">🔑 Теорема: любая булева функция, <b>не равная тождественно 0</b>, имеет единственную СДНФ; любая функция, <b>не равная тождественно 1</b>, имеет единственную СКНФ. Каноническая форма — «паспорт» функции: две функции равны ⇔ их СДНФ совпадают!</div>
+  </div>
+
+  <div class="card">
+    <h3>🛠️ Алгоритм построения СДНФ <span class="pill g">смотрим на ЕДИНИЦЫ</span></h3>
+    <ol class="algo green">
+      <li>Выбери в таблице истинности все строки, где <b>F = 1</b>.</li>
+      <li>Для каждой такой строки составь конъюнкцию <b>всех</b> переменных: если переменная = 1 — берём её <b>как есть</b>; если = 0 — берём <b>с отрицанием</b>.</li>
+      <li>Соедини все полученные конъюнкции знаком <b>∨</b>.</li>
+      <li>Проверка адекватности 🔎: каждая конъюнкция должна давать 1 <b>ровно на своей строке</b> и 0 на всех остальных. Подставь один-два набора и сверь с таблицей!</li>
+    </ol>
+    <p class="muted">Мнемоника: «Единицы любим как есть, нули переворачиваем». Конъюнкция истинна только на одном наборе — своём! 🎯</p>
+  </div>
+
+  <div class="card">
+    <h3>🛠️ Алгоритм построения СКНФ <span class="pill r">смотрим на НУЛИ</span></h3>
+    <ol class="algo red">
+      <li>Выбери все строки, где <b>F = 0</b>.</li>
+      <li>Для каждой строки составь дизъюнкцию <b>всех</b> переменных, но правило <b>перевёрнуто</b>: если переменная = 0 — берём её <b>как есть</b>; если = 1 — берём <b>с отрицанием</b>.</li>
+      <li>Соедини все дизъюнкции знаком <b>∧</b>.</li>
+      <li>Проверка 🔎: каждая дизъюнкция должна давать 0 <b>ровно на своей строке</b>. Подставь набор из «нулевой» строки — вся СКНФ обязана обратиться в 0!</li>
+    </ol>
+    <div class="quote">⚠️ Самая частая ошибка — забыть перевернуть правило для СКНФ. Логика проста: дизъюнкция (A∨B) ложна только при A=0, B=0. Значит, чтобы «убить» строку (1,0), нужна скобка (¬A∨B). Скобка — это «запрет» на конкретную строку! 🚫</div>
+    <details>
+      <summary>🧮 Сколько будет слагаемых? Прикинь заранее!</summary>
+      <p>Число конъюнкций в СДНФ = число единиц в столбце F. Число дизъюнкций в СКНФ = число нулей. Их сумма всегда равна числу строк таблицы (2ⁿ для n переменных). Если единиц мало — выгоднее СДНФ; если мало нулей — короче СКНФ. Это и есть <b>оценка адекватности</b> ещё до вычислений! 📐</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h3>🕹️ Интерактив: кликни по значению F в таблице</h3>
+    <p class="muted">Нажимай на клетки столбца F — увидишь, какой вклад строка вносит в СДНФ и СКНФ. Функция здесь: F = A ⊕ B (исключающее ИЛИ).</p>
+    <table class="tt" id="demoTable">
+      <tr><th>A</th><th>B</th><th>F</th></tr>
+      <tr><td>0</td><td>0</td><td class="zero" onclick="demoRow(this,0,0,0)">0</td></tr>
+      <tr><td>0</td><td>1</td><td class="one" onclick="demoRow(this,0,1,1)">1</td></tr>
+      <tr><td>1</td><td>0</td><td class="one" onclick="demoRow(this,1,0,1)">1</td></tr>
+      <tr><td>1</td><td>1</td><td class="zero" onclick="demoRow(this,1,1,0)">0</td></tr>
+    </table>
+    <div id="demoOut" class="formula" style="white-space:normal;">👆 Кликни по клетке F…</div>
+  </div>
+  <div class="navrow"><button class="btn ghost" onclick="go(1)">← История</button><button class="btn" onclick="go(3)">Разбор примеров 🔍 →</button></div>
+</section>
+
+<!-- ================= SLIDE 3 : EXAMPLES ================= -->
+<section class="slide" data-title="Примеры 🔍">
+  <h2>🔍 Разбор примеров: шаг за шагом</h2>
+
+  <div class="card">
+    <h3>Пример 1. СДНФ функции трёх переменных <span class="pill g">F = 1 в четырёх строках</span></h3>
+    <p>Дана функция F(A,B,C) = (A ∧ B) ∨ C. Таблица истинности:</p>
+    <table class="tt">
+      <tr><th>№</th><th>A</th><th>B</th><th>C</th><th>F</th></tr>
+      <tr><td>0</td><td>0</td><td>0</td><td>0</td><td class="zero">0</td></tr>
+      <tr class="hl-one"><td>1</td><td>0</td><td>0</td><td>1</td><td class="one">1</td></tr>
+      <tr><td>2</td><td>0</td><td>1</td><td>0</td><td class="zero">0</td></tr>
+      <tr class="hl-one"><td>3</td><td>0</td><td>1</td><td>1</td><td class="one">1</td></tr>
+      <tr><td>4</td><td>1</td><td>0</td><td>0</td><td class="zero">0</td></tr>
+      <tr class="hl-one"><td>5</td><td>1</td><td>0</td><td>1</td><td class="one">1</td></tr>
+      <tr><td>6</td><td>1</td><td>1</td><td>0</td><td class="zero">0</td></tr>
+      <tr class="hl-one"><td>7</td><td>1</td><td>1</td><td>1</td><td class="one">1</td></tr>
+    </table>
+    <p><b>Шагаем по алгоритму</b> (кнопка открывает следующий шаг):</p>
+    <div class="stepbox on" data-ex="1"><b>Шаг 1.</b> Единицы стоят в строках № 1, 3, 5, 7 → в СДНФ будет <b>4 конъюнкции</b>. Прикидка сделана! 📐</div>
+    <div class="stepbox" data-ex="1"><b>Шаг 2.</b> Строка 1 = (0,0,1): нули инвертируем → <span class="formula" style="display:inline-block;">(¬A ∧ ¬B ∧ C)</span></div>
+    <div class="stepbox" data-ex="1"><b>Шаг 3.</b> Строка 3 = (0,1,1) → (¬A ∧ B ∧ C); строка 5 = (1,0,1) → (A ∧ ¬B ∧ C); строка 7 = (1,1,1) → (A ∧ B ∧ C).</div>
+    <div class="stepbox" data-ex="1"><b>Шаг 4.</b> Собираем через ∨:<div class="formula">СДНФ: (¬A∧¬B∧C) ∨ (¬A∧B∧C) ∨ (A∧¬B∧C) ∨ (A∧B∧C)</div></div>
+    <div class="stepbox" data-ex="1"><b>Шаг 5. Проверка адекватности 🔎</b> Возьмём строку 2 = (0,1,0): все четыре конъюнкции дают 0 (в каждой есть литерал, ложащийся на этом наборе) → F = 0 ✔. Возьмём строку 5 = (1,0,1): третья конъюнкция (A∧¬B∧C) = 1 → F = 1 ✔. Результат согласуется с таблицей — решение адекватно! 🎉</div>
+    <button class="btn small" onclick="nextStep(1,this)">Следующий шаг ▶</button>
+  </div>
+
+  <div class="card">
+    <h3>Пример 2. СКНФ той же функции <span class="pill r">F = 0 в четырёх строках</span></h3>
+    <p>Нули в строках № 0, 2, 4, 6 → будет <b>4 дизъюнкции</b>. Помни: правило инверсии <b>перевёрнуто</b>!</p>
+    <div class="stepbox on" data-ex="2"><b>Шаг 1.</b> Строка 0 = (0,0,0): все нули берём как есть → <span class="formula" style="display:inline-block;">(A ∨ B ∨ C)</span> — она ложна только при (0,0,0). 🚫</div>
+    <div class="stepbox" data-ex="2"><b>Шаг 2.</b> Строка 2 = (0,1,0): единицу у B инвертируем → (A ∨ ¬B ∨ C).</div>
+    <div class="stepbox" data-ex="2"><b>Шаг 3.</b> Строка 4 = (1,0,0) → (¬A ∨ B ∨ C); строка 6 = (1,1,0) → (¬A ∨ ¬B ∨ C).</div>
+    <div class="stepbox" data-ex="2"><b>Шаг 4.</b> Собираем через ∧:<div class="formula">СКНФ: (A∨B∨C) ∧ (A∨¬B∨C) ∧ (¬A∨B∨C) ∧ (¬A∨¬B∨C)</div></div>
+    <div class="stepbox" data-ex="2"><b>Шаг 5. Проверка 🔎</b> Набор (1,1,0) — строка 6: скобка (¬A∨¬B∨C) = 0∨0∨0 = 0 → вся конъюнкция = 0 ✔. Набор (1,1,1) — строка 7: каждая скобка содержит хотя бы одну истинную букву → F = 1 ✔. Совпало с таблицей! ✅</div>
+    <button class="btn small" onclick="nextStep(2,this)">Следующий шаг ▶</button>
+    <details style="margin-top:12px;">
+      <summary>🧐 А если функция тождественно равна 1 или 0?</summary>
+      <p>Если в столбце F <b>нет нулей</b> — СКНФ не существует (функция ≡ 1). Если <b>нет единиц</b> — не существует СДНФ (функция ≡ 0). Это важные граничные случаи теоремы о единственности!</p>
+    </details>
+  </div>
+  <div class="navrow"><button class="btn ghost" onclick="go(2)">← Теория</button><button class="btn" onclick="go(4)">К задачам на СДНФ ✏️ →</button></div>
+</section>
+
+<!-- ================= SLIDE 4 : SDNF TASKS ================= -->
+<section class="slide" data-title="Задачи: СДНФ ✏️">
+  <h2>✏️ Практикум: 5 задач на СДНФ <span class="pill g">охотимся за единицами 🎯</span></h2>
+  <p class="muted">Запиши СДНФ в поле под таблицей (можно символами ¬ ∧ ∨ или словами NOT, AND, OR / *, +). Порядок слагаемых не важен. После ответа — обязательно посмотри разбор проверки! Ответ сохраняется в отчёт. 💾</p>
+  <div id="sdnfTasks"></div>
+  <div class="navrow"><button class="btn ghost" onclick="go(3)">← Примеры</button><button class="btn" onclick="go(5)">Задачи на СКНФ 🧩 →</button></div>
+</section>
+
+<!-- ================= SLIDE 5 : SKNF TASKS ================= -->
+<section class="slide" data-title="Задачи: СКНФ 🧩">
+  <h2>🧩 Практикум: 5 задач на СКНФ <span class="pill r">ловим нули 🚫</span></h2>
+  <p class="muted">Правило перевёрнуто: 0 → переменная как есть, 1 → с отрицанием. Не спеши — сначала прикинь число скобок, потом строй и проверяй! 🧘</p>
+  <div id="sknfTasks"></div>
+  <div class="navrow"><button class="btn ghost" onclick="go(4)">← СДНФ</button><button class="btn" onclick="go(6)">Мини-тест ✅ →</button></div>
+</section>
+
+<!-- ================= SLIDE 6 : QUIZ ================= -->
+<section class="slide" data-title="Мини-тест ✅">
+  <h2>✅ Формирующее оценивание: 5 вопросов</h2>
+  <p class="muted">Это не «экзамен», а зеркало 🪞: проверь, что уже уверенно получается, а что стоит повторить. После ответа появится пояснение!</p>
+  <div class="card quiz" id="quizBox"></div>
+  <button class="btn green" onclick="checkQuiz()">Проверить себя 🚦</button>
+  <div class="score" id="quizScore"></div>
+  <div class="navrow"><button class="btn ghost" onclick="go(5)">← Задачи</button><button class="btn" onclick="go(7)">Отчёт учителю 📨 →</button></div>
+</section>
+
+<!-- ================= SLIDE 7 : REPORT ================= -->
+<section class="slide" data-title="Отчёт 📨">
+  <h2>📨 Отчёт учителю</h2>
+  <div class="card">
+    <p>Заполни данные — отчёт соберётся автоматически: твои ответы на 10 задач, результат мини-теста и самооценка. 🌟</p>
+    <div class="grid2">
+      <div><label><b>Фамилия и имя</b></label><input type="text" id="stName" placeholder="Например: Иванова Мария" oninput="buildReport()"></div>
+      <div><label><b>Класс</b></label>
+        <select id="stClass" onchange="buildReport()">
+          <option>10А</option><option>10Б</option><option>10В</option><option>10Г</option>
+        </select>
+      </div>
+    </div>
+    <label><b>Самооценка: насколько уверенно ты строишь СДНФ/СКНФ?</b></label>
+    <select id="selfAssess" onchange="buildReport()">
+      <option value="Уверенно строю обе формы и проверяю результат">😎 Уверенно строю обе формы и проверяю результат</option>
+      <option value="В целом понимаю, но иногда путаю инверсию в СКНФ">🙂 В целом понимаю, но иногда путаю инверсию в СКНФ</option>
+      <option value="Нужна дополнительная практика">🤔 Нужна дополнительная практика</option>
+    </select>
+    <label><b>Комментарий учителю (что было трудным?)</b></label>
+    <input type="text" id="stComment" placeholder="Например: трудно давалась проверка СКНФ" oninput="buildReport()">
+    <h3>👀 Предпросмотр отчёта</h3>
+    <div class="report-preview" id="reportPreview">Заполни имя — и отчёт появится здесь…</div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn" onclick="sendMail()">📧 Отправить по e-mail</button>
+      <button class="btn ghost" onclick="downloadReport()">⬇️ Скачать .txt</button>
+      <button class="btn ghost" onclick="copyReport()">📋 Скопировать</button>
+    </div>
+    <p class="muted" style="margin-top:10px;">Кнопка «Отправить» откроет почтовую программу с готовым письмом учителю. Если почты нет — скачай файл или скопируй текст и отправь удобным способом (мессенджер, электронный дневник). 📲</p>
+  </div>
+  <div class="card hero" style="padding:28px;">
+    <div style="font-size:2.2rem;">🏆</div>
+    <h3>Ты прошёл путь от Буля до собственных канонических форм!</h3>
+    <p class="muted">Помни главное: сила не в том, чтобы угадать ответ, а в том, чтобы <b>построить решение по алгоритму и доказать его адекватность</b>. Так работают настоящие инженеры и учёные. До встречи на следующем уроке! 👋✨</p>
+  </div>
+  <div class="navrow"><button class="btn ghost" onclick="go(6)">← Мини-тест</button><button class="btn" onclick="go(0)">В начало 🔄</button></div>
+</section>
+
+</main>
+<footer>Интерактивная веб-презентация · Алгебра логики · 10 класс · Светлая тема ☀️ · Ответы сохраняются локально в браузере</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- TEACHER EMAIL: замените на свой адрес ---------- */
+const TEACHER_EMAIL = "val-sk@yandex.ru";
+
+/* ---------- NAVIGATION ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+const nav=document.getElementById('nav');
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.textContent=s.dataset.title;
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+let cur=0;
+function go(i){
+  slides[cur].classList.remove('visible');
+  cur=i;
+  slides[cur].classList.add('visible');
+  [...nav.children].forEach((b,j)=>b.classList.toggle('active',j===i));
+  document.getElementById('pbar').style.width=(i/(slides.length-1)*100)+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(i===7) buildReport();
+}
+go(0);
+
+/* ---------- TOAST ---------- */
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+/* ---------- DEMO TABLE ---------- */
+function demoRow(td,a,b,f){
+  const out=document.getElementById('demoOut');
+  const lit=(v,val,inv)=> inv ? (val? '¬'+v : v) : (val? v : '¬'+v);
+  if(f===1){
+    out.innerHTML=`Строка (${a},${b}): F=1 → идёт в <b style="color:#16a34a">СДНФ</b>: конъюнкция <b>(${lit('A',a,false)} ∧ ${lit('B',b,false)})</b>. Она = 1 только на этом наборе! В СКНФ строка не попадает.`;
+  }else{
+    out.innerHTML=`Строка (${a},${b}): F=0 → идёт в <b style="color:#dc2626">СКНФ</b>: дизъюнкция <b>(${lit('A',a,true)} ∨ ${lit('B',b,true)})</b> (правило перевёрнуто!). Она = 0 только на этом наборе. В СДНФ строка не попадает.`;
+  }
+}
+
+/* ---------- STEP-BY-STEP EXAMPLES ---------- */
+function nextStep(ex,btn){
+  const boxes=[...document.querySelectorAll(`.stepbox[data-ex="${ex}"]`)];
+  const hidden=boxes.find(b=>!b.classList.contains('on'));
+  if(hidden){hidden.classList.add('on');}
+  if(!boxes.some(b=>!b.classList.contains('on'))){btn.disabled=true; btn.textContent='Разбор завершён ✅';}
+}
+
+/* ---------- NORMALIZE & CHECK ANSWERS ---------- */
+function norm(s){
+  return s.toUpperCase()
+    .replace(/NOT\s*/g,'¬').replace(/!/g,'¬').replace(/~/g,'¬')
+    .replace(/\bAND\b/g,'∧').replace(/&&/g,'∧').replace(/[&*·∙×]/g,'∧')
+    .replace(/\bOR\b/g,'∨').replace(/\|\|/g,'∨').replace(/[|+]/g,'∨')
+    .replace(/[АA]/g,'A').replace(/[ВB]/g,'B').replace(/[СC]/g,'C')
+    .replace(/[^ABC¬∧∨()]/g,'');
+}
+function parseTerm(t,outer){
+  const inner = outer==='∨' ? '∧' : '∨';
+  const parts=t.split(inner);
+  const seen={};
+  for(let p of parts){
+    let neg=false;
+    while(p.startsWith('¬')){neg=!neg; p=p.slice(1);}
+    if(!/^[ABC]$/.test(p)) return null;
+    if(seen[p]!==undefined) return null;
+    seen[p]=neg?0:1;
+  }
+  if(Object.keys(seen).length!==3) return null;
+  return seen;
+}
+function checkFormula(ans,type){
+  const s=norm(ans);
+  if(!s) return {ok:false,msg:'empty'};
+  const outer = type==='sdnf' ? '∨' : '∧';
+  let depth=0,curT='';
+  const terms=[];
+  for(const ch of s){
+    if(ch==='('){depth++; if(depth===1) continue;}
+    if(ch===')'){depth--; if(depth===0){terms.push(curT); curT=''; continue;}}
+    if(depth===0 && (ch==='∨'||ch==='∧')){
+      if(ch!==outer) return {ok:false,msg:'structure'};
+      if(curT) terms.push(curT);
+      curT=''; continue;
+    }
+    curT+=ch;
+  }
+  if(curT) terms.push(curT);
+  if(depth!==0) return {ok:false,msg:'structure'};
+  const keyset=new Set();
+  for(const t of terms){
+    const m=parseTerm(t,outer);
+    if(!m) return {ok:false,msg:'term'};
+    const key=['A','B','C'].map(v=>m[v]).join('');
+    if(keyset.has(key)) return {ok:false,msg:'dup'};
+    keyset.add(key);
+  }
+  return {ok:true,keys:keyset};
+}
+
+/* ---------- TASK DATA ---------- */
+const rowsABC=[[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1]];
+function ttHTML(F){
+  let h='<table class="tt"><tr><th>A</th><th>B</th><th>C</th><th>F</th></tr>';
+  rowsABC.forEach((r,i)=>{
+    h+=`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${F[i]?'one':'zero'}">${F[i]}</td></tr>`;
+  });
+  return h+'</table>';
+}
+const sdnfTasks=[
+ {id:'S1',name:'Задача 1 · «Хитрая импликация»',desc:'F = (A ∧ ¬B) ∨ C',F:[0,1,0,1,1,1,0,1],
+  hint:'Единиц пять → 5 конъюнкций. Строки: 001, 011, 100, 101, 111.',
+  check:'Подставь (0,1,0): ни одна конъюнкция не сработала → 0 ✔; подставь (1,0,0): сработала (A∧¬B∧¬C) → 1 ✔.'},
+ {id:'S2',name:'Задача 2 · «Только при C=0»',desc:'F = (A ∨ B) ∧ ¬C',F:[0,0,1,0,1,0,1,0],
+  hint:'Три единицы, и во всех C=0 → в каждой конъюнкции будет ¬C.',
+  check:'Все три конъюнкции содержат ¬C, значит при C=1 функция = 0 — сверь со столбцом ✔.'},
+ {id:'S3',name:'Задача 3 · «Ровно одна единица»',desc:'F = 1, когда ровно одна из переменных равна 1',F:[0,1,1,0,1,0,0,0],
+  hint:'Строки 001, 010, 100. Классика: «ровно один из трёх».',
+  check:'Каждая конъюнкция содержит ровно одну переменную без ¬ — это и кодирует «ровно одна единица» ✔.'},
+ {id:'S4',name:'Задача 4 · «Равенство и C»',desc:'F = (A ↔ B) ∧ C',F:[0,1,0,0,0,0,0,1],
+  hint:'Всего две единицы: 001 и 111. Самая короткая СДНФ практикума!',
+  check:'A↔B истинно при A=B; вместе с C=1 остаются лишь (0,0,1) и (1,1,1) ✔.'},
+ {id:'S5',name:'Задача 5 · «Почти всё»',desc:'F = ¬A ∨ (B ∧ C)',F:[1,1,1,1,0,0,0,1],
+  hint:'Пять единиц: все строки с A=0 плюс строка 111.',
+  check:'Прикидка: нулей всего 3, значит СДНФ длинная (5 слагаемых), а СКНФ была бы короче — вот она, оценка адекватности выбора формы! 📐'}
+];
+const sknfTasks=[
+ {id:'K1',name:'Задача 1 · «Фильтр»',desc:'F = (A ∨ ¬B) ∧ C',F:[0,1,0,0,0,1,0,1],
+  hint:'Пять нулей: 000, 010, 011, 100, 110. Нули берём как есть, единицы — с ¬.',
+  check:'Подставь (0,1,1): скобка (A∨¬B∨¬C)=0∨0∨0=0 → F=0 ✔; подставь (1,1,1): все скобки истинны → 1 ✔.'},
+ {id:'K2',name:'Задача 2 · «Один-единственный ноль»',desc:'F = ¬(A ∧ B) ∨ C',F:[1,1,1,1,1,1,0,1],
+  hint:'Ноль только в строке 110 → всего ОДНА скобка. Не забудь инвертировать единицы!',
+  check:'(¬A∨¬B∨C) при (1,1,0) даёт 0∨0∨0=0 — единственный ноль, как в таблице ✔. Красота! ✨'},
+ {id:'K3',name:'Задача 3 · «XOR с подвохом»',desc:'F = (A ⊕ B) ∨ ¬C',F:[1,0,1,1,1,1,1,0],
+  hint:'Два нуля: 001 и 111. Обе скобки закончатся на ¬C.',
+  check:'При C=0 обе скобки содержат ¬C=1 → F=1 всегда ✔ — и правда, все строки с C=0 в таблице единичные. А ноль возможен лишь при C=1 и A=B.'},
+ {id:'K4',name:'Задача 4 · «Цепочка порядка»',desc:'F = (A→B) ∧ (B→C)',F:[1,1,0,1,0,0,0,1],
+  hint:'Четыре нуля: 010, 100, 101, 110. Функция означает A ≤ B ≤ C.',
+  check:'Единицы только при 000, 001, 011, 111 — это в точности неубывающие цепочки A ≤ B ≤ C ✔. Проверь одну нулевую строку подстановкой!'},
+ {id:'K5',name:'Задача 5 · «Двойной агент»',desc:'F = (A ∧ B) ∨ (¬A ∧ ¬C)',F:[1,0,1,0,0,0,1,1],
+  hint:'Четыре нуля: 001, 011, 100, 101.',
+  check:'Подставь (1,0,0): скобка (¬A∨B∨C)=0∨0∨0=0 → F=0 ✔; подставь (1,1,0): все скобки истинны → 1 ✔.'}
+];
+
+const state={tasks:{},quiz:null};
+try{const saved=JSON.parse(localStorage.getItem('sdnf-sknf-10')||'null'); if(saved) Object.assign(state,saved);}catch(e){}
+function save(){localStorage.setItem('sdnf-sknf-10',JSON.stringify(state));}
+
+function renderTasks(list,type,containerId){
+  const c=document.getElementById(containerId);
+  c.innerHTML=list.map((t,i)=>`
+   <div class="card task ${type}">
+     <h3>${type==='sdnf'?'🟢':'🔴'} ${t.name}</h3>
+     <p><b>${t.desc}</b></p>
+     ${ttHTML(t.F)}
+     <details><summary>💡 Подсказка (если застрял)</summary><p>${t.hint}</p></details>
+     <textarea id="ans-${t.id}" placeholder="Запиши ${type.toUpperCase()} здесь…" oninput="state.tasks['${t.id}']=state.tasks['${t.id}']||{};state.tasks['${t.id}'].answer=this.value;save();">${(state.tasks[t.id]&&state.tasks[t.id].answer)||''}</textarea>
+     <button class="btn small ${type==='sdnf'?'green':''}" onclick="checkTask('${t.id}','${type}')">Проверить 🔎</button>
+     <div class="feedback" id="fb-${t.id}"></div>
+   </div>`).join('');
+}
+renderTasks(sdnfTasks,'sdnf','sdnfTasks');
+renderTasks(sknfTasks,'sknf','sknfTasks');
+
+function findTask(id){return sdnfTasks.find(t=>t.id===id)||sknfTasks.find(t=>t.id===id);}
+function expectedKeys(task,type){
+  const keys=new Set();
+  rowsABC.forEach((r,i)=>{
+    const want = type==='sdnf'?1:0;
+    if(task.F[i]===want){
+      keys.add(r.map(v=> type==='sdnf' ? v : (v?0:1)).join(''));
+    }
+  });
+  return keys;
+}
+function checkTask(id,type){
+  const t=findTask(id);
+  const ans=document.getElementById('ans-'+id).value;
+  const fb=document.getElementById('fb-'+id);
+  const res=checkFormula(ans,type);
+  state.tasks[id]=state.tasks[id]||{};
+  state.tasks[id].answer=ans;
+  if(!res.ok){
+    const msgs={empty:'Поле пустое — попробуй записать формулу! ✍️',
+      structure:`Проверь структуру: в ${type.toUpperCase()} внешняя операция — ${type==='sdnf'?'∨':'∧'}, внутренняя — ${type==='sdnf'?'∧':'∨'}, каждая скобка содержит все три переменные.`,
+      term:'Каждая скобка должна содержать A, B и C ровно по одному разу (с ¬ или без).',
+      dup:'Есть повторяющиеся скобки — в совершенной форме они не нужны.'};
+    fb.className='feedback no'; fb.textContent='🤔 '+msgs[res.msg];
+    state.tasks[id].status='needs-work'; save(); return;
+  }
+  const exp=expectedKeys(t,type);
+  const got=res.keys;
+  const same = exp.size===got.size && [...exp].every(k=>got.has(k));
+  if(same){
+    fb.className='feedback ok';
+    fb.innerHTML=`🎉 Верно! ${t.check}`;
+    state.tasks[id].status='correct';
+    toast('Отлично! Ещё одна победа 🏆');
+  }else{
+    const missing=[...exp].filter(k=>!got.has(k)).length;
+    const extra=[...got].filter(k=>!exp.has(k)).length;
+    let msg='Пока не совпадает с таблицей. ';
+    if(missing) msg+=`Не хватает строк: ${missing}. `;
+    if(extra) msg+=`Лишних строк: ${extra}. `;
+    msg+= type==='sdnf'
+      ? 'Проверь: взяты ли ВСЕ строки с F=1, и инвертированы ли нули (0 → ¬X).'
+      : 'Проверь: взяты ли ВСЕ строки с F=0, и правило перевёрнуто (1 → ¬X, 0 → X).';
+    fb.className='feedback no'; fb.textContent='🧐 '+msg+' Ошибка — это шаг к пониманию! 💪';
+    state.tasks[id].status='incorrect';
+  }
+  save();
+}
+
+/* ---------- QUIZ ---------- */
+const quiz=[
+ {q:'1. По каким строкам таблицы истинности строится СДНФ?',
+  opts:['По строкам, где F = 0','По строкам, где F = 1','По всем строкам подряд','По строкам с чётными номерами'],a:1,
+  why:'СДНФ — «сумма единиц»: каждая конъюнкция истинна ровно на одной единичной строке.'},
+ {q:'2. В строке (A,B,C) = (1,0,1) функция F = 0. Какая скобка войдёт в СКНФ?',
+  opts:['(A ∨ B ∨ C)','(¬A ∨ B ∨ ¬C)','(¬A ∨ ¬B ∨ ¬C)','(A ∧ ¬B ∧ C)'],a:1,
+  why:'В СКНФ правило перевёрнуто: единицы инвертируем, нули берём как есть → (¬A∨B∨¬C). Эта скобка = 0 только на наборе (1,0,1).'},
+ {q:'3. Чем СДНФ отличается от просто ДНФ?',
+  opts:['Ничем, это синонимы','В СДНФ каждая конъюнкция содержит все переменные ровно по одному разу, нет повторов','СДНФ короче любой ДНФ','В СДНФ нельзя использовать отрицания'],a:1,
+  why:'«Совершенная» = каноническая: полнота переменных в каждом слагаемом и отсутствие дубликатов. Поэтому она единственна!'},
+ {q:'4. В столбце F функции трёх переменных ровно 2 нуля. Сколько дизъюнкций в её СКНФ?',
+  opts:['2','6','8','СКНФ не существует'],a:0,
+  why:'Число скобок СКНФ = число нулей. Прикидка количества — часть оценки адекватности решения! 📐'},
+ {q:'5. Какой приём лучше всего проверяет адекватность построенной СДНФ?',
+  opts:['Сравнить длину формулы с ответом соседа','Подставить наборы из таблицы и сверить значения с исходным столбцом F','Убедиться, что формула красиво выглядит','Пересчитать количество букв'],a:1,
+  why:'Контрольная подстановка — прямая проверка: формула обязана воспроизводить таблицу. Процесс важнее внешнего вида ответа! 🔎'}
+];
+const qb=document.getElementById('quizBox');
+qb.innerHTML=quiz.map((q,i)=>`
+ <div class="q"><b>${q.q}</b>
+  ${q.opts.map((o,j)=>`<label class="opt" id="opt-${i}-${j}"><input type="radio" name="q${i}" value="${j}" onchange="state.quiz=state.quiz||{};state.quiz[${i}]=${j};save();">${o}</label>`).join('')}
+  <div class="feedback" id="qfb-${i}"></div>
+ </div>`).join('');
+if(state.quiz){Object.keys(state.quiz).forEach(i=>{const v=state.quiz[i]; if(v!=null){const r=document.querySelector(`input[name=q${i}][value="${v}"]`); if(r) r.checked=true;}});}
+
+function checkQuiz(){
+  let score=0, answered=0;
+  quiz.forEach((q,i)=>{
+    const sel=document.querySelector(`input[name=q${i}]:checked`);
+    const fb=document.getElementById('qfb-'+i);
+    q.opts.forEach((_,j)=>{const l=document.getElementById(`opt-${i}-${j}`); l.classList.remove('correct','wrong');});
+    if(sel){
+      answered++;
+      const v=+sel.value;
+      if(v===q.a){score++; document.getElementById(`opt-${i}-${v}`).classList.add('correct');
+        fb.className='feedback ok'; fb.textContent='✅ Верно! '+q.why;}
+      else{document.getElementById(`opt-${i}-${v}`).classList.add('wrong');
+        document.getElementById(`opt-${i}-${q.a}`).classList.add('correct');
+        fb.className='feedback no'; fb.textContent='💡 '+q.why;}
+    }else{fb.className='feedback no'; fb.textContent='Выбери вариант ответа 🙂';}
+  });
+  const sc=document.getElementById('quizScore');
+  sc.style.display='block';
+  const phrases=['Не беда — вернись к теории, у тебя всё получится! 🌱','Хорошее начало! Повтори правило инверсии 📘','Уже больше трети — движемся дальше! 💪','Крепкий результат! Осталась одна тонкость 🌟','Почти идеально! Ты на финишной прямой 🚀','Блестяще! Буль бы гордился тобой 🏆'];
+  sc.textContent=`${score} / 5 — ${phrases[score]}`;
+  sc.style.background = score>=4 ? '#dcfce7' : score>=3 ? '#fef9c3' : '#fee2e2';
+  state.quizScore=score; state.quizAnswered=answered; save();
+  toast(score>=4?'Супер! Иди отправлять отчёт 📨':'Полезно перечитать разбор ошибок 🪞');
+}
+
+/* ---------- REPORT ---------- */
+function buildReport(){
+  const name=document.getElementById('stName').value.trim()||'(имя не указано)';
+  const cls=document.getElementById('stClass').value;
+  const self=document.getElementById('selfAssess').value;
+  const comment=document.getElementById('stComment').value.trim()||'—';
+  const now=new Date().toLocaleString('ru-RU');
+  let correct=0,total=10;
+  let lines=[];
+  lines.push('ОТЧЁТ ПО УРОКУ: СДНФ и СКНФ (10 класс)');
+  lines.push('Дата: '+now);
+  lines.push('Ученик: '+name+' · Класс: '+cls);
+  lines.push('='.repeat(46));
+  lines.push('ПРАКТИКУМ (10 задач):');
+  [...sdnfTasks,...sknfTasks].forEach(t=>{
+    const st=state.tasks[t.id]||{};
+    const status = st.status==='correct'?'✅ верно':st.status==='incorrect'?'❌ есть ошибки':st.status==='needs-work'?'⚠️ структура не та':'⬜ не проверялось';
+    if(st.status==='correct')correct++;
+    lines.push(`${t.id} (${t.id[0]==='S'?'СДНФ':'СКНФ'}) — ${status}`);
+    lines.push('   Ответ: '+(st.answer?st.answer.replace(/\s+/g,' ').trim():'(пусто)'));
+  });
+  lines.push('-'.repeat(46));
+  lines.push(`Задач решено верно (по автопроверке): ${correct} из ${total}`);
+  lines.push('МИНИ-ТЕСТ: '+(state.quizScore!=null?`${state.quizScore} / 5`:'не пройден'));
+  if(state.quiz){lines.push('Ответы теста: '+quiz.map((_,i)=>state.quiz[i]==null?'—':String.fromCharCode(65+state.quiz[i])).join(', '));}
+  lines.push('САМООЦЕНКА: '+self);
+  lines.push('КОММЕНТАРИЙ: '+comment);
+  lines.push('='.repeat(46));
+  lines.push('Сформировано интерактивной презентацией «Канонические формы логических выражений».');
+  const txt=lines.join('\n');
+  document.getElementById('reportPreview').textContent=txt;
+  return txt;
+}
+function sendMail(){
+  const name=document.getElementById('stName').value.trim();
+  if(!name){toast('Сначала укажи фамилию и имя 🙂'); return;}
+  const txt=buildReport();
+  const subj=encodeURIComponent(`Отчёт СДНФ/СКНФ — ${name}, ${document.getElementById('stClass').value}`);
+  window.location.href=`mailto:${TEACHER_EMAIL}?subject=${subj}&body=${encodeURIComponent(txt)}`;
+  toast('Открываю почтовую программу… 📧');
+}
+function downloadReport(){
+  const txt=buildReport();
+  const name=(document.getElementById('stName').value.trim()||'ученик').replace(/\s+/g,'_');
+  const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`Отчёт_СДНФ_СКНФ_${name}.txt`;
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('Файл скачан ⬇️');
+}
+function copyReport(){
+  navigator.clipboard.writeText(buildReport()).then(()=>toast('Отчёт скопирован 📋')).catch(()=>toast('Не удалось скопировать — скачай файл'));
+}
+</script>
+</body>
+</html>
