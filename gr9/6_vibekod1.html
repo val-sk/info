@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Карта ученика: Вайб-кодинг сайта</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2c3e50;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .step {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .step:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+        
+        .step-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .step-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .step-title {
+            font-size: 1.4em;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .step-content {
+            line-height: 1.8;
+            color: #34495e;
+        }
+        
+        .prompt {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            color: #856404;
+            position: relative;
+        }
+        
+        .prompt::before {
+            content: "💬 ПРОМПТ";
+            position: absolute;
+            top: -12px;
+            left: 15px;
+            background: #ffc107;
+            padding: 2px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: #856404;
+        }
+        
+        .action {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        
+        .action::before {
+            content: "⚡ ";
+            font-weight: bold;
+        }
+        
+        .tip {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        
+        .tip::before {
+            content: "💡 СОВЕТ: ";
+            font-weight: bold;
+            color: #155724;
+        }
+        
+        .warning {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        
+        .warning::before {
+            content: "⚠️ ВНИМАНИЕ: ";
+            font-weight: bold;
+            color: #721c24;
+        }
+        
+        .criteria {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+        
+        .criteria h2 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .criteria-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .criteria-list li {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+        }
+        
+        .criteria-list li::before {
+            content: "✓";
+            font-size: 1.5em;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        .task-box {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+            color: #333;
+        }
+        
+        .task-box h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #c2185b;
+        }
+        
+        .keyboard {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            display: inline-block;
+            margin: 0 3px;
+        }
+        
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+        
+        ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        /* Стили для Блиц-диагностики */
+        .quiz-section {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            color: white;
+        }
+        
+        .quiz-section h2 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .quiz-subtitle {
+            text-align: center;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+            opacity: 0.95;
+        }
+        
+        .quiz-question {
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .quiz-question h3 {
+            color: #4facfe;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .quiz-question h3::before {
+            content: "❓";
+            font-size: 1.3em;
+            margin-right: 10px;
+        }
+        
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .quiz-option:hover {
+            background: #e3f2fd;
+            border-color: #4facfe;
+            transform: translateX(5px);
+        }
+        
+        .quiz-option input[type="radio"] {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .quiz-option label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 1em;
+        }
+        
+        .quiz-option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .quiz-option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .scale-container {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .scale-option {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            color: #6c757d;
+        }
+        
+        .scale-option:hover {
+            background: #e3f2fd;
+            transform: scale(1.1);
+        }
+        
+        .scale-option.selected {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-color: #fff;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        }
+        
+        .quiz-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1em;
+            resize: vertical;
+            margin-top: 10px;
+        }
+        
+        .quiz-textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        .quiz-button {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .quiz-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        .quiz-button:active {
+            transform: translateY(-1px);
+        }
+        
+        .quiz-result {
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            color: #2c3e50;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .quiz-result.show {
+            display: block;
+        }
+        
+        .quiz-result h3 {
+            color: #28a745;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .quiz-result p {
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        
+        .quiz-result .answer {
+            background: #d4edda;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #28a745;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Вайб-кодинг: Создай свой сайт</h1>
+            <p>Пошаговая карта для ученика | Время выполнения: 2 урока</p>
+        </div>
+        
+        <div class="content">
+            <!-- Шаг 1 -->
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Подготовка рабочего пространства</div>
+                </div>
+                <div class="step-content">
+                    <div class="action">Создай папку для своего проекта</div>
+                    <ul>
+                        <li>Открой папку <strong>Документы</strong> на компьютере</li>
+                        <li>Создай новую папку с именем: <strong>СайтТвояФамилияИмя</strong></li>
+                        <li>В этой папке будут храниться все файлы сайта и изображения</li>
+                    </ul>
+                    <div class="tip">Назови папку понятно, чтобы легко найти её позже!</div>
+                </div>
+            </div>
+            
+            <!-- Шаг 2 -->
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Генерация базового кода</div>
+                </div>
+                <div class="step-content">
+                    <div class="action">Открой нейросеть (Алиса или Qwen) в браузере</div>
+                    <div class="prompt">сделай код веб-страницы, на которой будет три раздела. в каждом разделе должно быть три блока текста и одно изображение</div>
+                    
+                    <div class="action">Скопируй сгенерированный код</div>
+                    <div class="action">Открой программу <strong>Notepad++</strong></div>
+                    <div class="action">Вставь код в новый файл <span class="keyboard">Ctrl+V</span></div>
+                    <div class="action">Сохрани файл в созданную папку</div>
+                    
+                    <div class="warning">Обязательно укажи расширение файла: <strong>.html</strong><br>
+                    Для этого при сохранении выбери тип файла "All Types" и допиши .html в имени файла</div>
+                    
+                    <div class="action">Открой сохранённый файл в браузере</div>
+                    <div class="tip">Ты увидишь базовую структуру сайта с тремя разделами!</div>
+                </div>
+            </div>
+            
+            <!-- Шаг 3 -->
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">3</div>
+                    <div class="step-title">Стилизация и дизайн</div>
+                </div>
+                <div class="step-content">
+                    <div class="action">Вернись в нейросеть и введи новый промпт:</div>
+                    <div class="prompt">сделай шапку сайта темно-синей, 1 раздел - на белом фоне, второй на светло-синем, третий на белом. пусть шапка сайта при скроллинге страницы всегда будет видна</div>
+                    
+                    <div class="action">Скопируй новый код из нейросети</div>
+                    <div class="action">В файле Notepad++ выдели весь старый код <span class="keyboard">Ctrl+A</span> и удали <span class="keyboard">Delete</span></div>
+                    <div class="action">Вставь новый код <span class="keyboard">Ctrl+V</span></div>
+                    <div class="action">Сохрани файл <span class="keyboard">Ctrl+S</span></div>
+                    <div class="action">Обнови страницу в браузере <span class="keyboard">F5</span></div>
+                    
+                    <div class="tip">Теперь сайт стал цветным и удобным! Шапка остаётся наверху при прокрутке.</div>
+                </div>
+            </div>
+            
+            <!-- Шаг 4 -->
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">4</div>
+                    <div class="step-title">Редактирование контента</div>
+                </div>
+                <div class="step-content">
+                    <div class="action">В коде страницы найди и замени следующие строки:</div>
+                    <ul>
+                        <li><strong>Мой сайт</strong> → <strong>Мой потрясающий сайт ФамилияИмя</strong></li>
+                        <li><strong>Заголовок блока 1</strong> → <strong>Я обожаю [предмет] на ОГЭ</strong></li>
+                        <li><strong>Заголовок блока 2</strong> → <strong>Неожиданные факты о [предмете] на ОГЭ</strong></li>
+                        <li><strong>Заголовок блока 3</strong> → <strong>ОГЭ по [предмету]: 3 важных момента</strong></li>
+                    </ul>
+                    
+                    <div class="warning">После каждого изменения сохраняй файл <span class="keyboard">Ctrl+S</span> и обновляй страницу в браузере <span class="keyboard">F5</span></div>
+                </div>
+            </div>
+            
+            <!-- Шаг 5 -->
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">5</div>
+                    <div class="step-title">Наполнение контентом</div>
+                </div>
+                <div class="step-content">
+                    <div class="action">В каждый блок вставь текст по теме</div>
+                    <div class="action">Добавь маленькие изображения, подходящие по смыслу</div>
+                    
+                    <div class="tip">Используй нейросеть, чтобы узнать, как вставлять картинки на сайт!<br>
+                    Пример промпта: "Как вставить изображение в HTML код?"</div>
+                    
+                    <div class="warning">Все изображения должны быть сохранены в папке с сайтом!</div>
+                </div>
+            </div>
+            
+            <!-- Самостоятельная работа -->
+            <div class="task-box">
+                <h3>🎯 Задание для самостоятельной работы</h3>
+                <p><strong>Измени разделы 2 и 3 по аналогии с разделом 1:</strong></p>
+                <ul>
+                    <li><strong>Раздел 2:</strong> Посвяти основной деятельности подростков в интернете (учёба, общение и др.)</li>
+                    <li><strong>Раздел 3:</strong> Посвяти вопросам безопасности в интернете (4-5 правил, актуальных для подростка)</li>
+                </ul>
+            </div>
+            
+            <!-- Критерии оценивания -->
+            <div class="criteria">
+                <h2>🏆 Критерии оценивания сайта</h2>
+                <ul class="criteria-list">
+                    <li>Красиво и структурировано</li>
+                    <li>Отображена вся информация, заявленная в работе</li>
+                    <li>Добавлены изображения и активные элементы</li>
+                </ul>
+            </div>
+            
+            <!-- Финальное задание -->
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">📝</div>
+                    <div class="step-title">Финальное задание</div>
+                </div>
+                <div class="step-content">
+                    <div class="action">Сделай вывод об использовании вайб-кодинга при создании сайта</div>
+                    <p style="margin-top: 15px; font-style: italic; color: #7f8c8d;">
+                        Подумай: какие преимущества и ограничения ты обнаружил? 
+                        Как нейросеть помогла тебе в создании сайта? 
+                        Что было самым сложным?
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Блиц-диагностика "Выходной билет" -->
+            <div class="quiz-section">
+                <h2>🎓 Блиц-диагностика «Выходной билет»</h2>
+                <p class="quiz-subtitle">Проверь свои знания и оцени свой прогресс!</p>
+                
+                <!-- Вопрос 1 -->
+                <div class="quiz-question" id="question1">
+                    <h3>Вопрос 1: Какое расширение файла нужно указать при сохранении, чтобы браузер открыл его как сайт?</h3>
+                    <div class="quiz-options">
+                        <div class="quiz-option" data-correct="false">
+                            <input type="radio" name="q1" id="q1a" value="txt">
+                            <label for="q1a">.txt</label>
+                        </div>
+                        <div class="quiz-option" data-correct="true">
+                            <input type="radio" name="q1" id="q1b" value="html">
+                            <label for="q1b">.html</label>
+                        </div>
+                        <div class="quiz-option" data-correct="false">
+                            <input type="radio" name="q1" id="q1c" value="doc">
+                            <label for="q1c">.doc</label>
+                        </div>
+                        <div class="quiz-option" data-correct="false">
+                            <input type="radio" name="q1" id="q1d" value="pdf">
+                            <label for="q1d">.pdf</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Вопрос 2 -->
+                <div class="quiz-question" id="question2">
+                    <h3>Вопрос 2: Что ты сделаешь в первую очередь, если нейросеть выдала код, который обрывается на середине?</h3>
+                    <div class="quiz-options">
+                        <div class="quiz-option" data-correct="false">
+                            <input type="radio" name="q2" id="q2a" value="restart">
+                            <label for="q2a">Начну всё заново с новым промптом</label>
+                        </div>
+                        <div class="quiz-option" data-correct="true">
+                            <input type="radio" name="q2" id="q2b" value="continue">
+                            <label for="q2b">Попрошу продолжить с последнего слова/строки</label>
+                        </div>
+                        <div class="quiz-option" data-correct="false">
+                            <input type="radio" name="q2" id="q2c" value="ignore">
+                            <label for="q2c">Оставлю как есть, не буду ничего менять</label>
+                        </div>
+                        <div class="quiz-option" data-correct="false">
+                            <input type="radio" name="q2" id="q2d" value="delete">
+                            <label for="q2d">Удалю весь код и попрошу другой сайт</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Вопрос 3 -->
+                <div class="quiz-question" id="question3">
+                    <h3>Вопрос 3: Оцени свою уверенность в умении ставить задачи нейросети (вайб-кодинг) по шкале от 1 до 5</h3>
+                    <div class="scale-container">
+                        <div class="scale-option" data-value="1">1</div>
+                        <div class="scale-option" data-value="2">2</div>
+                        <div class="scale-option" data-value="3">3</div>
+                        <div class="scale-option" data-value="4">4</div>
+                        <div class="scale-option" data-value="5">5</div>
+                    </div>
+                    <p style="margin-top: 15px; font-weight: 600; color: #495057;">Что помогло повышать эту оценку в ходе урока?</p>
+                    <textarea class="quiz-textarea" id="reflection" placeholder="Напиши, что тебе помогло чувствовать себя увереннее..."></textarea>
+                </div>
+                
+                <button class="quiz-button" onclick="checkQuiz()">✨ Проверить себя</button>
+                
+                <div class="quiz-result" id="quizResult">
+                    <h3>🎉 Отлично! Вот правильные ответы:</h3>
+                    <div class="answer">
+                        <strong>Вопрос 1:</strong> Правильный ответ — <strong>.html</strong><br>
+                        Именно это расширение позволяет браузеру распознать файл как веб-страницу.
+                    </div>
+                    <div class="answer">
+                        <strong>Вопрос 2:</strong> Правильный ответ — <strong>Попрошу продолжить с последнего слова/строки</strong><br>
+                        Это самый эффективный способ получить полный код без потери уже сгенерированной части.
+                    </div>
+                    <p style="margin-top: 20px; font-style: italic; color: #6c757d;">
+                        Спасибо за твои ответы! Твоя рефлексия поможет тебе лучше понять свой прогресс.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>💻 Удачи в создании твоего первого сайта! | Вайб-кодинг — это просто!</p>
+        </div>
+    </div>
+
+    <script>
+        // Обработка выбора шкалы 1-5
+        const scaleOptions = document.querySelectorAll('.scale-option');
+        let selectedScale = null;
+        
+        scaleOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                scaleOptions.forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedScale = this.getAttribute('data-value');
+            });
+        });
+        
+        // Обработка выбора вариантов ответов
+        const quizOptions = document.querySelectorAll('.quiz-option');
+        quizOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                const radio = this.querySelector('input[type="radio"]');
+                radio.checked = true;
+            });
+        });
+        
+        // Проверка теста
+        function checkQuiz() {
+            const q1Answer = document.querySelector('input[name="q1"]:checked');
+            const q2Answer = document.querySelector('input[name="q2"]:checked');
+            const reflection = document.getElementById('reflection').value;
+            
+            // Проверка заполнения
+            if (!q1Answer || !q2Answer) {
+                alert('Пожалуйста, ответь на все вопросы!');
+                return;
+            }
+            
+            if (!selectedScale) {
+                alert('Пожалуйста, оцени свою уверенность по шкале от 1 до 5!');
+                return;
+            }
+            
+            // Подсветка правильных и неправильных ответов
+            document.querySelectorAll('.quiz-option').forEach(option => {
+                const isCorrect = option.getAttribute('data-correct') === 'true';
+                const radio = option.querySelector('input[type="radio"]');
+                
+                if (radio.checked) {
+                    if (isCorrect) {
+                        option.classList.add('correct');
+                    } else {
+                        option.classList.add('incorrect');
+                    }
+                }
+                
+                if (isCorrect) {
+                    option.classList.add('correct');
+                }
+            });
+            
+            // Показ результатов
+            document.getElementById('quizResult').classList.add('show');
+            
+            // Прокрутка к результатам
+            document.getElementById('quizResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>

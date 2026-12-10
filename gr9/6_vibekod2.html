@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Карточки для практического блока</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #dbeafe;
+            --success: #16a34a;
+            --warning: #ea580c;
+            --danger: #dc2626;
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #e2e8f0;
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 40px 60px 80px;
+            background: var(--bg);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 30px;
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 10px;
+        }
+
+        /* Grid layouts */
+        .grid-2x2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .card p, .card li {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #475569;
+        }
+
+        .card code {
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: var(--danger);
+            font-size: 0.9rem;
+        }
+
+        /* Specific Card Colors */
+        .card.structure { border-left-color: #8b5cf6; }
+        .card.structure h3 { color: #8b5cf6; }
+        
+        .card.style { border-left-color: #06b6d4; }
+        .card.style h3 { color: #06b6d4; }
+        
+        .card.content { border-left-color: #10b981; }
+        .card.content h3 { color: #10b981; }
+        
+        .card.debug { border-left-color: #f59e0b; }
+        .card.debug h3 { color: #f59e0b; }
+
+        .card.error { border-left-color: var(--danger); }
+        .card.error h3 { color: var(--danger); font-size: 1.1rem; }
+        .card.error .cause { font-style: italic; color: #64748b; margin-bottom: 10px; font-size: 0.9rem;}
+        .card.error .solution { background: #f0fdf4; padding: 10px; border-radius: 6px; margin-top: auto; font-size: 0.9rem; color: #166534;}
+
+        .card.level-basic { border-left-color: var(--success); }
+        .card.level-basic h3 { color: var(--success); }
+        .card.level-adv { border-left-color: var(--warning); }
+        .card.level-adv h3 { color: var(--warning); }
+        .card.level-creative { border-left-color: #8b5cf6; }
+        .card.level-creative h3 { color: #8b5cf6; }
+
+        /* Expert Map Styles */
+        .expert-list {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 12px;
+            padding: 20px 30px;
+            box-shadow: var(--shadow);
+        }
+        .expert-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 1rem;
+        }
+        .expert-item:last-child { border-bottom: none; }
+        .expert-item .num {
+            font-weight: bold;
+            color: var(--primary);
+            margin-right: 15px;
+            min-width: 20px;
+        }
+        .expert-item .text { flex: 1; }
+        .expert-item .check {
+            margin-left: 15px;
+            display: flex;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* Feedback Styles */
+        .feedback-container {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .feedback-block {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+        .feedback-block h3 { margin-bottom: 10px; }
+        .feedback-block .line {
+            border-bottom: 1px dashed #cbd5e1;
+            height: 30px;
+            margin-top: 5px;
+        }
+        .fb-super h3 { color: #eab308; }
+        .fb-growth h3 { color: #3b82f6; }
+        .fb-decision { background: #f8fafc; border: 2px solid var(--primary); }
+        .fb-decision h3 { color: var(--primary); }
+        .fb-decision ul { list-style: none; padding: 0; display: flex; gap: 15px; flex-wrap: wrap;}
+        .fb-decision li { background: white; padding: 8px 15px; border-radius: 20px; border: 1px solid #cbd5e1; font-size: 0.95rem;}
+
+        /* Navigation */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: #1d4ed8; }
+        .nav-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+
+        .slide-counter {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #64748b;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        /* Title Slide Special */
+        .title-slide {
+            text-align: center;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        }
+        .title-slide h1 {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        .title-slide p {
+            font-size: 1.5rem;
+            color: #475569;
+            max-width: 800px;
+        }
+
+        @media (max-width: 900px) {
+            .grid-2x2, .grid-3 { grid-template-columns: 1fr; }
+            .slide { padding: 20px 20px 80px; }
+            .slide-title { font-size: 1.5rem; }
+            .title-slide h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="presentation">
+    <!-- Slide 1: Title -->
+    <div class="slide title-slide active">
+        <h1>🚀 Материалы для практического блока</h1>
+        <p>Промпт-инжиниринг, создание сайтов на HTML/CSS и безопасность в интернете</p>
+    </div>
+
+    <!-- Slide 2: Prompt Templates -->
+    <div class="slide">
+        <h2 class="slide-title">📝 Шпаргалка промпт-инженера</h2>
+        <div class="grid-2x2">
+            <div class="card structure">
+                <h3>1. Структура</h3>
+                <p>«Сделай код одностраничного сайта на тему "[Тема]". Сайт должен содержать: шапку с названием, три смысловых раздела с заголовками и текстом, подвал с контактами».</p>
+            </div>
+            <div class="card style">
+                <h3>2. Стилизация (CSS)</h3>
+                <p>«Измени дизайн: сделай шапку темно-синей и "липкой" (чтобы она оставалась наверху при прокрутке). Фон первого раздела сделай белым, второго – светло-голубым. Добавь плавное изменение цвета кнопок при наведении курсора».</p>
+            </div>
+            <div class="card content">
+                <h3>3. Работа с контентом</h3>
+                <p>«Напиши 3 коротких, интересных абзаца текста о предмете на ОГЭ для школьников 9 класса. Тон текста: дружелюбный и мотивирующий».</p>
+            </div>
+            <div class="card debug">
+                <h3>4. Отладка (Debug)</h3>
+                <p>«В этом HTML-коде не отображается картинка / сломалась верстка. Найди ошибку и напиши исправленный полный код: <code>[вставить фрагмент кода]</code>».</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Troubleshooting -->
+    <div class="slide">
+        <h2 class="slide-title">🛠 Типичные ошибки и алгоритм их решения</h2>
+        <div class="grid-2x2">
+            <div class="card error">
+                <h3>🖥️ Браузер показывает текст кода</h3>
+                <p class="cause">Файл сохранен с двойным расширением (например, <code>site.html.txt</code>) или неверной кодировкой.</p>
+                <div class="solution">
+                    <strong>Решение:</strong><br>
+                    1. В Notepad++ включить «Отображение расширений».<br>
+                    2. Переименовать файл, удалив <code>.txt</code>.<br>
+                    3. В меню «Кодировки» выбрать «UTF-8».
+                </div>
+            </div>
+            <div class="card error">
+                <h3>🖼️ На месте картинки «битый» значок</h3>
+                <p class="cause">Неверно указан путь к файлу или имя файла с ошибкой (регистр букв, отсутствие расширения).</p>
+                <div class="solution">
+                    <strong>Решение:</strong><br>
+                    1. Проверить, лежит ли картинка в той же папке, что и <code>.html</code> файл.<br>
+                    2. Проверить точное совпадение имени в коде <code>&lt;img src="имя.jpg"&gt;</code>.
+                </div>
+            </div>
+            <div class="card error">
+                <h3>🤖 Нейросеть оборвала код на полуслове</h3>
+                <p class="cause">Ограничение на длину одного сообщения в чате с ИИ.</p>
+                <div class="solution">
+                    <strong>Решение:</strong><br>
+                    Написать уточняющий промпт: «Продолжи генерацию кода ровно с того места, где ты остановился: <code>[вставить последние 3 строки]</code>».
+                </div>
+            </div>
+            <div class="card error">
+                <h3>🎨 Сайт выглядит «старомодно»</h3>
+                <p class="cause">Нейросеть выдала базовый CSS без учета контрастности, текст сливается с фоном.</p>
+                <div class="solution">
+                    <strong>Решение:</strong><br>
+                    Запросить доработку: «Увеличь контрастность текста, добавь внутренние отступы (<code>padding</code>) в блоках и сделай шрифт более современным (например, Arial или Roboto)».
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Difficulty Levels -->
+    <div class="slide">
+        <h2 class="slide-title">📊 Уровни сложности практического задания</h2>
+        <div class="grid-3">
+            <div class="card level-basic">
+                <h3>🔴 Базовый («Зачет»)</h3>
+                <ul style="padding-left: 20px; margin-top: 10px;">
+                    <li>Использует готовые шаблоны промптов.</li>
+                    <li>Создает папку, генерирует базовый код, сохраняет в <code>.html</code>.</li>
+                    <li>Заменяет тексты-заглушки на свои (тема ОГЭ/ЕГЭ, правила безопасности).</li>
+                    <li>Вставляет 1 изображение по прямой инструкции.</li>
+                </ul>
+            </div>
+            <div class="card level-adv">
+                <h3>🟠 Продвинутый («Хорошо»)</h3>
+                <p style="margin-bottom: 10px; font-weight: 600; color: #475569;">Всё из базового уровня +</p>
+                <ul style="padding-left: 20px;">
+                    <li>Самостоятельно формулирует промпт для изменения цветовой схемы и «липкой» шапки.</li>
+                    <li>Вставляет более 1 изображения.</li>
+                    <li>Самостоятельно находит и использует теги для маркированного списка (<code>&lt;ul&gt;</code>, <code>&lt;li&gt;</code>).</li>
+                </ul>
+            </div>
+            <div class="card level-creative">
+                <h3>🟣 Творческий («Отлично»)</h3>
+                <p style="margin-bottom: 10px; font-weight: 600; color: #475569;">Всё из продвинутого уровня +</p>
+                <ul style="padding-left: 20px;">
+                    <li>Добавляет интерактив (кнопка-ссылка или CSS-анимация).</li>
+                    <li>Сам находит и исправляет ошибку в коде (или просит ИИ объяснить её).</li>
+                    <li>Оказывает консультативную помощь соседу по парте.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Expert Map -->
+    <div class="slide">
+        <h2 class="slide-title">🕵️‍♂️ Экспертная карта взаимооценки сайта</h2>
+        <div class="expert-list">
+            <div class="expert-item">
+                <span class="num">1.</span>
+                <span class="text"><strong>Дизайн:</strong> Шапка сайта «липкая» (видна при прокрутке)?</span>
+                <span class="check">✅ ⚠️ ❌</span>
+            </div>
+            <div class="expert-item">
+                <span class="num">2.</span>
+                <span class="text"><strong>Дизайн:</strong> Фон разделов чередуется (белый / светло-синий / белый), текст легко читается?</span>
+                <span class="check">✅ ⚠️ ❌</span>
+            </div>
+            <div class="expert-item">
+                <span class="num">3.</span>
+                <span class="text"><strong>Раздел 1:</strong> Есть заголовок «Я обожаю [предмет] на ОГЭ» и 3 блока с текстом/фактами?</span>
+                <span class="check">✅ ⚠️ ❌</span>
+            </div>
+            <div class="expert-item">
+                <span class="num">4.</span>
+                <span class="text"><strong>Раздел 2:</strong> Описана основная деятельность подростков в интернете (учеба, общение и др.)?</span>
+                <span class="check">✅ ⚠️ ❌</span>
+            </div>
+            <div class="expert-item">
+                <span class="num">5.</span>
+                <span class="text"><strong>Раздел 3:</strong> Указаны 4-5 актуальных правил безопасности в интернете?</span>
+                <span class="check">✅ ⚠️ ❌</span>
+            </div>
+            <div class="expert-item">
+                <span class="num">6.</span>
+                <span class="text"><strong>Техника:</strong> В каждом разделе есть хотя бы одно изображение, и оно корректно отображается?</span>
+                <span class="check">✅ ⚠️ ❌</span>
+            </div>
+            <div class="expert-item">
+                <span class="num">7.</span>
+                <span class="text"><strong>Персонализация:</strong> Главный заголовок изменен на «Мой потрясающий сайт [Фамилия Имя]»?</span>
+                <span class="check">✅ ⚠️ ❌</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Feedback -->
+    <div class="slide">
+        <h2 class="slide-title">💬 Часть 2. Конструктивная обратная связь («Бутерброд»)</h2>
+        <div class="feedback-container">
+            <div class="feedback-block fb-super">
+                <h3>💡 Суперсила сайта (Что получилось круто)</h3>
+                <p>Напиши 1-2 сильные стороны работы: красивый цвет, отличная идея, правильный код.</p>
+                <div class="line"></div>
+                <div class="line"></div>
+            </div>
+            <div class="feedback-block fb-growth">
+                <h3>🛠 Точка роста (Что можно улучшить)</h3>
+                <p>Дай 1 конкретный совет. Например: «Попробуй сделать шрифт крупнее через промпт» или «Проверь путь к картинке во 2 разделе».</p>
+                <div class="line"></div>
+                <div class="line"></div>
+            </div>
+            <div class="feedback-block fb-decision">
+                <h3>🏆 Итоговое решение эксперта:</h3>
+                <ul>
+                    <li>🌟 <strong>Сайт готов!</strong> (Все критерии выполнены)</li>
+                    <li>🔧 <strong>Требует доработки</strong> (1-2 замечания, автор исправит за 5 мин)</li>
+                    <li>🆘 <strong>Нужна помощь учителя</strong> (Технические ошибки)</li>
+                </ul>
+                <p style="margin-top: 15px; text-align: right; font-weight: bold;">Подпись эксперта: ___________________</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation Bar -->
+<div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Назад</button>
+    <span class="slide-counter" id="counter">1 / 6</span>
+    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Вперёд →</button>
+</div>
+
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function showSlide(index) {
+        if (index >= totalSlides) currentSlide = 0;
+        if (index < 0) currentSlide = totalSlides - 1;
+        
+        slides.forEach(slide => slide.classList.remove('active'));
+        slides[currentSlide].classList.add('active');
+        
+        counter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        
+        prevBtn.disabled = false;
+        nextBtn.disabled = false;
+    }
+
+    function changeSlide(direction) {
+        currentSlide += direction;
+        showSlide(currentSlide);
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+            e.preventDefault();
+            changeSlide(1);
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            changeSlide(-1);
+        }
+    });
+
+    // Initialize
+    showSlide(currentSlide);
+</script>
+
+</body>
+</html>
