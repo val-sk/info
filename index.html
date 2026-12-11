@@ -112,7 +112,7 @@ header#nav::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height
 @keyframes navpulse{0%{background-position:-280px 0}100%{background-position:calc(100% + 280px) 0}}
 .nav-in{max-width:1240px;margin:0 auto;height:100%;display:flex;align-items:center;gap:16px;padding:0 18px}
 .brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
-.logo-slot{position:relative;width:46px;height:46px;border-radius:12px;cursor:pointer;flex-shrink:0}
+.logo-slot{position:relative;width:46px;height:46px;border-radius:12px;cursor:default;flex-shrink:0}
 .logo-slot .slot-def,.logo-slot .slot-img{width:46px;height:46px;border-radius:12px;border:1px solid var(--line2);object-fit:cover;background:var(--sur)}
 .logo-slot:hover .slot-def,.logo-slot:hover .slot-img{border-color:var(--cyan);box-shadow:0 0 14px var(--glow-c)}
 .brand-t{line-height:1.15}
@@ -472,6 +472,13 @@ footer::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;b
   html{scroll-behavior:auto}
   .rv{opacity:1;transform:none}
 }
+
+/* --- правки: фиксированный логотип, статичные слоты, whoami, полезности --- */
+.logo-slot{cursor:default}
+.slot-box.slot-static{cursor:default;opacity:.85}
+.slot-box.slot-static:hover{border-color:color-mix(in srgb,var(--amber) 55%,transparent);background:color-mix(in srgb,var(--amber) 5%,transparent);box-shadow:none;color:var(--dim)}
+.whoami-role{color:var(--cyan);font-weight:600;font-size:.9rem;margin-top:6px}
+.useful-stub .t-head{cursor:default}
 </style>
 </head>
 <body class="t-dark">
@@ -482,8 +489,8 @@ footer::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;b
 <header id="nav" class="t-dark">
   <div class="nav-in">
     <div class="brand">
-      <div class="logo-slot" id="logoSlot" role="button" tabindex="0" title="Лого">
-        <div class="slot-def" id="logoDef">
+      <div class="logo-slot" id="logoSlot" title="Логотип сайта">
+        <div class="slot-def" id="logoDef" style="display:none">
           <svg viewBox="0 0 46 46" width="46" height="46" aria-hidden="true">
             <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
             <rect x="1.5" y="1.5" width="43" height="43" rx="11" fill="#0e1c31" stroke="url(#lg)" stroke-width="2"/>
@@ -492,7 +499,7 @@ footer::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;b
             <text x="23" y="29" font-family="JetBrains Mono,monospace" font-size="15" font-weight="700" fill="#4ade80" text-anchor="middle">01</text>
           </svg>
         </div>
-        <img src='logo.png' class="slot-img" id="logoImg" alt="Логотип сайта" hidden>
+        <img src="logo.png" class="slot-img" id="logoImg" alt="Логотип сайта" onerror="this.hidden=true;document.getElementById('logoDef').style.display='block'">
         
       </div>
       <div class="brand-t"><b>ИНФОРМАТИКА</b><span>кабинет учителя · 5–11</span></div>
@@ -591,20 +598,17 @@ footer::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;b
     <div class="sec-head rv">
       <div class="kicker">whoami</div>
       <h2 data-flicker>Соловьянюк-Кротова Валентина Григорьевна</h2>
+      <p class="whoami-role">Учитель информатики</p>
     </div>
     <div class="author-grid rv">
-      <div class="photo-slot" id="photoSlot" role="button" tabindex="0" title="Место для фото автора — нажмите, чтобы загрузить">
-        <div class="slot-def" id="photoDef">
-          <img src='skvg1.webp' class="slot-img" id="photoImg" alt="Фото автора сайта" hidden>
-        </div>
-        <img src='skvg1.webp' class="slot-img" id="photoImg" alt="Фото автора сайта" hidden>
-        
+      <div class="photo-slot" id="photoSlot" role="button" tabindex="0" title="Фото автора — нажмите, чтобы загрузить">
+        <div class="slot-def" id="photoDef" style="display:none"></div>
+        <img src="skvg1.webp" class="slot-img" id="photoImg" alt="Фото автора сайта">
         <div class="photo-hint">📷 Фото</div>
       </div>
       <div>
         <div class="name-row">
           <span id="authorName">Соловьянюк-Кротова Валентина Григорьевна</span>
-          <button class="edit-btn" id="nameEdit" ></button>
         </div>
         <div class="a-role">АНО "Павловская гимназия" </div>
         <p class="a-copy">Сайт сделан вместе с ИИ. Здесь копилка материалов к урокам: планы по КТП, презентации, тренажёры и ссылки. К 5 и 7 классу материалов пока не будет, так как их нет у меня в этом учебном году</p>
@@ -728,13 +732,51 @@ footer::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;b
           <button class="io-btn" id="expBtn" title="Выгрузить список тем и слотов в JSON">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
           </button>
-          <button class="io-btn" id="impBtn" title="Импорт дополнительных ссылок из JSON">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 19h16"/></svg>
-          </button>
         </div>
       </div>
     </div>
   </div>
+
+  <section class="band grade-band t-light" id="useful">
+   <div class="band-deco" aria-hidden="true"></div>
+   <div class="wrap">
+    <div class="trace-top" aria-hidden="true"><i></i></div>
+    <div class="grade rv">
+     <header class="g-head">
+      <div class="g-num" style="background:linear-gradient(140deg,#f59e0b,#ef4444)">★</div>
+      <div class="g-meta"><h3>Полезности для всех</h3>
+       <div class="g-tags"><span class="tag">4 материала</span><span class="tag tpl">заготовки</span></div>
+      </div>
+     </header>
+     <div class="topics-wrap"><div class="topics-in"><div class="topics">
+      <article class="topic open useful-stub">
+       <div class="t-head"><span class="led" aria-hidden="true"></span><span class="t-num">01</span><span class="t-title">Полезность 1</span><span class="t-count zero">0</span></div>
+       <div class="mat-wrap"><div class="mat-in"><div class="mat-pad">
+        <ul class="mat-list"><li><div class="slot-box slot-static" title="Материал появится позже"><span class="slot-n">слот 1</span><span class="m-name">Материал 1</span><span class="slot-tag">скоро</span></div></li></ul>
+       </div></div></div>
+      </article>
+      <article class="topic open useful-stub">
+       <div class="t-head"><span class="led" aria-hidden="true"></span><span class="t-num">02</span><span class="t-title">Полезность 2</span><span class="t-count zero">0</span></div>
+       <div class="mat-wrap"><div class="mat-in"><div class="mat-pad">
+        <ul class="mat-list"><li><div class="slot-box slot-static" title="Материал появится позже"><span class="slot-n">слот 1</span><span class="m-name">Материал 2</span><span class="slot-tag">скоро</span></div></li></ul>
+       </div></div></div>
+      </article>
+      <article class="topic open useful-stub">
+       <div class="t-head"><span class="led" aria-hidden="true"></span><span class="t-num">03</span><span class="t-title">Полезность 3</span><span class="t-count zero">0</span></div>
+       <div class="mat-wrap"><div class="mat-in"><div class="mat-pad">
+        <ul class="mat-list"><li><div class="slot-box slot-static" title="Материал появится позже"><span class="slot-n">слот 1</span><span class="m-name">Материал 3</span><span class="slot-tag">скоро</span></div></li></ul>
+       </div></div></div>
+      </article>
+      <article class="topic open useful-stub">
+       <div class="t-head"><span class="led" aria-hidden="true"></span><span class="t-num">04</span><span class="t-title">Полезность 4</span><span class="t-count zero">0</span></div>
+       <div class="mat-wrap"><div class="mat-in"><div class="mat-pad">
+        <ul class="mat-list"><li><div class="slot-box slot-static" title="Материал появится позже"><span class="slot-n">слот 1</span><span class="m-name">Материал 4</span><span class="slot-tag">скоро</span></div></li></ul>
+       </div></div></div>
+      </article>
+     </div></div></div>
+    </div>
+   </div>
+  </section>
 
   <div id="gradesWrap"></div>
 </div>
@@ -775,9 +817,7 @@ footer::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;b
 <div id="toasts" class="t-dark" role="status" aria-live="polite"></div>
 <div id="confetti" aria-hidden="true"></div>
 
-<input type="file" id="logoFile" class="vis-hidden" accept="image/*" tabindex="-1">
 <input type="file" id="photoFile" class="vis-hidden" accept="image/*" tabindex="-1">
-<input type="file" id="impFile" class="vis-hidden" accept=".json,application/json" tabindex="-1">
 
 <script>
 /* Сторож запуска: если в блоке GRADES после правки потерялась кавычка или запятая,
@@ -1259,8 +1299,8 @@ function badgeFor(tp){
 }
 function matItemHTML(m){
  if(m.kind==='slot'){
-  return `<li><button class="slot-box" data-marker="${esc(m.url)}" title="Пустой слот №${m.slot}. Нажмите — маркер скопируется, найдите его в index.html и замените на адрес материала">
-   <span class="slot-n">слот ${m.slot}</span><span class="m-name">${esc(m.name||'Материал '+m.slot)}</span><code>${esc(m.url)}</code><span class="slot-tag">вставьте ссылку</span></button></li>`;
+  return `<li><div class="slot-box slot-static" title="Материал появится позже">
+   <span class="slot-n">слот ${m.slot}</span><span class="m-name">${esc(m.name||'Материал '+m.slot)}</span><span class="slot-tag">скоро</span></div></li>`;
  }
  if(m.kind==='bad'){
   return `<li><button class="slot-box bad" data-marker="${esc(m.url)}" title="Адрес не распознан. Нажмите, чтобы скопировать его, и исправьте в коде: добавьте https:// или укажите путь к файлу">
@@ -1379,8 +1419,8 @@ function updateRow(gi,ti,rowEl){
  const marks=slots.map(m=>`<code>${esc(m.url)}</code>`).join(' и ');
  if(bad)hint.innerHTML=`⚠ Часть адресов не распознана. Откройте index.html, найдите маркер слота и впишите адрес вида <code>https://…</code> или путь к файлу <code>materials/urok.pdf</code>.`;
  else if(isTpl(tp))hint.innerHTML=`Заготовка: замените <code>tpl:'${esc(tp.tpl)}'</code> на <code>t:'Название урока'</code>, а маркеры ${marks} — на адреса материалов.`;
- else if(slots.length)hint.innerHTML=`Свободные слоты: замените ${marks} в коде файла на рабочие адреса — ссылки появятся здесь, а счётчик вырастет.`;
- else hint.innerHTML='Оба слота заполнены ✅';
+ else hint.innerHTML='';
+ hint.hidden=!hint.innerHTML;
  paintOpen(row);
 }
 function rebuildAll(){matsCache.clear();buildGrades()}
@@ -1498,25 +1538,7 @@ $('#expBtn').addEventListener('click',()=>{
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
  toast('Выгружен список тем, ссылок и свободных слотов в JSON ⤓','success');sndOk();
 });
-$('#impBtn').addEventListener('click',()=>$('#impFile').click());
-$('#impFile').addEventListener('change',e=>{
- const f=e.target.files[0];e.target.value='';if(!f)return;
- const rd=new FileReader();
- rd.onload=()=>{try{
-   const data=JSON.parse(rd.result);const src=data.mats||data.extra;
-   if(!src||typeof src!=='object')throw 0;
-   let nm=0;
-   Object.entries(src).forEach(([k,arr])=>{if(!Array.isArray(arr))return;
-    if(!GRADES.some(g=>k.startsWith(g.id+'|')))return;
-    const cur=store.mats[k]=store.mats[k]||[];
-    arr.forEach(m=>{const u=pickUrl(m);if(u&&m.name&&!cur.some(x=>x.id===m.id)){
-     cur.push({id:m.id||uid(),name:String(m.name).slice(0,90),url:u,type:TYPES[m.type]?m.type:'link'});nm++}});
-    if(!cur.length)delete store.mats[k];});
-   save();rebuildAll();
-   toast(nm?`Импортировано ссылок: ${nm} ⤒`:'Новых ссылок в файле не найдено','success');sndOk();
-  }catch(err){toast('Не удалось прочитать файл — нужен JSON, созданный кнопкой ⤓','error');sndErr()}};
- rd.readAsText(f);
-});
+
 
 /* ================= ДВОИЧНОЕ ТАБЛО ================= */
 const board={v:-1};
@@ -1718,17 +1740,25 @@ document.addEventListener('keydown',e=>{
 function scheduleCat(first){
  if(RM)return;
  setTimeout(()=>{
-  const hero=$('.hero');
-  if(hero&&hero.animate&&!document.hidden){
-   const cat=document.createElement('span');cat.className='cat';cat.textContent='🐈';
-   cat.title='Кликни меня';hero.appendChild(cat);
-   const dist=hero.clientWidth+90;
-   const an=cat.animate([{transform:'translateX(-60px) scaleX(-1)'},{transform:`translateX(${dist}px) scaleX(-1)`}],{duration:9500,easing:'linear'});
-   an.onfinish=()=>cat.remove();
-   cat.addEventListener('click',()=>{toast('Кот Шрёдингера: до клика был одновременно и голоден, и сыт 🐱','egg');sndMeow();confettiAt(cat)});
+  if(!document.hidden){
+   const hosts=[...document.querySelectorAll('.hero,#author,#trainer,#grades-intro,#useful,#gradesWrap .grade-band,footer.band')]
+    .filter(h=>h&&h.animate&&h.offsetHeight>140&&h.clientWidth>200);
+   if(hosts.length){
+    const host=hosts[Math.random()*hosts.length|0];
+    if(getComputedStyle(host).position==='static')host.style.position='relative';
+    const cat=document.createElement('span');cat.className='cat';cat.textContent='🐈';
+    cat.title='Кликни меня';
+    cat.style.bottom=(6+Math.random()*Math.max(24,host.offsetHeight*0.5))+'px';
+    const ltr=Math.random()<.5, dist=host.clientWidth+90;
+    const from=ltr?-60:dist, to=ltr?dist:-60, sx=ltr?-1:1;
+    host.appendChild(cat);
+    const an=cat.animate([{transform:`translateX(${from}px) scaleX(${sx})`},{transform:`translateX(${to}px) scaleX(${sx})`}],{duration:8000+Math.random()*4000,easing:'linear'});
+    an.onfinish=()=>cat.remove();
+    cat.addEventListener('click',()=>{toast('Кот Шрёдингера: до клика был одновременно и голоден, и сыт 🐱','egg');sndMeow();confettiAt(cat)});
+   }
   }
   scheduleCat(false);
- },first?12000:45000+Math.random()*35000);
+ },first?12000:25000+Math.random()*35000);
 }
 function flickerize(){
  if(RM)return;
@@ -1756,9 +1786,10 @@ function scheduleFl(s){
 /* ================= ЛОГО / ФОТО / ИМЯ ================= */
 function slotBind(slotId,fileId,imgId,defId,xId,storeKey,size,fmt){
  const slot=$(slotId),file=$(fileId),img=$(imgId),def=$(defId),x=$(xId);
- slot.addEventListener('click',e=>{if(e.target===x)return;file.click()});
+ if(!slot||!file||!img||!def)return;
+ slot.addEventListener('click',e=>{if(x&&e.target===x)return;file.click()});
  slot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}});
- x.addEventListener('click',e=>{e.stopPropagation();store[storeKey]=null;save();apply();toast('Изображение убрано — место снова свободно','info')});
+ if(x)x.addEventListener('click',e=>{e.stopPropagation();store[storeKey]=null;save();apply();toast('Изображение убрано — место снова свободно','info')});
  file.addEventListener('change',()=>{
   const f=file.files[0];file.value='';if(!f)return;
   if(!f.type.startsWith('image/')){toast('Нужен файл изображения (PNG, JPG…)','error');sndErr();return}
@@ -1776,25 +1807,14 @@ function slotBind(slotId,fileId,imgId,defId,xId,storeKey,size,fmt){
   rd.readAsDataURL(f);
  });
  function apply(){
-  const val=store[storeKey]||EMB[storeKey]||null,has=!!val;
-  img.hidden=!has;def.style.display=has?'none':'block';x.hidden=!store[storeKey];
+  const val=store[storeKey]||EMB[storeKey]||(storeKey==='photo'?'skvg1.webp':null),has=!!val;
+  img.hidden=!has;def.style.display=has?'none':'block';if(x)x.hidden=!store[storeKey];
   if(has){img.src=val;if(storeKey==='logo')$('#fLogo').src=val}
   else if(storeKey==='logo')$('#fLogo').src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 46 46%27%3E%3Crect x=%271.5%27 y=%271.5%27 width=%2743%27 height=%2743%27 rx=%2711%27 fill=%27%230e1c31%27 stroke=%27%2322d3ee%27 stroke-width=%272%27/%3E%3Ctext x=%2723%27 y=%2729%27 font-family=%27monospace%27 font-size=%2715%27 font-weight=%27700%27 fill=%27%234ade80%27 text-anchor=%27middle%27%3E01%3C/text%3E%3C/svg%3E';
  }
  apply();
 }
-$('#authorName').textContent=store.name;
-$('#nameEdit').addEventListener('click',()=>{
- const span=$('#authorName');if(span.querySelector('input'))return;
- const inp=document.createElement('input');inp.className='name-in';inp.maxLength=60;inp.value=store.name;
- span.textContent='';span.appendChild(inp);inp.focus();inp.select();
- let done=false;
- const commit=ok=>{if(done)return;done=true;
-  if(ok){const v=inp.value.trim();if(v){store.name=v;save();toast('Имя обновлено ✏️','success')}}
-  span.textContent=store.name;};
- inp.addEventListener('keydown',e=>{if(e.key==='Enter')commit(true);if(e.key==='Escape')commit(false);e.stopPropagation()});
- inp.addEventListener('blur',()=>commit(true));
-});
+$('#authorName').textContent=DEFAULT_NAME;
 
 /* ================= НАВИГАЦИЯ / SCROLLSPY ================= */
 const burger=$('#burger'),mnav=$('#mnav');
@@ -1838,7 +1858,6 @@ function countUp(el,to){
 /* ================= СТАРТ ================= */
 buildBits();buildGrades();
 applyBandRhythm();syncFilterUI();applySound();
-slotBind('#logoSlot','#logoFile','#logoImg','#logoDef','#logoX','logo',160,'png');
 slotBind('#photoSlot','#photoFile','#photoImg','#photoDef','#photoX','photo',560,'jpg');
 setVal(store.board,{silent:true,force:true});
 const totals=refreshStats();
