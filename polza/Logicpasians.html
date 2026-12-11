@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b081c">
+<title>Пасьянс логики · 8 класс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#0b081c; --bg1:#151033; --bg2:#1d1442;
+  --panel:#1c1540; --panel2:#241a52;
+  --line:#3b2d7a; --line2:#54419e;
+  --ink:#f2edff; --dim:#b9aee0; --mute:#8d80bd;
+  --vio:#8b5cf6; --vio2:#6d4df0; --cyan:#38d6f5;
+  --green:#3ef2a5; --green2:#17c98a; --red:#ff4d6d;
+  --amber:#ffb020; --mag:#f452d9;
+  --card:#f8f2e4; --card2:#efe6d0; --cink:#2a1f4d; --cline:#d9cbaa;
+  --spd:1; --cs:clamp(40px,10vw,54px); --tw:clamp(34px,8vw,56px);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg0);color:var(--ink);font-family:Manrope,system-ui,sans-serif;overflow:hidden}
+button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+*{scrollbar-width:thin;scrollbar-color:#6d4df0 #14102c}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#14102c;border-radius:8px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#6d4df0,#38d6f5);border-radius:8px;border:2px solid #14102c}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#8b5cf6,#7ce7ff)}
+#bgfx{position:fixed;inset:0;z-index:0}
+.aurora{position:fixed;border-radius:50%;filter:blur(90px);opacity:.4;z-index:0;pointer-events:none;mix-blend-mode:screen}
+.a1{width:62vw;height:62vw;left:-16vw;top:-22vh;background:radial-gradient(circle,#4c2ea8,transparent 62%);animation:drift1 26s ease-in-out infinite alternate}
+.a2{width:46vw;height:46vw;right:-14vw;top:6vh;background:radial-gradient(circle,#0e5f7a,transparent 62%);animation:drift2 32s ease-in-out infinite alternate}
+.a3{width:52vw;height:52vw;left:22vw;bottom:-30vh;background:radial-gradient(circle,#6a1b6e,transparent 62%);animation:drift3 38s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(9vw,7vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-7vw,10vh) scale(.9)}}
+@keyframes drift3{to{transform:translate(-9vw,-8vh) scale(1.2)}}
+.grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.6'/></svg>")}
+body::after{content:'';position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 45%,#05030fb0 100%)}
+#app{position:relative;z-index:5;height:100vh;height:100dvh;display:flex;flex-direction:column}
+#fx{position:fixed;inset:0;z-index:60;pointer-events:none}
+#floaters{position:fixed;inset:0;z-index:61;pointer-events:none}
+.floater{position:absolute;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:18px;color:var(--amber);text-shadow:0 2px 10px #000;animation:floatUp .95s ease-out forwards;white-space:nowrap;transform:translate(-50%,-50%)}
+.floater.neg{color:var(--red)} .floater.mag{color:var(--mag)}
+@keyframes floatUp{0%{opacity:0;margin-top:6px}15%{opacity:1}100%{opacity:0;margin-top:-46px}}
+/* ---------- topbar ---------- */
+#topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:8px;height:58px;padding:0 12px;background:#0d0a24c9;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.grow{flex:1}
+.ibtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);background:#1c154099;color:var(--dim);transition:.18s;flex:none}
+.ibtn:hover{color:#fff;border-color:var(--vio);box-shadow:0 0 14px #8b5cf655;transform:translateY(-1px)}
+.ibtn:active{transform:scale(.94)}
+.ibtn:disabled{opacity:.35;pointer-events:none}
+.ibtn .ic{width:20px;height:20px}
+.ibtn.warn{color:var(--amber);border-color:#ffb02066}
+#btnLogo{display:flex;align-items:center;gap:9px;padding:4px 10px 4px 4px;border-radius:12px;transition:.18s}
+#btnLogo:hover{background:#8b5cf61a}
+.logo-chip{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--vio2),var(--cyan));display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:19px;color:#fff;box-shadow:0 4px 14px #8b5cf666}
+.logo-text{font-family:Unbounded;font-weight:700;font-size:13px;letter-spacing:.3px}
+.hud{display:flex;align-items:center;gap:10px}
+.hud-hearts{display:flex;gap:3px;align-items:center}
+.heart{width:19px;height:19px;display:inline-block}
+.heart.lost{animation:heartLose .5s ease}
+@keyframes heartLose{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+.chip-score{display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:16px;color:var(--amber);background:#ffb02012;border:1px solid #ffb02044;border-radius:11px;padding:5px 11px}
+.chip-score .ic{width:16px;height:16px}
+.chip-streak{display:none;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:14px;color:var(--mag);background:#f452d912;border:1px solid #f452d955;border-radius:11px;padding:5px 10px;animation:streakPulse 1.2s ease-in-out infinite}
+.chip-streak.on{display:flex}
+.chip-streak .ic{width:15px;height:15px}
+@keyframes streakPulse{50%{box-shadow:0 0 16px #f452d966}}
+.map-hud{display:flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:15px;color:var(--amber);background:#ffb02012;border:1px solid #ffb02044;border-radius:11px;padding:6px 12px}
+.map-hud .ic{width:17px;height:17px}
+body[data-screen="title"] .hud,body[data-screen="title"] .map-hud,body[data-screen="title"] #btnMap,body[data-screen="title"] #btnRestart,body[data-screen="title"] #btnHint{display:none}
+body[data-screen="map"] .hud,body[data-screen="map"] #btnMap,body[data-screen="map"] #btnRestart,body[data-screen="map"] #btnHint{display:none}
+body[data-screen="game"] .map-hud{display:none}
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 24px;border-radius:14px;font-weight:800;font-size:15px;letter-spacing:.2px;transition:.18s;background:linear-gradient(135deg,var(--vio2),var(--vio) 60%,#a78bfa);color:#fff;box-shadow:0 8px 24px #8b5cf655}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px #8b5cf677;filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn .ic{width:18px;height:18px}
+.btn.gold{background:linear-gradient(135deg,#ffb020,#ff8a3d);color:#2a1500;box-shadow:0 8px 24px #ffb02055}
+.btn.gold:hover{box-shadow:0 12px 30px #ffb02077}
+.btn.ghost{background:#8b5cf614;border:1px solid var(--line2);color:var(--dim);box-shadow:none}
+.btn.ghost:hover{color:#fff;border-color:var(--vio)}
+.btn.danger{background:linear-gradient(135deg,#e11d48,#ff4d6d);box-shadow:0 8px 24px #ff4d6d44}
+.btn.big{padding:16px 34px;font-size:17px;border-radius:16px}
+.btn.sm{padding:8px 14px;font-size:12.5px;border-radius:10px}
+/* ---------- screens ---------- */
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+section{display:none}
+section.active{display:block;flex:1;min-height:0;overflow:auto;animation:screenIn .35s ease}
+#screen-game.active{display:flex;flex-direction:column;overflow:hidden}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+/* ---------- title ---------- */
+.title-wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 16px 34px;gap:15px;text-align:center}
+.title-wrap>*{animation:riseIn .6s ease backwards}
+.title-wrap>*:nth-child(2){animation-delay:.08s}.title-wrap>*:nth-child(3){animation-delay:.16s}
+.title-wrap>*:nth-child(4){animation-delay:.22s}.title-wrap>*:nth-child(5){animation-delay:.3s}
+.title-wrap>*:nth-child(6){animation-delay:.38s}.title-wrap>*:nth-child(7){animation-delay:.46s}
+.fan{position:relative;height:196px;width:min(92vw,470px)}
+.fan-slot{position:absolute;left:50%;top:12px;width:112px;height:152px;margin-left:-56px;transform-origin:50% 130%;transform:rotate(var(--rot)) translateY(var(--ty))}
+.fan-card{width:100%;height:100%;perspective:700px;cursor:pointer;animation:bob 4.5s ease-in-out infinite alternate;animation-delay:var(--d);transition:transform .22s}
+.fan-slot:hover{z-index:6}
+.fan-slot:hover .fan-card{transform:translateY(-12px) scale(1.05)}
+@keyframes bob{to{transform:translateY(-7px)}}
+.flip-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform calc(.55s*var(--spd)) cubic-bezier(.4,.2,.2,1)}
+.flipped .flip-inner{transform:rotateY(180deg)}
+.f-front,.f-back{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px}
+.f-front{background:linear-gradient(160deg,#fbf6ea,var(--card) 45%,var(--card2));border:1px solid var(--cline);box-shadow:0 10px 26px #00000088,inset 0 0 0 3px #fff9,inset 0 0 0 4px var(--cline);color:var(--cink)}
+.f-back{transform:rotateY(180deg);background:linear-gradient(150deg,#2c1c68,#1b1240);border:1px solid var(--vio);box-shadow:0 10px 26px #00000088,inset 0 0 0 3px #1b1240,inset 0 0 0 4px #8b5cf680;color:#d9ceff;font-size:10.5px;line-height:1.45;text-align:center}
+.fan-sym{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:44px;color:#5b21b6;text-shadow:0 2px 0 #fff}
+.fan-name{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#7a6ba0}
+.game-title{font-family:Unbounded;font-weight:900;font-size:clamp(32px,7.5vw,60px);line-height:1.04;letter-spacing:.5px;background:linear-gradient(100deg,#c4b5fd,#8b5cf6 22%,#38d6f5 52%,#3ef2a5 78%,#ffb020);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hueSlide 9s linear infinite alternate}
+@keyframes hueSlide{to{background-position:100% 0}}
+.tagline{color:var(--dim);font-size:clamp(13px,2.4vw,16px);font-weight:600}
+.quote{color:var(--amber);font-size:13.5px;font-weight:700;font-style:italic;opacity:.9}
+.title-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.diff-block{display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:8px;width:min(92vw,430px)}
+.diff-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.4px;color:var(--mute)}
+.seg{display:flex;background:#120d2b;border:1px solid var(--line);border-radius:13px;padding:4px;gap:4px;width:100%}
+.seg button{flex:1;padding:9px 8px;border-radius:9px;font-weight:800;font-size:12.5px;color:var(--dim);transition:.15s}
+.seg button:hover{color:#fff}
+.seg button.on{background:linear-gradient(135deg,var(--vio2),var(--vio));color:#fff;box-shadow:0 4px 14px #8b5cf655}
+.title-foot{font-size:11.5px;color:var(--mute)}
+/* ---------- map ---------- */
+.map-head{max-width:1020px;margin:16px auto 4px;padding:0 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.map-head h2{font-family:Unbounded;font-weight:700;font-size:clamp(19px,3.4vw,27px)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:5px 11px;font-size:12px;font-weight:800;border:1px solid var(--line2);color:var(--dim);background:#8b5cf612}
+.chip.gold{color:var(--amber);border-color:#ffb02055;background:#ffb02012}
+.chip .ic{width:14px;height:14px}
+.map-grid{max-width:1020px;margin:14px auto 44px;padding:0 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.mstage{position:relative;border-radius:18px;background:linear-gradient(165deg,#fbf6ea,#efe6d0);color:var(--cink);padding:16px;min-height:258px;cursor:pointer;transition:.22s;border:1px solid var(--cline);box-shadow:0 12px 30px #0007;animation:dealIn calc(.5s*var(--spd)) ease backwards;text-align:center}
+.mstage:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 20px 44px #000a,0 0 26px #8b5cf644}
+@keyframes dealIn{from{opacity:0;transform:translateY(30px) rotate(3deg) scale(.9)}to{opacity:1;transform:none}}
+.ms-part{position:absolute;top:10px;left:13px;font-family:Unbounded;font-weight:900;font-size:25px;color:#6d28d9;line-height:1}
+.ms-part small{display:block;font-size:8px;font-weight:700;letter-spacing:1px;color:#9b8cbb;font-family:Manrope}
+.ms-icon{font-size:36px;margin:26px 0 8px}
+.ms-title{font-family:Unbounded;font-weight:700;font-size:14.5px;line-height:1.3}
+.ms-desc{font-size:11.5px;color:#7a6ba0;margin-top:5px;font-weight:600}
+.ms-mech{display:inline-block;margin-top:9px;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#5b21b6;background:#8b5cf61c;border:1px solid #8b5cf644;border-radius:7px;padding:3px 9px}
+.ms-stars{display:flex;justify-content:center;gap:4px;margin-top:10px}
+.ms-stars .ic{width:20px;height:20px}
+.ms-best{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#7a6ba0;margin-top:5px;font-weight:700}
+.mstage.locked{filter:grayscale(.85) brightness(.62);cursor:not-allowed}
+.mstage.locked:hover{transform:none;box-shadow:0 12px 30px #0007}
+.lock-overlay{position:absolute;inset:0;display:flex;flex-direction:column;gap:7px;align-items:center;justify-content:center;background:#0d0a24d0;border-radius:18px;color:#cfc4f0;font-size:11px;font-weight:700}
+.lock-overlay .ic{width:28px;height:28px}
+.mstage.current{box-shadow:0 0 0 3px var(--amber),0 12px 34px #ffb02044;animation:dealIn calc(.5s*var(--spd)) ease backwards,currentPulse 2.2s ease-in-out infinite}
+@keyframes currentPulse{50%{box-shadow:0 0 0 3px var(--amber),0 0 34px #ffb02088}}
+.mstage.done::after{content:'ПРОЙДЕНО';position:absolute;top:13px;right:-7px;transform:rotate(7deg);background:linear-gradient(135deg,#3ef2a5,#17c98a);color:#065f46;font-size:9px;font-weight:800;letter-spacing:1.2px;padding:4px 10px;border-radius:7px;box-shadow:0 4px 12px #0006}
+.mstage.deny{animation:shake .45s ease}
+/* ---------- game head / board ---------- */
+#stageHead{padding:10px 16px 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #2b2160;background:#120d2b88}
+.part-chip{font-family:Unbounded;font-weight:700;font-size:11px;color:var(--amber);border:1px solid #ffb02066;background:#ffb02012;border-radius:9px;padding:5px 10px;letter-spacing:.5px}
+.st-title{font-family:Unbounded;font-weight:700;font-size:clamp(13px,2.4vw,16px)}
+.pips{display:flex;gap:6px;align-items:center}
+.pip{width:9px;height:9px;border-radius:50%;background:#3b2d7a;transition:.2s}
+.pip.done{background:var(--green2);box-shadow:0 0 8px #3ef2a588}
+.pip.cur{background:var(--amber);animation:pipPulse 1.4s infinite}
+@keyframes pipPulse{50%{box-shadow:0 0 10px #ffb020;transform:scale(1.25)}}
+.st-count{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--cyan)}
+.st-instr{width:100%;font-size:12.5px;color:var(--mute);font-weight:600}
+.hud-mini{display:none;align-items:center;gap:8px;margin-left:auto}
+#board{flex:1;min-height:0;overflow:auto;display:flex}
+#board.locked{pointer-events:none;filter:saturate(.6)}
+.stage-wrap{margin:auto;width:100%;max-width:980px;padding:20px 16px 36px;position:relative}
+.stage-wrap::before{content:'';position:absolute;inset:-30px -60px;background:radial-gradient(ellipse,#2a1d5e55,transparent 70%);pointer-events:none;z-index:-1}
+/* ---------- card faces ---------- */
+.card-face{background:linear-gradient(160deg,#fbf6ea,var(--card) 45%,var(--card2));border:1px solid var(--cline);border-radius:14px;box-shadow:0 12px 30px #00000088,inset 0 0 0 3px #fff9,inset 0 0 0 4px var(--cline);color:var(--cink)}
+.card-back{background:linear-gradient(135deg,#2c1c68,#1b1240);border:1px solid var(--vio);border-radius:14px;box-shadow:0 10px 24px #00000088,inset 0 0 0 3px #1b1240,inset 0 0 0 4px #8b5cf680;position:relative;overflow:hidden}
+.card-back::before{content:'';position:absolute;inset:6px;border-radius:9px;background:repeating-linear-gradient(45deg,transparent 0 8px,#8b5cf614 8px 9px),repeating-linear-gradient(-45deg,transparent 0 8px,#38d6f50f 8px 9px)}
+.back-emblem{position:absolute;inset:0;display:grid;place-items:center}
+.back-emblem span{width:54%;aspect-ratio:1;border:2px solid #8b5cf6aa;border-radius:50%;display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:26px;color:#c4b5fd;text-shadow:0 0 14px #8b5cf6;background:#1b1240cc}
+/* ---------- sort stage ---------- */
+.sort-layout{display:grid;grid-template-columns:150px minmax(230px,1fr) 262px;gap:26px;align-items:center;max-width:940px;margin:0 auto}
+.pile{width:140px;height:188px;position:relative;margin:0 auto}
+.pile .pback{position:absolute;inset:0}
+.pile-count{text-align:center;margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--mute)}
+.active-slot{display:flex;justify-content:center;min-height:320px;align-items:center}
+.scard{width:min(250px,100%);height:clamp(215px,34vh,310px);position:relative;display:flex;padding:22px 20px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;animation:dealIn calc(.45s*var(--spd)) ease}
+.scard .quote-mark{position:absolute;font-family:Unbounded;font-size:30px;color:#c47f0e;opacity:.45;line-height:1}
+.scard .qm1{top:8px;left:12px}.scard .qm2{bottom:2px;right:12px}
+.scard-text{margin:auto;font-weight:700;font-size:clamp(15px,2.1vw,18.5px);line-height:1.5;text-align:center}
+.scard-tag{position:absolute;bottom:9px;left:0;right:0;text-align:center;font-size:9px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#9b8cbb}
+.fzones{display:flex;flex-direction:column;gap:14px}
+.fzone{position:relative;border:2px dashed var(--zc-mid);border-radius:16px;background:linear-gradient(160deg,var(--zc-soft),#14102c);padding:14px 15px;min-height:126px;display:flex;gap:13px;align-items:center;cursor:pointer;transition:.18s;touch-action:manipulation}
+.fzone:hover,.fzone.hot{border-style:solid;border-color:var(--zc);box-shadow:0 0 0 3px var(--zc-soft),0 0 28px var(--zc-glow);transform:translateY(-2px)}
+.fz-icon{width:52px;height:52px;flex:none;border-radius:14px;background:var(--zc-soft);display:grid;place-items:center;font-size:25px;color:var(--zc);font-family:'JetBrains Mono',monospace;font-weight:800}
+.fz-label{font-family:Unbounded;font-weight:700;font-size:12.5px;letter-spacing:.4px;color:var(--zc);line-height:1.3}
+.fz-sub{font-size:11px;color:var(--mute);margin-top:4px;font-weight:600}
+.fz-count{position:absolute;top:8px;right:10px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:800;color:var(--zc);background:var(--zc-soft);border-radius:8px;padding:2px 8px}
+.fz-key{position:absolute;bottom:8px;right:10px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.fzone.pulse{animation:zonePulse .5s ease}
+@keyframes zonePulse{35%{transform:scale(1.05);box-shadow:0 0 0 5px var(--zc-soft),0 0 38px var(--zc-glow)}}
+.fzone.deny{animation:denyFlash .5s ease}
+@keyframes denyFlash{30%{border-color:var(--red);box-shadow:0 0 0 4px #ff4d6d33,0 0 26px #ff4d6d66}}
+.hue-cyan{--zc:#38d6f5;--zc-soft:#38d6f51f;--zc-mid:#38d6f566;--zc-glow:#38d6f540}
+.hue-mag{--zc:#f452d9;--zc-soft:#f452d91f;--zc-mid:#f452d966;--zc-glow:#f452d940}
+.hue-green{--zc:#3ef2a5;--zc-soft:#3ef2a51f;--zc-mid:#3ef2a566;--zc-glow:#3ef2a540}
+.hue-red{--zc:#ff4d6d;--zc-soft:#ff4d6d1f;--zc-mid:#ff4d6d66;--zc-glow:#ff4d6d40}
+.hue-amber{--zc:#ffb020;--zc-soft:#ffb0201f;--zc-mid:#ffb02066;--zc-glow:#ffb02040}
+.shake{animation:shake .45s ease}
+@keyframes shake{15%{transform:translateX(-9px)}30%{transform:translateX(8px)}45%{transform:translateX(-6px)}60%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+/* ---------- memory ---------- */
+.mem-top{display:flex;justify-content:space-between;align-items:center;max-width:540px;margin:0 auto 14px;gap:10px}
+.mem-tray{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--green)}
+.mem-tray .mini-stack{width:26px;height:34px;border-radius:5px}
+.mem-grid{display:grid;grid-template-columns:repeat(4,minmax(70px,122px));gap:12px;justify-content:center}
+.mcard{aspect-ratio:3/4;perspective:700px;cursor:pointer;transition:transform .18s;position:relative}
+.mcard:hover{transform:translateY(-3px)}
+.mcard .f-front,.mcard .f-back{border-radius:12px}
+.mcard .f-front{padding:8px;gap:3px}
+.m-sym{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:clamp(28px,6vw,42px);color:#c47f0e;text-shadow:0 2px 0 #fff}
+.m-expr{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:clamp(14px,3vw,19px);color:#5b21b6}
+.m-name{font-weight:800;font-size:clamp(9.5px,2.4vw,12px);text-align:center;line-height:1.3;overflow-wrap:break-word;color:var(--cink)}
+.m-tag{font-size:8.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#9b8cbb;text-align:center}
+.mcard.matched .f-front{box-shadow:0 0 0 3px var(--green2),0 0 24px #3ef2a577,inset 0 0 0 3px #fff9}
+.mcard.err .f-front{box-shadow:0 0 0 3px var(--red),0 0 20px #ff4d6d66,inset 0 0 0 3px #fff9}
+.mcard.removed{visibility:hidden}
+/* ---------- numbers ---------- */
+.cond-banner{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:clamp(17px,3.6vw,26px);color:var(--amber);background:#ffb02012;border:1px solid #ffb02055;padding:13px 18px;border-radius:15px;text-align:center;max-width:640px;margin:0 auto;box-shadow:0 0 30px #ffb0201c}
+.cond-range{text-align:center;color:var(--mute);font-size:12.5px;font-weight:700;margin-top:8px}
+.num-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:11px;max-width:640px;margin:18px auto 0}
+.ncard{aspect-ratio:3/4;max-height:112px;display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:clamp(19px,3vw,26px);border-radius:12px;cursor:pointer;transition:.18s;position:relative;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.ncard:hover{transform:translateY(-3px)}
+.nb-corner{position:absolute;top:5px;left:7px;font-size:8px;color:#9b8cbb;letter-spacing:1px}
+.ncard.sel{transform:translateY(-8px);box-shadow:0 0 0 3px var(--amber),0 12px 24px #ffb02055,inset 0 0 0 3px #fff9}
+.ncard.sel::after{content:'✓';position:absolute;top:-7px;right:-6px;width:21px;height:21px;border-radius:50%;background:linear-gradient(135deg,#ffb020,#ff8a3d);color:#2a1500;font-size:12px;font-weight:800;display:grid;place-items:center;box-shadow:0 3px 8px #0007;font-family:Manrope}
+.ncard.err{animation:shake .45s ease;box-shadow:0 0 0 3px var(--red),0 0 20px #ff4d6d66,inset 0 0 0 3px #fff9}
+.ncard.gone{opacity:0;transform:translateY(-46px) scale(.55);transition:.45s ease}
+.stage-actions{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px;flex-wrap:wrap}
+.sel-count{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--cyan)}
+/* ---------- truth table ---------- */
+.tt-card{max-width:560px;margin:0 auto;border-radius:18px;padding:18px 16px 20px;text-align:center}
+.tt-head{display:inline-flex;align-items:center;gap:10px;background:#8b5cf61a;border:1px solid #8b5cf64d;border-radius:11px;padding:7px 16px;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:clamp(17px,3.4vw,21px);color:#5b21b6}
+.tt-round{font-size:11px;font-weight:800;color:#9b8cbb;letter-spacing:1px;text-transform:uppercase;font-family:Manrope}
+table.tt{border-collapse:separate;border-spacing:6px;margin:14px auto 0}
+.tt th{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:800;color:#6d28d9;padding-bottom:2px}
+.tt th small{display:block;font-size:8px;letter-spacing:1px;color:#0e7490;font-family:Manrope}
+.tt-given,.tt-cell{width:var(--cs);height:var(--cs);border-radius:10px}
+.tt-given{background:#efe6d0;border:1px solid var(--cline);display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:19px;color:var(--cink)}
+.tt-given.mid{background:#38d6f522;border-color:#38d6f566;color:#0e7490}
+.tt-cell{border:2px dashed #b9a88a;background:#fffdf6;cursor:pointer;position:relative;transition:.15s;touch-action:manipulation}
+.tt-cell:hover{border-color:var(--vio)}
+.tt-cell.hot{border-style:solid;border-color:var(--vio);box-shadow:0 0 0 3px #8b5cf633}
+.tt-cell.sealed{border-style:solid;border-color:var(--green2);cursor:default}
+.tt-cell.sealed::after{content:'✓';position:absolute;top:-6px;right:-5px;width:16px;height:16px;border-radius:50%;background:var(--green2);color:#04331f;font-size:10px;font-weight:800;display:grid;place-items:center;font-family:Manrope}
+.tt-cell.err{animation:shake .45s ease;border-color:var(--red);box-shadow:0 0 0 3px #ff4d6d33}
+.vcard{width:100%;height:100%;border-radius:8px;display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:20px;color:#fff;box-shadow:inset 0 0 0 2px #ffffff55}
+.vcard.v1{background:linear-gradient(150deg,#19c98d,#0ea371)}
+.vcard.v0{background:linear-gradient(150deg,#ff5d7a,#e11d48)}
+.vcard.pop{animation:popIn .25s ease}
+@keyframes popIn{0%{transform:scale(.4)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.hand-row{display:flex;gap:18px;justify-content:center;align-items:flex-end;margin-top:20px;flex-wrap:wrap}
+.stack{width:64px;height:86px;position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:.15s}
+.stack::before,.stack::after{content:'';position:absolute;inset:0;border-radius:8px;background:#1b1240;border:1px solid var(--line2)}
+.stack::before{transform:translate(4px,4px)}
+.stack::after{transform:translate(2px,2px)}
+.stack .vcard{position:relative;z-index:2;font-size:26px}
+.stack.armed{transform:translateY(-5px)}
+.stack.armed .vcard{box-shadow:0 0 0 3px var(--amber),0 0 22px #ffb02066,inset 0 0 0 2px #ffffff55}
+.stack-label{text-align:center;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--mute);margin-top:8px}
+.stack-wrap{display:flex;flex-direction:column;align-items:center}
+/* ---------- build ---------- */
+.eq-row{display:flex;gap:5px;justify-content:center;align-items:center}
+.tok{width:var(--tw);height:calc(var(--tw)*1.32);flex:none}
+.tok.num{display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:calc(var(--tw)*.5);border-radius:10px;position:relative}
+.tok.target{box-shadow:0 0 0 2px var(--amber),0 8px 20px #ffb02033,inset 0 0 0 3px #fff9}
+.tok.target::before{content:'ЦЕЛЬ';position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:8px;font-weight:800;letter-spacing:1.5px;color:var(--amber);font-family:Manrope}
+.tok.sym{display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:calc(var(--tw)*.5);color:var(--dim);width:auto;min-width:14px}
+.tok.paren{font-size:calc(var(--tw)*.72);color:var(--mute);min-width:10px}
+.op-slot{border:2px dashed var(--amber);border-radius:10px;background:#ffb02010;cursor:pointer;display:grid;place-items:center;transition:.15s;touch-action:manipulation}
+.op-slot:hover,.op-slot.hot{border-style:solid;box-shadow:0 0 0 3px #ffb02033,0 0 20px #ffb02055}
+.opmini{width:100%;height:100%;border-radius:8px;background:linear-gradient(150deg,#7c5cf6,#5b3df0);color:#fff;display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:calc(var(--tw)*.48);box-shadow:inset 0 0 0 2px #ffffff44}
+.opmini.pop{animation:popIn .25s ease}
+.eq-row.win .tok{box-shadow:0 0 0 2px var(--green2),0 0 24px #3ef2a566,inset 0 0 0 3px #fff9}
+.eq-row.win .tok.sym,.eq-row.win .tok.paren{box-shadow:none;color:var(--green)}
+.steps{margin-top:16px;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:clamp(13px,2.6vw,15.5px);color:var(--cyan);min-height:24px}
+.hand-fan{display:flex;gap:14px;justify-content:center;margin-top:24px}
+.opcard{width:clamp(66px,15vw,90px);aspect-ratio:3/4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:.18s;transform:rotate(var(--rot,0deg))}
+.opcard:hover{transform:rotate(0deg) translateY(-8px)}
+.opcard.armed{transform:translateY(-8px);box-shadow:0 0 0 3px var(--amber),0 12px 26px #ffb02055,inset 0 0 0 3px #fff9}
+.opcard .os{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:clamp(26px,6vw,36px);color:#5b21b6}
+.opcard .on{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#7a6ba0;text-align:center;line-height:1.25}
+/* ---------- drag ---------- */
+.drag-ghost{position:fixed;z-index:90;pointer-events:none;margin:0;box-shadow:0 20px 44px #000c;will-change:transform;animation:none}
+.drag-src{opacity:.35}
+/* ---------- toasts ---------- */
+#toasts{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(94vw,480px);pointer-events:none}
+.toast{pointer-events:auto;width:100%;background:#1d1546f2;border:1px solid var(--line2);border-left:4px solid var(--zc,#8b5cf6);border-radius:12px;padding:10px 14px;display:flex;gap:10px;font-size:13px;line-height:1.45;font-weight:600;box-shadow:0 12px 30px #0009;animation:toastIn .3s ease;cursor:pointer}
+.toast .ic{width:18px;height:18px;flex:none;margin-top:1px;color:var(--zc)}
+.toast.good{--zc:#3ef2a5}.toast.bad{--zc:#ff4d6d}.toast.info{--zc:#38d6f5}
+.toast.out{animation:toastOut .25s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(10px) scale(.95)}}
+/* ---------- hint ---------- */
+#hintPanel{position:fixed;left:16px;bottom:16px;z-index:65;width:min(92vw,390px);background:linear-gradient(165deg,#241a52,#161033);border:1px solid #ffb02066;border-left:4px solid var(--amber);border-radius:16px;padding:14px 16px;box-shadow:0 20px 50px #000b;display:none;animation:toastIn .3s ease}
+#hintPanel.open{display:block}
+.hint-head{display:flex;align-items:center;gap:8px;font-family:Unbounded;font-weight:700;font-size:13px;color:var(--amber);margin-bottom:8px}
+.hint-head .ic{width:17px;height:17px}
+.hint-head button{margin-left:auto;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--mute)}
+.hint-head button:hover{color:#fff;background:#8b5cf622}
+#hintBody{font-size:13px;line-height:1.6;color:var(--dim);max-height:180px;overflow:auto;font-weight:600}
+#hintBody b{color:var(--amber)}
+/* ---------- modal ---------- */
+#modalWrap{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+#modalWrap.open{display:flex}
+#modalBackdrop{position:absolute;inset:0;background:#07051add;backdrop-filter:blur(6px)}
+#modalCard{position:relative;width:min(94vw,560px);max-height:88vh;overflow:auto;background:linear-gradient(165deg,#221a4e,#161033);border:1px solid var(--line2);border-radius:20px;padding:24px 24px 22px;box-shadow:0 30px 80px #000c,0 0 0 1px #8b5cf622;animation:modalIn calc(.35s*var(--spd)) cubic-bezier(.3,1.2,.4,1)}
+#modalCard::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--vio),var(--cyan),var(--green),var(--amber));border-radius:20px 20px 0 0}
+@keyframes modalIn{from{opacity:0;transform:scale(.9) translateY(16px)}to{opacity:1;transform:none}}
+.m-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--mute);z-index:2}
+.m-close:hover{color:#fff;background:#8b5cf622}
+.m-close .ic{width:17px;height:17px}
+.m-kicker{font-size:10.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:6px}
+.m-title{font-family:Unbounded;font-weight:700;font-size:clamp(18px,4vw,22px);line-height:1.25;margin-bottom:8px}
+.m-sub{color:var(--dim);font-size:13.5px;line-height:1.55;font-weight:600}
+.m-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.stars-row{display:flex;justify-content:center;gap:10px;margin:16px 0 6px}
+.stars-row .ic{width:46px;height:46px}
+.star-earn{animation:starPop .55s cubic-bezier(.3,1.6,.4,1) backwards;filter:drop-shadow(0 0 12px #ffb02088)}
+@keyframes starPop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25) rotate(6deg)}100%{transform:scale(1)}}
+.res-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 14px}
+.how-list{list-style:none;margin:14px 0;display:flex;flex-direction:column;gap:9px}
+.how-list li{display:flex;gap:10px;font-size:13px;color:var(--dim);font-weight:600;line-height:1.45}
+.how-list .n{flex:none;width:22px;height:22px;border-radius:8px;background:linear-gradient(135deg,var(--vio2),var(--vio));color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+.review-title{font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--mute);margin:14px 0 7px}
+.review{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:9px;background:#120d2b}
+.rv-row{display:grid;grid-template-columns:20px 1fr;gap:9px;font-size:12.5px;line-height:1.45}
+.rv-row .ic{width:16px;height:16px;margin-top:2px}
+.rv-row.ok .ic{color:var(--green)} .rv-row.no .ic{color:var(--red)}
+.rv-prompt{font-weight:700;color:var(--ink)}
+.rv-ans{font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:2px}
+.rv-ans .g{color:var(--red)} .rv-ans .e{color:var(--green)}
+.rv-why{color:var(--mute);font-size:11.5px;margin-top:2px;font-weight:600}
+.set-block{margin:16px 0}
+.set-label{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.set-note{font-size:11.5px;color:var(--mute);margin-top:6px;font-weight:600}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#120d2b;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.switch-row span{font-size:13.5px;font-weight:700}
+.switch{width:48px;height:27px;border-radius:14px;background:#3b2d7a;position:relative;transition:.2s;flex:none}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#8d80bd;transition:.2s}
+.switch.on{background:linear-gradient(135deg,var(--green2),#0ea371)}
+.switch.on::after{left:24px;background:#fff}
+.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ref-card{background:#120d2b;border:1px solid var(--line);border-radius:13px;padding:12px}
+.ref-head{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.ref-sym{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:22px;color:var(--amber)}
+.ref-name{font-weight:800;font-size:12.5px}
+.ref-rule{font-size:11px;color:var(--mute);font-weight:600;line-height:1.4;margin-bottom:8px}
+.ref-tt{display:flex;gap:5px;flex-wrap:wrap}
+.ref-row{display:flex;align-items:center;gap:3px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--dim);background:#1c1540;border-radius:7px;padding:3px 6px}
+.mini-v{width:15px;height:15px;border-radius:4px;display:inline-grid;place-items:center;font-size:10px;font-weight:800;color:#fff;font-family:'JetBrains Mono',monospace}
+.mini-v.v1{background:#0ea371}.mini-v.v0{background:#e11d48}
+.law-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.law-chip{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--cyan);background:#38d6f512;border:1px solid #38d6f544;border-radius:9px;padding:5px 11px}
+.dip-mark{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0}
+.dip-mark .mark{width:74px;height:74px;border-radius:20px;background:linear-gradient(135deg,#ffb020,#ff8a3d);display:grid;place-items:center;font-family:Unbounded;font-weight:900;font-size:40px;color:#2a1500;box-shadow:0 12px 34px #ffb02066}
+.dip-stats{text-align:left;font-size:13px;color:var(--dim);font-weight:700;line-height:1.7}
+.dip-stats b{color:var(--amber);font-family:'JetBrains Mono',monospace}
+.dip-list{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.dip-row{display:flex;align-items:center;gap:10px;background:#120d2b;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700}
+.dip-row .stars{margin-left:auto;display:flex;gap:2px}
+.dip-row .stars .ic{width:14px;height:14px}
+.criteria{font-size:11px;color:var(--mute);text-align:center;margin-top:14px;font-weight:600;line-height:1.6}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .map-grid{grid-template-columns:1fr 1fr}
+  .sort-layout{grid-template-columns:110px 1fr 225px;gap:16px}
+  .pile{width:106px;height:144px}
+}
+@media (max-width:700px){
+  .logo-text{display:none}
+  .hud{display:none!important}
+  .hud-mini{display:flex}
+  .sort-layout{grid-template-columns:88px 1fr;grid-template-areas:"pile card" "zones zones";gap:14px}
+  .pile-zone{grid-area:pile}.active-slot{grid-area:card;min-height:250px}
+  .fzones{grid-area:zones;flex-direction:row}
+  .fzone{flex:1;min-height:98px;padding:11px}
+  .fz-icon{width:40px;height:40px;font-size:20px}
+  .fz-label{font-size:10.5px}
+  .fz-sub,.fz-key{display:none}
+  .pile{width:82px;height:112px}
+  .scard{height:clamp(200px,30vh,260px);padding:18px 14px}
+  .ref-grid{grid-template-columns:1fr}
+  #hintPanel{left:50%;transform:translateX(-50%);bottom:12px}
+  body.hint-open #toasts{bottom:auto;top:66px}
+  .stage-wrap{padding:14px 12px 30px}
+}
+@media (max-width:560px){
+  .map-grid{grid-template-columns:1fr}
+  .mstage{min-height:225px}
+  .hand-fan{gap:9px}
+  .chip-streak span.lbl{display:none}
+}
+@media (hover:none){.fz-key{display:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}
+}
+</style>
+</head>
+<body data-screen="title">
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="gHeart" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d6d"/><stop offset="1" stop-color="#f452d9"/></linearGradient>
+<linearGradient id="gStar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#ffb020"/></linearGradient>
+</defs></svg>
+<canvas id="bgfx"></canvas>
+<div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+<div class="grain"></div>
+<div id="app">
+  <header id="topbar">
+    <button id="btnLogo" aria-label="На главную"><span class="logo-chip">∧</span><span class="logo-text">Пасьянс логики</span></button>
+    <button id="btnMap" class="ibtn" aria-label="Карта раскладов" title="Карта раскладов"></button>
+    <button id="btnRestart" class="ibtn" aria-label="Пересдать карты" title="Пересдать карты"></button>
+    <div class="grow"></div>
+    <div class="hud">
+      <div class="hud-hearts" aria-label="Попытки"></div>
+      <div class="chip-score"><span class="hud-star"></span><span class="hud-score-val">0</span></div>
+      <div class="chip-streak hud-streak"><span class="fl"></span>×<span class="st-n">0</span></div>
+    </div>
+    <div class="map-hud"><span class="mh-star"></span><span id="mapStarsTop">0/18</span></div>
+    <div class="grow"></div>
+    <button id="btnHint" class="ibtn warn" aria-label="Подсказка (−15 очков)" title="Подсказка (−15 очков)"></button>
+    <button id="btnHelp" class="ibtn" aria-label="Как играть" title="Как играть"></button>
+    <button id="btnSound" class="ibtn" aria-label="Звук" aria-pressed="true" title="Звук вкл/выкл"></button>
+    <button id="btnSettings" class="ibtn" aria-label="Настройки" title="Настройки"></button>
+  </header>
+  <main>
+    <section id="screen-title" class="active">
+      <div class="title-wrap">
+        <div class="fan" id="fanRow" aria-hidden="true"></div>
+        <h1 class="game-title">ПАСЬЯНС<br>ЛОГИКИ</h1>
+        <p class="tagline">Алгебра логики · 8 класс · карточная игра по мотивам контрольной работы</p>
+        <p class="quote">✨ Логика — это гимнастика для ума. У тебя всё получится! ✨</p>
+        <div class="title-actions">
+          <button id="btnPlay" class="btn gold big"></button>
+          <button id="btnToMap" class="btn ghost">Карта раскладов</button>
+          <button id="btnHow" class="btn ghost">Как играть</button>
+        </div>
+        <div class="diff-block">
+          <span class="diff-label">Уровень сложности</span>
+          <div class="seg" id="titleDiff"></div>
+        </div>
+        <p class="title-foot">Прогресс сохраняется в браузере · звук выключается кнопкой сверху · нажми на карту веера — она перевернётся</p>
+      </div>
+    </section>
+    <section id="screen-map">
+      <div class="map-head">
+        <h2>Карта раскладов</h2>
+        <span class="chip gold"><span class="mh2-star"></span><span id="mapStars">0 / 18</span></span>
+        <span class="chip" id="mapDiffChip">Обычный</span>
+        <span class="grow"></span>
+        <button id="btnMapHelp" class="btn ghost sm">Правила и шпаргалка</button>
+      </div>
+      <div class="map-grid" id="mapGrid"></div>
+    </section>
+    <section id="screen-game">
+      <div id="stageHead">
+        <span class="part-chip" id="stagePart">Часть А</span>
+        <span class="st-title" id="stageTitle"></span>
+        <span class="pips" id="pips"></span>
+        <span class="st-count" id="stageCounter"></span>
+        <div class="hud-mini">
+          <div class="hud-hearts"></div>
+          <div class="chip-score"><span class="hud-star"></span><span class="hud-score-val">0</span></div>
+          <div class="chip-streak hud-streak"><span class="fl"></span>×<span class="st-n">0</span></div>
+        </div>
+        <p class="st-instr" id="stageInstr"></p>
+      </div>
+      <div id="board"></div>
+    </section>
+  </main>
+</div>
+<canvas id="fx"></canvas>
+<div id="floaters"></div>
+<div id="hintPanel">
+  <div class="hint-head"><span class="hb-ic"></span>Подсказка<button id="hintClose" aria-label="Закрыть подсказку"></button></div>
+  <div id="hintBody"></div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modalWrap"><div id="modalBackdrop"></div><div id="modalCard" role="dialog" aria-modal="true"></div></div>
+<noscript><p style="padding:20px;text-align:center">Для игры нужен включённый JavaScript.</p></noscript>
+<script>
+'use strict';
+/* ============ utils ============ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rand=(a,b)=>a+Math.random()*(b-a);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const center=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+/* ============ icons ============ */
+const IC={
+map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+redo:'<path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/>',
+bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1.3 1.5 1.5 2.5h5c.2-1 .7-1.8 1.5-2.5A6 6 0 0 0 12 3z"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.6 2.6 0 1 1 3.6 2.4c-.8.3-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>',
+sound:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+mute:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/>',
+x:'<path d="M6 6l12 12M18 6 6 18"/>',
+check:'<path d="M4 12.5l5 5L20 6.5"/>',
+lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+play:'<path d="M7 4.5 20 12 7 19.5z" fill="currentColor" stroke="none"/>',
+arrow:'<path d="M4 12h14M13 6l6 6-6 6"/>',
+home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>'};
+const icon=(n,cls='')=>`<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const starSVG=(on,cls='')=>on
+ ?`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#gStar)" d="M12 2l2.9 6.3 6.6.7-4.9 4.5 1.4 6.5L12 16.9 6 20l1.4-6.5-4.9-4.5 6.6-.7L12 2z"/></svg>`
+ :`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#8d80bd" stroke-width="1.6" d="M12 2l2.9 6.3 6.6.7-4.9 4.5 1.4 6.5L12 16.9 6 20l1.4-6.5-4.9-4.5 6.6-.7L12 2z"/></svg>`;
+const heartSVG=lost=>lost
+ ?`<svg class="heart lost" viewBox="0 0 24 24" aria-hidden="true"><path fill="#241a4a" stroke="#5a4a8a" stroke-width="1.5" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
+ :`<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#gHeart)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+const flameSVG='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1.2 4.2-4.2 5.8-4.2 9.4a4.2 4.2 0 0 0 8.4 0c0-1.6-.7-2.8-1.6-3.8-.9 1.4-2.6 1.7-2.6 3.4 0 .8-.9 1-1.2.3C10 9.4 14.8 7 12 2z"/></svg>';
+/* ============ state / persist ============ */
+const KEY='logicSolitaire.v1';
+const store={load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}},save(p){try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}}};
+const P=Object.assign({diff:'normal',speed:1,sound:true,unlocked:1,stars:{},best:{}},store.load()||{});
+const save=()=>store.save(P);
+const DIFFS={
+ easy:{label:'Спокойный',lives:5,mult:1,memPairs:4,memLives:7,scaffold:true,desc:'5 попыток · столбец ¬B дан готовым · очки ×1'},
+ normal:{label:'Обычный',lives:4,mult:1.25,memPairs:6,memLives:8,scaffold:false,desc:'4 попытки · все клетки заполняешь сам · очки ×1.25'},
+ exam:{label:'Экзамен',lives:3,mult:1.5,memPairs:6,memLives:6,scaffold:false,desc:'3 попытки · меньше права на ошибку · очки ×1.5'}};
+const G={screen:'title',bank:0,session:null,stage:null,timers:[],locked:false,scoreShown:0,scoreTarget:0};
+const diff=()=>DIFFS[P.diff];
+const clearTimers=()=>{G.timers.forEach(clearTimeout);G.timers=[]};
+const T=(fn,ms)=>{const id=setTimeout(fn,ms*P.speed);G.timers.push(id);return id};
+/* ============ audio ============ */
+let AC=null,master=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=P.sound?0.85:0;master.connect(AC.destination)}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,o={}){if(!AC||!P.sound)return;try{const{type='sine',t=0,d=.15,g=.12,slide=null,filt=null}=o;const osc=AC.createOscillator(),ga=AC.createGain(),now=AC.currentTime+t;osc.type=type;osc.frequency.setValueAtTime(f,now);if(slide)osc.frequency.exponentialRampToValueAtTime(slide,now+d);ga.gain.setValueAtTime(0,now);ga.gain.linearRampToValueAtTime(g,now+.012);ga.gain.exponentialRampToValueAtTime(.0001,now+d);let node=osc;if(filt){const fl=AC.createBiquadFilter();fl.type=filt.type;fl.frequency.value=filt.f;osc.connect(fl);node=fl}node.connect(ga);ga.connect(master);osc.start(now);osc.stop(now+d+.05)}catch(e){}}
+function noise(t=0,d=.07,f=1600,g=.1){if(!AC||!P.sound)return;try{const len=Math.max(1,Math.floor(AC.sampleRate*d)),buf=AC.createBuffer(1,len,AC.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=Math.random()*2-1;const src=AC.createBufferSource();src.buffer=buf;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=1.2;const ga=AC.createGain();const now=AC.currentTime+t;ga.gain.setValueAtTime(g,now);ga.gain.exponentialRampToValueAtTime(.0001,now+d);src.connect(fl);fl.connect(ga);ga.connect(master);src.start(now);src.stop(now+d)}catch(e){}}
+const SFX={
+ tick(){tone(880,{type:'square',d:.04,g:.045})},
+ flip(){noise(0,.07,1800,.12)},
+ place(){tone(210,{d:.07,g:.09,slide:150});noise(0,.03,900,.05)},
+ deal(){noise(0,.05,1400,.08)},
+ good(){tone(523.25,{type:'triangle',d:.16,g:.12});tone(659.25,{type:'triangle',t:.07,d:.2,g:.12});tone(1318.5,{t:.14,d:.18,g:.05})},
+ bad(){tone(150,{type:'sawtooth',d:.25,g:.1,slide:85,filt:{type:'lowpass',f:500}})},
+ win(){[523,659,784,1046].forEach((f,i)=>tone(f,{type:'triangle',t:i*.09,d:.26,g:.11}));noise(.36,.3,3000,.05)},
+ star(){tone(1568,{d:.14,g:.09});tone(2093,{t:.05,d:.12,g:.05})},
+ fail(){tone(220,{type:'sawtooth',d:.4,g:.09,slide:110,filt:{type:'lowpass',f:600}});tone(110,{t:.15,type:'sawtooth',d:.5,g:.08,slide:70,filt:{type:'lowpass',f:400}})}};
+document.addEventListener('pointerdown',()=>audio(),{once:true});
+/* ============ FX canvas ============ */
+const bgC=$('#bgfx'),fxC=$('#fx'),bgX=bgC.getContext('2d'),fxX=fxC.getContext('2d');
+const HUES=['#8b5cf6','#38d6f5','#3ef2a5','#ffb020','#f452d9','#ff4d6d'];
+let W=0,H=0,DPR=1,ambient=[],sparks=[],confetti=[],px=0,py=0,tx=0,ty=0,last=0;
+function sizeCanvas(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;[bgC,fxC].forEach(c=>{c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px'});bgX.setTransform(DPR,0,0,DPR,0,0);fxX.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',sizeCanvas);sizeCanvas();
+const GLYPHS='01∧∨¬→↔';
+for(let i=0;i<(REDUCED?10:26);i++)ambient.push({ch:GLYPHS[Math.floor(Math.random()*GLYPHS.length)],x:Math.random()*W,y:Math.random()*H,vy:rand(-22,-7),ph:rand(0,6.28),sz:rand(13,32),a:rand(.05,.13),hue:HUES[Math.floor(Math.random()*HUES.length)],depth:rand(.3,1)});
+addEventListener('pointermove',e=>{tx=(e.clientX/W-.5)*24;ty=(e.clientY/H-.5)*18});
+function burst(x,y,hue,n=24,glyphs=false){if(REDUCED)n=Math.min(n,10);for(let i=0;i<n;i++){const a=rand(0,6.28),sp=rand(90,420);sparks.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-60,age:0,life:rand(.45,.9),sz:rand(2,4.5),hue,ch:glyphs&&i<5?GLYPHS[Math.floor(Math.random()*GLYPHS.length)]:null})}}
+function confettiRain(n=140){if(REDUCED)n=40;for(let i=0;i<n;i++)confetti.push({x:rand(0,W),y:rand(-H*.25,-10),vx:rand(-60,60),vy:rand(120,330),rot:rand(0,6.28),vr:rand(-7,7),w:rand(5,9),ht:rand(8,14),hue:HUES[Math.floor(Math.random()*HUES.length)],age:0,life:rand(2.1,3)})}
+function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;if(document.hidden)return;
+ px+=(tx-px)*dt*3;py+=(ty-py)*dt*3;
+ bgX.clearRect(0,0,W,H);
+ for(const p of ambient){p.y+=p.vy*dt;p.ph+=dt*.6;if(p.y<-40){p.y=H+40;p.x=Math.random()*W}bgX.globalAlpha=p.a;bgX.fillStyle=p.hue;bgX.font=`700 ${p.sz}px 'JetBrains Mono',monospace`;bgX.fillText(p.ch,p.x+Math.sin(p.ph)*14+px*p.depth,p.y+py*p.depth)}
+ bgX.globalAlpha=1;
+ fxX.clearRect(0,0,W,H);
+ sparks=sparks.filter(s=>(s.age+=dt)<s.life);
+ for(const s of sparks){s.vy+=500*dt;s.vx*=1-1.6*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;const k=1-s.age/s.life;fxX.globalAlpha=k;fxX.fillStyle=s.hue;if(s.ch){fxX.font=`800 ${12+s.sz}px 'JetBrains Mono',monospace`;fxX.fillText(s.ch,s.x,s.y)}else{fxX.beginPath();fxX.arc(s.x,s.y,s.sz*k,0,6.28);fxX.fill()}}
+ confetti=confetti.filter(c=>(c.age+=dt)<c.life&&c.y<H+30);
+ for(const c of confetti){c.vy+=340*dt;c.x+=c.vx*dt+Math.sin(c.age*5+c.rot)*30*dt;c.y+=c.vy*dt;c.rot+=c.vr*dt;const k=clamp((c.life-c.age)/.6,0,1);fxX.globalAlpha=k;fxX.save();fxX.translate(c.x,c.y);fxX.rotate(c.rot);fxX.fillStyle=c.hue;fxX.fillRect(-c.w/2,-c.ht/2,c.w,c.ht);fxX.restore()}
+ fxX.globalAlpha=1;
+ const st=$$('.hud-score-val');
+ if(Math.abs(G.scoreShown-G.scoreTarget)>.4){G.scoreShown+=(G.scoreTarget-G.scoreShown)*Math.min(1,dt*8);const v=Math.round(G.scoreShown);st.forEach(e=>e.textContent=v)}else if(G.scoreShown!==G.scoreTarget){G.scoreShown=G.scoreTarget;st.forEach(e=>e.textContent=G.scoreTarget)}
+}
+requestAnimationFrame(loop);
+function floater(text,x,y,cls=''){const f=h('span','floater '+cls,esc(text));f.style.left=x+'px';f.style.top=y+'px';$('#floaters').appendChild(f);f.addEventListener('animationend',()=>f.remove());setTimeout(()=>f.remove(),1400)}
+/* ============ toasts ============ */
+function toast(type,html,ms){ms=ms||(type==='bad'?4300:type==='good'?3300:2600);const box=$('#toasts');while(box.children.length>=2)box.firstChild.remove();const t=h('div','toast '+type,icon(type==='good'?'check':type==='bad'?'x':'bulb')+`<div>${html}</div>`);box.appendChild(t);const kill=()=>{t.classList.add('out');setTimeout(()=>t.remove(),260)};const id=setTimeout(kill,ms);t.addEventListener('click',()=>{clearTimeout(id);kill()})}
+/* ============ modal ============ */
+let modalOpts={};
+function openModal(html,opts={}){modalOpts=opts;const w=$('#modalWrap'),c=$('#modalCard');c.innerHTML=(opts.dismiss!==false?`<button class="m-close" data-close aria-label="Закрыть">${icon('x')}</button>`:'')+html;w.classList.add('open');c.scrollTop=0;return c}
+function closeModal(viaUser){const w=$('#modalWrap');if(!w.classList.contains('open'))return;w.classList.remove('open');const cb=modalOpts.onClose;modalOpts={};setTimeout(()=>{if(!w.classList.contains('open'))$('#modalCard').innerHTML=''},220);if(viaUser&&cb)cb()}
+$('#modalBackdrop').addEventListener('click',()=>{if(modalOpts.dismiss!==false)closeModal(true)});
+$('#modalCard').addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeModal(true)});
+const modalOpen=()=>$('#modalWrap').classList.contains('open');
+function confirmModal(text,onYes,yesLabel='Да',danger=true){const c=openModal(`<div class="m-kicker">Подтверждение</div><div class="m-title">${text}</div><div class="m-actions"><button class="btn ghost" data-close>Отмена</button><button class="btn ${danger?'danger':''}" id="cfYes">${yesLabel}</button></div>`);c.querySelector('#cfYes').onclick=()=>{modalOpts={};closeModal(false);onYes()}}
+/* ============ HUD / screens ============ */
+function updateHUD(){const s=G.session;
+ $$('.hud-hearts').forEach(box=>{if(!s){box.innerHTML='';return}let html='';for(let i=0;i<s.maxLives;i++)html+=heartSVG(i>=s.lives);box.innerHTML=html;box.setAttribute('aria-label',`Попытки: ${s.lives} из ${s.maxLives}`)});
+ G.scoreTarget=G.bank+(s?s.score:0);
+ $$('.hud-streak').forEach(ch=>{const on=s&&s.streak>=3;ch.classList.toggle('on',!!on);if(on)ch.querySelector('.st-n').textContent=s.streak});
+ const hb=$('#btnHint');hb.disabled=!s||s.hints<=0||s.done;hb.title=s?`Подсказка (−15 очков) · осталось: ${s.hints}`:'Подсказка';
+}
+function setScreen(name){if(G.screen==='game'&&name!=='game')destroyStage();G.screen=name;document.body.dataset.screen=name;$$('main section').forEach(s=>s.classList.toggle('active',s.id==='screen-'+name));if(name==='map')renderMap();if(name==='title')renderTitle();updateHUD()}
+function destroyStage(){clearTimers();Drag.abort();Drag.setZones([]);G.stage=null;G.locked=false;hideHint();$('#board').classList.remove('locked');G.session=null}
+function renderTitle(){const b=$('#btnPlay');const cont=P.unlocked>1;b.innerHTML=icon('play')+(cont?'Продолжить':'Начать игру');$$('#titleDiff button').forEach(x=>x.classList.toggle('on',x.dataset.d===P.diff))}
+function totalStars(){return Object.values(P.stars).reduce((a,b)=>a+b,0)}
+function renderMap(){$('#mapStars').textContent=totalStars()+' / 18';$('#mapStarsTop').textContent=totalStars()+'/18';$('#mapDiffChip').textContent=diff().label;
+ const grid=$('#mapGrid');grid.innerHTML='';
+ STAGES.forEach((st,i)=>{const locked=i>=P.unlocked,stars=P.stars[st.id]||0,done=stars>0,current=i===P.unlocked-1&&!done;
+  const c=h('div','mstage'+(locked?' locked':'')+(done?' done':'')+(current?' current':''));
+  c.style.animationDelay=(i*.07)+'s';
+  c.innerHTML=`<div class="ms-part">${st.part}<small>ЧАСТЬ</small></div><div class="ms-icon">${st.icon}</div><div class="ms-title">${st.title}</div><div class="ms-desc">${st.desc}</div><span class="ms-mech">${st.mech}</span><div class="ms-stars">${[1,2,3].map(n=>starSVG(stars>=n)).join('')}</div><div class="ms-best">${P.best[st.id]?('рекорд '+P.best[st.id]):'стадия '+(i+1)+' из 6'}</div>${locked?`<div class="lock-overlay">${icon('lock')}Пройди предыдущую стадию</div>`:''}`;
+  c.addEventListener('click',()=>{if(locked){c.classList.remove('deny');void c.offsetWidth;c.classList.add('deny');SFX.bad();toast('info','Эта стадия пока закрыта. Пройди предыдущий расклад!');return}SFX.deal();openIntro(i)});
+  grid.appendChild(c)})}
+/* ============ drag manager ============ */
+const Drag={cur:null,zones:[],_hot:null,
+ setZones(z){this.clearHot();this.zones=z},
+ abort(){if(this.cur){this.cur.ghost&&this.cur.ghost.remove();this.cur.src&&this.cur.src.classList.remove('drag-src');this.cur=null}this.clearHot()},
+ clearHot(){this._hot&&this._hot.el.classList.remove('hot');this._hot=null},
+ zoneAt(x,y,c){let found=null;for(const z of this.zones){if(z.accepts&&!z.accepts(c.payload))continue;const r=z.el.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){found=z;break}}if(this._hot!==found){this.clearHot();this._hot=found;found&&found.el.classList.add('hot')}return found},
+ makeGhost(c){let g=c.opts.ghost?c.opts.ghost(c.payload):c.src.cloneNode(true);g.classList.add('drag-ghost');g.classList.remove('armed');g.style.width=c.rect.width+'px';g.style.height=c.rect.height+'px';g.style.left=c.rect.left+'px';g.style.top=c.rect.top+'px';document.body.appendChild(g);return g},
+ attach(el,payload,opts={}){
+  el.addEventListener('pointerdown',e=>{if(G.locked||modalOpen())return;if(e.button!==undefined&&e.button>0)return;if(this.cur)return;this.cur={src:el,payload,opts,x0:e.clientX,y0:e.clientY,id:e.pointerId,moved:false,ghost:null,rect:el.getBoundingClientRect()};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+  el.addEventListener('pointermove',e=>{const c=this.cur;if(!c||c.src!==el||e.pointerId!==c.id)return;const dx=e.clientX-c.x0,dy=e.clientY-c.y0;if(!c.moved&&Math.hypot(dx,dy)>7){c.moved=true;c.ghost=this.makeGhost(c);c.src.classList.add('drag-src');SFX.tick()}if(c.moved){c.ghost.style.transform=`translate(${dx}px,${dy}px) rotate(3deg) scale(1.05)`;this.zoneAt(e.clientX,e.clientY,c)}});
+  const finish=(e,ok)=>{const c=this.cur;if(!c||c.src!==el||e.pointerId!==c.id)return;this.cur=null;try{el.releasePointerCapture(e.pointerId)}catch(_){}
+   if(!c.moved){this.clearHot();if(ok&&c.opts.onTap)c.opts.onTap(c.payload,e);return}
+   const z=ok?this.zoneAt(e.clientX,e.clientY,c):null;this.clearHot();
+   if(z){c.ghost.remove();el.classList.remove('drag-src');z.onDrop(c.payload,{x:e.clientX,y:e.clientY})}
+   else{const g=c.ghost;g.style.transition='transform .18s ease,opacity .18s ease';g.style.transform='translate(0,0)';g.style.opacity='.5';setTimeout(()=>{g.remove();el.classList.remove('drag-src')},190)}};
+  el.addEventListener('pointerup',e=>finish(e,true));
+  el.addEventListener('pointercancel',e=>finish(e,false));
+ }};
+/* ============ DATA ============ */
+const OPS={
+ and:{sym:'∧',name:'Конъюнкция',tag:'И',rule:'Истинно, только когда оба операнда истинны',f:(a,b)=>a&b},
+ or:{sym:'∨',name:'Дизъюнкция',tag:'ИЛИ',rule:'Ложно, только когда оба операнда ложны',f:(a,b)=>a|b},
+ not:{sym:'¬',name:'Инверсия',tag:'НЕ',rule:'Меняет значение на противоположное',f:a=>a?0:1},
+ imp:{sym:'→',name:'Импликация',tag:'ЕСЛИ… ТО',rule:'Ложна только в случае 1 → 0',f:(a,b)=>(!a||b)?1:0},
+ eq:{sym:'↔',name:'Эквивалентность',tag:'РАВНОСИЛЬНО',rule:'Истинна, когда значения совпадают',f:(a,b)=>a===b?1:0}};
+const apply=(a,op,b)=>OPS[op].f(a,b);
+const STAGES=[
+{id:'stmt',part:'А',kind:'sort',icon:'🗂️',mech:'Сортировка',title:'Высказывание или нет?',desc:'Отличи высказывания от вопросов и команд',pts:10,
+ instr:'Перетащи карту в нужную стопку — или просто нажми на стопку. Клавиши 1 и 2 тоже работают.',
+ how:['Читай предложение на карте в центре расклада.','Реши: можно ли однозначно сказать, истинно оно или ложно?','Перетащи карту в нужную стопку (или нажми на неё). Ошибка сжигает попытку.'],
+ zones:[{key:'yes',label:'ВЫСКАЗЫВАНИЕ',sub:'можно оценить: истина / ложь',hue:'hue-cyan',icon:'📜'},{key:'no',label:'НЕ ВЫСКАЗЫВАНИЕ',sub:'вопрос, команда, зависит от x',hue:'hue-mag',icon:'🚫'}],
+ cards:[
+ {t:'Москва — столица России.',a:'yes',why:'Повествовательное предложение: можно проверить истинность. Здесь оно истинно.'},
+ {t:'2 + 3 = 7',a:'yes',why:'Это высказывание, хотя и ложное: истинность проверяется. Ложное утверждение — тоже высказывание!'},
+ {t:'Который час?',a:'no',why:'Вопрос нельзя оценить как истину или ложь — это не высказывание.'},
+ {t:'Закрой окно!',a:'no',why:'Побуждение (команда) не бывает истинным или ложным.'},
+ {t:'Все квадраты — прямоугольники.',a:'yes',why:'Утверждение о фигурах, его можно проверить: оно истинно.'},
+ {t:'x + 2 = 5',a:'no',why:'Пока x неизвестен, истинность не определить: это высказывательная форма, а не высказывание.'},
+ {t:'Число 7 — простое.',a:'yes',why:'7 делится только на 1 и на себя — утверждение истинно, значит это высказывание.'},
+ {t:'Какой чудесный день!',a:'no',why:'Восклицание выражает эмоции, а не проверяемый факт.'},
+ {t:'Луна — спутник Земли.',a:'yes',why:'Астрономический факт, который можно проверить: это высказывание.'},
+ {t:'x > 3',a:'no',why:'Истинность зависит от значения x — без него это не высказывание.'}],
+ hint:'<b>Высказывание</b> — повествовательное предложение, про которое можно однозначно сказать: истинно оно или ложно. Вопросы, команды и восклицания — не высказывания. Предложения с неизвестным x — тоже нет. А вот <b>ложное</b> утверждение — всё равно высказывание!'},
+{id:'truth',part:'А',kind:'sort',icon:'⚖️',mech:'Сортировка',title:'Истина или ложь?',desc:'Определи истинность: 1 или 0',pts:10,
+ instr:'Все карты — высказывания. Определи их значение и разложи: 1 (истина) или 0 (ложь).',
+ how:['Каждая карта — настоящее высказывание.','Проверь факт: вычисли или найди контрпример.','Разложи карты по стопкам ИСТИНА (1) и ЛОЖЬ (0).'],
+ zones:[{key:'1',label:'ИСТИНА',sub:'высказывание верно · 1',hue:'hue-green',icon:'1'},{key:'0',label:'ЛОЖЬ',sub:'высказывание неверно · 0',hue:'hue-red',icon:'0'}],
+ cards:[
+ {t:'2 · 3 = 6',a:'1',why:'Умножение верное: 2 · 3 = 6. Значение — 1.'},
+ {t:'5 < 3',a:'0',why:'5 больше 3, поэтому высказывание ложно. Значение — 0.'},
+ {t:'Земля вращается вокруг Солнца.',a:'1',why:'Это установленный факт: значение 1.'},
+ {t:'2 + 2 = 5',a:'0',why:'2 + 2 = 4, а не 5: значение 0.'},
+ {t:'Число 12 делится на 3.',a:'1',why:'12 : 3 = 4 без остатка — истинно.'},
+ {t:'Все простые числа — чётные.',a:'0',why:'Контрпример: 3 — простое и нечётное. Одного контрпримера достаточно, чтобы «все» стало ложью.'},
+ {t:'Санкт-Петербург стоит на Неве.',a:'1',why:'Город действительно расположен на реке Неве.'},
+ {t:'Байкал — море.',a:'0',why:'Байкал — озеро, самое глубокое в мире.'},
+ {t:'10 > 9',a:'1',why:'10 действительно больше 9.'},
+ {t:'Москва стоит на Волге.',a:'0',why:'Москва стоит на реке Москве, а не на Волге.'}],
+ hint:'Проверяй вычислением или <b>контрпримером</b>: чтобы опровергнуть «все…», хватит одного примера против. «Все простые числа чётные» опровергает число 3.'},
+{id:'pairs',part:'Б',kind:'memory',icon:'🃏',mech:'Пары · мемори',title:'Найди пару операции',desc:'Символ ↔ название операции',pts:15,
+ instr:'Открывай карты по две и находи пары: символ операции ↔ её название. Совпавшая пара снимается с расклада.',
+ how:['Открывай по две карты кликом.','Символ и его название совпали — пара снимается, +очки.','Не совпали — карты закрываются и сжигают попытку. Запоминай расположение!'],
+ pairs:[
+ {id:'and',left:{type:'sym',v:'∧'},right:{type:'name',v:'Конъюнкция',tag:'И'},why:'∧ — конъюнкция (И): истинна, только когда оба операнда истинны.'},
+ {id:'or',left:{type:'sym',v:'∨'},right:{type:'name',v:'Дизъюнкция',tag:'ИЛИ'},why:'∨ — дизъюнкция (ИЛИ): ложна, только когда оба операнда ложны.'},
+ {id:'not',left:{type:'sym',v:'¬'},right:{type:'name',v:'Инверсия',tag:'НЕ'},why:'¬ — инверсия (НЕ): меняет значение на противоположное.'},
+ {id:'imp',left:{type:'sym',v:'→'},right:{type:'name',v:'Импликация',tag:'ЕСЛИ… ТО'},why:'→ — импликация: ложна только при 1 → 0.'},
+ {id:'eq',left:{type:'sym',v:'↔'},right:{type:'name',v:'Эквивалентность',tag:'РАВНОСИЛЬНО'},why:'↔ — эквивалентность: истинна, когда значения совпадают.'},
+ {id:'law',left:{type:'expr',v:'A ∨ ¬A'},right:{type:'name',v:'Всегда 1',tag:'закон логики'},why:'A ∨ ¬A = 1 — закон исключённого третьего: высказывание или его отрицание всегда истинны.'}],
+ hint:'Шпаргалка: <b>∧</b> — конъюнкция (И), <b>∨</b> — дизъюнкция (ИЛИ), <b>¬</b> — инверсия (НЕ), <b>→</b> — импликация, <b>↔</b> — эквивалентность. A ∨ ¬A всегда равно 1.'},
+{id:'nums',part:'Г',kind:'numbers',icon:'🔢',mech:'Отбор карт',title:'Числовая логика (ОГЭ)',desc:'Условия с НЕ, И, ИЛИ — как в ОГЭ',pts:25,
+ instr:'Нажимай на числа, которые подходят под условие, затем жми «Проверить». Лишние и пропущенные числа — ошибка.',
+ how:['Прочитай условие с НЕ, И, ИЛИ.','Отметь кликом все числа, для которых условие истинно.','Нажми «Проверить». Ошибка покажет, сколько чисел лишних и сколько пропущено.'],
+ rounds:[
+ {cond:'НЕ (x > 6)',from:1,to:10,answer:[1,2,3,4,5,6],rewrite:'НЕ (x > 6) ⇔ x ≤ 6',why:'НЕ меняет условие на противоположное: НЕ(x > 6) ⇔ x ≤ 6. Подходят 1, 2, 3, 4, 5, 6 — всего 6 чисел.'},
+ {cond:'(x чётное) И (x > 5)',from:1,to:12,answer:[6,8,10,12],rewrite:'оба условия сразу',why:'И требует выполнения ОБОИХ условий сразу: чётные и больше 5 — это 6, 8, 10, 12.'},
+ {cond:'НЕ (x ≥ 7) И (x нечётное)',from:1,to:10,answer:[1,3,5],rewrite:'НЕ (x ≥ 7) ⇔ x < 7',why:'НЕ(x ≥ 7) ⇔ x < 7. Нечётные числа меньше 7: 1, 3, 5.'}],
+ hint:'Сначала <b>раскрой НЕ</b>, поменяв знак на противоположный: НЕ(x > 6) ⇔ x ≤ 6; НЕ(x ≥ 7) ⇔ x < 7. Потом отбери числа, которые удовлетворяют <b>всем</b> условиям после И.'},
+{id:'tables',part:'Д',kind:'table',icon:'📊',mech:'Заполнение',title:'Таблица истинности',desc:'Заполни таблицу картами 0 и 1',pts:30,
+ instr:'Выбери карту 0 или 1 из колоды внизу и заполни пустые клетки. «Проверить» запечатает верные клетки зелёным.',
+ how:['Выбери карту 0 или 1 из колоды (или перетащи её в клетку).','Заполни пустые клетки столбца F — результата выражения.','«Проверить»: верные клетки запечатываются, ошибочные сжигают попытку и очищаются.'],
+ rounds:[
+ {expr:'A ∧ B',cols:['A','B','F'],f:(a,b)=>a&b,step:(a,b)=>`${a} ∧ ${b} = ${a&b}`,why:'Конъюнкция истинна только в одной строке: A = 1, B = 1.'},
+ {expr:'A ∨ ¬B',cols:['A','B','¬B','F'],mid:{name:'¬B',f:(a,b)=>b?0:1},f:(a,b)=>a|(b?0:1),step:(a,b)=>`¬B = ${b?0:1}; ${a} ∨ ${b?0:1} = ${a|(b?0:1)}`,why:'Сначала инверсия B, потом ИЛИ: ложь только там, где A = 0 и ¬B = 0 (строка 0, 1).'},
+ {expr:'A → B',cols:['A','B','F'],f:(a,b)=>(!a||b)?1:0,step:(a,b)=>`${a} → ${b} = ${(!a||b)?1:0}`,why:'Импликация ложна только при A = 1, B = 0: из истины не может следовать ложь. В остальных строках — 1.'}],
+ hint:'Считай по строкам. <b>¬B</b> — противоположность B. <b>∧</b>: 1 только в строке (1,1). <b>∨</b>: 0 только в строке (0,0). <b>→</b>: 0 только в строке (1,0), остальные — 1.'},
+{id:'build',part:'Е',kind:'build',icon:'⭐',mech:'Сборка',title:'Собери выражение',desc:'Сделай равенство верным картой операции',pts:35,
+ instr:'Перетащи карту операции в пустую клетку так, чтобы равенство стало верным. Проверка расписывает решение по действиям.',
+ how:['Рассмотри равенство с пустой клеткой вместо операции.','Перетащи (или выбери кликом) операцию, которая делает равенство верным.','«Проверить» покажет вычисление по шагам. Верных решений может быть несколько!'],
+ rounds:[
+ {parts:['1','S','0','=','1'],target:1,evalf:o=>apply(1,o[0],0),steps:o=>`1 ${OPS[o[0]].sym} 0 = ${apply(1,o[0],0)}`,tip:'Проверь каждую: ∧ требует два 1; → ложна при 1 → 0; ↔ требует равных значений.',why:o=>`Верно: 1 ${OPS[o[0]].sym} 0 = 1. ${OPS[o[0]].rule}.`},
+ {parts:['0','S','0','=','1'],target:1,evalf:o=>apply(0,o[0],0),steps:o=>`0 ${OPS[o[0]].sym} 0 = ${apply(0,o[0],0)}`,tip:'Вспомни: из лжи следует что угодно (0 → 0 = 1), а ↔ истинна при равных значениях.',why:o=>`Верно: 0 ${OPS[o[0]].sym} 0 = 1. ${OPS[o[0]].rule}.`},
+ {parts:['(','1','S','1',')','S','0','=','0'],target:0,evalf:o=>apply(apply(1,o[0],1),o[1],0),steps:o=>{const x=apply(1,o[0],1);return `(1 ${OPS[o[0]].sym} 1) = ${x};  ${x} ${OPS[o[1]].sym} 0 = ${apply(x,o[1],0)}`},tip:'Сначала скобка: 1 ? 1 при любой из четырёх операций даёт 1. Значит, 1 ? 0 должно дать 0.',why:o=>`Верно! Скобка даёт 1, а 1 ${OPS[o[1]].sym} 0 = 0. ${OPS[o[1]].rule}.`} ],
+ hint:'Вычисляй по действиям: сначала <b>скобки</b>. Помни: <b>0 → 0 = 1</b> и <b>0 → 1 = 1</b> — из лжи следует всё что угодно; <b>↔</b> истинна при равных значениях; <b>∧</b> истинна только при двух 1.'}];
+/* ============ session API ============ */
+const API={
+ T,
+ hit(o){const s=G.session;if(!s||s.done)return;const at=o.at||center($('#board'));
+  s.review.push({ok:o.ok,prompt:o.prompt,given:o.given,expected:o.expected,why:o.why});
+  if(o.ok){s.streak++;let gain=(o.pts||10)+(s.streak>=3?s.streak*2:0);gain=Math.round(gain*diff().mult);s.score+=gain;SFX.good();burst(at.x,at.y,'#3ef2a5',26,true);floater('+'+gain,at.x,at.y);if(o.why)toast('good',o.why);if([3,5,8].includes(s.streak)){const chip=$('.hud-streak.on')||$('.chip-score');const c=center(chip);floater('Серия ×'+s.streak,c.x,c.y-24,'mag')}}
+  else{s.streak=0;s.mistakes++;s.lives=Math.max(0,s.lives-(o.lifeCost||1));SFX.bad();burst(at.x,at.y,'#ff4d6d',18);if(o.why)toast('bad',o.why);updateHUD();if(s.lives<=0){failStage();return}}
+  updateHUD()},
+ progress(txt){$('#stageCounter').textContent=txt||''},
+ setRound(r,total){const p=$('#pips');p.innerHTML='';for(let i=0;i<total;i++){const d=h('span','pip'+(i<r?' done':i===r?' cur':''));p.appendChild(d)}},
+ finish(){const s=G.session;if(!s||s.done)return;s.done=true;G.locked=true;$('#board').classList.add('locked');
+  const stars=s.mistakes===0?3:s.mistakes<=2?2:1;const bonus=s.lives*15;s.score+=bonus;s.bonus=bonus;s.stars=stars;
+  G.bank+=s.score;const st=STAGES[s.i];P.stars[st.id]=Math.max(P.stars[st.id]||0,stars);P.best[st.id]=Math.max(P.best[st.id]||0,s.score);P.unlocked=Math.max(P.unlocked,Math.min(6,s.i+2));save();updateHUD();
+  SFX.win();confettiRain();T(()=>{if(s.i===STAGES.length-1)openDiploma();else openComplete()},900)},
+ lock(v){G.locked=v;$('#board').classList.toggle('locked',v)}
+};
+function maxLivesFor(st){return st.kind==='memory'?diff().memLives:diff().lives}
+function startStage(i){clearTimers();Drag.abort();Drag.setZones([]);hideHint();
+ const st=STAGES[i];const ml=maxLivesFor(st);
+ G.session={i,lives:ml,maxLives:ml,score:0,mistakes:0,streak:0,review:[],hints:2,done:false,bonus:0,stars:0};
+ G.locked=false;G.scoreShown=G.bank;
+ setScreen('game');
+ $('#stagePart').textContent='Часть '+st.part;$('#stageTitle').textContent=st.title;$('#stageInstr').textContent=st.instr;$('#pips').innerHTML='';$('#stageCounter').textContent='';
+ const board=$('#board');board.classList.remove('locked');board.innerHTML='';
+ const wrap=h('div','stage-wrap');board.appendChild(wrap);
+ G.stage=IMPL[st.kind](st,API,wrap);
+ SFX.deal();updateHUD()}
+function failStage(){const s=G.session;s.done=true;G.locked=true;$('#board').classList.add('locked');SFX.fail();updateHUD();T(openFail,550)}
+/* ============ review / result modals ============ */
+function reviewHTML(review){if(!review.length)return'';return `<div class="review-title">Разбор хода · процесс важнее ответа</div><div class="review">${review.map(r=>`<div class="rv-row ${r.ok?'ok':'no'}">${icon(r.ok?'check':'x')}<div><div class="rv-prompt">${esc(r.prompt)}</div>${!r.ok&&r.given!=null?`<div class="rv-ans"><span class="g">твой ответ: ${esc(r.given)}</span> · <span class="e">верно: ${esc(r.expected)}</span></div>`:''}<div class="rv-why">${r.why||''}</div></div></div>`).join('')}</div>`}
+function openComplete(){const s=G.session,st=STAGES[s.i];const c=openModal(`
+ <div class="m-kicker">Стадия ${s.i+1} · часть ${st.part} пройдена</div>
+ <div class="m-title">Расклад сошёлся! 🎉</div>
+ <div class="stars-row">${[1,2,3].map(n=>`<span class="${s.stars>=n?'star-earn':''}" style="animation-delay:${.15+n*.22}s">${starSVG(s.stars>=n)}</span>`).join('')}</div>
+ <div class="res-chips"><span class="chip gold">+${s.score} очков</span><span class="chip">бонус за попытки +${s.bonus}</span><span class="chip">${s.mistakes===0?'без ошибок!':'ошибок: '+s.mistakes}</span></div>
+ ${reviewHTML(s.review)}
+ <div class="m-actions"><button class="btn ghost" id="cmMap">На карту</button><button class="btn gold" id="cmNext">Дальше ${icon('arrow')}</button></div>`,
+ {onClose:()=>setScreen('map')});
+ [1,2,3].forEach(n=>{if(s.stars>=n)setTimeout(()=>SFX.star(),(0.15+n*.22)*1000)});
+ c.querySelector('#cmMap').onclick=()=>{modalOpts={};closeModal(false);setScreen('map')};
+ c.querySelector('#cmNext').onclick=()=>{modalOpts={};closeModal(false);openIntro(s.i+1)}}
+function openFail(){const s=G.session;const c=openModal(`
+ <div class="m-kicker">Попытки закончились</div>
+ <div class="m-title">Карты не сошлись… 🂠</div>
+ <p class="m-sub">Ничего страшного: логика — гимнастика для ума. Загляни в разбор, найди закономерность — и пересдай расклад!</p>
+ ${reviewHTML(s.review)}
+ <div class="m-actions"><button class="btn ghost" id="fmMap">На карту</button><button class="btn" id="fmRetry">${icon('redo')} Пересдать</button></div>`,
+ {onClose:()=>setScreen('map')});
+ c.querySelector('#fmMap').onclick=()=>{modalOpts={};closeModal(false);setScreen('map')};
+ c.querySelector('#fmRetry').onclick=()=>{modalOpts={};closeModal(false);startStage(s.i)}}
+function openDiploma(){const ts=totalStars();const best=Object.values(P.best).reduce((a,b)=>a+b,0);
+ const mark=ts>=16?'5':ts>=12?'4':ts>=6?'3':'—';
+ confettiRain(180);
+ const c=openModal(`
+ <div class="m-kicker">Все шесть раскладов пройдены</div>
+ <div class="m-title">🏆 Мастер логики!</div>
+ <div class="dip-mark"><div class="mark">${mark}</div><div class="dip-stats">Звёзды: <b>${ts} / 18</b><br>Рекорд очков: <b>${best}</b><br>Уровень: <b>${diff().label}</b></div></div>
+ <div class="dip-list">${STAGES.map(st=>`<div class="dip-row"><span>${st.icon}</span>${st.title}<span class="stars">${[1,2,3].map(n=>starSVG((P.stars[st.id]||0)>=n)).join('')}</span></div>`).join('')}</div>
+ <p class="criteria">Отметка — по шкале контрольной: 22–24 балла → «5», 17–21 → «4», 12–16 → «3».<br>Хочешь «5»? Перепройди стадии без ошибок и собери все 18 звёзд!</p>
+ <div class="m-actions"><button class="btn ghost" id="dmMap">На карту</button><button class="btn gold" id="dmAgain">${icon('redo')} Играть сначала</button></div>`,
+ {onClose:()=>setScreen('map')});
+ c.querySelector('#dmMap').onclick=()=>{modalOpts={};closeModal(false);setScreen('map')};
+ c.querySelector('#dmAgain').onclick=()=>{modalOpts={};closeModal(false);openIntro(0)}}
+function openIntro(i){const st=STAGES[i];const ml=maxLivesFor(st);const c=openModal(`
+ <div class="m-kicker">Стадия ${i+1} из 6 · часть ${st.part} контрольной</div>
+ <div class="m-title">${st.icon} ${st.title}</div>
+ <p class="m-sub">${st.desc}.</p>
+ <ul class="how-list">${st.how.map((x,n)=>`<li><span class="n">${n+1}</span>${x}</li>`).join('')}</ul>
+ <div class="res-chips" style="justify-content:flex-start"><span class="chip">${heartSVG(false)} попыток: ${ml}</span><span class="chip gold">очки ×${diff().mult}</span><span class="chip">подсказок: 2</span></div>
+ <div class="m-actions"><button class="btn ghost" data-close>Назад</button><button class="btn gold" id="imGo">🂠 Раздать карты</button></div>`);
+ c.querySelector('#imGo').onclick=()=>{modalOpts={};closeModal(false);startStage(i)}}
+/* ============ rules & settings ============ */
+function miniRef(op){const o=OPS[op];const rows=op==='not'?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
+ return `<div class="ref-card"><div class="ref-head"><span class="ref-sym">${o.sym}</span><span class="ref-name">${o.name} · ${o.tag}</span></div><div class="ref-rule">${o.rule}.</div><div class="ref-tt">${rows.map(r=>{const v=op==='not'?o.f(r[0]):o.f(r[0],r[1]);return `<span class="ref-row">${r.join(' ')} → <span class="mini-v v${v}">${v}</span></span>`}).join('')}</div></div>`}
+function openRules(){openModal(`
+ <div class="m-kicker">Правила</div><div class="m-title">Как играть в пасьянс логики</div>
+ <p class="m-sub">Пройди 6 раскладов — по одному на каждую часть контрольной. Карты перетаскиваются мышью или пальцем, а можно просто кликать. Ошибка сжигает попытку ♥, серия верных ответов даёт бонус. После каждой стадии — <b style="color:var(--cyan)">разбор</b>: важно не только «что», но и «почему».</p>
+ <ul class="how-list">
+ <li><span class="n">1</span>Сортировка: разложи карты по стопкам (высказывания, истина/ложь).</li>
+ <li><span class="n">2</span>Мемори: снимай пары «символ ↔ название».</li>
+ <li><span class="n">3</span>Отбор: отметь числа под условием с НЕ, И, ИЛИ (формат ОГЭ).</li>
+ <li><span class="n">4</span>Таблицы: заполни таблицу истинности картами 0 и 1.</li>
+ <li><span class="n">5</span>Сборка: вставь операцию, чтобы равенство стало верным.</li>
+ </ul>
+ <div class="review-title">Шпаргалка · операции алгебры логики</div>
+ <div class="ref-grid">${['and','or','not','imp','eq'].map(miniRef).join('')}</div>
+ <div class="law-chips"><span class="law-chip">A ∨ ¬A = 1</span><span class="law-chip">A ∧ ¬A = 0</span><span class="law-chip">¬(A ∧ B) = ¬A ∨ ¬B</span><span class="law-chip">¬(x &gt; a) ⇔ x ≤ a</span></div>
+ <div class="m-actions"><button class="btn" data-close>Понятно!</button></div>`)}
+function applySpeed(){document.documentElement.style.setProperty('--spd',P.speed)}
+function soundIcon(){$('#btnSound').innerHTML=icon(P.sound?'sound':'mute');$('#btnSound').setAttribute('aria-pressed',P.sound)}
+function openSettings(){const c=openModal(`
+ <div class="m-kicker">Настройки</div><div class="m-title">Параметры игры</div>
+ <div class="set-block"><div class="set-label">Сложность</div><div class="seg" id="setDiff">${Object.entries(DIFFS).map(([k,d])=>`<button data-d="${k}" class="${P.diff===k?'on':''}">${d.label}</button>`).join('')}</div><div class="set-note" id="diffNote">${diff().desc}. Применится со следующей стадии.</div></div>
+ <div class="set-block"><div class="set-label">Скорость анимаций</div><div class="seg" id="setSpeed">${[[1.4,'Плавно'],[1,'Обычно'],[0.6,'Быстро']].map(([v,l])=>`<button data-s="${v}" class="${P.speed===v?'on':''}">${l}</button>`).join('')}</div></div>
+ <div class="set-block"><div class="switch-row"><span>Звуковые эффекты</span><button class="switch ${P.sound?'on':''}" id="setSound" role="switch" aria-checked="${P.sound}" aria-label="Звук"></button></div></div>
+ <div class="m-actions" style="justify-content:space-between"><button class="btn ghost sm" id="setHow">Как играть</button><span style="flex:1"></span><button class="btn danger sm" id="setReset">Сбросить прогресс</button><button class="btn" data-close>Готово</button></div>`);
+ c.querySelectorAll('#setDiff button').forEach(b=>b.onclick=()=>{P.diff=b.dataset.d;save();c.querySelectorAll('#setDiff button').forEach(x=>x.classList.toggle('on',x===b));c.querySelector('#diffNote').textContent=diff().desc+'. Применится со следующей стадии.';SFX.tick();renderTitle()});
+ c.querySelectorAll('#setSpeed button').forEach(b=>b.onclick=()=>{P.speed=+b.dataset.s;save();applySpeed();c.querySelectorAll('#setSpeed button').forEach(x=>x.classList.toggle('on',x===b));SFX.tick()});
+ c.querySelector('#setSound').onclick=e=>{P.sound=!P.sound;save();if(master)master.gain.value=P.sound?.85:0;e.currentTarget.classList.toggle('on',P.sound);e.currentTarget.setAttribute('aria-checked',P.sound);soundIcon();SFX.tick()};
+ c.querySelector('#setHow').onclick=()=>openRules();
+ c.querySelector('#setReset').onclick=()=>confirmModal('Сбросить весь прогресс: звёзды, рекорды и открытые стадии?',()=>{P.unlocked=1;P.stars={};P.best={};G.bank=0;save();setScreen('map');toast('info','Прогресс сброшен. Все расклады снова впереди!')},'Сбросить')}
+/* ============ hint ============ */
+function showHint(){const s=G.session;if(!s||s.hints<=0||s.done)return;s.hints--;s.score=Math.max(0,s.score-15);const st=STAGES[s.i];$('#hintBody').innerHTML=st.hint;$('#hintPanel').classList.add('open');document.body.classList.add('hint-open');SFX.tick();const r=$('#btnHint').getBoundingClientRect();floater('−15',r.left+r.width/2,r.top+r.height,'neg');updateHUD()}
+function hideHint(){$('#hintPanel').classList.remove('open');document.body.classList.remove('hint-open')}
+$('#hintClose').innerHTML=icon('x');$('#hintClose').onclick=hideHint;
+/* ============ STAGE IMPLEMENTATIONS ============ */
+const IMPL={};
+/* ---- sort ---- */
+IMPL.sort=function(cfg,api,wrap){
+ const cards=shuffle(cfg.cards);let idx=0,busy=false;const counts={};cfg.zones.forEach(z=>counts[z.key]=0);
+ const lay=h('div','sort-layout');
+ const pz=h('div','pile-zone');const pile=h('div','pile');for(let i=2;i>=0;i--){const b=h('div','pback card-back');b.style.transform=`translate(${i*3}px,${i*3}px)`;b.innerHTML='<div class="back-emblem"><span>∧</span></div>';pile.appendChild(b)}
+ const pc=h('div','pile-count');pz.appendChild(pile);pz.appendChild(pc);
+ const slot=h('div','active-slot');
+ const fz=h('div','fzones');const zoneEls=cfg.zones.map((z,i)=>{const el=h('div','fzone '+z.hue);el.setAttribute('role','button');el.setAttribute('tabindex','0');el.innerHTML=`<div class="fz-icon">${z.icon}</div><div><div class="fz-label">${z.label}</div><div class="fz-sub">${z.sub}</div></div><span class="fz-count">0</span><span class="fz-key">${i+1}</span>`;fz.appendChild(el);return el});
+ lay.appendChild(pz);lay.appendChild(slot);lay.appendChild(fz);wrap.appendChild(lay);
+ let cardEl=null;
+ function deal(){const s=G.session;if(!s||s.done)return;if(idx>=cards.length){api.finish();return}
+  const c=cards[idx];pc.textContent='колода: '+(cards.length-idx);api.progress(`карта ${idx+1} / ${cards.length}`);
+  cardEl=h('div','scard card-face');cardEl.innerHTML=`<span class="quote-mark qm1">«</span><div class="scard-text">${esc(c.t)}</div><span class="quote-mark qm2">»</span><div class="scard-tag">карта ${idx+1} · ${cfg.part==='А'&&cfg.id==='stmt'?'высказывание?':'истина или ложь?'}</div>`;
+  slot.innerHTML='';slot.appendChild(cardEl);SFX.deal();
+  Drag.attach(cardEl,{type:'card'},{onTap:()=>{cardEl.classList.remove('shake');void cardEl.offsetWidth;cardEl.style.animation='bob .4s ease';setTimeout(()=>cardEl.style.animation='',420);toast('info','Перетащи карту в стопку — или просто нажми на нужную стопку.',2200)}});
+  busy=false}
+ function answer(key,at){const s=G.session;if(busy||!s||s.done||!cardEl)return;busy=true;
+  const c=cards[idx];const ok=c.a===key;const zi=cfg.zones.findIndex(z=>z.key===key);const zel=zoneEls[zi];
+  const label=cfg.zones[zi].label;const rightLabel=cfg.zones.find(z=>z.key===c.a).label;
+  if(ok){counts[key]++;zel.querySelector('.fz-count').textContent=counts[key];zel.classList.remove('pulse');void zel.offsetWidth;zel.classList.add('pulse');
+   const r1=cardEl.getBoundingClientRect(),r2=zel.getBoundingClientRect();const el=cardEl;
+   el.style.zIndex=30;el.style.transition=`transform ${.32*P.speed}s cubic-bezier(.5,-.2,.6,1),opacity ${.32*P.speed}s`;
+   requestAnimationFrame(()=>{el.style.transform=`translate(${r2.left+r2.width/2-(r1.left+r1.width/2)}px,${r2.top+r2.height/2-(r1.top+r1.height/2)}px) scale(.22) rotate(9deg)`;el.style.opacity='.1'});
+   api.hit({ok:true,prompt:c.t,why:c.why,pts:cfg.pts,at});
+   T(()=>el.remove(),340);idx++;T(deal,410)}
+  else{cardEl.classList.add('shake');zel.classList.remove('deny');void zel.offsetWidth;zel.classList.add('deny');
+   api.hit({ok:false,prompt:c.t,given:label,expected:rightLabel,why:c.why,at});
+   T(()=>{cardEl&&cardEl.classList.remove('shake');busy=false},480)}}
+ zoneEls.forEach((el,i)=>{const go=e=>answer(cfg.zones[i].key,center(el));el.addEventListener('click',go);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e)}})});
+ Drag.setZones(zoneEls.map((el,i)=>({el,accepts:p=>p.type==='card',onDrop:(p,pt)=>answer(cfg.zones[i].key,pt)})));
+ deal();
+ return {onKey(e){if(e.key==='1'||e.key==='ArrowLeft'){e.preventDefault();answer(cfg.zones[0].key,center(zoneEls[0]))}else if(e.key==='2'||e.key==='ArrowRight'){e.preventDefault();answer(cfg.zones[1].key,center(zoneEls[1]))}}}};
+/* ---- memory ---- */
+IMPL.memory=function(cfg,api,wrap){
+ const pairs=cfg.pairs.slice(0,diff().memPairs);
+ const deck=shuffle(pairs.flatMap(p=>[{pid:p.id,face:p.left,pair:p},{pid:p.id,face:p.right,pair:p}]));
+ const top=h('div','mem-top');const info=h('span','chip','Пары сняты: <b class="mt-n" style="color:var(--green);margin-left:4px">0</b>&nbsp;/ '+pairs.length);
+ const tray=h('div','mem-tray','<div class="mini-stack card-back"></div><span>снятые пары</span>');
+ top.appendChild(info);top.appendChild(tray);wrap.appendChild(top);
+ const grid=h('div','mem-grid');wrap.appendChild(grid);
+ let open=[],matched=0,busy=false;
+ const faceHTML=f=>f.type==='sym'?`<span class="m-sym">${f.v}</span>`:f.type==='expr'?`<span class="m-expr">${f.v}</span>`:`<span class="m-name">${f.v}</span><span class="m-tag">${f.tag}</span>`;
+ const faceLabel=f=>f.v;
+ const els=deck.map((c,i)=>{const el=h('div','mcard');el.style.animation=`dealIn calc(.4s*var(--spd)) ease ${i*.045}s backwards`;
+  el.innerHTML=`<div class="flip-inner"><div class="f-back card-back"><div class="back-emblem"><span>∧</span></div></div><div class="f-front card-face">${faceHTML(c.face)}</div></div>`;
+  el.addEventListener('click',()=>flip(el,c));grid.appendChild(el);return el});
+ function flip(el,c){const s=G.session;if(busy||!s||s.done||el.classList.contains('up')||el.classList.contains('removed'))return;
+  el.classList.add('up');SFX.flip();open.push({el,c});
+  if(open.length<2)return;busy=true;const[a,b]=open;
+  if(a.c.pid===b.c.pid){
+   T(()=>{a.el.classList.add('matched');b.el.classList.add('matched');matched++;info.querySelector('.mt-n').textContent=matched;
+    api.hit({ok:true,prompt:`${faceLabel(a.c.face)} ↔ ${faceLabel(b.c.face)}`,why:a.c.pair.why,pts:cfg.pts,at:center(b.el)});
+    T(()=>{const tr=center(tray);[a,b].forEach(o=>{const r=o.el.getBoundingClientRect();o.el.style.transition=`transform ${.45*P.speed}s ease,opacity ${.45*P.speed}s`;o.el.style.transform=`translate(${tr.x-(r.left+r.width/2)}px,${tr.y-(r.top+r.height/2)}px) scale(.15)`;o.el.style.opacity='0'});
+     T(()=>{[a,b].forEach(o=>{o.el.style.transition='';o.el.style.transform='';o.el.style.opacity='';o.el.classList.add('removed')});open=[];busy=false;
+      const ss=G.session;if(ss&&!ss.done&&matched===pairs.length)T(()=>api.finish(),350)},470)},520)},380)}
+  else{
+   T(()=>{a.el.classList.add('err','shake');b.el.classList.add('err','shake');
+    api.hit({ok:false,prompt:`${faceLabel(a.c.face)} + ${faceLabel(b.c.face)}`,given:'не пара',expected:'пара',why:`Не совпало. ${a.c.pair.why} Запомни, где лежат эти карты!`,at:center(b.el)});
+    T(()=>{[a,b].forEach(o=>{o.el.classList.remove('err','shake','up')});open=[];busy=false},650)},600)}}
+ api.progress(`пар: ${pairs.length}`);
+ return {}};
+/* ---- numbers ---- */
+IMPL.numbers=function(cfg,api,wrap){
+ let r=0,sel=new Set(),busy=false;
+ function render(){const s=G.session;if(!s||s.done)return;const round=cfg.rounds[r];sel=new Set();busy=false;
+  api.setRound(r,cfg.rounds.length);api.progress(`условие ${r+1} / ${cfg.rounds.length}`);
+  wrap.innerHTML='';
+  wrap.appendChild(h('div','cond-banner',esc(round.cond)));
+  wrap.appendChild(h('div','cond-range',`x — целое число от ${round.from} до ${round.to} · отметь все подходящие`));
+  const grid=h('div','num-grid');wrap.appendChild(grid);
+  const cards={};
+  for(let x=round.from;x<=round.to;x++){const el=h('button','ncard card-face');el.type='button';el.innerHTML=`<span class="nb-corner">01</span>${x}`;el.style.animation=`dealIn calc(.35s*var(--spd)) ease ${(x-round.from)*.035}s backwards`;
+   el.addEventListener('click',()=>{if(busy||G.locked)return;if(sel.has(x)){sel.delete(x);el.classList.remove('sel')}else{sel.add(x);el.classList.add('sel')}SFX.tick();upd()});
+   cards[x]=el;grid.appendChild(el)}
+  const act=h('div','stage-actions');const cnt=h('span','sel-count','выбрано: 0');const btn=h('button','btn gold',icon('check')+' Проверить');btn.disabled=true;
+  act.appendChild(cnt);act.appendChild(btn);wrap.appendChild(act);
+  function upd(){cnt.textContent='выбрано: '+sel.size;btn.disabled=sel.size===0}
+  btn.addEventListener('click',check);
+  function check(){const ss=G.session;if(busy||!ss||ss.done||sel.size===0)return;busy=true;
+   const exp=new Set(round.answer);const wrong=[...sel].filter(x=>!exp.has(x));const missed=[...exp].filter(x=>!sel.has(x));
+   const at=center(btn);
+   if(!wrong.length&&!missed.length){
+    api.hit({ok:true,prompt:round.cond,given:[...sel].sort((a,b)=>a-b).join(', '),why:round.why,pts:cfg.pts,at});
+    [...sel].forEach(x=>cards[x].classList.add('gone'));
+    T(()=>{r++;if(r<cfg.rounds.length)render();else api.finish()},750)}
+   else{
+    api.hit({ok:false,prompt:round.cond,given:[...sel].sort((a,b)=>a-b).join(', '),expected:`${round.answer.length} чисел`,why:`Не совпало: лишних чисел — ${wrong.length}, пропущено — ${missed.length}. ${round.rewrite}. Проверь каждое число по условию.`,at});
+    wrong.forEach(x=>{cards[x].classList.add('err')});
+    T(()=>{wrong.forEach(x=>cards[x]&&cards[x].classList.remove('err'));busy=false},650)}}
+  wrap._check=()=>{if(!btn.disabled)check()}}
+ render();
+ return {onKey(e){if(e.key==='Enter'&&wrap._check)wrap._check()}}};
+/* ---- truth table ---- */
+IMPL.table=function(cfg,api,wrap){
+ let r=0,armed=null,busy=false,cells=[];
+ function render(){const s=G.session;if(!s||s.done)return;const round=cfg.rounds[r];armed=null;busy=false;cells=[];
+  api.setRound(r,cfg.rounds.length);api.progress(`таблица ${r+1} / ${cfg.rounds.length}`);
+  wrap.innerHTML='';
+  const panel=h('div','tt-card card-face');
+  panel.appendChild(h('div','tt-head',`F = ${esc(round.expr)}`));
+  panel.appendChild(h('div','tt-round',`таблица ${r+1} из ${cfg.rounds.length} · заполни пустые клетки`));
+  const tb=h('table','tt');const thead=h('thead');const hr=h('tr');
+  round.cols.forEach(cn=>{const th=h('th',null,cn==='¬B'&&diff().scaffold?cn+'<small>ДАНО</small>':cn);hr.appendChild(th)});
+  thead.appendChild(hr);tb.appendChild(thead);
+  const tbody=h('tbody');const rows=[[0,0],[0,1],[1,0],[1,1]];
+  rows.forEach(([a,b],ri)=>{const tr=h('tr');
+   round.cols.forEach(cn=>{const td=h('td');
+    if(cn==='A'||cn==='B'){td.appendChild(h('div','tt-given',cn==='A'?a:b))}
+    else if(cn==='¬B'&&diff().scaffold){td.appendChild(h('div','tt-given mid',round.mid.f(a,b)))}
+    else{const cell=h('div','tt-cell');cell.dataset.r=ri;cell.dataset.col=cn;const exp=cn==='F'?round.f(a,b):round.mid.f(a,b);
+     cells.push({el:cell,a,b,exp,col:cn});
+     cell.addEventListener('click',()=>{if(busy||G.locked||cell.classList.contains('sealed'))return;
+      if(cell.dataset.v!==''){cell.innerHTML='';delete cell.dataset.v;SFX.tick();upd()}
+      else if(armed!==null){place(cell,armed)}
+      else toast('info','Сначала выбери карту 0 или 1 из колоды внизу.',2000)});
+     td.appendChild(cell)}
+    tr.appendChild(td)});
+   tbody.appendChild(tr)});
+  tb.appendChild(tbody);panel.appendChild(tb);wrap.appendChild(panel);
+  const hand=h('div','hand-row');
+  const stacks=[0,1].map(v=>{const sw=h('div','stack-wrap');const st=h('div','stack');st.innerHTML=`<div class="vcard v${v}">${v}</div>`;
+   sw.appendChild(st);sw.appendChild(h('div','stack-label','карты '+v));hand.appendChild(sw);
+   Drag.attach(st,{type:'val',v},{ghost:p=>{const g=h('div');g.innerHTML=`<div class="vcard v${p.v}">${p.v}</div>`;return g},onTap:p=>arm(p.v,st)});
+   return st});
+  const btn=h('button','btn gold',icon('check')+' Проверить');btn.disabled=true;hand.appendChild(btn);
+  wrap.appendChild(hand);
+  function arm(v,st){armed=v;stacks.forEach(x=>x.classList.toggle('armed',x===st));SFX.tick()}
+  function place(cell,v){cell.dataset.v=v;cell.innerHTML=`<div class="vcard v${v} pop">${v}</div>`;SFX.place();upd()}
+  function upd(){btn.disabled=!cells.every(c=>c.el.classList.contains('sealed')||c.el.dataset.v!=='')}
+  Drag.setZones(cells.map(c=>({el:c.el,accepts:p=>p.type==='val'&&!c.el.classList.contains('sealed'),onDrop:p=>{if(!busy&&!G.locked)place(c.el,p.v)}})));
+  btn.addEventListener('click',check);
+  function check(){const ss=G.session;if(busy||!ss||ss.done)return;const fill=cells.filter(c=>!c.el.classList.contains('sealed'));if(fill.some(c=>c.el.dataset.v===''))return;busy=true;
+   const wrong=fill.filter(c=>+c.el.dataset.v!==c.exp);
+   const at=center(btn);
+   fill.forEach(c=>{if(+c.el.dataset.v===c.exp){c.el.classList.add('sealed')}});
+   if(!wrong.length){api.hit({ok:true,prompt:`Таблица истинности F = ${round.expr}`,why:round.why,pts:cfg.pts,at});
+    T(()=>{r++;if(r<cfg.rounds.length)render();else api.finish()},950)}
+   else{const w=wrong[0];
+    api.hit({ok:false,prompt:`F = ${round.expr}, строка A=${w.a}, B=${w.b}`,given:w.el.dataset.v,expected:String(w.exp),why:`Строка A=${w.a}, B=${w.b}: ${round.step(w.a,w.b)}. Верные клетки запечатаны — исправь остальные.`,at});
+    wrong.forEach(c=>c.el.classList.add('err'));
+    T(()=>{wrong.forEach(c=>{c.el.classList.remove('err');c.el.innerHTML='';delete c.el.dataset.v});busy=false;upd()},600)}}
+  wrap._check=()=>{if(!btn.disabled)check()}}
+ render();
+ return {onKey(e){if(e.key==='Enter'&&wrap._check)wrap._check()}}};
+/* ---- build ---- */
+IMPL.build=function(cfg,api,wrap){
+ let r=0,armed=null,busy=false,slots=[],slotEls=[];
+ const HAND=['and','or','imp','eq'];
+ function render(){const s=G.session;if(!s||s.done)return;const round=cfg.rounds[r];armed=null;busy=false;slots=new Array(round.parts.filter(p=>p==='S').length).fill(null);slotEls=[];
+  api.setRound(r,cfg.rounds.length);api.progress(`равенство ${r+1} / ${cfg.rounds.length}`);
+  wrap.innerHTML='';
+  const eq=h('div','eq-row');wrap.appendChild(eq);
+  let si=0;
+  round.parts.forEach(p=>{
+   if(p==='S'){const idx=si++;const el=h('div','tok op-slot');el.dataset.i=idx;slotEls.push(el);
+    el.addEventListener('click',()=>{if(busy||G.locked)return;
+     if(slots[idx]!==null&&armed===null){slots[idx]=null;el.innerHTML='';SFX.tick();upd()}
+     else if(armed!==null){fill(idx,armed)}
+     else if(slots[idx]!==null){slots[idx]=null;el.innerHTML='';SFX.tick();upd()}
+     else toast('info','Сначала выбери карту операции внизу — или перетащи её сюда.',2000)});
+    eq.appendChild(el)}
+   else if(p==='='){eq.appendChild(h('div','tok sym','='))}
+   else if(p==='('||p===')'){eq.appendChild(h('div','tok sym paren',p))}
+   else{const isT=round.parts.indexOf(p)===round.parts.length-1;eq.appendChild(h('div','tok num card-face'+(isT?' target':''),p))}});
+  const steps=h('div','steps','');wrap.appendChild(steps);
+  const fan=h('div','hand-fan');wrap.appendChild(fan);
+  const opEls=HAND.map((op,i)=>{const el=h('div','opcard card-face');el.style.setProperty('--rot',(i-1.5)*4+'deg');
+   el.innerHTML=`<span class="os">${OPS[op].sym}</span><span class="on">${OPS[op].name}<br>${OPS[op].tag}</span>`;
+   Drag.attach(el,{type:'op',op},{onTap:p=>{armed=armed===p.op?null:p.op;opEls.forEach(x=>x.classList.toggle('armed',x===el&&armed!==null));SFX.tick()}});
+   fan.appendChild(el);return el});
+  function fill(idx,op){slots[idx]=op;slotEls[idx].innerHTML=`<div class="opmini pop">${OPS[op].sym}</div>`;SFX.place();upd()}
+  function upd(){btn.disabled=slots.some(v=>v===null)}
+  Drag.setZones(slotEls.map((el,i)=>({el,accepts:p=>p.type==='op',onDrop:p=>{if(!busy&&!G.locked)fill(i,p.op)}})));
+  const act=h('div','stage-actions');const btn=h('button','btn gold',icon('check')+' Проверить');btn.disabled=true;act.appendChild(btn);wrap.appendChild(act);
+  btn.addEventListener('click',check);
+  function check(){const ss=G.session;if(busy||!ss||ss.done||slots.some(v=>v===null))return;busy=true;
+   const v=round.evalf(slots);const stTxt=round.steps(slots);steps.textContent=stTxt;
+   const at=center(btn);
+   const eqText=round.parts.map(p=>p==='S'?OPS[slots[round.parts.slice(0,round.parts.indexOf(p)+1).filter(x=>x==='S').length-1]].sym:p).join(' ');
+   if(v===round.target){eq.classList.add('win');
+    api.hit({ok:true,prompt:`Собери равенство = ${round.target}`,given:stTxt,why:round.why(slots),pts:cfg.pts,at});
+    T(()=>{r++;if(r<cfg.rounds.length)render();else api.finish()},1200)}
+   else{slotEls.forEach(el=>{el.classList.add('shake')});
+    api.hit({ok:false,prompt:`Собери равенство = ${round.target}`,given:`получилось ${v}`,expected:String(round.target),why:`${stTxt}. Нужно ${round.target}. ${round.tip}`,at});
+    T(()=>{slotEls.forEach(el=>el.classList.remove('shake'));busy=false},600)}}
+  wrap._check=()=>{if(!btn.disabled)check()}}
+ render();
+ return {onKey(e){if(e.key==='Enter'&&wrap._check)wrap._check()}}};
+/* ============ wiring / init ============ */
+$('#btnMap').innerHTML=icon('map');$('#btnRestart').innerHTML=icon('redo');$('#btnHint').innerHTML=icon('bulb');
+$('#btnHelp').innerHTML=icon('help');$('#btnSettings').innerHTML=icon('gear');
+$$('.hud-star,.mh-star,.mh2-star').forEach(s=>s.innerHTML=starSVG(true));
+$$('.hud-streak .fl').forEach(s=>s.innerHTML=flameSVG);
+$('.hb-ic').innerHTML=icon('bulb');
+soundIcon();applySpeed();
+$('#btnLogo').onclick=()=>{if(G.screen==='game'&&G.session&&!G.session.done)confirmModal('Прервать расклад? Очки этой стадии не сохранятся.',()=>setScreen('title'),'Прервать');else setScreen('title')};
+$('#btnMap').onclick=()=>{if(G.session&&!G.session.done)confirmModal('Прервать расклад? Очки этой стадии не сохранятся.',()=>setScreen('map'),'Прервать');else setScreen('map')};
+$('#btnRestart').onclick=()=>{if(!G.session)return;confirmModal('Пересдать карты? Очки и попытки этой стадии обнулятся.',()=>startStage(G.session.i),'Пересдать')};
+$('#btnHint').onclick=showHint;
+$('#btnHelp').onclick=openRules;
+$('#btnSettings').onclick=openSettings;
+$('#btnSound').onclick=()=>{P.sound=!P.sound;save();if(master)master.gain.value=P.sound?.85:0;soundIcon();SFX.tick()};
+$('#btnPlay').onclick=()=>{SFX.deal();openIntro(Math.min(P.unlocked-1,5))};
+$('#btnToMap').onclick=()=>{SFX.tick();setScreen('map')};
+$('#btnHow').onclick=openRules;
+$('#btnMapHelp').onclick=openRules;
+$('#titleDiff').innerHTML=Object.entries(DIFFS).map(([k,d])=>`<button data-d="${k}">${d.label}</button>`).join('');
+$$('#titleDiff button').forEach(b=>b.onclick=()=>{P.diff=b.dataset.d;save();renderTitle();SFX.tick();toast('info',`Уровень «${diff().label}»: ${diff().desc}.`,2400)});
+/* title fan */
+(function(){const fan=$('#fanRow');const ops=['and','or','not','imp','eq'];const rots=[-24,-12,0,12,24],tys=[16,5,0,5,16];
+ ops.forEach((op,i)=>{const o=OPS[op];const slot=h('div','fan-slot');slot.style.setProperty('--rot',rots[i]+'deg');slot.style.setProperty('--ty',tys[i]+'px');slot.style.zIndex=i===2?3:2;
+  const card=h('div','fan-card');card.style.setProperty('--d',(i*.5)+'s');
+  const rule=o.rule+(op==='not'?'.':'.');
+  card.innerHTML=`<div class="flip-inner"><div class="f-front"><span class="fan-sym">${o.sym}</span><span class="fan-name">${o.name}</span></div><div class="f-back"><b style="color:#ffb020">${o.sym} · ${o.tag}</b>${rule}</div></div>`;
+  card.addEventListener('click',()=>{card.classList.toggle('flipped');SFX.flip()});
+  slot.appendChild(card);fan.appendChild(slot)})})();
+/* keyboard */
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(modalOpen()){if(modalOpts.dismiss!==false)closeModal(true)}else hideHint();return}
+ if(modalOpen())return;
+ if(G.screen==='game'&&G.stage&&G.stage.onKey&&!G.locked)G.stage.onKey(e)});
+renderTitle();updateHUD();
+</script>
+</body>
+</html>

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Змейка 2ⁿ — ешь степени двойки</title>
+<style>
+  :root{
+    --bg:#070b16; --panel:rgba(15,23,42,.92); --line:#1e2a4a;
+    --green:#3ddc84; --cyan:#22d3ee; --red:#ff5d73; --gold:#ffd166;
+    --text:#e6edf7; --dim:#8ea0bf;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0; background:radial-gradient(1200px 800px at 50% -10%, #101a33 0%, var(--bg) 60%);
+    color:var(--text); font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    overflow:hidden; touch-action:none; overscroll-behavior:none;
+    display:flex; flex-direction:column; height:100vh; height:100dvh;
+    user-select:none; -webkit-user-select:none;
+  }
+  header{
+    display:flex; align-items:center; gap:8px; padding:8px 10px;
+    padding-top:calc(8px + env(safe-area-inset-top));
+    border-bottom:1px solid var(--line); flex-wrap:wrap;
+  }
+  .logo{font-weight:800; letter-spacing:.5px; color:var(--green); white-space:nowrap;}
+  .chip{background:#0d1526; border:1px solid var(--line); border-radius:10px; padding:4px 10px; font-size:14px; white-space:nowrap;}
+  .chip b{color:var(--gold);}
+  #hearts{letter-spacing:2px; font-size:15px;}
+  #binScore{font-family:ui-monospace,Consolas,monospace; color:var(--cyan);}
+  #countChip.warn b{color:#fb923c;}
+  #countChip.danger b{color:var(--red);}
+  #countChip.danger{border-color:var(--red); animation:blink 1s infinite;}
+  @keyframes blink{50%{background:#2a0f18;}}
+  .spacer{flex:1;}
+  button{
+    background:#12203c; color:var(--text); border:1px solid #27406e; border-radius:12px;
+    padding:10px 16px; font-size:16px; cursor:pointer; transition:.15s;
+  }
+  button:hover{background:#1a2c50;}
+  button.primary{background:linear-gradient(135deg,#16a34a,#22d3ee); border:none; color:#04121f; font-weight:800; padding:12px 26px; font-size:18px;}
+  button.icon{padding:6px 10px; font-size:16px;}
+  #stage{flex:1; position:relative; min-height:0;}
+  canvas{position:absolute; inset:0; width:100%; height:100%; display:block;}
+  #toast{
+    position:absolute; left:50%; bottom:14px; transform:translateX(-50%);
+    background:rgba(10,16,30,.85); border:1px solid var(--line); border-radius:12px;
+    padding:8px 14px; font-size:13px; color:var(--dim); pointer-events:none;
+    opacity:0; transition:opacity .5s; max-width:92%; text-align:center;
+  }
+  .overlay{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(4,8,18,.72); backdrop-filter:blur(4px); z-index:5; padding:14px;
+  }
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:18px;
+    padding:22px; max-width:440px; width:100%; text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,.5); max-height:100%; overflow:auto;
+  }
+  .card h1{margin:0 0 6px; font-size:26px; color:var(--green);}
+  .quote{font-style:italic; color:var(--gold); margin:12px 0; line-height:1.45; font-size:15px;}
+  .rules{color:var(--dim); font-size:14px; line-height:1.6; text-align:left; margin:12px 0;}
+  .rules b{color:var(--text);}
+  .big{font-size:34px; font-weight:800; color:var(--gold); margin:6px 0;}
+  .mono{font-family:ui-monospace,Consolas,monospace; color:var(--cyan);}
+  input[type=text]{
+    width:100%; padding:10px 12px; border-radius:10px; border:1px solid #27406e;
+    background:#0d1526; color:var(--text); font-size:16px; margin:8px 0; text-align:center;
+  }
+  .row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px;}
+  table{width:100%; border-collapse:collapse; font-size:14px; margin-top:8px;}
+  th,td{padding:6px 8px; border-bottom:1px solid var(--line); text-align:left;}
+  th{color:var(--dim); font-weight:600; font-size:12px; text-transform:uppercase;}
+  td.num{text-align:right; font-family:ui-monospace,Consolas,monospace;}
+  tr.me td{color:var(--gold); font-weight:700;}
+  .hidden{display:none !important;}
+  #dpad{
+    display:none; grid-template-columns:repeat(3,56px); grid-template-rows:repeat(2,50px);
+    gap:6px; justify-content:center; padding:6px 0 calc(8px + env(safe-area-inset-bottom));
+  }
+  #dpad button{font-size:20px; padding:0;}
+  @media (pointer:coarse){ #dpad{display:grid;} }
+  .small{font-size:12px; color:var(--dim);}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">🐍 Змейка 2ⁿ</span>
+  <span class="chip">Очки: <b id="score">0</b></span>
+  <span class="chip" id="binScore">0₂</span>
+  <span class="chip" id="hearts">❤️❤️❤️</span>
+  <span class="chip" id="countChip">Числа: <b id="foodCount">0</b>/15</span>
+  <span class="spacer"></span>
+  <button class="icon" id="btnPause" title="Пауза">⏸</button>
+  <button class="icon" id="btnSound" title="Звук">🔊</button>
+  <button class="icon" id="btnTop" title="Топ-20">🏆</button>
+</header>
+
+<div id="stage">
+  <canvas id="game"></canvas>
+  <div id="toast"></div>
+
+  <!-- Стартовый экран -->
+  <div class="overlay" id="ovStart">
+    <div class="card">
+      <h1>🐍 Змейка 2ⁿ</h1>
+      <div class="quote" id="quoteStart"></div>
+      <div class="rules">
+        🍏 Ешь <b>степени двойки</b>: 2, 4, 8, 16, 32… — очки равны их <b>двоичной записи</b>!<br>
+        💔 Другие числа (3, 5, 6, 7…) — ловушки: касание отнимает сердечко. Они <b>исчезают через 5 секунд</b>.<br>
+        🎨 Все числа <b>одного цвета</b> — думай, прежде чем кусать!<br>
+        🔢 Числа появляются без остановки. Если на экране их станет <b>больше 15</b> — игра окончена!<br>
+        ⚡ После каждых <b>10 съеденных</b> чисел змейка ускоряется.<br>
+        🌀 Стен нет — змейка проползает экран по кругу.<br>
+        👆 Управление: <b>свайпы</b>, кнопки внизу, на ПК — стрелки / WASD.
+      </div>
+      <div class="row">
+        <button class="primary" id="btnStart">▶ Играть</button>
+        <button id="btnTop2">🏆 Топ-20</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Пауза -->
+  <div class="overlay hidden" id="ovPause">
+    <div class="card">
+      <h1>⏸ Пауза</h1>
+      <div class="quote">«Отдых — это часть пути, а не остановка.»</div>
+      <div class="row"><button class="primary" id="btnResume">▶ Продолжить</button></div>
+    </div>
+  </div>
+
+  <!-- Конец игры -->
+  <div class="overlay hidden" id="ovOver">
+    <div class="card">
+      <h1 id="overTitle">Игра окончена</h1>
+      <div class="small" id="overReason"></div>
+      <div class="quote" id="quoteEnd"></div>
+      <div class="big" id="finalScore">0</div>
+      <div class="mono" id="finalBin"></div>
+      <div class="small" id="finalInfo"></div>
+      <input type="text" id="nameInput" maxlength="14" placeholder="Ваше имя для таблицы">
+      <div class="row">
+        <button class="primary" id="btnSave">💾 Сохранить результат</button>
+      </div>
+      <div class="row">
+        <button id="btnAgain">🔄 Ещё раз</button>
+        <button id="btnTop3">🏆 Топ-20</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Таблица рекордов -->
+  <div class="overlay hidden" id="ovTop">
+    <div class="card">
+      <h1>🏆 Топ-20</h1>
+      <table>
+        <thead><tr><th>#</th><th>Имя</th><th style="text-align:right">Очки</th><th style="text-align:right">Двоичн.</th><th>Дата</th></tr></thead>
+        <tbody id="topBody"></tbody>
+      </table>
+      <div class="row">
+        <button class="primary" id="btnCloseTop">Закрыть</button>
+        <button id="btnClearTop">🗑 Очистить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="dpad">
+  <span></span><button data-dir="up">⬆️</button><span></span>
+  <button data-dir="left">⬅️</button><button data-dir="down">⬇️</button><button data-dir="right">➡️</button>
+</div>
+
+<script>
+"use strict";
+/* ================= Настройки ================= */
+const COLS = 24, ROWS = 24;            // логическое поле (тор — без стен)
+const START_HEARTS = 3;
+const MAX_FOODS = 15;                  // больше 15 чисел на экране → игра окончена
+const GOOD_CHANCE = 0.62;              // доля степеней двойки при генерации
+const BAD_TTL = 5000;                  // ловушки исчезают через 5 секунд (мс)
+const SPAWN_START = 1200, SPAWN_MIN = 650; // интервал генерации чисел (мс)
+const START_TICK = 170, MIN_TICK = 80; // скорость змейки (мс на клетку)
+const SPEED_STEP = 12;                 // ускорение после каждых 10 съеденных
+const TOP_KEY = "snake2n_top20_v1";
+
+const QUOTES_START = [
+  "«Каждая большая победа начинается с маленького шага. Твой шаг — число 2.»",
+  "«Как и в двоичном коде, всё великое складывается из простых единиц.»",
+  "«Не бойся ошибаться — бойся не начать. Вперёд за степенью двойки!»",
+  "«Ты сильнее, чем думаешь, и быстрее, чем кажется. Докажи это змейке!»",
+  "«Путь мастера начинается с первого укуса. Сегодня ты станешь лучше!»"
+];
+const QUOTES_END = [
+  "«Поражение — это не конец, а данные для следующей победы. Ты уже стал опытнее!»",
+  "«Каждая попытка делает тебя сильнее. Рекорды ждут тех, кто не сдаётся!»",
+  "«Даже единица в двоичном коде важна. Твой следующий забег будет легендарным!»",
+  "«Ты не проиграл — ты узнал, как выиграть в следующий раз. Вперёд!»",
+  "«Великие чемпионы падали чаще всех — просто они всегда поднимались.»"
+];
+
+/* ================= Состояние ================= */
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const stage = document.getElementById("stage");
+let cell = 20, offX = 0, offY = 0, dpr = 1;
+
+let snake, dir, dirQueue, foods, score, hearts, eaten, tickMs, acc, lastT;
+let gameTime = 0, spawnAcc = 0;        // игровое время (не идёт на паузе)
+let state = "menu";                    // menu | play | pause | over
+let particles = [], floaters = [], shake = 0, flashRed = 0, invuln = 0;
+let soundOn = true, audioCtx = null, savedThisRound = false, topFrom = null;
+
+/* ================= Утилиты ================= */
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const wrap = (v, m) => (v % m + m) % m;
+
+function toast(msg, ms = 2600){
+  const t = $("toast"); t.textContent = msg; t.style.opacity = 1;
+  clearTimeout(t._tm); t._tm = setTimeout(() => t.style.opacity = 0, ms);
+}
+function beep(freq, dur = .08, type = "square", vol = .05){
+  if(!soundOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }catch(e){}
+}
+
+/* ================= Числа-еда ================= */
+function isPow2(n){ return n >= 2 && (n & (n - 1)) === 0; }
+function makeFood(){
+  let x, y, tries = 0;
+  do{
+    x = rnd(COLS); y = rnd(ROWS); tries++;
+  }while(tries < 300 && (
+    snake.some(s => s.x === x && s.y === y) ||
+    foods.some(f => f.x === x && f.y === y)
+  ));
+  let value;
+  if(Math.random() < GOOD_CHANCE){
+    value = Math.pow(2, 1 + rnd(8));               // 2..256
+  }else{
+    do{ value = 2 + rnd(62); }while(isPow2(value)); // ловушки 2..63
+  }
+  const good = isPow2(value);
+  return {x, y, value, good, pulse: Math.random() * 6,
+          born: gameTime, expires: good ? Infinity : gameTime + BAD_TTL};
+}
+function spawnInterval(){
+  return Math.max(SPAWN_MIN, SPAWN_START - Math.floor(eaten / 10) * 90);
+}
+function trySpawn(){
+  foods.push(makeFood());
+  updateHUD();
+  if(foods.length > MAX_FOODS){
+    gameOver("Переполнение! На экране больше " + MAX_FOODS + " чисел.");
+  }else if(foods.length === MAX_FOODS){
+    toast("⚠️ " + MAX_FOODS + " чисел на поле! Ещё одно — и конец!", 2200);
+    beep(300, .15, "triangle", .07);
+  }
+}
+
+/* ================= Инициализация раунда ================= */
+function resetGame(){
+  const cx = Math.floor(COLS / 2), cy = Math.floor(ROWS / 2);
+  snake = [{x:cx,y:cy},{x:cx-1,y:cy},{x:cx-2,y:cy}];
+  dir = {x:1,y:0}; dirQueue = [];
+  foods = []; score = 0; hearts = START_HEARTS; eaten = 0;
+  tickMs = START_TICK; acc = 0; gameTime = 0; spawnAcc = 0;
+  particles = []; floaters = [];
+  shake = 0; flashRed = 0; invuln = 0; savedThisRound = false;
+  for(let i = 0; i < 5; i++) foods.push(makeFood()); // стартовые числа
+  updateHUD();
+}
+function updateHUD(){
+  $("score").textContent = score;
+  $("binScore").textContent = score.toString(2) + "₂";
+  $("hearts").textContent = "❤️".repeat(Math.max(0,hearts)) + "🖤".repeat(Math.max(0, START_HEARTS - hearts));
+  $("foodCount").textContent = foods.length;
+  const chip = $("countChip");
+  chip.classList.toggle("warn", foods.length >= 11 && foods.length < MAX_FOODS);
+  chip.classList.toggle("danger", foods.length >= MAX_FOODS);
+}
+
+/* ================= Логика шага ================= */
+function step(){
+  if(dirQueue.length){
+    const d = dirQueue.shift();
+    if(!(d.x === -dir.x && d.y === -dir.y)) dir = d;
+  }
+  const head = {x: wrap(snake[0].x + dir.x, COLS), y: wrap(snake[0].y + dir.y, ROWS)};
+
+  // самопересечение (хвост уйдёт — на него можно)
+  for(let i = 0; i < snake.length - 1; i++){
+    if(snake[i].x === head.x && snake[i].y === head.y){ loseHeart("Самопересечение!"); break; }
+  }
+  snake.unshift(head);
+
+  const fi = foods.findIndex(f => f.x === head.x && f.y === head.y);
+  if(fi >= 0){
+    const f = foods[fi];
+    foods.splice(fi, 1);
+    if(f.good){
+      const pts = parseInt(f.value.toString(2), 10); // очки = двоичная запись числа
+      score += pts; eaten++;
+      burst(head, "#3ddc84");
+      floaters.push({x:head.x, y:head.y, txt:"+" + pts + " (" + f.value.toString(2) + "₂)", c:"#ffd166", life:1});
+      beep(660, .07); setTimeout(() => beep(880, .09), 60);
+      toast(f.value + " = " + f.value.toString(2) + "₂ → +" + pts + " очков", 1600);
+      // ускорение после каждых 10 съеденных чисел
+      if(eaten % 10 === 0 && tickMs > MIN_TICK){
+        tickMs = Math.max(MIN_TICK, tickMs - SPEED_STEP);
+        toast("⚡ Съедено " + eaten + " — змейка ускоряется!", 2200);
+        beep(520,.06); setTimeout(()=>beep(700,.06),70); setTimeout(()=>beep(940,.1),140);
+      }
+    }else{
+      snake.pop(); // ловушка не растит
+      loseHeart("Число " + f.value + " — не степень двойки!");
+    }
+    updateHUD();
+  }else{
+    snake.pop();
+  }
+  if(invuln > 0) invuln--;
+}
+function loseHeart(reason){
+  if(invuln > 0) return;
+  hearts--; invuln = 8; shake = 10; flashRed = 1;
+  beep(160, .25, "sawtooth", .08);
+  floaters.push({x:snake[0].x, y:snake[0].y, txt:"−❤️", c:"#ff5d73", life:1});
+  toast("💔 " + reason, 1800);
+  updateHUD();
+  if(hearts <= 0) gameOver("Сердечки закончились.");
+}
+function burst(cellPos, color){
+  for(let i = 0; i < 14; i++){
+    const a = Math.random() * Math.PI * 2, sp = 1 + Math.random() * 3;
+    particles.push({x:(cellPos.x+.5)*cell, y:(cellPos.y+.5)*cell,
+      vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:1, c:color});
+  }
+}
+
+/* ================= Конец игры и топ ================= */
+function loadTop(){ try{ return JSON.parse(localStorage.getItem(TOP_KEY)) || []; }catch(e){ return []; } }
+function saveTop(list){ localStorage.setItem(TOP_KEY, JSON.stringify(list.slice(0, 20))); }
+
+function gameOver(reason){
+  if(state === "over") return;
+  state = "over";
+  beep(220,.2,"sawtooth"); setTimeout(()=>beep(150,.35,"sawtooth"),180);
+  $("overReason").textContent = reason || "";
+  $("quoteEnd").textContent = pick(QUOTES_END);
+  $("finalScore").textContent = score + " очков";
+  $("finalBin").textContent = "= " + score.toString(2) + "₂";
+  $("finalInfo").textContent = "Съедено степеней двойки: " + eaten + " · Длина змейки: " + snake.length;
+  const top = loadTop();
+  const qualifies = score > 0 && (top.length < 20 || score > top[top.length-1].score);
+  $("overTitle").textContent = qualifies ? "🎉 Новый рекорд!" : "Игра окончена";
+  $("nameInput").value = localStorage.getItem("snake2n_name") || "";
+  $("btnSave").disabled = !qualifies || score === 0;
+  $("btnSave").textContent = (score === 0) ? "Нужны очки для топа" : (qualifies ? "💾 Сохранить результат" : "Не попал в топ-20");
+  $("ovOver").classList.remove("hidden");
+}
+$("btnSave").onclick = () => {
+  if(savedThisRound || score <= 0) return;
+  const name = ($("nameInput").value.trim() || "Игрок").slice(0, 14);
+  localStorage.setItem("snake2n_name", name);
+  const top = loadTop();
+  const entry = {name, score, bin: score.toString(2), date: new Date().toLocaleDateString("ru-RU"), me: Date.now()};
+  top.push(entry);
+  top.sort((a,b) => b.score - a.score);
+  saveTop(top);
+  savedThisRound = true;
+  $("btnSave").disabled = true; $("btnSave").textContent = "✅ Сохранено!";
+  beep(880,.1); setTimeout(()=>beep(1100,.15),100);
+  showTop(entry.me);
+};
+function showTop(highlightId){
+  const top = loadTop();
+  const tb = $("topBody"); tb.innerHTML = "";
+  if(!top.length){
+    tb.innerHTML = "<tr><td colspan='5' style='color:var(--dim)'>Пока пусто — стань первым!</td></tr>";
+  }else{
+    top.forEach((r,i) => {
+      const tr = document.createElement("tr");
+      if(r.me === highlightId) tr.className = "me";
+      const medal = i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1);
+      tr.innerHTML = `<td>${medal}</td><td></td><td class="num">${r.score}</td><td class="num" style="font-size:11px">${r.bin}₂</td><td class="small">${r.date}</td>`;
+      tr.children[1].textContent = r.name;
+      tb.appendChild(tr);
+    });
+  }
+  topFrom = state;
+  if(state === "play"){ state = "pause"; }
+  $("ovTop").classList.remove("hidden");
+}
+$("btnCloseTop").onclick = () => {
+  $("ovTop").classList.add("hidden");
+  if(topFrom === "play"){ state = "play"; lastT = performance.now(); }
+};
+$("btnClearTop").onclick = () => {
+  if(confirm("Очистить таблицу рекордов?")){ localStorage.removeItem(TOP_KEY); showTop(); }
+};
+
+/* ================= Управление ================= */
+function queueDir(x, y){
+  const last = dirQueue.length ? dirQueue[dirQueue.length-1] : dir;
+  if((x === -last.x && y === -last.y) || (x === last.x && y === last.y)) return;
+  if(dirQueue.length < 2) dirQueue.push({x, y});
+}
+const DIRS = {up:[0,-1], down:[0,1], left:[-1,0], right:[1,0]};
+document.addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  const map = {arrowup:"up", w:"up", ц:"up", arrowdown:"down", s:"down", ы:"down",
+               arrowleft:"left", a:"left", ф:"left", arrowright:"right", d:"right", в:"right"};
+  if(map[k]){ e.preventDefault(); const d = DIRS[map[k]]; queueDir(d[0], d[1]); }
+  if(k === " " || k === "p"){ e.preventDefault(); togglePause(); }
+});
+document.querySelectorAll("#dpad button").forEach(b => {
+  b.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    const d = DIRS[b.dataset.dir]; queueDir(d[0], d[1]);
+  });
+});
+// свайпы по канвасу
+let touchStart = null;
+canvas.addEventListener("touchstart", e => {
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  touchStart = {x:t.clientX, y:t.clientY};
+}, {passive:false});
+canvas.addEventListener("touchmove", e => {
+  e.preventDefault();
+  if(!touchStart) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
+  if(Math.hypot(dx, dy) > 24){
+    if(Math.abs(dx) > Math.abs(dy)) queueDir(Math.sign(dx), 0);
+    else queueDir(0, Math.sign(dy));
+    touchStart = {x:t.clientX, y:t.clientY}; // можно рисовать зигзаги не отрывая палец
+  }
+}, {passive:false});
+canvas.addEventListener("touchend", e => { e.preventDefault(); touchStart = null; }, {passive:false});
+
+function togglePause(){
+  if(state === "play"){ state = "pause"; $("ovPause").classList.remove("hidden"); }
+  else if(state === "pause" && $("ovTop").classList.contains("hidden")){
+    state = "play"; lastT = performance.now(); $("ovPause").classList.add("hidden");
+  }
+}
+$("btnPause").onclick = togglePause;
+$("btnResume").onclick = togglePause;
+$("btnSound").onclick = () => { soundOn = !soundOn; $("btnSound").textContent = soundOn ? "🔊" : "🔇"; };
+$("btnTop").onclick = () => showTop();
+$("btnTop2").onclick = () => showTop();
+$("btnTop3").onclick = () => showTop();
+$("btnStart").onclick = startGame;
+$("btnAgain").onclick = startGame;
+document.addEventListener("visibilitychange", () => { if(document.hidden && state === "play") togglePause(); });
+
+function startGame(){
+  resetGame();
+  ["ovStart","ovOver","ovPause","ovTop"].forEach(id => $(id).classList.add("hidden"));
+  state = "play"; lastT = performance.now();
+  beep(520,.08); setTimeout(()=>beep(780,.1),90);
+  toast("Ешь 2, 4, 8, 16… Не дай числам заполнить экран!", 3000);
+}
+
+/* ================= Отрисовка ================= */
+function resize(){
+  dpr = window.devicePixelRatio || 1;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  cell = Math.floor(Math.min(w / COLS, h / ROWS));
+  offX = Math.floor((w - cell * COLS) / 2);
+  offY = Math.floor((h - cell * ROWS) / 2);
+}
+window.addEventListener("resize", resize);
+
+function draw(now){
+  const w = canvas.width / dpr, h = canvas.height / dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  if(shake > 0){ ctx.translate((Math.random()-.5)*shake, (Math.random()-.5)*shake); shake *= .85; if(shake < .5) shake = 0; }
+  ctx.translate(offX, offY);
+
+  // фон поля + сетка
+  ctx.fillStyle = "#0a1122";
+  ctx.fillRect(0, 0, COLS*cell, ROWS*cell);
+  ctx.strokeStyle = "rgba(60,90,150,.12)"; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for(let i = 0; i <= COLS; i++){ ctx.moveTo(i*cell+.5, 0); ctx.lineTo(i*cell+.5, ROWS*cell); }
+  for(let j = 0; j <= ROWS; j++){ ctx.moveTo(0, j*cell+.5); ctx.lineTo(COLS*cell, j*cell+.5); }
+  ctx.stroke();
+  // рамка-портал (намёк на телепорт)
+  ctx.strokeStyle = "rgba(34,211,238,.35)"; ctx.setLineDash([6,6]);
+  ctx.strokeRect(1, 1, COLS*cell-2, ROWS*cell-2); ctx.setLineDash([]);
+
+  // еда-числа: ВСЕ ОДНОГО ЦВЕТА
+  for(const f of foods){
+    const px = (f.x+.5)*cell, py = (f.y+.5)*cell;
+    const pulse = 1 + Math.sin(now/300 + f.pulse) * .06;
+    const r = cell * .44 * pulse;
+    // у ловушек — кольцо-таймер до исчезновения (тот же цвет)
+    let alpha = 1;
+    if(!f.good){
+      const remain = Math.max(0, f.expires - gameTime) / BAD_TTL;
+      alpha = .45 + .55 * remain; // слегка тускнеет к концу жизни
+      ctx.beginPath();
+      ctx.arc(px, py, r + 3, -Math.PI/2, -Math.PI/2 + Math.PI*2*remain);
+      ctx.strokeStyle = "rgba(255,209,102,.55)"; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.globalAlpha = alpha;
+    ctx.beginPath(); ctx.arc(px, py, r, 0, 7);
+    ctx.fillStyle = "rgba(255,209,102,.15)"; ctx.fill();
+    ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#ffe9b3";
+    ctx.font = `bold ${Math.max(10, cell*.42)}px ui-monospace,Consolas,monospace`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(f.value, px, py+1);
+    ctx.globalAlpha = 1;
+  }
+
+  // змейка (с учётом тора — рисуем сдвиги через границы)
+  const blink = invuln > 0 && Math.floor(now/100) % 2 === 0;
+  if(!blink){
+    for(let i = snake.length-1; i >= 0; i--){
+      const s = snake[i];
+      const t = i / Math.max(1, snake.length-1);
+      const size = cell * (i === 0 ? .92 : .82 - t*.18);
+      const col = i === 0 ? "#7cf5b0" : `rgb(${Math.round(30+40*(1-t))},${Math.round(180+40*(1-t))},${Math.round(110+30*(1-t))})`;
+      for(const ox of [-COLS*cell, 0, COLS*cell]){
+        for(const oy of [-ROWS*cell, 0, ROWS*cell]){
+          const px = s.x*cell + ox, py = s.y*cell + oy;
+          if(px < -cell || px > COLS*cell || py < -cell || py > ROWS*cell) continue;
+          ctx.fillStyle = col;
+          roundRect(px + (cell-size)/2, py + (cell-size)/2, size, size, size*.32);
+          ctx.fill();
+          if(i === 0){ // глаза
+            ctx.fillStyle = "#04121f";
+            const ex = px + cell/2 + dir.x*cell*.16, ey = py + cell/2 + dir.y*cell*.16;
+            const perpX = dir.y, perpY = dir.x;
+            ctx.beginPath();
+            ctx.arc(ex + perpX*cell*.15, ey + perpY*cell*.15, cell*.08, 0, 7);
+            ctx.arc(ex - perpX*cell*.15, ey - perpY*cell*.15, cell*.08, 0, 7);
+            ctx.fill();
+          }
+        }
+      }
+    }
+  }
+
+  // частицы
+  particles = particles.filter(p => p.life > 0);
+  for(const p of particles){
+    p.x += p.vx; p.y += p.vy; p.life -= .03;
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.c;
+    ctx.fillRect(p.x-2, p.y-2, 4, 4);
+  }
+  ctx.globalAlpha = 1;
+
+  // всплывающие надписи
+  floaters = floaters.filter(f => f.life > 0);
+  for(const f of floaters){
+    f.life -= .015;
+    ctx.globalAlpha = Math.max(0, f.life);
+    ctx.fillStyle = f.c;
+    ctx.font = `bold ${Math.max(12, cell*.5)}px "Segoe UI",sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(f.txt, (f.x+.5)*cell, (f.y+.2)*cell - (1-f.life)*cell*1.4);
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  // красная вспышка при потере сердца
+  if(flashRed > 0){
+    ctx.fillStyle = `rgba(255,60,80,${flashRed*.22})`;
+    ctx.fillRect(0, 0, w, h);
+    flashRed -= .04;
+  }
+}
+function roundRect(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+
+/* ================= Главный цикл ================= */
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt = Math.min(100, now - lastT); // защита от скачков времени
+  if(state === "play"){
+    gameTime += dt;
+
+    // ловушки живут ровно 5 секунд игрового времени
+    const before = foods.length;
+    foods = foods.filter(f => f.good || gameTime < f.expires);
+    if(foods.length !== before) updateHUD();
+
+    // непрерывная генерация чисел
+    spawnAcc += dt;
+    while(spawnAcc >= spawnInterval() && state === "play"){
+      spawnAcc -= spawnInterval();
+      trySpawn();
+    }
+
+    // движение змейки
+    acc += dt;
+    while(acc >= tickMs && state === "play"){ acc -= tickMs; step(); }
+  }
+  lastT = now;
+  draw(now);
+}
+
+/* ================= Запуск ================= */
+$("quoteStart").textContent = pick(QUOTES_START);
+resetGame();
+resize();
+requestAnimationFrame(t => { lastT = t; loop(t); });
+</script>
+</body>
+</html>
