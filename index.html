@@ -479,6 +479,12 @@ footer::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;b
 .slot-box.slot-static:hover{border-color:color-mix(in srgb,var(--amber) 55%,transparent);background:color-mix(in srgb,var(--amber) 5%,transparent);box-shadow:none;color:var(--dim)}
 .whoami-role{color:var(--cyan);font-weight:600;font-size:.9rem;margin-top:6px}
 .useful-stub .t-head{cursor:default}
+/* Полезности: сворачивание как у тем классов */
+#useful .topics-wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .32s ease}
+#useful .topics-in{overflow:hidden;min-height:0}
+#useful.useful-collapsed .topics-wrap{grid-template-rows:0fr}
+#useful .g-toggle .u-chev{display:inline-flex;align-items:center;transition:transform .25s ease}
+#useful.useful-collapsed .g-toggle.u-rot .u-chev{transform:rotate(180deg)}
 </style>
 </head>
 <body class="t-dark">
@@ -747,19 +753,25 @@ footer::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;b
       <div class="g-meta"><h3>Полезности для всех</h3>
        <div class="g-tags"><span class="tag">4 материала</span><span class="tag tpl">заготовки</span></div>
       </div>
+      <div class="g-actions">
+       <button class="g-toggle" type="button" id="usefulToggle" aria-expanded="true" aria-controls="usefulTopics"><span class="gt-lbl">Свернуть материалы</span></button>
+      </div>
      </header>
-     <div class="topics-wrap"><div class="topics-in"><div class="topics">
+     <div class="topics-wrap" id="usefulTopics"><div class="topics-in"><div class="topics">
       <article class="topic open useful-stub">
-       <div class="t-head"><span class="led" aria-hidden="true"></span><span class="t-num">01</span><span class="t-title">Полезность 1</span><span class="t-count zero">0</span></div>
+       <div class="t-head"><span class="led" aria-hidden="true"></span><span class="t-num">01</span><span class="t-title">Полезность 1. Игры</span><span class="t-count zero">0</span></div>
        <div class="mat-wrap"><div class="mat-in"><div class="mat-pad">
-        <ul class="mat-list"><li><div class="slot-box slot-static" title="Материал появится позже"><span class="slot-n">слот 1</span><span class="m-name">Материал 1</span><span class="slot-tag">скоро</span></div></li></ul>
+        <ul class="mat-list"><li><div class="slot-box slot-static" title="Игра Бит-байт-килобайт"><span class="slot-n"></span><span class="m-name"><a href='https://val-sk.github.io/info/polza/gamebitbyte.html'>"Игра "Бит-байт-килобайт"</a></span><span class="slot-tag">играй</span></div></li></ul>
+		<ul class="mat-list"><li><div class="slot-box slot-static" title="Пасьянс Логика"><span class="slot-n"></span><span class="m-name"><a href='https://val-sk.github.io/info/polza/Logicpasians.html'>Разложи логику</a></span><span class="slot-tag">играй</span></div></li></ul>
        </div></div></div>
       </article>
       <article class="topic open useful-stub">
-       <div class="t-head"><span class="led" aria-hidden="true"></span><span class="t-num">02</span><span class="t-title">Полезность 2</span><span class="t-count zero">0</span></div>
+       <div class="t-head"><span class="led" aria-hidden="true"></span><span class="t-num">02</span><span class="t-title">Полезность 2. Сборнички по темам</span><span class="t-count zero">0</span></div>
        <div class="mat-wrap"><div class="mat-in"><div class="mat-pad">
-        <ul class="mat-list"><li><div class="slot-box slot-static" title="Материал появится позже"><span class="slot-n">слот 1</span><span class="m-name">Материал 2</span><span class="slot-tag">скоро</span></div></li></ul>
-       </div></div></div>
+        <ul class="mat-list"><li><div class="slot-box slot-static" title="Кодирование: текст, изображение, звук, видео "><span class="slot-n"></span><span class="m-name"><a href='https://val-sk.github.io/info/polza/10grKodirovanie_z7.html'>Текст, изображение, звук, видео</a></span><span class="slot-tag">решай</span></div></li></ul>
+        <ul class="mat-list"><li><div class="slot-box slot-static" title="Основные логические операции                 "><span class="slot-n"></span><span class="m-name"><a href='https://val-sk.github.io/info/gr10/Logic10start.html'>Будь логичен</a></span><span class="slot-tag">решай</span></div></li></ul>
+
+	  </div></div></div>
       </article>
       <article class="topic open useful-stub">
        <div class="t-head"><span class="led" aria-hidden="true"></span><span class="t-num">03</span><span class="t-title">Полезность 3</span><span class="t-count zero">0</span></div>
@@ -1869,6 +1881,70 @@ setTimeout(()=>{
  else toast(`${totals.links} ссылок уже раскрыты под темами · свободных слотов: ${totals.free} 🔗`,'success');
 },900);
 addEventListener('pagehide',()=>{try{save()}catch(e){}});
+</script>
+<script>
+/* Полезности для всех — сворачивание как у тем классов */
+(function(){
+ var sec=document.getElementById('useful'),btn=document.getElementById('usefulToggle'),wrap=document.getElementById('usefulTopics');
+ if(!sec||!btn||!wrap)return;
+ var lbl=btn.querySelector('.gt-lbl'),chev=document.createElement('span');
+ chev.className='u-chev';
+ var sample=document.querySelector('#gradesWrap .g-toggle'),svg=sample?sample.querySelector('svg'):null;
+ if(svg){chev.appendChild(svg.cloneNode(true));}
+ else{chev.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';}
+ btn.appendChild(chev);
+ var KEY='inf-useful-collapsed',collapsed=false,rotDone=false;
+ function read(){
+  try{if(typeof store!=='undefined'&&store&&store.collapsed&&typeof store.collapsed.useful!=='undefined')return !!store.collapsed.useful;}catch(e){}
+  try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}
+ }
+ function write(v){
+  try{if(typeof store!=='undefined'&&store&&store.collapsed){store.collapsed.useful=v;if(typeof save==='function')save();}}catch(e){}
+  try{localStorage.setItem(KEY,v?'1':'0');}catch(e){}
+ }
+ function rotCheck(){
+  if(rotDone)return;rotDone=true;
+  setTimeout(function(){
+   var inner=chev.firstElementChild,native=false;
+   try{var t=getComputedStyle(inner).transform.replace(/\s/g,'');native=t.indexOf('matrix(-1,0,0,-1')===0;}catch(e){}
+   if(!native)btn.classList.add('u-rot');
+  },400);
+ }
+ function paint(v){
+  sec.classList.toggle('useful-collapsed',v);
+  btn.setAttribute('aria-expanded',v?'false':'true');
+  if(lbl)lbl.textContent=v?'Развернуть материалы':'Свернуть материалы';
+  if(v)rotCheck();
+ }
+ function set(v){collapsed=v;write(v);paint(v);}
+ collapsed=read();paint(collapsed);
+ btn.addEventListener('click',function(){
+  set(!collapsed);
+  try{if(typeof sndClick==='function')sndClick();else if(typeof sndTick==='function')sndTick();}catch(e){}
+ });
+ function gradesState(){var b=document.querySelector('#gradesWrap .g-toggle');return b?b.getAttribute('aria-expanded')==='false':null;}
+ ['bulkBtn','linksBtn'].forEach(function(id){
+  var b=document.getElementById(id);if(!b)return;
+  b.addEventListener('click',function(){setTimeout(function(){var g=gradesState();if(g!==null&&g!==collapsed)set(g);},0);});
+ });
+ try{
+  if(typeof window.toggleGrade==='function'){
+   var tg=window.toggleGrade;
+   window.toggleGrade=function(id){
+    if(id==='useful'){set(!collapsed);return;}
+    if(!id||!document.getElementById(id))return;
+    return tg.apply(this,arguments);
+   };
+  }
+  if(typeof window.updateCollapseUI==='function'){
+   var uc=window.updateCollapseUI;
+   window.updateCollapseUI=function(s){
+    if(!s||s.id==='useful'){paint(collapsed);return;}
+    return uc.apply(this,arguments);
+   };
+  }
+ }catch(e){}
+})();
 </script>
 </body>
 </html>
