@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ОктоКод·8 — тренажёр восьмеричной системы счисления</title>
+<meta name="description" content="Интерактивный тренажёр по информатике для 8 класса: восьмеричная система счисления. Цифры 0–7, развёрнутая форма, переводы 8↔10↔2, триады. 15 заданий, 2 варианта, объяснения, отчёт учителю.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐙</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBF6EE; --surface:#FFFFFF; --ink:#3A2410; --muted:#8A7A66; --line:#F0E4D4;
+  --oct:#FF8A00; --oct2:#FFB020; --coral:#FF5C39; --oct-ink:#B45309; --oct-deep:#C2570B;
+  --blue:#2E7CFF; --magenta:#FF3D8A; --lime:#9FD400; --cyan:#14B8D4; --violet:#7A2EFF;
+  --ok:#12B76A; --bad:#F04438; --warn:#E5A50A; --info:#2E7CFF;
+  --blue-ink:#1A66E0; --mag-ink:#D61F6F; --lime-ink:#5C7A00; --cyan-ink:#0E7F97; --violet-ink:#6D28D9;
+  --ok-ink:#0E8A50; --bad-ink:#D92D20; --warn-ink:#8A6D00;
+  --oct-t:rgba(255,138,0,.13); --blue-t:rgba(46,124,255,.12); --mag-t:rgba(255,61,138,.12); --lime-t:rgba(159,212,0,.18);
+  --cyan-t:rgba(20,184,212,.14); --violet-t:rgba(122,46,255,.10);
+  --ok-t:rgba(18,183,106,.12); --bad-t:rgba(240,68,56,.10); --warn-t:rgba(229,165,10,.15);
+  --shadow:0 6px 24px rgba(58,36,16,.08); --shadow-lg:0 18px 48px rgba(58,36,16,.15);
+  --r:22px; --head-h:64px;
+  --disp:'Unbounded',system-ui,sans-serif; --body:'Manrope',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,'SF Mono',Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--paper);color:var(--ink);min-height:100vh;overflow-x:hidden;font-size:16px;line-height:1.55}
+::selection{background:var(--oct);color:var(--ink)}
+*{scrollbar-width:thin;scrollbar-color:#E8C79A var(--paper)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--paper);border-radius:99px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--oct),var(--magenta));border-radius:99px;border:2px solid var(--paper)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#E06D00,#E01B6B)}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(72px);opacity:.5;transition:filter 1.4s ease}
+.b1{width:52vw;height:52vw;left:-14vw;top:-18vw;background:radial-gradient(circle,rgba(255,138,0,.36),transparent 66%);animation:drift1 26s ease-in-out infinite alternate}
+.b2{width:44vw;height:44vw;right:-12vw;top:6vh;background:radial-gradient(circle,rgba(255,61,138,.24),transparent 66%);animation:drift2 31s ease-in-out infinite alternate}
+.b3{width:40vw;height:40vw;left:16vw;bottom:-16vw;background:radial-gradient(circle,rgba(255,176,32,.34),transparent 66%);animation:drift3 24s ease-in-out infinite alternate}
+.b4{width:34vw;height:34vw;right:14vw;bottom:-8vw;background:radial-gradient(circle,rgba(20,184,212,.26),transparent 66%);animation:drift1 29s ease-in-out infinite alternate-reverse}
+body[data-screen="task"] .blob{filter:blur(72px) hue-rotate(-14deg)}
+body[data-screen="result"] .blob{filter:blur(72px) hue-rotate(16deg)}
+@keyframes drift1{to{transform:translate(9vw,7vh) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-8vw,9vh) scale(.9)}}
+@keyframes drift3{to{transform:translate(7vw,-7vh) scale(1.15)}}
+.gridlay{position:absolute;inset:0;background-image:radial-gradient(rgba(58,36,16,.10) 1px,transparent 1.4px);background-size:26px 26px;mask-image:radial-gradient(ellipse at 50% 18%,#000 0%,transparent 72%)}
+.grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+#fx{position:fixed;inset:0;z-index:45;pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;height:var(--head-h);z-index:50;display:flex;align-items:center;gap:14px;padding:0 clamp(12px,3vw,28px);background:rgba(255,252,246,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:900;font-size:17px;letter-spacing:.02em;cursor:pointer;border:none;background:none;color:var(--ink)}
+.brand .logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--oct),var(--magenta));display:grid;place-items:center;font-size:19px;box-shadow:0 4px 14px rgba(255,138,0,.4)}
+.brand small{font-family:var(--mono);font-weight:700;font-size:10px;color:var(--muted);display:block;letter-spacing:.14em}
+.stepper{display:flex;gap:4px;margin-left:6px}
+.step{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted);padding:6px 11px;border-radius:99px;transition:.3s}
+.step.active{color:var(--oct-ink);background:var(--oct-t)}
+.step.done{color:var(--ok-ink)}
+.step.done::after{content:"✓";font-size:11px}
+.hspace{flex:1}
+.hchip{font-family:var(--mono);font-weight:700;font-size:13px;padding:7px 12px;border-radius:99px;background:var(--paper);border:1px solid var(--line);white-space:nowrap;display:none;align-items:center;gap:6px}
+.hchip.show{display:inline-flex}
+.hchip.pop{animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{40%{transform:scale(1.22)}}
+.hbtn{border:1.5px solid var(--line);background:var(--surface);border-radius:13px;height:40px;min-width:40px;padding:0 12px;font-family:var(--body);font-weight:800;font-size:13.5px;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.2s;box-shadow:0 2px 8px rgba(58,36,16,.06)}
+.hbtn:hover{transform:translateY(-2px);border-color:var(--oct);box-shadow:0 6px 16px rgba(255,138,0,.22)}
+.hbtn:active{transform:scale(.95)}
+.hbtn.icon{padding:0;font-size:17px;justify-content:center}
+#restartBtn{display:none}
+body[data-screen="task"] #restartBtn{display:inline-flex}
+main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:calc(var(--head-h) + 22px) clamp(14px,3vw,28px) 40px}
+.screen{display:none;scroll-margin-top:90px}
+.screen.active{display:block}
+.screen.active [data-reveal]{animation:rise .6s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i,0)*80ms)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:clamp(18px,3vw,28px)}
+.eyebrow{font-family:var(--mono);font-weight:700;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--oct-ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-family:var(--disp);font-weight:900;font-size:clamp(26px,4.2vw,46px);line-height:1.14;letter-spacing:-.01em;margin:12px 0 14px}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(19px,2.6vw,26px);margin-bottom:12px}
+h3{font-family:var(--disp);font-weight:700;font-size:16px}
+.grad{background:linear-gradient(92deg,var(--oct-deep) 0%,var(--coral) 45%,var(--magenta) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:clamp(15px,1.6vw,17.5px);max-width:58ch;font-weight:500}
+.mono{font-family:var(--mono)}
+sup{font-size:.62em}
+sub{font-size:.62em}
+.chip{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px;padding:6px 12px;border-radius:99px;border:1.5px solid transparent;white-space:nowrap}
+.chip.oct{background:var(--oct-t);color:var(--oct-ink);border-color:rgba(255,138,0,.4)}
+.chip.lime{background:var(--lime-t);color:var(--lime-ink);border-color:rgba(140,190,10,.4)}
+.chip.amber{background:var(--warn-t);color:var(--warn-ink);border-color:rgba(229,165,10,.45)}
+.chip.red{background:var(--bad-t);color:var(--bad-ink);border-color:rgba(240,68,56,.3)}
+.chip.blue{background:var(--blue-t);color:var(--blue-ink);border-color:rgba(46,124,255,.3)}
+.chip.mag{background:var(--mag-t);color:var(--mag-ink);border-color:rgba(255,61,138,.3)}
+.chip.cyan{background:var(--cyan-t);color:var(--cyan-ink);border-color:rgba(20,184,212,.35)}
+.chip.gray{background:var(--paper);color:var(--muted);border-color:var(--line)}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font-family:var(--body);font-weight:800;font-size:15px;border:none;border-radius:16px;padding:14px 24px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:.22s;position:relative;overflow:hidden}
+.btn.primary{background:linear-gradient(135deg,var(--oct) 10%,var(--oct2) 90%);color:var(--ink);box-shadow:0 10px 26px rgba(255,138,0,.42)}
+.btn.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s}
+.btn.primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 32px rgba(255,138,0,.5)}
+.btn.primary:hover:not(:disabled)::after{transform:translateX(120%)}
+.btn.primary:active:not(:disabled){transform:scale(.97)}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:var(--surface);border:1.5px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--oct);color:var(--oct-ink);transform:translateY(-2px)}
+.btn.soft{background:var(--oct-t);color:var(--oct-ink)}
+.btn.soft:hover{background:rgba(255,138,0,.22);transform:translateY(-2px)}
+.btn.mag{background:linear-gradient(135deg,var(--magenta),var(--coral));color:#fff;box-shadow:0 10px 24px rgba(255,61,138,.35)}
+.btn.mag:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(255,61,138,.45)}
+.btn.amber{background:var(--warn-t);color:var(--warn-ink);border:1.5px solid rgba(229,165,10,.5)}
+.btn.amber:hover:not(:disabled){background:rgba(229,165,10,.26);transform:translateY(-2px)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.big{font-size:17px;padding:17px 32px;border-radius:18px;width:100%}
+.field label{font-weight:800;font-size:13px;display:block;margin-bottom:6px;color:var(--ink)}
+.inp{width:100%;font-family:var(--body);font-weight:700;font-size:15.5px;padding:13px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);transition:.2s;outline:none}
+.inp:focus{border-color:var(--oct);background:#fff;box-shadow:0 0 0 4px var(--oct-t)}
+.inp::placeholder{color:#C4B49E;font-weight:600}
+.inp.err{border-color:var(--bad);box-shadow:0 0 0 4px var(--bad-t);animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.hero{display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(18px,3vw,36px);align-items:start}
+.feature-row{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px}
+.formcard{display:grid;gap:16px}
+.namegrid{display:grid;grid-template-columns:1fr 110px;gap:12px}
+.varcards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.varcard{border:2px solid var(--line);border-radius:18px;padding:16px;background:var(--paper);cursor:pointer;text-align:left;font-family:var(--body);transition:.22s;position:relative;color:var(--ink)}
+.varcard:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.varcard.sel{border-color:var(--oct);background:linear-gradient(160deg,#fff,var(--oct-t));box-shadow:0 8px 24px rgba(255,138,0,.2)}
+.varcard.sel::after{content:"✓";position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:var(--oct);color:var(--ink);font-weight:900;font-size:13px;display:grid;place-items:center}
+.varcard .vt{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:4px}
+.varcard .vs{font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:10px}
+.lvlbar{display:flex;height:7px;border-radius:99px;overflow:hidden;gap:2px}
+.lvlbar i{flex:1;border-radius:99px}
+.lvlbar .l1{background:var(--lime)}.lvlbar .l2{background:var(--oct2)}.lvlbar .l3{background:var(--magenta)}
+.lvllabels{display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:var(--muted);margin-top:5px;font-family:var(--mono)}
+.resume{border:1.5px dashed var(--warn);background:var(--warn-t);border-radius:16px;padding:14px 16px;display:none;gap:10px;align-items:center;flex-wrap:wrap}
+.resume.show{display:flex}
+.resume p{font-size:13.5px;font-weight:700;color:var(--warn-ink);flex:1;min-width:200px}
+.startnote{font-size:12.5px;color:var(--muted);font-weight:600;text-align:center}
+.robot-zone{display:flex;flex-direction:column;align-items:center;gap:12px}
+.robot-mount{width:min(250px,60vw)}
+.robot-svg{width:100%;height:auto;display:block;overflow:visible}
+.r-float{animation:rfloat 3.6s ease-in-out infinite}
+@keyframes rfloat{50%{transform:translateY(-8px)}}
+.r-ant{animation:antpulse 1.6s ease-in-out infinite}
+@keyframes antpulse{50%{opacity:.55;r:9}}
+.r-eye{transform-box:fill-box;transform-origin:center;animation:blink 4.4s infinite}
+.r-eye.re{animation-delay:.12s}
+@keyframes blink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.06)}97%{transform:scaleY(1)}}
+.r-mouth{opacity:0;transition:opacity .25s}
+.robot-mount.m-happy .mo-h,.robot-mount.m-idle .mo-h{opacity:1}
+.robot-mount.m-think .mo-f{opacity:1}
+.robot-mount.m-sad .mo-s{opacity:1}
+.robot-mount.m-happy .r-eyetext{fill:#A8E10C}
+.robot-mount.m-idle .r-eyetext{fill:#FFC24D}
+.robot-mount.m-think .r-eyetext{fill:#35E0FF}
+.robot-mount.m-sad .r-eyetext{fill:#FF7A93}
+.r-led{fill:#EFE3D2;animation:ledrun 3.2s linear infinite}
+@keyframes ledrun{0%,11%{fill:#FF8A00}12%,100%{fill:#EFE3D2}}
+.r-armL,.r-armR{transform-box:fill-box;transform-origin:top center}
+.robot-mount.m-happy .r-armL{animation:waveL .8s ease 2}
+.robot-mount.m-happy .r-armR{animation:waveR .8s ease 2}
+@keyframes waveL{40%{transform:rotate(26deg)}}
+@keyframes waveR{40%{transform:rotate(-26deg)}}
+.bubble{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:11px 16px;font-size:13.5px;font-weight:700;box-shadow:var(--shadow);max-width:290px;text-align:center;position:relative;transition:opacity .25s,transform .25s}
+.bubble::before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%) rotate(45deg);width:12px;height:12px;background:#fff;border-left:1.5px solid var(--line);border-top:1.5px solid var(--line)}
+.bubble.swap{opacity:0;transform:translateY(6px)}
+.demo{margin-top:18px}
+.demo-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.demo-head h3{font-size:15px}
+.demo-head .chip{margin-left:auto}
+.demo-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.demo-inp{font-family:var(--mono);font-weight:800;font-size:20px;letter-spacing:.08em;width:140px;padding:10px 14px;border-radius:13px;border:2px solid var(--line);background:var(--paper);outline:none;text-transform:uppercase;transition:.2s;color:var(--ink)}
+.demo-inp:focus{border-color:var(--oct);box-shadow:0 0 0 4px var(--oct-t)}
+.baseseg{display:flex;background:var(--paper);border:1.5px solid var(--line);border-radius:13px;padding:3px;gap:3px}
+.baseseg button{font-family:var(--mono);font-weight:800;font-size:14px;border:none;background:none;border-radius:10px;padding:8px 13px;cursor:pointer;color:var(--muted);transition:.18s}
+.baseseg button:hover{color:var(--ink)}
+.baseseg button.on{box-shadow:0 3px 10px rgba(58,36,16,.22)}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;user-select:none}
+.switch input{display:none}
+.switch .tr{width:38px;height:22px;border-radius:99px;background:#EADCC8;position:relative;transition:.2s;flex:none}
+.switch .tr::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.switch input:checked + .tr{background:var(--oct)}
+.switch input:checked + .tr::after{left:19px}
+.demo-outs{margin-top:14px;display:grid;gap:10px}
+.demo-eqs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--mono);font-weight:800;font-size:16px}
+.eqpill{padding:7px 13px;border-radius:12px;border:1.5px solid;animation:chipin .35s cubic-bezier(.2,1.5,.4,1) both}
+.eq8{color:var(--oct-ink);background:var(--oct-t);border-color:rgba(255,138,0,.45)}
+.eq10{color:var(--mag-ink);background:var(--mag-t);border-color:rgba(255,61,138,.35)}
+.eq2{color:var(--blue-ink);background:var(--blue-t);border-color:rgba(46,124,255,.35)}
+.triadmini{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.triadmini .cap{font-size:11px;font-weight:800;color:var(--muted);font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-right:2px}
+.tmap{display:inline-flex;flex-direction:column;align-items:center;border-radius:11px;border:1.5px solid;padding:5px 9px;font-family:var(--mono);animation:chipin .35s both}
+.tmap b{font-size:14px;font-weight:800;letter-spacing:.06em}
+.tmap i{font-style:normal;font-size:12px;font-weight:800;opacity:.85}
+.demo-exp{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-family:var(--mono);font-weight:700;font-size:15px}
+.demo-exp .plus{color:var(--muted)}
+.demo-err{font-size:12.5px;font-weight:700;color:var(--bad-ink);margin-top:8px;min-height:18px}
+.demo-outs.dim{opacity:.35}
+.term{display:inline-flex;align-items:baseline;gap:1px;padding:5px 10px;border-radius:11px;font-family:var(--mono);font-weight:700;border:1.5px solid;animation:chipin .35s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes chipin{from{transform:scale(.55);opacity:0}}
+.k0{color:var(--oct-ink);background:var(--oct-t);border-color:rgba(255,138,0,.45)}
+.k1{color:var(--blue-ink);background:var(--blue-t);border-color:rgba(46,124,255,.35)}
+.k2{color:var(--mag-ink);background:var(--mag-t);border-color:rgba(255,61,138,.35)}
+.k3{color:var(--ok-ink);background:var(--ok-t);border-color:rgba(18,183,106,.35)}
+.k4{color:var(--violet-ink);background:var(--violet-t);border-color:rgba(122,46,255,.3)}
+.k5{color:var(--cyan-ink);background:var(--cyan-t);border-color:rgba(20,184,212,.4)}
+.howgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.howcard{padding:18px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);transition:.25s}
+.howcard:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.howcard .ic{font-size:26px;margin-bottom:8px}
+.howcard h3{font-size:14.5px;margin-bottom:5px}
+.howcard p{font-size:13px;color:var(--muted);font-weight:600}
+.baserow{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.baserow .lbl{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-right:4px}
+.tasklayout{display:grid;grid-template-columns:1fr 280px;gap:22px;align-items:start}
+.progresswrap{margin-bottom:16px}
+.progresslabel{display:flex;justify-content:space-between;font-family:var(--mono);font-weight:700;font-size:12px;color:var(--muted);margin-bottom:7px}
+.segs{display:flex;gap:4px}
+.seg{flex:1;height:9px;border-radius:99px;background:#EFE3D2;transition:.3s}
+.seg.cur{background:linear-gradient(90deg,var(--oct),var(--magenta));animation:segpulse 1.4s ease-in-out infinite}
+@keyframes segpulse{50%{opacity:.55}}
+.seg.ok{background:var(--ok)}
+.seg.bad{background:var(--bad)}
+.taskhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tasknum{font-family:var(--disp);font-weight:900;font-size:19px;margin-right:4px}
+.tasknum small{color:var(--muted);font-size:13px;font-weight:700}
+.taskhead .price{margin-left:auto}
+.prompt{font-size:clamp(15.5px,1.8vw,17.5px);font-weight:700;margin-bottom:18px;line-height:1.7}
+.bignum{font-family:var(--mono);font-weight:800;font-size:1.32em;letter-spacing:.06em;white-space:nowrap}
+.bsub{display:inline-grid;place-items:center;font-family:var(--mono);font-weight:800;font-size:.5em;border-radius:7px;padding:2px 6px;margin-left:3px;transform:translateY(6px);letter-spacing:0}
+.bb8{background:var(--oct);color:var(--ink)}
+.bb2{background:var(--blue);color:#fff}
+.bb10{background:var(--magenta);color:#fff}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:13px;text-align:left;border:2px solid var(--line);background:var(--paper);border-radius:16px;padding:13px 16px;cursor:pointer;font-family:var(--mono);font-weight:700;font-size:clamp(14px,1.7vw,16.5px);color:var(--ink);transition:.18s;line-height:1.7}
+.opt .abc{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-family:var(--body);font-weight:800;font-size:13px;color:var(--muted);transition:.18s;background:#fff}
+.opt:hover:not(:disabled){border-color:var(--oct);transform:translateX(4px)}
+.opt.sel{border-color:var(--oct);background:var(--oct-t)}
+.opt.sel .abc{background:var(--oct);border-color:var(--oct);color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--ok-t)}
+.opt.ok .abc{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--bad-t);animation:shake .4s}
+.opt.bad .abc{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.dim{opacity:.45}
+.opt:disabled{cursor:default}
+.opt .mark{margin-left:auto;font-size:17px}
+.expr{font-family:var(--mono);font-weight:800;font-size:clamp(19px,3vw,27px);line-height:2.3;letter-spacing:.02em;padding:6px 2px}
+.gapwrap{position:relative;display:inline-block}
+.gapwrap.pow{vertical-align:super;font-size:.6em;line-height:1}
+.gap{width:2.5ch;text-align:center;font-family:var(--mono);font-weight:800;font-size:1em;color:inherit;background:currentColor;border:none;border-bottom:3px solid currentColor;border-radius:9px 9px 0 0;outline:none;padding:2px 0;caret-color:var(--ink);transition:.2s}
+.gapwrap.k0 .gap{color:var(--oct-ink);background:var(--oct-t)}
+.gapwrap.k1 .gap{color:var(--blue-ink);background:var(--blue-t)}
+.gapwrap.k2 .gap{color:var(--mag-ink);background:var(--mag-t)}
+.gapwrap.k3 .gap{color:var(--ok-ink);background:var(--ok-t)}
+.gap:focus{box-shadow:0 0 0 3px rgba(255,138,0,.3)}
+.gap.ok{background:var(--ok-t);color:var(--ok-ink);border-color:var(--ok)}
+.gap.bad{background:var(--bad-t);color:var(--bad-ink);border-color:var(--bad);animation:shake .4s}
+.fix{position:absolute;top:-1.5em;left:50%;transform:translateX(-50%);font-size:11px;font-family:var(--mono);font-weight:800;color:var(--ok-ink);background:var(--ok-t);border:1px solid rgba(18,183,106,.4);padding:1px 6px;border-radius:7px;white-space:nowrap;display:none}
+.fix.show{display:block;animation:chipin .3s both}
+.slots{display:flex;flex-wrap:wrap;gap:9px;align-items:flex-end;margin-bottom:16px}
+.slotbox{display:flex;flex-direction:column;align-items:center;gap:4px}
+.slotbox .pw{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--muted)}
+.slot{min-width:96px;height:52px;border:2px dashed #E0CBA8;border-radius:14px;display:grid;place-items:center;background:var(--paper);cursor:pointer;transition:.2s;padding:0 8px}
+.slot.empty::after{content:"＋";color:#D8C3A0;font-size:20px;font-weight:800}
+.slot.filled{border-style:solid;border-color:var(--oct);background:var(--oct-t)}
+.slot.ok{border-color:var(--ok);background:var(--ok-t)}
+.slot.bad{border-color:var(--bad);background:var(--bad-t);animation:shake .4s}
+.slot .term{border:none;background:none;padding:0;font-size:15.5px;animation:chipin .3s both;color:var(--oct-ink)}
+.slot.ok .term{color:var(--ok-ink)}.slot.bad .term{color:var(--bad-ink)}
+.slotplus{font-family:var(--mono);font-weight:800;font-size:19px;color:var(--muted);padding-bottom:13px}
+.poolabel{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-family:var(--mono);margin-bottom:8px}
+.pool{display:flex;flex-wrap:wrap;gap:9px}
+.tchip{font-family:var(--mono);font-weight:700;font-size:15.5px;padding:11px 15px;border-radius:13px;border:2px solid rgba(255,138,0,.4);background:var(--oct-t);color:var(--oct-ink);cursor:pointer;transition:.18s;animation:chipin .35s both}
+.tchip:hover:not(:disabled){transform:translateY(-3px);border-color:var(--oct);box-shadow:0 6px 16px rgba(255,138,0,.25)}
+.tchip:disabled{opacity:.4;cursor:default}
+.buildnote{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:12px}
+.ansline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ansinp{font-family:var(--mono);font-weight:800;font-size:26px;letter-spacing:.12em;width:min(280px,100%);padding:14px 18px;border-radius:16px;border:2px solid var(--line);background:var(--paper);outline:none;text-transform:uppercase;transition:.2s;color:var(--ink)}
+.ansinp:focus{border-color:var(--oct);background:#fff;box-shadow:0 0 0 4px var(--oct-t)}
+.ansinp.ok{border-color:var(--ok);background:var(--ok-t);color:var(--ok-ink)}
+.ansinp.bad{border-color:var(--bad);background:var(--bad-t);color:var(--bad-ink);animation:shake .4s}
+.anssuffix{font-family:var(--mono);font-weight:800;font-size:14px;border-radius:11px;padding:9px 13px}
+.suf8{background:var(--oct);color:var(--ink)}
+.suf10{background:var(--magenta);color:#fff}
+.suf2{background:var(--blue);color:#fff}
+.answarn{font-size:12.5px;font-weight:700;color:var(--warn-ink);margin-top:9px;min-height:18px}
+.anscorrect{margin-top:10px;font-family:var(--mono);font-weight:800;font-size:16px;color:var(--ok-ink);display:none}
+.anscorrect.show{display:block;animation:rise .4s both}
+.errterms{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.errterm{font-family:var(--mono);font-weight:700;font-size:clamp(15px,2vw,18px);padding:12px 16px;border-radius:14px;border:2px solid;cursor:pointer;transition:.18s}
+.errterm:hover:not(:disabled){transform:translateY(-3px) scale(1.03);box-shadow:var(--shadow)}
+.errterm.sel{outline:3px solid var(--oct);outline-offset:2px}
+.errterm.found{border-color:var(--ok)!important;background:var(--ok-t)!important;color:var(--ok-ink)!important;outline:none}
+.errterm.missed{border-color:var(--warn)!important;background:var(--warn-t)!important;color:var(--warn-ink)!important;outline:none;animation:segpulse 1.2s infinite}
+.errterm.wrongpick{border-color:var(--bad)!important;background:var(--bad-t)!important;color:var(--bad-ink)!important;outline:none;animation:shake .4s}
+.errterm:disabled{cursor:default}
+.errplus{font-family:var(--mono);font-weight:800;font-size:19px;color:var(--muted)}
+/* triads task */
+.triadrow{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.triadcard{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:14px 16px;min-width:104px;transition:.2s}
+.triadcard .tc-top{font-family:var(--mono);font-weight:800;font-size:30px;letter-spacing:.08em}
+.triadcard .tc-arrow{color:var(--muted);font-size:15px;line-height:1}
+.tc-inp{width:4.2ch;text-align:center;font-family:var(--mono);font-weight:800;font-size:21px;letter-spacing:.1em;padding:8px 4px;border-radius:12px;border:2px solid var(--line);background:#fff;outline:none;color:var(--ink);transition:.2s}
+.tc-inp.one{width:2.6ch}
+.tc-inp:focus{border-color:var(--oct);box-shadow:0 0 0 4px var(--oct-t)}
+.tc-inp.ok{border-color:var(--ok);background:var(--ok-t);color:var(--ok-ink)}
+.tc-inp.bad{border-color:var(--bad);background:var(--bad-t);color:var(--bad-ink);animation:shake .4s}
+.tc-fix{font-family:var(--mono);font-weight:800;font-size:13px;color:var(--ok-ink);min-height:18px}
+.triadnote{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:12px}
+.taskactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center}
+.hintbox{display:none;margin-top:14px;background:var(--warn-t);border:1.5px solid rgba(229,165,10,.45);border-radius:15px;padding:13px 16px;font-size:14px;font-weight:700;color:var(--warn-ink)}
+.hintbox.show{display:block;animation:rise .4s both}
+.feedback{display:none;margin-top:18px;border-radius:16px;padding:15px 18px;font-weight:800;font-size:15.5px;align-items:center;gap:11px;border:1.5px solid}
+.feedback.show{display:flex;animation:rise .45s both}
+.feedback.ok{background:linear-gradient(120deg,var(--lime-t),var(--ok-t));border-color:rgba(18,183,106,.4);color:var(--ok-ink)}
+.feedback.bad{background:var(--bad-t);border-color:rgba(240,68,56,.35);color:var(--bad-ink)}
+.feedback .fi{font-size:24px}
+.feedback small{display:block;font-weight:700;font-size:12.5px;opacity:.85}
+.expl{display:none;margin-top:14px;background:#FFFBF4;border:1.5px solid var(--line);border-left:5px solid var(--oct);border-radius:16px;padding:18px 20px}
+.expl.show{display:block;animation:rise .5s both}
+.expl h4{font-family:var(--disp);font-size:14px;margin-bottom:10px;color:var(--oct-ink)}
+.expl p{font-size:14.5px;font-weight:600;margin-bottom:9px;line-height:1.7}
+.expl .formula{font-family:var(--mono);font-weight:800;font-size:clamp(14.5px,2vw,18px);margin:12px 0;line-height:2.1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.expl .formula .plus{color:var(--muted)}
+.expl .verify{font-size:13.5px;color:var(--ok-ink);font-weight:800;background:var(--ok-t);border-radius:11px;padding:9px 13px;display:inline-block}
+.divsteps{font-family:var(--mono);font-weight:700;font-size:14.5px;background:#fff;border:1.5px dashed #E0CBA8;border-radius:12px;padding:10px 14px;margin:10px 0;line-height:2;display:inline-block}
+.divsteps b{color:var(--oct-ink)}
+.rail{position:sticky;top:calc(var(--head-h) + 20px);display:flex;flex-direction:column;gap:14px}
+.rail .robot-mount{width:150px}
+.railcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:var(--paper);border-radius:13px;padding:10px 12px;text-align:center}
+.stat b{font-family:var(--mono);font-size:18px;font-weight:800;display:block}
+.stat span{font-size:11px;font-weight:800;color:var(--muted)}
+.stat.hot b{color:var(--mag-ink)}
+.lvlmini{margin-top:12px;display:grid;gap:8px}
+.lvlmini .row{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;color:var(--muted)}
+.lvlmini .row em{font-style:normal;width:20px}
+.lvlmini .bar{flex:1;height:7px;background:var(--paper);border-radius:99px;overflow:hidden}
+.lvlmini .bar i{display:block;height:100%;border-radius:99px;transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.lvlmini .n{font-family:var(--mono);width:28px;text-align:right}
+.legend{font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.8}
+.resulthead{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.resulthead .robot-mount{width:170px;flex:none}
+.resultgrid{display:grid;grid-template-columns:300px 1fr;gap:16px;margin-bottom:16px}
+.ringcard{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.ringwrap{position:relative;width:170px;height:170px}
+.ringwrap svg{transform:rotate(-90deg)}
+.ringbg{stroke:#F5EADB}
+.ringfg{stroke:url(#ringGrad);stroke-linecap:round;transition:stroke-dashoffset 1.3s cubic-bezier(.2,.8,.3,1)}
+.ringtxt{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono)}
+.ringtxt b{font-size:30px;font-weight:800}
+.ringtxt span{font-size:12px;color:var(--muted);font-weight:700}
+.gradebadge{font-family:var(--disp);font-weight:900;font-size:17px;padding:10px 22px;border-radius:99px;border:2px solid}
+.g5{background:var(--ok-t);color:var(--ok-ink);border-color:rgba(18,183,106,.45)}
+.g4{background:var(--blue-t);color:var(--blue-ink);border-color:rgba(46,124,255,.4)}
+.g3{background:var(--warn-t);color:var(--warn-ink);border-color:rgba(229,165,10,.5)}
+.g2{background:var(--bad-t);color:var(--bad-ink);border-color:rgba(240,68,56,.35)}
+.resmsg{font-size:13.5px;font-weight:700;color:var(--muted)}
+.stats4{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-bottom:16px}
+.bigstat{background:var(--paper);border-radius:16px;padding:15px;text-align:center}
+.bigstat b{font-family:var(--mono);font-size:23px;font-weight:800;display:block}
+.bigstat span{font-size:12px;font-weight:800;color:var(--muted)}
+.lvlres{display:grid;gap:11px}
+.lvlres .row{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800}
+.lvlres .row .lbl{width:120px;flex:none}
+.lvlres .bar{flex:1;height:12px;background:var(--paper);border-radius:99px;overflow:hidden}
+.lvlres .bar i{display:block;height:100%;border-radius:99px;width:0;transition:width 1s cubic-bezier(.2,.8,.3,1)}
+.lvlres .n{font-family:var(--mono);width:38px;text-align:right;color:var(--muted)}
+.sendcard{margin-bottom:16px;border:2px solid rgba(255,138,0,.35);background:linear-gradient(150deg,#fff,var(--oct-t))}
+.teacherline{font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:12px}
+.teacherline b{color:var(--ink)}
+.sendgrid{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.sendbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.sendnote{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:12px;line-height:1.7}
+.reviewlist{display:grid;gap:9px;margin-top:14px}
+details.rv{border:1.5px solid var(--line);border-radius:15px;background:var(--paper);overflow:hidden;transition:.2s}
+details.rv[open]{background:#fff;border-color:#EADCC8;box-shadow:var(--shadow)}
+details.rv summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 15px;cursor:pointer;font-weight:800;font-size:13.5px;flex-wrap:wrap}
+details.rv summary::-webkit-details-marker{display:none}
+details.rv summary::after{content:"▾";margin-left:auto;color:var(--muted);transition:.25s}
+details.rv[open] summary::after{transform:rotate(180deg)}
+.rv-n{font-family:var(--mono);color:var(--muted);font-size:12px;width:30px}
+.rv-title{flex:1;min-width:140px}
+.rv-pts{font-family:var(--mono);font-size:12px;color:var(--oct-ink)}
+.rv-time{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.rv-body{padding:4px 16px 16px;border-top:1px dashed var(--line)}
+.rv-body .q{font-size:13.5px;font-weight:700;margin:10px 0}
+.ansrow{font-size:13px;font-weight:700;margin:5px 0;font-family:var(--mono)}
+.ansrow.good{color:var(--ok-ink)}.ansrow.bad{color:var(--bad-ink)}
+.resultactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+footer{position:relative;z-index:1;text-align:center;font-size:12px;font-weight:600;color:var(--muted);padding:10px 20px 30px;line-height:1.8}
+footer a{color:var(--oct-ink);text-decoration:none;font-weight:800}
+.scrim{position:fixed;inset:0;background:rgba(58,36,16,.35);backdrop-filter:blur(3px);z-index:60;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,94vw);background:#fff;z-index:61;transform:translateX(105%);transition:transform .38s cubic-bezier(.2,.9,.3,1);box-shadow:-18px 0 60px rgba(58,36,16,.22);display:flex;flex-direction:column}
+.drawer.show{transform:none}
+.drawer-head{display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.drawer-head h3{font-size:16px;flex:1}
+.drawer-body{overflow-y:auto;padding:20px;display:grid;gap:18px}
+.thcard{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:16px}
+.thcard h4{font-family:var(--disp);font-size:13.5px;margin-bottom:9px;color:var(--oct-ink)}
+.thcard p{font-size:13px;font-weight:600;color:var(--muted);line-height:1.7}
+.thformula{font-family:var(--mono);font-weight:800;font-size:15px;line-height:2;color:var(--ink);background:#fff;border-radius:12px;padding:12px 14px;border:1.5px dashed #E0CBA8;margin-top:8px}
+.powtable{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px;font-weight:700;margin-top:6px}
+.powtable th{color:var(--muted);font-size:11px;padding:5px 4px;border-bottom:1.5px solid var(--line)}
+.powtable td{text-align:center;padding:6px 4px;border-bottom:1px solid var(--line)}
+.triadtable{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}
+.tt{display:flex;flex-direction:column;align-items:center;background:#fff;border:1.5px solid rgba(255,138,0,.35);border-radius:11px;padding:7px 4px;font-family:var(--mono)}
+.tt b{font-size:16px;font-weight:800;color:var(--oct-ink)}
+.tt span{font-size:12px;font-weight:700;color:var(--blue-ink);letter-spacing:.06em}
+.modalwrap{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(58,36,16,.4);backdrop-filter:blur(4px);padding:20px}
+.modalwrap.show{display:grid}
+.modal{background:#fff;border-radius:22px;padding:26px;max-width:380px;width:100%;box-shadow:var(--shadow-lg);animation:rise .35s both;text-align:center}
+.modal .mi{font-size:36px;margin-bottom:10px}
+.modal h3{font-size:17px;margin-bottom:8px}
+.modal p{font-size:13.5px;color:var(--muted);font-weight:600;margin-bottom:18px}
+.modal .mrow{display:flex;gap:10px}
+.modal .mrow .btn{flex:1;padding:12px}
+#toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(480px,92vw)}
+.toast{background:var(--ink);color:#fff;font-weight:700;font-size:13.5px;padding:12px 20px;border-radius:14px;box-shadow:var(--shadow-lg);animation:toastin .35s cubic-bezier(.2,1.4,.4,1) both;text-align:center;max-width:100%}
+.toast.out{animation:toastout .3s both}
+@keyframes toastin{from{opacity:0;transform:translateY(18px) scale(.9)}}
+@keyframes toastout{to{opacity:0;transform:translateY(12px) scale(.94)}}
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr}
+  .hero-right{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+  .hero-right .robot-zone{grid-row:span 2}
+  .hero-right .robot-mount{width:150px}
+  .hero-right .demo{margin-top:0}
+  .tasklayout{grid-template-columns:1fr}
+  .rail{position:static;flex-direction:row;flex-wrap:wrap;align-items:center;order:-1}
+  .rail .robot-zone{flex-direction:row;align-items:center;flex:1;min-width:230px}
+  .rail .robot-mount{width:86px;flex:none}
+  .rail .bubble{font-size:12px;max-width:none}
+  .rail .bubble::before{top:50%;left:-7px;transform:translateY(-50%) rotate(-45deg)}
+  .railcard{flex:1;min-width:210px;padding:12px}
+  .lvlmini,.legend{display:none}
+  .resultgrid{grid-template-columns:1fr}
+  .howgrid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .step span{display:none}
+  .step{padding:6px 8px}
+  .brand small{display:none}
+  .hbtn .bt{display:none}
+  .hchip{font-size:11.5px;padding:6px 9px}
+  .hero-right{grid-template-columns:1fr}
+  .hero-right .robot-zone{grid-row:auto;flex-direction:row}
+  .namegrid{grid-template-columns:1fr 90px}
+  .varcards{grid-template-columns:1fr}
+  .sendgrid{grid-template-columns:1fr}
+  .stats4{grid-template-columns:repeat(2,1fr)}
+  .resulthead{justify-content:center;text-align:center}
+  .taskactions .btn{flex:1}
+  .ansinp{font-size:21px}
+  .triadcard{min-width:88px;padding:11px 12px}
+  .triadcard .tc-top{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body data-screen="start">
+
+<div class="bg" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+  <div class="gridlay"></div><div class="grain"></div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header>
+  <button class="brand" id="brandBtn" title="На старт">
+    <span class="logo">🐙</span>
+    <span>ОктоКод·8<small>ТРЕНАЖЁР СС·8</small></span>
+  </button>
+  <nav class="stepper" aria-label="Этапы">
+    <span class="step" data-step="start">🏠 <span>Старт</span></span>
+    <span class="step" data-step="task">📝 <span>Тренировка</span></span>
+    <span class="step" data-step="result">🏁 <span>Итоги</span></span>
+  </nav>
+  <div class="hspace"></div>
+  <span class="hchip" id="timerChip">⏱ <b id="timerVal">00:00</b></span>
+  <span class="hchip" id="scoreChip">⭐ <b id="scoreVal">0</b>/30</span>
+  <button class="hbtn" id="theoryBtn" title="Шпаргалка">📚 <span class="bt">Шпаргалка</span></button>
+  <button class="hbtn icon" id="soundBtn" title="Звук" aria-label="Переключить звук">🔊</button>
+  <button class="hbtn icon" id="restartBtn" title="Начать заново" aria-label="Начать заново">↺</button>
+</header>
+
+<main>
+<!-- ================= START ================= -->
+<section class="screen active" id="screen-start">
+  <div class="hero">
+    <div class="hero-left">
+      <div class="eyebrow" data-reveal style="--i:0">🏫 АНО «Павловская гимназия» · информатика · 8 класс</div>
+      <h1 data-reveal style="--i:1">Восьмеричная система <span class="grad">счисления</span> 🐙</h1>
+      <p class="lead" data-reveal style="--i:2">Восемь цифр — от <b class="mono">0</b> до <b class="mono">7</b> — и целая вселенная: развёрнутая форма, переводы в десятичную и двоичную, знаменитые <b>триады</b> 🔗. Робот ОктоБот проверит каждый шаг, объяснит ошибки и соберёт отчёт для учителя 🤖⚡</p>
+      <div class="feature-row" data-reveal style="--i:3">
+        <span class="chip oct">🔢 цифры 0–7</span>
+        <span class="chip blue">🧩 7 форматов заданий</span>
+        <span class="chip lime">🟢🟡🔴 3 уровня</span>
+        <span class="chip amber">📝 15 заданий</span>
+        <span class="chip mag">🔀 2 варианта</span>
+        <span class="chip cyan">🔗 триады 2↔8</span>
+      </div>
+      <div class="card formcard" data-reveal style="--i:4">
+        <div class="namegrid">
+          <div class="field"><label for="nameInput">👤 Фамилия и имя</label><input class="inp" id="nameInput" maxlength="40" placeholder="Например: Иванова Аня" autocomplete="name"></div>
+          <div class="field"><label for="classInput">🏫 Класс</label><input class="inp" id="classInput" maxlength="4" placeholder="8А"></div>
+        </div>
+        <div class="field">
+          <label>🔀 Выбери вариант тренировки</label>
+          <div class="varcards" role="radiogroup" aria-label="Вариант">
+            <button class="varcard sel" id="var1" role="radio" aria-checked="true">
+              <div class="vt">Вариант 1 🟠</div>
+              <div class="vs">Восьмёрка-старт · 15 заданий · счёт, форма, переводы, триады</div>
+              <div class="lvlbar"><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i></div>
+              <div class="lvllabels"><span>🟢 5×1⭐</span><span>🟡 5×2⭐</span><span>🔴 5×3⭐</span></div>
+            </button>
+            <button class="varcard" id="var2" role="radio" aria-checked="false">
+              <div class="vt">Вариант 2 🐙</div>
+              <div class="vs">Триада-мастер · 15 заданий · счёт, форма, переводы, триады</div>
+              <div class="lvlbar"><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i></div>
+              <div class="lvllabels"><span>🟢 5×1⭐</span><span>🟡 5×2⭐</span><span>🔴 5×3⭐</span></div>
+            </button>
+          </div>
+        </div>
+        <div class="resume" id="resumeBox">
+          <p id="resumeText">⏸ Найден незавершённый сеанс.</p>
+          <button class="btn soft" id="resumeBtn" style="padding:10px 16px;font-size:13.5px">Продолжить ▶</button>
+          <button class="btn ghost" id="resumeDrop" style="padding:10px 16px;font-size:13.5px">Сбросить 🗑</button>
+        </div>
+        <button class="btn primary big" id="startBtn" disabled>Начать тренировку 🚀</button>
+        <div class="startnote">≈ 10–15 минут · подсказка стоит ½ балла 💡 · в конце — файл с результатами 📄</div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="robot-zone" data-reveal style="--i:2">
+        <div class="robot-mount m-idle" data-robot="start"></div>
+        <div class="bubble" id="bubbleStart">Привет! Я ОктоБот 🤖🐙 У меня 8 светодиодов и глаза от 0 до 7!</div>
+      </div>
+      <div class="card demo" data-reveal style="--i:4" id="demoHero"></div>
+    </div>
+  </div>
+  <div class="howgrid">
+    <div class="howcard" data-reveal style="--i:5"><div class="ic">🔢</div><h3>Цифры и счёт</h3><p>В восьмеричной системе всего 8 цифр: 0–7. После 7 сразу 10₈, а перед 100₈ стоит 77₈. Никаких 8 и 9 — научись считать по-новому!</p></div>
+    <div class="howcard" data-reveal style="--i:6"><div class="ic">🔗</div><h3>Переводы и триады</h3><p>В десятичную — через развёрнутую форму и деление на 8. В двоичную — через триады: каждая восьмеричная цифра = ровно 3 бита. Магия! ✨</p></div>
+    <div class="howcard" data-reveal style="--i:7"><div class="ic">🧠</div><h3>Разбор + отчёт</h3><p>После каждого ответа — пошаговое объяснение с самопроверкой. В конце скачай отчёт 📥 и отправь его учителю 📤.</p></div>
+  </div>
+  <div class="baserow" data-reveal style="--i:8">
+    <span class="lbl">Системы в тренажёре:</span>
+    <span class="chip oct">₈ восьмеричная — главная звезда 🌟</span>
+    <span class="chip blue">₂ двоичная — через триады</span>
+    <span class="chip mag">₁₀ десятичная — для проверки</span>
+  </div>
+</section>
+
+<!-- ================= TASK ================= -->
+<section class="screen" id="screen-task">
+  <div class="progresswrap" data-reveal style="--i:0">
+    <div class="progresslabel"><span id="progLabel">Задание 1 из 15</span><span id="progVar">Вариант 1</span></div>
+    <div class="segs" id="segs"></div>
+  </div>
+  <div class="tasklayout">
+    <div class="card" id="taskCard" data-reveal style="--i:1">
+      <div class="taskhead" id="taskHead"></div>
+      <div class="prompt" id="taskPrompt"></div>
+      <div id="answerArea"></div>
+      <div class="hintbox" id="hintBox"></div>
+      <div class="taskactions">
+        <button class="btn amber" id="hintBtn">💡 Подсказка <small style="font-weight:700">(½ балла)</small></button>
+        <button class="btn primary" id="checkBtn" disabled>Проверить ✔</button>
+        <button class="btn primary" id="nextBtn" style="display:none">Далее →</button>
+      </div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="expl" id="explBox"></div>
+    </div>
+    <aside class="rail" data-reveal style="--i:2">
+      <div class="robot-zone">
+        <div class="robot-mount m-think" data-robot="task"></div>
+        <div class="bubble" id="bubbleTask">После 7 — сразу 10! Восьмеричная магия 🐙</div>
+      </div>
+      <div class="railcard">
+        <div class="statgrid">
+          <div class="stat"><b id="railScore">0</b><span>⭐ БАЛЛЫ</span></div>
+          <div class="stat hot"><b id="railStreak">0</b><span>🔥 СЕРИЯ</span></div>
+        </div>
+        <div class="lvlmini">
+          <div class="row"><em>🟢</em><div class="bar"><i id="bar1" style="background:var(--lime);width:0%"></i></div><span class="n" id="cnt1">0/5</span></div>
+          <div class="row"><em>🟡</em><div class="bar"><i id="bar2" style="background:var(--oct2);width:0%"></i></div><span class="n" id="cnt2">0/5</span></div>
+          <div class="row"><em>🔴</em><div class="bar"><i id="bar3" style="background:var(--magenta);width:0%"></i></div><span class="n" id="cnt3">0/5</span></div>
+        </div>
+      </div>
+      <div class="railcard legend">🟢 базовый — 1⭐<br>🟡 средний — 2⭐<br>🔴 высокий — 3⭐<br>💡 подсказка → ½ балла<br>📚 шпаргалка — бесплатно!</div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= RESULT ================= -->
+<section class="screen" id="screen-result">
+  <div class="resulthead">
+    <div class="robot-zone" data-reveal style="--i:0">
+      <div class="robot-mount m-happy" data-robot="result"></div>
+      <div class="bubble" id="bubbleResult">Миссия выполнена! 🎉</div>
+    </div>
+    <div data-reveal style="--i:1">
+      <div class="eyebrow">🏁 Тренировка завершена</div>
+      <h1 style="margin-bottom:6px">Итоги восьмеричного <span class="grad">полёта</span> 🚀</h1>
+      <p class="lead" id="resultWho">Ученик · Вариант 1</p>
+    </div>
+  </div>
+  <div class="resultgrid">
+    <div class="card ringcard" data-reveal style="--i:2">
+      <div class="ringwrap">
+        <svg width="170" height="170" viewBox="0 0 170 170">
+          <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A00"/><stop offset=".5" stop-color="#FF3D8A"/><stop offset="1" stop-color="#2E7CFF"/></linearGradient></defs>
+          <circle class="ringbg" cx="85" cy="85" r="70" fill="none" stroke-width="14"/>
+          <circle class="ringfg" id="ringFg" cx="85" cy="85" r="70" fill="none" stroke-width="14" stroke-dasharray="439.8" stroke-dashoffset="439.8"/>
+        </svg>
+        <div class="ringtxt"><div><b id="ringScore">0/30</b><br><span>баллов ⭐</span></div></div>
+      </div>
+      <div class="gradebadge g5" id="gradeBadge">Оценка «5» 🌟</div>
+      <div class="resmsg" id="resMsg"></div>
+    </div>
+    <div class="card" data-reveal style="--i:3">
+      <div class="stats4">
+        <div class="bigstat"><b id="stTime">0:00</b><span>⏱ ВРЕМЯ</span></div>
+        <div class="bigstat"><b id="stAcc">0%</b><span>🎯 ТОЧНОСТЬ</span></div>
+        <div class="bigstat"><b id="stStreak">0</b><span>🔥 ЛУЧШАЯ СЕРИЯ</span></div>
+        <div class="bigstat"><b id="stHints">0</b><span>💡 ПОДСКАЗКИ</span></div>
+      </div>
+      <h3 style="margin-bottom:12px">По уровням сложности 🎚️</h3>
+      <div class="lvlres">
+        <div class="row"><span class="lbl">🟢 Базовый</span><div class="bar"><i id="rbar1" style="background:linear-gradient(90deg,#9FD400,#12B76A)"></i></div><span class="n" id="rcnt1">0/5</span></div>
+        <div class="row"><span class="lbl">🟡 Средний</span><div class="bar"><i id="rbar2" style="background:linear-gradient(90deg,#FFB020,#FF8A00)"></i></div><span class="n" id="rcnt2">0/5</span></div>
+        <div class="row"><span class="lbl">🔴 Высокий</span><div class="bar"><i id="rbar3" style="background:linear-gradient(90deg,#FF3D8A,#F04438)"></i></div><span class="n" id="rcnt3">0/5</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card sendcard" data-reveal style="--i:4">
+    <h2>Отчёт учителю 📄</h2>
+    <div class="teacherline">👩‍🏫 Учитель: <b>Соловьянюк-Кротова Валентина Григорьевна</b> · информатика</div>
+    <div class="sendgrid">
+      <div class="field"><label for="teacherEmail">✉️ Email учителя (для кнопки «Отправить»)</label><input class="inp" id="teacherEmail" type="email" placeholder="teacher@school.ru" autocomplete="email"></div>
+      <button class="btn ghost" id="copyBtn">📋 Копировать отчёт</button>
+    </div>
+    <div class="sendbtns">
+      <button class="btn primary" id="downloadBtn">📥 Скачать отчёт (.txt)</button>
+      <button class="btn mag" id="sendBtn">📤 Отправить учителю</button>
+    </div>
+    <p class="sendnote">💾 Файл сохранится на устройство. Кнопка «Отправить» откроет мессенджер 📱 или почту ✉️ — прикрепи скачанный файл 📎. Можно также скопировать отчёт и вставить его в сообщение.</p>
+  </div>
+  <div class="card" data-reveal style="--i:5">
+    <h2>Разбор всех заданий 🧠</h2>
+    <p class="lead" style="font-size:14px">Нажми на задание, чтобы увидеть свой ответ, верный ответ и объяснение.</p>
+    <div class="reviewlist" id="reviewList"></div>
+  </div>
+  <div class="resultactions" data-reveal style="--i:6">
+    <button class="btn ghost" id="retryBtn">🔁 Пройти этот вариант ещё раз</button>
+    <button class="btn soft" id="otherBtn">🔀 Перейти к варианту 2</button>
+    <button class="btn ghost" id="homeBtn">🏠 На старт</button>
+  </div>
+</section>
+</main>
+
+<footer>🐙 ОктоКод·8 — тренажёр восьмеричной системы счисления · АНО «Павловская гимназия» · 8 класс<br>Учебные материалы: <a href="https://val-sk.github.io/info" target="_blank" rel="noopener">val-sk.github.io/info</a> · создано с любовью к информатике 🧡</footer>
+
+<div class="scrim" id="drawerScrim"></div>
+<aside class="drawer" id="drawer" aria-label="Шпаргалка">
+  <div class="drawer-head"><span style="font-size:22px">📚</span><h3>Шпаргалка ОктоБота</h3><button class="hbtn icon" id="drawerClose" aria-label="Закрыть">✕</button></div>
+  <div class="drawer-body">
+    <div class="thcard">
+      <h4>🔢 Правило цифр</h4>
+      <p>Основание 8 → ровно <b>8 цифр: 0, 1, 2, 3, 4, 5, 6, 7</b>. Цифр 8 и 9 не существует! После 7 при счёте идёт <b>10₈</b> (= 8₁₀), перед 100₈ стоит <b>77₈</b> (= 63₁₀).</p>
+      <div class="thformula">25₈ = 2·8¹ + 5·8⁰ = 16 + 5 = 21₁₀ ✅</div>
+      <p style="margin-top:8px">Степень = позиция цифры справа, начиная с 0. Нулевые разряды записываем!</p>
+    </div>
+    <div class="thcard">
+      <h4>🧮 Степени восьмёрки</h4>
+      <table class="powtable">
+        <tr><th>k</th><th>8ᵏ</th><th>пример</th></tr>
+        <tr><td>0</td><td>1</td><td>7·8⁰ = 7</td></tr>
+        <tr><td>1</td><td>8</td><td>5·8¹ = 40</td></tr>
+        <tr><td>2</td><td>64</td><td>3·8² = 192</td></tr>
+        <tr><td>3</td><td>512</td><td>1·8³ = 512</td></tr>
+        <tr><td>4</td><td>4096</td><td>1·8⁴ = 4096</td></tr>
+      </table>
+    </div>
+    <div class="thcard">
+      <h4>🔗 Таблица триад: 8 ↔ 2</h4>
+      <p>Каждая восьмеричная цифра — ровно <b>3 бита</b>. дополняй нулями слева!</p>
+      <div class="triadtable">
+        <div class="tt"><b>0</b><span>000</span></div><div class="tt"><b>1</b><span>001</span></div>
+        <div class="tt"><b>2</b><span>010</span></div><div class="tt"><b>3</b><span>011</span></div>
+        <div class="tt"><b>4</b><span>100</span></div><div class="tt"><b>5</b><span>101</span></div>
+        <div class="tt"><b>6</b><span>110</span></div><div class="tt"><b>7</b><span>111</span></div>
+      </div>
+      <p style="margin-top:9px">8→2: каждую цифру → триадой. 2→8: разбей на тройки <b>справа налево</b>.<br><b class="mono">25₈ = 010 101₂ = 10101₂</b> ✅</p>
+    </div>
+    <div class="thcard">
+      <h4>➗ Перевод 10 → 8 делением</h4>
+      <p>Дели число на 8, записывай остатки. Читай остатки <b>снизу вверх</b>:</p>
+      <div class="thformula">45 ÷ 8 = 5 (ост. <b style="color:var(--oct-ink)">5</b>)<br>5 ÷ 8 = 0 (ост. <b style="color:var(--oct-ink)">5</b>)<br>→ 45₁₀ = 55₈ ✅</div>
+    </div>
+    <div class="thcard">
+      <h4>⚡ Живой переводчик</h4>
+      <div id="demoDrawer"></div>
+    </div>
+  </div>
+</aside>
+
+<div class="modalwrap" id="modalWrap">
+  <div class="modal">
+    <div class="mi" id="modalIcon">🤔</div>
+    <h3 id="modalTitle">Начать заново?</h3>
+    <p id="modalText">Прогресс будет сброшен.</p>
+    <div class="mrow"><button class="btn ghost" id="modalCancel">Отмена</button><button class="btn primary" id="modalOk">Да</button></div>
+  </div>
+</div>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ utils ============ */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const strip=h=>{const d=document.createElement("div");d.innerHTML=h;return d.textContent.replace(/\s+/g," ").trim();};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+const norm=v=>{v=String(v).trim().toUpperCase();return /^\d+$/.test(v)?String(+v):v;};
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const CHARSET={2:"01",8:"01234567",10:"0123456789"};
+const big=(n,b)=>`<span class="bignum">${n}<span class="bsub bb${b}">${b}</span></span>`;
+const LVL={1:{chip:"lime",label:"🟢 Базовый",pts:1},2:{chip:"amber",label:"🟡 Средний",pts:2},3:{chip:"red",label:"🔴 Высокий",pts:3}};
+const TYPE={choice:{i:"🎯",n:"Выбор ответа"},gaps:{i:"✏️",n:"Пропуски"},build:{i:"🧩",n:"Собери формулу"},input:{i:"⌨️",n:"Ввод числа"},findError:{i:"🔍",n:"Найди ошибку"},triads:{i:"🔗",n:"Триады"},order:{i:"↕️",n:"Порядок чисел"}};
+const translit=s=>s.toLowerCase().replace(/[а-яё]/g,c=>({а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"}[c]||c)).replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"")||"student";
+const F=(...t)=>t.join('<span class="plus"> + </span>');
+const T=(k,s)=>`<span class="term k${k%6}">${s}</span>`;
+const triad=d=>parseInt(d,8).toString(2).padStart(3,"0");
+
+/* ============ prefs & session ============ */
+const PK="oktokod8_prefs", SK="oktokod8_session_v1";
+let prefs={name:"",klass:"",email:"",muted:false,variant:1};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem(PK)||"{}"));}catch(e){}
+const savePrefs=()=>{try{localStorage.setItem(PK,JSON.stringify(prefs));}catch(e){}};
+const saveSession=()=>{try{localStorage.setItem(SK,JSON.stringify({v:1,variant:S.variant,name:S.name,klass:S.klass,results:S.results,accumMs:S.accumMs}));}catch(e){}};
+const clearSession=()=>{try{localStorage.removeItem(SK);}catch(e){}};
+const loadSession=()=>{try{const d=JSON.parse(localStorage.getItem(SK)||"null");return d&&d.v===1&&Array.isArray(d.results)&&d.results.length<15?d:null;}catch(e){return null;}};
+
+/* ============ audio ============ */
+const AudioFX=(()=>{let ctx=null;
+  const ac=()=>{if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ctx&&ctx.state==="suspended")ctx.resume();return ctx;};
+  const tone=(f,t0,dur,type,vol)=>{const c=ac();if(!c||prefs.muted)return;const o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,c.currentTime+t0);g.gain.setValueAtTime(0,c.currentTime+t0);g.gain.linearRampToValueAtTime(vol||.14,c.currentTime+t0+.015);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t0+dur);o.connect(g).connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+dur+.05);};
+  return{
+    unlock(){ac();},
+    click(){tone(640,0,.09,"triangle",.08);},
+    tick(){tone(880,0,.07,"triangle",.09);},
+    hint(){tone(520,0,.12,"sine",.1);tone(700,.1,.14,"sine",.1);},
+    correct(){tone(523,0,.14,"triangle",.13);tone(659,.09,.14,"triangle",.13);tone(784,.18,.22,"triangle",.14);},
+    wrong(){tone(180,0,.2,"sawtooth",.07);tone(128,.12,.26,"sawtooth",.07);},
+    finish(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.12,.3,"triangle",.13));}
+  };})();
+document.addEventListener("pointerdown",()=>AudioFX.unlock(),{once:true});
+
+/* ============ canvas: glyphs + confetti ============ */
+const FX=(()=>{const cv=$("#fx"),cx=cv.getContext("2d");let W=0,H=0,glyphs=[],conf=[],raf=null,running=false;
+  const COLORS=["#FF8A00","#FF3D8A","#9FD400","#FFB020","#14B8D4","#2E7CFF"];
+  const CH=["0","1","2","3","4","5","6","7","₈","10₈","77","+","·","010","101"];
+  function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(d,0,0,d,0,0);}
+  function seed(){const n=W<700?14:30;glyphs=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,s:14+Math.random()*26,v:.15+Math.random()*.4,c:rnd(COLORS),a:.07+Math.random()*.09,ch:rnd(CH),w:Math.random()*6.28}));}
+  function burst(x,y,n){if(reduced)return;for(let i=0;i<n;i++){const r=Math.random();conf.push({x,y,vx:(Math.random()-.5)*10,vy:-(4+r*8),g:.24,rot:Math.random()*6.28,vr:(Math.random()-.5)*.3,life:60+r*50,c:rnd(COLORS),w:5+r*7,h:4+r*6,round:r>.6});}if(conf.length>420)conf.splice(0,conf.length-420);}
+  function frame(){cx.clearRect(0,0,W,H);
+    cx.textAlign="center";cx.textBaseline="middle";
+    for(const g of glyphs){g.y-=g.v;g.w+=.004;if(g.y<-40){g.y=H+40;g.x=Math.random()*W;}cx.save();cx.globalAlpha=g.a;cx.fillStyle=g.c;cx.font=`800 ${g.s}px "JetBrains Mono",monospace`;cx.translate(g.x+Math.sin(g.w)*14,g.y);cx.rotate(Math.sin(g.w)*.15);cx.fillText(g.ch,0,0);cx.restore();}
+    for(let i=conf.length-1;i>=0;i--){const p=conf[i];p.x+=p.vx;p.vy+=p.g;p.y+=p.vy;p.vx*=.985;p.rot+=p.vr;p.life--;if(p.life<=0||p.y>H+30){conf.splice(i,1);continue;}cx.save();cx.globalAlpha=Math.min(1,p.life/22);cx.fillStyle=p.c;cx.translate(p.x,p.y);cx.rotate(p.rot);if(p.round){cx.beginPath();cx.arc(0,0,p.w/2,0,6.28);cx.fill();}else cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore();}
+    raf=requestAnimationFrame(frame);}
+  function start(){if(running)return;running=true;raf=requestAnimationFrame(frame);}
+  function stop(){running=false;if(raf)cancelAnimationFrame(raf);raf=null;}
+  size();seed();start();
+  addEventListener("resize",()=>{size();seed();});
+  document.addEventListener("visibilitychange",()=>{document.hidden?stop():start();});
+  if(reduced){stop();cx.clearRect(0,0,W,H);for(const g of glyphs){cx.globalAlpha=g.a;cx.fillStyle=g.c;cx.font=`800 ${g.s}px monospace`;cx.fillText(g.ch,g.x,g.y);}cx.globalAlpha=1;}
+  return{burst};})();
+
+/* ============ robot ============ */
+function robotHTML(u){
+ const leds=Array.from({length:8},(_,i)=>`<circle class="r-led" cx="${77+i*9.5}" cy="196" r="2.7" style="animation-delay:${i*.4}s"/>`).join("");
+ return `
+<svg class="robot-svg" viewBox="0 0 220 240" role="img" aria-label="Робот ОктоБот">
+ <defs>
+  <linearGradient id="rb${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FBEEDC"/></linearGradient>
+  <filter id="gl${u}" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <ellipse cx="110" cy="228" rx="54" ry="9" fill="rgba(58,36,16,.12)"/>
+ <g class="r-float">
+  <line x1="110" y1="36" x2="110" y2="16" stroke="#3A2410" stroke-width="3.4" stroke-linecap="round"/>
+  <circle class="r-ant" cx="110" cy="13" r="7" fill="#FF8A00" filter="url(#gl${u})"/>
+  <rect x="27" y="84" width="15" height="36" rx="7.5" fill="#14B8D4" stroke="#3A2410" stroke-width="3"/>
+  <rect x="178" y="84" width="15" height="36" rx="7.5" fill="#14B8D4" stroke="#3A2410" stroke-width="3"/>
+  <g class="r-armL"><rect x="45" y="150" width="15" height="42" rx="7.5" fill="url(#rb${u})" stroke="#3A2410" stroke-width="3"/></g>
+  <g class="r-armR"><rect x="160" y="150" width="15" height="42" rx="7.5" fill="url(#rb${u})" stroke="#3A2410" stroke-width="3"/></g>
+  <rect x="62" y="144" width="96" height="60" rx="20" fill="url(#rb${u})" stroke="#3A2410" stroke-width="3.4"/>
+  <rect x="83" y="152" width="54" height="32" rx="10" fill="#3A2410"/>
+  <text class="r-chest" x="110" y="174" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-weight="800" font-size="16" fill="#FFC24D">8</text>
+  ${leds}
+  <circle cx="88" cy="212" r="12" fill="#3A2410"/><circle cx="88" cy="212" r="5" fill="#FF8A00"/>
+  <circle cx="132" cy="212" r="12" fill="#3A2410"/><circle cx="132" cy="212" r="5" fill="#FF8A00"/>
+  <rect x="40" y="34" width="140" height="110" rx="26" fill="url(#rb${u})" stroke="#3A2410" stroke-width="3.4"/>
+  <rect x="56" y="52" width="108" height="66" rx="16" fill="#3A2410"/>
+  <rect x="56" y="52" width="108" height="14" rx="7" fill="rgba(255,255,255,.06)"/>
+  <g class="r-eye"><text class="r-eyetext r-eyeL" x="86" y="97" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-weight="800" font-size="30" fill="#FFC24D" filter="url(#gl${u})">0</text></g>
+  <g class="r-eye re"><text class="r-eyetext r-eyeR" x="134" y="97" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-weight="800" font-size="30" fill="#FFC24D" filter="url(#gl${u})">7</text></g>
+  <path class="r-mouth mo-h" d="M97 105 Q110 114 123 105" fill="none" stroke="#A8E10C" stroke-width="3.4" stroke-linecap="round"/>
+  <path class="r-mouth mo-f" d="M99 109 H121" fill="none" stroke="#35E0FF" stroke-width="3.4" stroke-linecap="round"/>
+  <path class="r-mouth mo-s" d="M97 112 Q110 103 123 112" fill="none" stroke="#FF7A93" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="66" cy="128" r="6" fill="rgba(255,138,0,.35)"/><circle cx="154" cy="128" r="6" fill="rgba(255,138,0,.35)"/>
+ </g>
+</svg>`;}
+$$(".robot-mount").forEach((m,i)=>m.innerHTML=robotHTML(i));
+const MSG={
+ idle:["Привет! Я ОктоБот 🤖🐙 У меня 8 светодиодов и глаза от 0 до 7!","После 7 — сразу 10! Восьмеричная магия ✨","Цифр всего 8: от 0 до 7. Восьмёрки и девятки не существует! 🚫","Триады — мои лучшие друзья: 3 бита = 1 восьмеричная цифра 🔗","Шпаргалка 📚 в шапке — там таблица триад, подглядывать разрешено!","Попробуй живой переводчик ниже — это магия чисел ⚡"],
+ think:["Считай позиции справа налево: 0, 1, 2… 👀","Степени восьмёрки: 1, 8, 64, 512… 🧮","Не спеши: проверь каждый разряд 🔍","Я верю в тебя! ⚡","Помни: цифры только 0–7 🐙"],
+ correct:["Верно! Восьмёрка довольна! 🎉","Точно в разряд! ⚡","Отлично! Все 8 светодиодов горят 🤖🧡","Так держать, чемпион! 🚀","Идеальное попадание! 🎯"],
+ wrong:["Ничего страшного — разберём ошибку 💪","Ошибка — это шаг к пониманию 🧠","Смотри разбор ниже 👇 я подсветил верное","Даже OctoBot иногда сбоят 🤖 Разбираемся!"],
+ finGood:["Миссия выполнена! Скачай отчёт и отправь учителю 📤","Блестяще! Восьмеричная система покорена 🌟🐙"],
+ finMid:["Неплохо! Пройди второй вариант для закрепления 🔁","Хороший результат! Разбери ошибки — и будет отлично 💪"],
+ finLow:["Не сдавайся! Загляни в шпаргалку 📚 и попробуй снова 🔁","Каждая ошибка делает тебя сильнее 💪 Вперёд!"]};
+let robotMood="idle";
+function activeMount(){return $("#screen-"+S.screen+" .robot-mount");}
+function activeBubble(){return $("#screen-"+S.screen+" .bubble");}
+function setRobot(mood,el,er,msg){robotMood=mood;const m=activeMount();if(!m)return;
+ m.classList.remove("m-idle","m-think","m-happy","m-sad");m.classList.add("m-"+mood);
+ if(el!=null)m.querySelector(".r-eyeL").textContent=el;
+ if(er!=null)m.querySelector(".r-eyeR").textContent=er;
+ if(msg!=null){const b=activeBubble();if(b){b.classList.add("swap");setTimeout(()=>{b.textContent=msg;b.classList.remove("swap");},220);}}}
+function cycleEyes(){const m=activeMount();if(!m)return;
+ m.querySelector(".r-eyeL").textContent=rnd("01234567".split(""));
+ m.querySelector(".r-eyeR").textContent=rnd("01234567".split(""));}
+
+/* ============ live converter ============ */
+function mountDemo(host,startNum,startBase){
+ host.innerHTML=`
+  <div class="demo-head"><h3>⚡ Живой переводчик 8↔10↔2</h3><span class="chip oct">интерактив</span></div>
+  <div class="demo-row">
+    <input class="demo-inp" value="${startNum}" maxlength="6" aria-label="Число">
+    <div class="baseseg" role="group" aria-label="Основание ввода">${[8,10,2].map(b=>`<button data-b="${b}" class="${b===startBase?"on":""}">${b}</button>`).join("")}</div>
+  </div>
+  <div class="demo-row" style="margin-top:10px"><label class="switch"><input type="checkbox" class="zt" checked><span class="tr"></span>нулевые разряды в форме</label></div>
+  <div class="demo-outs">
+    <div class="demo-eqs"></div>
+    <div class="triadmini"></div>
+    <div class="demo-exp"></div>
+  </div>
+  <div class="demo-err"></div>`;
+ const inp=host.querySelector(".demo-inp"),outs=host.querySelector(".demo-outs"),eqs=host.querySelector(".demo-eqs"),tm=host.querySelector(".triadmini"),ex=host.querySelector(".demo-exp"),err=host.querySelector(".demo-err"),zt=host.querySelector(".zt");
+ let base=startBase;
+ const segBtns=host.querySelectorAll(".baseseg button");
+ const BC={8:{bg:"#FF8A00",fg:"#3A2410"},10:{bg:"#FF3D8A",fg:"#fff"},2:{bg:"#2E7CFF",fg:"#fff"}};
+ function paintSeg(){segBtns.forEach(b=>{const on=+b.dataset.b===base;b.classList.toggle("on",on);b.style.background=on?BC[base].bg:"none";b.style.color=on?BC[base].fg:"";});}
+ function render(){
+  const raw=inp.value.trim();const cs=CHARSET[base];
+  const badChar=raw.split("").find(c=>!cs.includes(c));
+  if(!raw){eqs.innerHTML="";tm.innerHTML="";ex.innerHTML="";outs.classList.remove("dim");err.textContent="✏️ Введи число — например, "+(base===8?"25":base===2?"101101":"45");return;}
+  if(badChar){outs.classList.add("dim");err.textContent=`🤓 В системе ${base} нет цифры «${badChar}». Доступны: ${cs.split("").join(" ")}`;return;}
+  outs.classList.remove("dim");err.textContent="";
+  const dec=parseInt(raw,base);
+  const oct=dec.toString(8),bin=dec.toString(2);
+  const pad=bin.padStart(Math.ceil(bin.length/3)*3,"0");
+  const groups=pad.match(/.{3}/g);
+  eqs.innerHTML=`<span class="eqpill eq8">${oct}<sub>8</sub></span><span style="color:var(--muted)">=</span><span class="eqpill eq10">${dec}<sub>10</sub></span><span style="color:var(--muted)">=</span><span class="eqpill eq2">${bin}<sub>2</sub></span>`;
+  tm.innerHTML=`<span class="cap">триады:</span>`+groups.map((g,i)=>`<span class="tmap k${(i%3)+1}" style="animation-delay:${i*60}ms"><b>${g}</b><i>${parseInt(g,2)}</i></span>`).join("");
+  const digs=oct.split("");const n=digs.length;const terms=[];
+  digs.forEach((d,i)=>{const k=n-1-i;if(d==="0"&&!zt.checked&&oct!=="0")return;
+   terms.push(`<span class="term k${terms.length%6}" style="animation-delay:${terms.length*55}ms">${d}·8<sup>${k}</sup></span>`);});
+  if(!terms.length)terms.push(`<span class="term k0">0·8<sup>0</sup></span>`);
+  ex.innerHTML=terms.join('<span class="plus">+</span>')+`<span class="plus">=</span><span class="eqpill eq10" style="font-size:14px;padding:4px 10px">${dec}<sub>10</sub></span>`;
+ }
+ inp.addEventListener("input",render);
+ zt.addEventListener("change",()=>{AudioFX.tick();render();});
+ segBtns.forEach(b=>b.addEventListener("click",()=>{base=+b.dataset.b;paintSeg();AudioFX.tick();render();}));
+ paintSeg();render();
+}
+
+/* ============ tasks data ============ */
+const TASKS={
+1:[
+{lvl:1,type:"choice",title:"Цифры восьмеричной системы",
+ prompt:"Какие цифры используются в восьмеричной системе счисления? 🔢",
+ options:["0, 1, 2, 3, 4, 5, 6, 7, 8","0, 1, 2, 3, 4, 5, 6, 7","1, 2, 3, 4, 5, 6, 7, 8","0, 1, 2, 3, 4, 5, 6, 7, 8, 9"],correct:1,
+ answerText:"Цифры восьмеричной системы: 0–7 (8 цифр)",
+ hint:"Основание 8 → ровно 8 цифр, начиная с нуля. Какая последняя?",
+ expl:`<p>Основание системы = количество цифр. В восьмеричной их <b>8</b>: от 0 до 7. Цифр 8 и 9 не существует — восьмёрка записывается как <b>10₈</b>!</p><div class="formula">${T(0,"0 1 2 3 4 5 6 7")}</div><p class="verify">✅ Самопроверка: 7₈ + 1₈ = 10₈ — цифры закончились, произошёл перенос.</p>`},
+{lvl:1,type:"choice",title:"Развёрнутая форма 25₈",
+ prompt:`Выбери развёрнутую форму числа ${big("25",8)}.`,
+ options:["2·8<sup>2</sup> + 5·8<sup>1</sup>","2·10<sup>1</sup> + 5·10<sup>0</sup>","2·8<sup>1</sup> + 5·8<sup>0</sup>","2·8<sup>0</sup> + 5·8<sup>1</sup>"],correct:2,
+ answerText:"25₈ = 2·8¹ + 5·8⁰",
+ hint:"Степень = позиция цифры справа, с нуля. Основание — 8, не 10!",
+ expl:`<p>Цифра <b>5</b> — единицы (8⁰), цифра <b>2</b> — восьмёрки (8¹). Основание именно 8!</p><div class="formula">${T(0,"2·8<sup>1</sup>")}${F("")}${T(1,"5·8<sup>0</sup>")}</div><p class="verify">✅ Самопроверка: 16 + 5 = 21₁₀ = 25₈.</p>`},
+{lvl:1,type:"gaps",title:"Коэффициенты 34₈",
+ prompt:`Заполни коэффициенты в развёрнутой форме числа ${big("34",8)}:`,
+ parts:[{g:["3"]},"·8<sup>1</sup> + ",{g:["4"]},"·8<sup>0</sup>"],
+ answerText:"34₈ = 3·8¹ + 4·8⁰",
+ hint:"Коэффициенты — это цифры числа слева направо: 3 и 4.",
+ expl:`<p>Цифры числа 34₈ — <b>3 и 4</b> — становятся коэффициентами при степенях 1 и 0.</p><div class="formula">${T(0,"3·8<sup>1</sup>")}${F("")}${T(1,"4·8<sup>0</sup>")}</div><p class="verify">✅ Самопроверка: 24 + 4 = 28₁₀ = 34₈.</p>`},
+{lvl:1,type:"input",title:"Значение развёрнутой формы",
+ prompt:`Вычисли в десятичной системе: <span class="mono" style="font-weight:800">1·8<sup>2</sup> + 0·8<sup>1</sup> + 7·8<sup>0</sup></span>`,
+ answer:"71",inBase:10,
+ answerText:"1·8² + 0·8¹ + 7·8⁰ = 71₁₀",
+ hint:"8² = 64, 8⁰ = 1. Нулевое слагаемое ничего не добавляет.",
+ expl:`<p>Считаем степени: 8² = 64, 8¹ = 8, 8⁰ = 1. Умножаем на коэффициенты: 64 + 0 + 7.</p><div class="formula">${T(0,"64")}${F("")}${T(1,"0")}${F("")}${T(2,"7")}<span class="plus">=</span>${T(3,"71<sub>10</sub>")}</div><p class="verify">✅ Это развёрнутая форма числа 107₈ = 71₁₀.</p>`},
+{lvl:1,type:"choice",title:"Счёт: что после 7₈?",
+ prompt:`Какое число идёт при счёте сразу после ${big("7",8)}? 🔢`,
+ options:[big("8",8),big("9",8),big("11",8),big("10",8)],correct:3,
+ answerText:"После 7₈ идёт 10₈ (= 8₁₀)",
+ hint:"Цифры 0–7 закончились. Что происходит при переполнении разряда?",
+ expl:`<p>7 — последняя цифра системы. Прибавляем 1: единицы обнуляются, происходит перенос → <b>10₈</b>. Чисел 8₈ и 9₈ не бывает!</p><div class="formula">${T(0,"7<sub>8</sub> + 1 = 10<sub>8</sub>")}</div><p class="verify">✅ Самопроверка: 10₈ = 8₁₀ = 7 + 1 ✔</p>`},
+{lvl:2,type:"input",title:"Перевод 57₈ → 10",
+ prompt:`Переведи число ${big("57",8)} в десятичную систему счисления.`,
+ answer:"47",inBase:10,
+ answerText:"57₈ = 5·8 + 7 = 47₁₀",
+ hint:"Разложи по разрядам: 5·8¹ + 5·8⁰… ой, цифра младшего разряда — 7!",
+ expl:`<p>Развёрнутая форма: 5·8¹ + 7·8⁰ = 40 + 7.</p><div class="formula">${T(0,"5·8<sup>1</sup>")}${F("")}${T(1,"7·8<sup>0</sup>")}<span class="plus">=</span>${T(2,"47<sub>10</sub>")}</div><p class="verify">✅ Обратная проверка: 47 ÷ 8 = 5 (ост. 7) → 57₈ ✔</p>`},
+{lvl:2,type:"input",title:"Перевод 45₁₀ → 8",
+ prompt:`Переведи число ${big("45",10)} в восьмеричную систему счисления.`,
+ answer:"55",inBase:8,
+ answerText:"45₁₀ = 55₈",
+ hint:"Дели 45 на 8 с остатком. Остатки читай снизу вверх.",
+ expl:`<p>Делим на 8 и записываем остатки:</p><div class="divsteps">45 ÷ 8 = 5 (ост. <b>5</b>)<br>5 ÷ 8 = 0 (ост. <b>5</b>)</div><p>Читаем остатки <b>снизу вверх</b>: 55₈.</p><div class="formula">${T(0,"45<sub>10</sub> = 55<sub>8</sub>")}</div><p class="verify">✅ Самопроверка: 5·8 + 5 = 45 ✔</p>`},
+{lvl:2,type:"triads",dir:"o2b",num:"25",title:"Триады: 25₈ → 2",
+ prompt:`Переведи ${big("25",8)} в двоичную систему через <b>триады</b>: впиши под каждой цифрой её 3-битный код 🔗`,
+ answerText:"25₈ = 010 101₂ = 10101₂",
+ hint:"Каждая восьмеричная цифра — ровно 3 бита. Таблица триад есть в шпаргалке 📚",
+ expl:`<p>Заменяем каждую цифру триадой: <b>2 → 010</b>, <b>5 → 101</b>. Склеиваем и убираем ведущие нули.</p><div class="formula">${T(1,"2 → 010")}${T(2,"5 → 101")}<span class="plus">→</span>${T(0,"010101<sub>2</sub> = 10101<sub>2</sub>")}</div><p class="verify">✅ Самопроверка: 10101₂ = 16+4+1 = 21₁₀ = 25₈ ✔</p>`},
+{lvl:2,type:"gaps",title:"Степени в записи 703₈",
+ prompt:`Заполни показатели степеней: ${big("703",8)} =`,
+ parts:["7·8",{g:["2"],pow:1}," + 0·8",{g:["1"],pow:1}," + 3·8",{g:["0"],pow:1}],
+ answerText:"703₈ = 7·8² + 0·8¹ + 3·8⁰",
+ hint:"Три цифры → степени 2, 1, 0 слева направо. Крайняя правая — всегда 0.",
+ expl:`<p>У числа 703₈ три цифры, степени убывают: <b>2, 1, 0</b>. Нулевой разряд записываем!</p><div class="formula">${T(0,"7·8<sup>2</sup>")}${F("")}${T(1,"0·8<sup>1</sup>")}${F("")}${T(2,"3·8<sup>0</sup>")}</div><p class="verify">✅ Самопроверка: 448 + 0 + 3 = 451₁₀ = 703₈.</p>`},
+{lvl:2,type:"choice",title:"Сравнение: кто больше?",
+ prompt:"Какое из чисел <b>самое большое</b>? 🏆",
+ options:[big("15",10),big("20",8),big("1110",2),big("7",8)],correct:1,
+ answerText:"20₈ = 16₁₀ — самое большое (15, 16, 14, 7)",
+ hint:"Переведи все числа в десятичную систему — и сравни.",
+ expl:`<p>Приводим к десятичной: 15₁₀ = <b>15</b>; 20₈ = 2·8 = <b>16</b>; 1110₂ = 8+4+2 = <b>14</b>; 7₈ = <b>7</b>.</p><div class="formula">${T(0,"16 > 15 > 14 > 7")}<span class="plus">→</span>${T(1,"20<sub>8</sub> 🏆")}</div><p class="verify">✅ Сравнивать числа в разных системах можно, только переведя их в одну!</p>`},
+{lvl:3,type:"triads",dir:"b2o",num:"110101",title:"Триады: 110101₂ → 8",
+ prompt:`Переведи ${big("110101",2)} в восьмеричную систему: разбей на тройки <b>справа налево</b> и впиши восьмеричную цифру под каждой тройкой 🔗`,
+ answerText:"110101₂ = 110 101 → 6 5 → 65₈",
+ hint:"110₂ и 101₂ — переведи каждую тройку в цифру 0–7 по таблице триад 📚",
+ expl:`<p>Делим на тройки справа: <b>110 | 101</b>. Переводим: 110₂ = 6, 101₂ = 5.</p><div class="formula">${T(1,"110 → 6")}${T(2,"101 → 5")}<span class="plus">→</span>${T(0,"65<sub>8</sub>")}</div><p class="verify">✅ Самопроверка: 110101₂ = 53₁₀; 65₈ = 6·8+5 = 53 ✔</p>`},
+{lvl:3,type:"findError",title:"Ошибка в записи 157₈",
+ prompt:`ОктоБот записал: ${big("157",8)} = сумма ниже. Одно слагаемое неверно — нажми на него! 🔍`,
+ terms:["1·8<sup>2</sup>","6·8<sup>1</sup>","7·8<sup>0</sup>"],wrong:1,fixed:"5·8<sup>1</sup>",
+ answerText:"Ошибка: 6·8¹ → верно 5·8¹ (157₈ = 1·8²+5·8¹+7·8⁰)",
+ hint:"Сравни коэффициенты с цифрами числа 157₈ по позициям. Позиция 1… 👀",
+ expl:`<p>В числе 157₈ на позиции <b>1</b> стоит цифра <b>5</b>, значит слагаемое — <b>5·8¹</b>, а не 6·8¹.</p><div class="formula">${T(0,"1·8<sup>2</sup>")}${F("")}${T(1,"5·8<sup>1</sup>")}${F("")}${T(2,"7·8<sup>0</sup>")}</div><p class="verify">✅ Самопроверка: 64 + 40 + 7 = 111₁₀ = 157₈ (запись робота давала 119 ✖).</p>`},
+{lvl:3,type:"build",title:"Сборка формы 236₈",
+ prompt:`Собери развёрнутую форму числа ${big("236",8)}: нажимай на карточки от старшего разряда к младшему. Остерегайся ловушек! 🪤`,
+ terms:["2·8<sup>2</sup>","3·8<sup>1</sup>","6·8<sup>0</sup>"],extra:["2·8<sup>3</sup>","3·8<sup>0</sup>","6·8<sup>1</sup>","2·8<sup>1</sup>"],powers:[2,1,0],
+ answerText:"236₈ = 2·8² + 3·8¹ + 6·8⁰",
+ hint:"2 — разряд 64-х (8²), 3 — восьмёрок (8¹), 6 — единиц (8⁰).",
+ expl:`<p>Цифры 2, 3, 6 при степенях 2, 1, 0. Карточка 2·8³ — ловушка: это разряд пятисотдвенадцатых!</p><div class="formula">${T(0,"2·8<sup>2</sup>")}${F("")}${T(1,"3·8<sup>1</sup>")}${F("")}${T(2,"6·8<sup>0</sup>")}</div><p class="verify">✅ Самопроверка: 128 + 24 + 6 = 158₁₀ = 236₈ ✔</p>`},
+{lvl:3,type:"input",title:"Перевод 100₁₀ → 8",
+ prompt:`Переведи число ${big("100",10)} в восьмеричную систему счисления.`,
+ answer:"144",inBase:8,
+ answerText:"100₁₀ = 144₈",
+ hint:"Дели на 8 три раза: 100 → 12 → 1 → 0. Остатки читай снизу вверх.",
+ expl:`<p>Делим на 8:</p><div class="divsteps">100 ÷ 8 = 12 (ост. <b>4</b>)<br>12 ÷ 8 = 1 (ост. <b>4</b>)<br>1 ÷ 8 = 0 (ост. <b>1</b>)</div><p>Читаем остатки <b>снизу вверх</b>: 144₈.</p><div class="formula">${T(0,"100<sub>10</sub> = 144<sub>8</sub>")}</div><p class="verify">✅ Самопроверка: 1·64 + 4·8 + 4 = 64+32+4 = 100 ✔</p>`},
+{lvl:3,type:"order",title:"Порядок чисел из разных систем",
+ prompt:"Расставь числа <b>в порядке возрастания</b>: нажимай на карточки от меньшего к большему ↕️",
+ items:[big("110",2),big("7",8),big("10",8),big("9",10)],
+ answerText:"110₂ (6) < 7₈ (7) < 10₈ (8) < 9₁₀ (9)",
+ hint:"Переведи всё в десятичную: получишь четыре соседних числа!",
+ expl:`<p>Переводим: 110₂ = <b>6</b>; 7₈ = <b>7</b>; 10₈ = <b>8</b>; 9₁₀ = <b>9</b>. Четыре соседних числа в разных одеждах! 🎭</p><div class="formula">${T(1,"110<sub>2</sub>")}<span class="plus">&lt;</span>${T(0,"7<sub>8</sub>")}<span class="plus">&lt;</span>${T(2,"10<sub>8</sub>")}<span class="plus">&lt;</span>${T(3,"9<sub>10</sub>")}</div><p class="verify">✅ Самопроверка: 6 &lt; 7 &lt; 8 &lt; 9 ✔</p>`}
+],
+2:[
+{lvl:1,type:"choice",title:"Запрещённая цифра",
+ prompt:"Какой цифры <b>не существует</b> в восьмеричной системе счисления? 🚫",
+ options:["7","5","8","0"],correct:2,
+ answerText:"Цифры 8 в восьмеричной системе нет (только 0–7)",
+ hint:"В системе с основанием 8 ровно 8 цифр. Считай от нуля…",
+ expl:`<p>Цифры восьмеричной системы: <b>0–7</b>. Цифра 8 невозможна — восьмёрка записывается как <b>10₈</b>.</p><div class="formula">${T(0,"0 1 2 3 4 5 6 7")}<span class="plus">→</span>${T(1,"7 + 1 = 10<sub>8</sub>")}</div><p class="verify">✅ Самопроверка: 10₈ = 8₁₀ — вот куда «спряталась» восьмёрка!</p>`},
+{lvl:1,type:"choice",title:"Развёрнутая форма 34₈",
+ prompt:`Выбери развёрнутую форму числа ${big("34",8)}.`,
+ options:["3·8<sup>1</sup> + 4·8<sup>0</sup>","3·8<sup>2</sup> + 4·8<sup>1</sup>","4·8<sup>1</sup> + 3·8<sup>0</sup>","3·10<sup>1</sup> + 4·10<sup>0</sup>"],correct:0,
+ answerText:"34₈ = 3·8¹ + 4·8⁰",
+ hint:"Степень = позиция цифры справа, с нуля. Основание — 8!",
+ expl:`<p>Цифра <b>4</b> — единицы (8⁰), цифра <b>3</b> — восьмёрки (8¹).</p><div class="formula">${T(0,"3·8<sup>1</sup>")}${F("")}${T(1,"4·8<sup>0</sup>")}</div><p class="verify">✅ Самопроверка: 24 + 4 = 28₁₀ = 34₈.</p>`},
+{lvl:1,type:"gaps",title:"Коэффициенты 62₈",
+ prompt:`Заполни коэффициенты в развёрнутой форме числа ${big("62",8)}:`,
+ parts:[{g:["6"]},"·8<sup>1</sup> + ",{g:["2"]},"·8<sup>0</sup>"],
+ answerText:"62₈ = 6·8¹ + 2·8⁰",
+ hint:"Коэффициенты — цифры числа слева направо: 6 и 2.",
+ expl:`<p>Цифры 62₈ — <b>6 и 2</b> — ставим при степенях 1 и 0.</p><div class="formula">${T(0,"6·8<sup>1</sup>")}${F("")}${T(1,"2·8<sup>0</sup>")}</div><p class="verify">✅ Самопроверка: 48 + 2 = 50₁₀ = 62₈.</p>`},
+{lvl:1,type:"input",title:"Значение развёрнутой формы",
+ prompt:`Вычисли в десятичной системе: <span class="mono" style="font-weight:800">1·8<sup>2</sup> + 1·8<sup>1</sup> + 0·8<sup>0</sup></span>`,
+ answer:"72",inBase:10,
+ answerText:"1·8² + 1·8¹ + 0·8⁰ = 72₁₀",
+ hint:"8² = 64, 8¹ = 8. Сложи!",
+ expl:`<p>Степени восьмёрки: 64, 8, 1. Умножаем на коэффициенты: 64 + 8 + 0.</p><div class="formula">${T(0,"64")}${F("")}${T(1,"8")}${F("")}${T(2,"0")}<span class="plus">=</span>${T(3,"72<sub>10</sub>")}</div><p class="verify">✅ Это развёрнутая форма числа 110₈ = 72₁₀.</p>`},
+{lvl:1,type:"choice",title:"Счёт: что перед 100₈?",
+ prompt:`Какое число стоит при счёте прямо перед ${big("100",8)}? 🔢`,
+ options:[big("99",8),big("77",8),big("89",8),big("101",8)],correct:1,
+ answerText:"Перед 100₈ стоит 77₈ (= 63₁₀)",
+ hint:"100₈ = 64₁₀. Вычти 1 и запиши в восьмеричной. Цифр 9 не бывает!",
+ expl:`<p>100₈ = 64₁₀. Предыдущее: 63₁₀ = 7·8 + 7 = <b>77₈</b>. Числа 99₈ и 89₈ невозможны — цифр 8 и 9 нет.</p><div class="formula">${T(0,"77<sub>8</sub> + 1 = 100<sub>8</sub>")}</div><p class="verify">✅ Самопроверка: 77₈ = 56+7 = 63 = 64−1 ✔</p>`},
+{lvl:2,type:"input",title:"Перевод 63₈ → 10",
+ prompt:`Переведи число ${big("63",8)} в десятичную систему счисления.`,
+ answer:"51",inBase:10,
+ answerText:"63₈ = 6·8 + 3 = 51₁₀",
+ hint:"Разложи по разрядам: 6·8¹ + 3·8⁰.",
+ expl:`<p>Развёрнутая форма: 6·8¹ + 3·8⁰ = 48 + 3.</p><div class="formula">${T(0,"6·8<sup>1</sup>")}${F("")}${T(1,"3·8<sup>0</sup>")}<span class="plus">=</span>${T(2,"51<sub>10</sub>")}</div><p class="verify">✅ Обратная проверка: 51 ÷ 8 = 6 (ост. 3) → 63₈ ✔</p>`},
+{lvl:2,type:"input",title:"Перевод 38₁₀ → 8",
+ prompt:`Переведи число ${big("38",10)} в восьмеричную систему счисления.`,
+ answer:"46",inBase:8,
+ answerText:"38₁₀ = 46₈",
+ hint:"Дели 38 на 8 с остатком. Остатки читай снизу вверх.",
+ expl:`<p>Делим на 8:</p><div class="divsteps">38 ÷ 8 = 4 (ост. <b>6</b>)<br>4 ÷ 8 = 0 (ост. <b>4</b>)</div><p>Читаем остатки <b>снизу вверх</b>: 46₈.</p><div class="formula">${T(0,"38<sub>10</sub> = 46<sub>8</sub>")}</div><p class="verify">✅ Самопроверка: 4·8 + 6 = 38 ✔</p>`},
+{lvl:2,type:"triads",dir:"o2b",num:"31",title:"Триады: 31₈ → 2",
+ prompt:`Переведи ${big("31",8)} в двоичную систему через <b>триады</b>: впиши под каждой цифрой её 3-битный код 🔗`,
+ answerText:"31₈ = 011 001₂ = 11001₂",
+ hint:"Каждая цифра — ровно 3 бита, дополняй нулями слева. Таблица триад — в шпаргалке 📚",
+ expl:`<p>Заменяем: <b>3 → 011</b>, <b>1 → 001</b>. Склеиваем, убираем ведущие нули.</p><div class="formula">${T(1,"3 → 011")}${T(2,"1 → 001")}<span class="plus">→</span>${T(0,"011001<sub>2</sub> = 11001<sub>2</sub>")}</div><p class="verify">✅ Самопроверка: 11001₂ = 16+8+1 = 25₁₀ = 31₈ ✔</p>`},
+{lvl:2,type:"gaps",title:"Степени в записи 506₈",
+ prompt:`Заполни показатели степеней: ${big("506",8)} =`,
+ parts:["5·8",{g:["2"],pow:1}," + 0·8",{g:["1"],pow:1}," + 6·8",{g:["0"],pow:1}],
+ answerText:"506₈ = 5·8² + 0·8¹ + 6·8⁰",
+ hint:"Три цифры → степени 2, 1, 0. Крайняя правая — всегда 0.",
+ expl:`<p>Степени убывают слева направо: <b>2, 1, 0</b>. Нулевой разряд сохраняем.</p><div class="formula">${T(0,"5·8<sup>2</sup>")}${F("")}${T(1,"0·8<sup>1</sup>")}${F("")}${T(2,"6·8<sup>0</sup>")}</div><p class="verify">✅ Самопроверка: 320 + 0 + 6 = 326₁₀ = 506₈.</p>`},
+{lvl:2,type:"choice",title:"Сравнение: кто больше?",
+ prompt:"Какое из чисел <b>самое большое</b>? 🏆",
+ options:[big("23",10),big("10110",2),big("17",8),big("30",8)],correct:3,
+ answerText:"30₈ = 24₁₀ — самое большое (23, 22, 15, 24)",
+ hint:"Переведи все числа в десятичную систему — и сравни.",
+ expl:`<p>Приводим к десятичной: 23₁₀ = <b>23</b>; 10110₂ = 16+4+2 = <b>22</b>; 17₈ = 8+7 = <b>15</b>; 30₈ = 3·8 = <b>24</b>.</p><div class="formula">${T(0,"24 > 23 > 22 > 15")}<span class="plus">→</span>${T(1,"30<sub>8</sub> 🏆")}</div><p class="verify">✅ Сравнивать числа в разных системах можно, только переведя их в одну!</p>`},
+{lvl:3,type:"triads",dir:"b2o",num:"101110",title:"Триады: 101110₂ → 8",
+ prompt:`Переведи ${big("101110",2)} в восьмеричную систему: разбей на тройки <b>справа налево</b> и впиши восьмеричную цифру под каждой тройкой 🔗`,
+ answerText:"101110₂ = 101 110 → 5 6 → 56₈",
+ hint:"101₂ и 110₂ — переведи каждую тройку в цифру 0–7 по таблице триад 📚",
+ expl:`<p>Делим на тройки справа: <b>101 | 110</b>. Переводим: 101₂ = 5, 110₂ = 6.</p><div class="formula">${T(1,"101 → 5")}${T(2,"110 → 6")}<span class="plus">→</span>${T(0,"56<sub>8</sub>")}</div><p class="verify">✅ Самопроверка: 101110₂ = 46₁₀; 56₈ = 5·8+6 = 46 ✔</p>`},
+{lvl:3,type:"findError",title:"Ошибка в записи 243₈",
+ prompt:`ОктоБот записал: ${big("243",8)} = сумма ниже. Одно слагаемое неверно — нажми на него! 🔍`,
+ terms:["2·8<sup>2</sup>","4·8<sup>1</sup>","3·8<sup>1</sup>"],wrong:2,fixed:"3·8<sup>0</sup>",
+ answerText:"Ошибка: 3·8¹ → верно 3·8⁰ (243₈ = 2·8²+4·8¹+3·8⁰)",
+ hint:"У крайней правой цифры степень всегда 0… 👀",
+ expl:`<p>Цифра <b>3</b> — младшая, она стоит при <b>8⁰</b>, а не при 8¹.</p><div class="formula">${T(0,"2·8<sup>2</sup>")}${F("")}${T(1,"4·8<sup>1</sup>")}${F("")}${T(2,"3·8<sup>0</sup>")}</div><p class="verify">✅ Самопроверка: 128 + 32 + 3 = 163₁₀ = 243₈ (запись робота давала 184 ✖).</p>`},
+{lvl:3,type:"build",title:"Сборка формы 315₈",
+ prompt:`Собери развёрнутую форму числа ${big("315",8)}: нажимай на карточки от старшего разряда к младшему. Остерегайся ловушек! 🪤`,
+ terms:["3·8<sup>2</sup>","1·8<sup>1</sup>","5·8<sup>0</sup>"],extra:["3·8<sup>3</sup>","1·8<sup>0</sup>","5·8<sup>1</sup>","3·8<sup>0</sup>"],powers:[2,1,0],
+ answerText:"315₈ = 3·8² + 1·8¹ + 5·8⁰",
+ hint:"3 — разряд 64-х (8²), 1 — восьмёрок (8¹), 5 — единиц (8⁰).",
+ expl:`<p>Цифры 3, 1, 5 при степенях 2, 1, 0. Карточка 3·8³ — ловушка: разряд пятисотдвенадцатых.</p><div class="formula">${T(0,"3·8<sup>2</sup>")}${F("")}${T(1,"1·8<sup>1</sup>")}${F("")}${T(2,"5·8<sup>0</sup>")}</div><p class="verify">✅ Самопроверка: 192 + 8 + 5 = 205₁₀ = 315₈ ✔</p>`},
+{lvl:3,type:"input",title:"Перевод 90₁₀ → 8",
+ prompt:`Переведи число ${big("90",10)} в восьмеричную систему счисления.`,
+ answer:"132",inBase:8,
+ answerText:"90₁₀ = 132₈",
+ hint:"Дели на 8 три раза: 90 → 11 → 1 → 0. Остатки читай снизу вверх.",
+ expl:`<p>Делим на 8:</p><div class="divsteps">90 ÷ 8 = 11 (ост. <b>2</b>)<br>11 ÷ 8 = 1 (ост. <b>3</b>)<br>1 ÷ 8 = 0 (ост. <b>1</b>)</div><p>Читаем остатки <b>снизу вверх</b>: 132₈.</p><div class="formula">${T(0,"90<sub>10</sub> = 132<sub>8</sub>")}</div><p class="verify">✅ Самопроверка: 1·64 + 3·8 + 2 = 64+24+2 = 90 ✔</p>`},
+{lvl:3,type:"order",title:"Порядок чисел из разных систем",
+ prompt:"Расставь числа <b>в порядке возрастания</b>: нажимай на карточки от меньшего к большему ↕️",
+ items:[big("101",2),big("6",8),big("7",10),big("10",8)],
+ answerText:"101₂ (5) < 6₈ (6) < 7₁₀ (7) < 10₈ (8)",
+ hint:"Переведи всё в десятичную: получишь четыре соседних числа!",
+ expl:`<p>Переводим: 101₂ = <b>5</b>; 6₈ = <b>6</b>; 7₁₀ = <b>7</b>; 10₈ = <b>8</b>. Соседние числа в разных одеждах! 🎭</p><div class="formula">${T(1,"101<sub>2</sub>")}<span class="plus">&lt;</span>${T(0,"6<sub>8</sub>")}<span class="plus">&lt;</span>${T(2,"7<sub>10</sub>")}<span class="plus">&lt;</span>${T(3,"10<sub>8</sub>")}</div><p class="verify">✅ Самопроверка: 5 &lt; 6 &lt; 7 &lt; 8 ✔</p>`}
+]};
+
+/* ============ app state ============ */
+const S={screen:"start",variant:1,name:"",klass:"",idx:0,results:[],score:0,streak:0,best:0,hints:0,accumMs:0,taskStart:0,checked:false,hintUsed:false,selected:null,build:null,triadExp:null,finished:false,downloaded:false};
+let tick=0;
+
+/* ============ toasts & modal ============ */
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;const box=$("#toasts");box.appendChild(t);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),320);},2800);}
+let modalCb=null;
+function confirmBox(icon,title,text,okLabel,cb){$("#modalIcon").textContent=icon;$("#modalTitle").textContent=title;$("#modalText").textContent=text;$("#modalOk").textContent=okLabel;modalCb=cb;$("#modalWrap").classList.add("show");$("#modalOk").focus();}
+function closeModal(){$("#modalWrap").classList.remove("show");modalCb=null;}
+$("#modalCancel").addEventListener("click",()=>{AudioFX.click();closeModal();});
+$("#modalOk").addEventListener("click",()=>{AudioFX.click();const cb=modalCb;closeModal();if(cb)cb();});
+$("#modalWrap").addEventListener("click",e=>{if(e.target.id==="modalWrap")closeModal();});
+
+/* ============ screens ============ */
+function showScreen(name){S.screen=name;document.body.dataset.screen=name;
+ $$(".screen").forEach(s=>s.classList.toggle("active",s.id==="screen-"+name));
+ $$(".step").forEach(st=>{const order=["start","task","result"];st.classList.toggle("active",st.dataset.step===name);st.classList.toggle("done",order.indexOf(st.dataset.step)<order.indexOf(name));});
+ $("#timerChip").classList.toggle("show",name!=="start");
+ $("#scoreChip").classList.toggle("show",name!=="start");
+ window.scrollTo({top:0,behavior:"instant"in document.documentElement.style?"instant":"auto"});
+ const h=$("#screen-"+name+" h1");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}}
+
+/* ============ start screen ============ */
+const nameInput=$("#nameInput"),classInput=$("#classInput"),startBtn=$("#startBtn");
+nameInput.value=prefs.name;classInput.value=prefs.klass;
+function selectVar(v){prefs.variant=v;savePrefs();$("#var1").classList.toggle("sel",v===1);$("#var2").classList.toggle("sel",v===2);$("#var1").setAttribute("aria-checked",v===1);$("#var2").setAttribute("aria-checked",v===2);}
+selectVar(prefs.variant===2?2:1);
+$("#var1").addEventListener("click",()=>{AudioFX.tick();selectVar(1);setRobot("idle","1","0","Восьмёрка-старт! Отличный выбор 🟠");});
+$("#var2").addEventListener("click",()=>{AudioFX.tick();selectVar(2);setRobot("idle","2","7","Триада-мастер! Принято 🐙📡");});
+function updateStart(){startBtn.disabled=nameInput.value.trim().length<2;}
+nameInput.addEventListener("input",()=>{prefs.name=nameInput.value;savePrefs();updateStart();});
+classInput.addEventListener("input",()=>{prefs.klass=classInput.value;savePrefs();});
+updateStart();
+startBtn.addEventListener("click",()=>{AudioFX.click();clearSession();startSession(prefs.variant,null);});
+const saved=loadSession();
+if(saved){$("#resumeBox").classList.add("show");$("#resumeText").textContent=`⏸ Незавершённый сеанс: ${saved.name||"ученик"} · вариант ${saved.variant} · пройдено ${saved.results.length}/15.`;}
+$("#resumeBtn").addEventListener("click",()=>{AudioFX.click();const d=loadSession();if(!d){toast("Сеанс не найден 🤷");$("#resumeBox").classList.remove("show");return;}startSession(d.variant,d);});
+$("#resumeDrop").addEventListener("click",()=>{AudioFX.click();clearSession();$("#resumeBox").classList.remove("show");toast("Сеанс сброшен 🗑");});
+
+/* ============ session flow ============ */
+function startSession(variant,resume){
+ S.variant=variant;S.finished=false;S.downloaded=false;S.checked=false;
+ if(resume){S.name=resume.name;S.klass=resume.klass;S.results=resume.results;S.accumMs=resume.accumMs||0;}
+ else{S.name=nameInput.value.trim();S.klass=classInput.value.trim();S.results=[];S.accumMs=0;}
+ S.idx=S.results.length;
+ S.score=S.results.reduce((a,r)=>a+r.points,0);
+ S.hints=S.results.filter(r=>r.hinted).length;
+ S.streak=0;S.best=0;let cur=0;
+ S.results.forEach(r=>{if(r.ok){cur++;S.best=Math.max(S.best,cur);}else cur=0;});S.streak=cur;
+ $("#progVar").textContent="Вариант "+variant;
+ $("#resumeBox").classList.remove("show");
+ saveSession();
+ if(S.idx>=15){finish();return;}
+ showScreen("task");renderTask();
+ toast(resume?"Продолжаем! ▶":"Поехали! 🚀 Вариант "+variant);
+}
+function renderSegs(){const box=$("#segs");box.innerHTML="";for(let i=0;i<15;i++){const s=document.createElement("span");s.className="seg";const r=S.results[i];if(r)s.classList.add(r.ok?"ok":"bad");else if(i===S.idx)s.classList.add("cur");s.title="Задание "+(i+1);box.appendChild(s);}}
+function updateRail(){$("#railScore").textContent=S.score;$("#railStreak").textContent=S.streak;$("#scoreVal").textContent=S.score;
+ for(let l=1;l<=3;l++){const n=S.results.filter(r=>r.lvl===l&&r.ok).length;$("#bar"+l).style.width=(n/5*100)+"%";$("#cnt"+l).textContent=n+"/5";}}
+function popScore(){const c=$("#scoreChip");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");}
+
+function renderTask(){
+ const t=TASKS[S.variant][S.idx];
+ S.checked=false;S.hintUsed=false;S.selected=null;S.build=null;S.triadExp=null;S.taskStart=Date.now();
+ $("#progLabel").textContent=`Задание ${S.idx+1} из 15`;
+ renderSegs();updateRail();
+ $("#timerVal").textContent=fmt(S.accumMs/1000);
+ const tp=TYPE[t.type],lv=LVL[t.lvl];
+ $("#taskHead").innerHTML=`<span class="tasknum">№${S.idx+1} <small>/15</small></span>
+  <span class="chip ${lv.chip}">${lv.label}</span>
+  <span class="chip oct">₈ восьмеричная</span>
+  <span class="chip gray">${tp.i} ${tp.n}</span>
+  <span class="chip oct price">цена: ${lv.pts} ⭐</span>`;
+ $("#taskPrompt").innerHTML=t.prompt;
+ const area=$("#answerArea");area.innerHTML="";
+ if(t.type==="choice"){
+  const letters=["А","Б","В","Г"];
+  area.innerHTML=`<div class="opts">${t.options.map((o,i)=>`<button class="opt" data-i="${i}"><span class="abc">${letters[i]}</span><span>${o}</span><span class="mark"></span></button>`).join("")}</div>`;
+  area.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{if(S.checked)return;AudioFX.tick();S.selected=+b.dataset.i;area.querySelectorAll(".opt").forEach(x=>x.classList.toggle("sel",x===b));updateCheck();}));
+ }
+ else if(t.type==="gaps"){
+  let gi=0;const html=t.parts.map(p=>{if(typeof p==="string")return p;const k=gi;gi++;
+   return `<span class="gapwrap k${k%6}${p.pow?" pow":""}"><input class="gap" data-g="${k}" maxlength="2" inputmode="numeric" autocomplete="off" aria-label="Пропуск ${k+1}"><span class="fix"></span></span>`;}).join("");
+  area.innerHTML=`<div class="expr">${html}</div>`;
+  area.querySelectorAll(".gap").forEach(inp=>{inp.addEventListener("input",()=>{inp.value=inp.value.replace(/[^0-7]/g,"");updateCheck();});});
+ }
+ else if(t.type==="build"||t.type==="order"){
+  const isOrder=t.type==="order";
+  const terms=isOrder?t.items:t.terms, extra=isOrder?[]:t.extra;
+  const chips=shuffle(terms.concat(extra).map((h,i)=>({id:i,html:h})));
+  S.build={chips,pool:chips.map(c=>c.id),slots:Array(terms.length).fill(null),terms,isOrder};
+  area.innerHTML=`<div class="slots" id="slotsRow"></div><div class="poolabel">${isOrder?"↕️ Карточки — от меньшего к большему:":"🧩 Карточки — нажми, чтобы поставить в следующий слот:"}</div><div class="pool" id="poolRow"></div><div class="buildnote">↩️ Нажми на заполненный слот, чтобы вернуть карточку.</div>`;
+  drawBuild();
+ }
+ else if(t.type==="input"){
+  const suf={8:"suf8",10:"suf10",2:"suf2"}[t.inBase];
+  area.innerHTML=`<div class="ansline"><input class="ansinp" id="ansInp" maxlength="8" autocomplete="off" spellcheck="false" inputmode="numeric" aria-label="Ответ"><span class="anssuffix ${suf}">ответ в системе ${t.inBase}</span></div><div class="answarn" id="ansWarn"></div><div class="anscorrect" id="ansCorrect"></div>`;
+  const inp=$("#ansInp"),cs=CHARSET[t.inBase];
+  inp.addEventListener("input",()=>{const before=inp.value;const v=before.split("").filter(c=>cs.includes(c)).join("");if(v!==before){$("#ansWarn").textContent=`🤓 В системе ${t.inBase} доступны только цифры: ${cs.split("").join(" ")}`;inp.classList.add("err");setTimeout(()=>inp.classList.remove("err"),450);}else $("#ansWarn").textContent="";inp.value=v;updateCheck();});
+ }
+ else if(t.type==="findError"){
+  area.innerHTML=`<div class="errterms">${t.terms.map((h,i)=>`<button class="errterm k${i%6}" data-i="${i}">${h}</button>${i<t.terms.length-1?'<span class="errplus">+</span>':""}`).join("")}</div>`;
+  area.querySelectorAll(".errterm").forEach(b=>b.addEventListener("click",()=>{if(S.checked)return;AudioFX.tick();S.selected=+b.dataset.i;area.querySelectorAll(".errterm").forEach(x=>x.classList.toggle("sel",x===b));updateCheck();}));
+ }
+ else if(t.type==="triads"){
+  let tops,exp,need;
+  if(t.dir==="o2b"){tops=t.num.split("");exp=tops.map(triad);need=3;}
+  else{const p=t.num.padStart(Math.ceil(t.num.length/3)*3,"0");tops=p.match(/.{3}/g);exp=tops.map(g=>String(parseInt(g,2)));need=1;}
+  S.triadExp={exp,need};
+  area.innerHTML=`<div class="triadrow">${tops.map((top,i)=>`
+   <div class="triadcard">
+    <div class="tc-top" style="color:${t.dir==="o2b"?"var(--oct-ink)":"var(--blue-ink)"}">${top}</div>
+    <div class="tc-arrow">↓</div>
+    <input class="tc-inp${need===1?" one":""}" data-i="${i}" maxlength="${need}" inputmode="numeric" autocomplete="off" aria-label="${t.dir==="o2b"?"Триада":"Цифра"} ${i+1}">
+    <div class="tc-fix" data-f="${i}"></div>
+   </div>`).join("")}</div>
+   <div class="triadnote">${t.dir==="o2b"?"✍️ Ровно 3 бита на цифру — дополняй нулями слева (например, 1 → 001).":"✍️ Одна восьмеричная цифра (0–7) на каждую тройку бит."}</div>`;
+  area.querySelectorAll(".tc-inp").forEach(inp=>{inp.addEventListener("input",()=>{inp.value=inp.value.replace(t.dir==="o2b"?/[^01]/g:/[^0-7]/g,"").slice(0,need);updateCheck();});});
+ }
+ $("#hintBox").classList.remove("show");$("#hintBox").textContent="";
+ $("#hintBtn").disabled=false;$("#hintBtn").style.display="";
+ $("#checkBtn").style.display="";$("#checkBtn").disabled=true;
+ $("#nextBtn").style.display="none";
+ $("#feedback").className="feedback";$("#feedback").innerHTML="";
+ $("#explBox").className="expl";$("#explBox").innerHTML="";
+ setRobot("think",null,null,rnd(MSG.think));cycleEyes();
+ if(S.idx===5)toast("🟡 Средний уровень — теперь по 2 балла!");
+ if(S.idx===10)toast("🔴 Высокий уровень — по 3 балла! Ты справишься 💪");
+ const first=area.querySelector("input");if(first)first.focus({preventScroll:true});
+}
+function drawBuild(){
+ const t=TASKS[S.variant][S.idx],B=S.build;
+ const sr=$("#slotsRow");sr.innerHTML="";
+ B.slots.forEach((cid,i)=>{
+  if(i>0){const pl=document.createElement("span");pl.className="slotplus";pl.textContent=B.isOrder?"<":"+";sr.appendChild(pl);}
+  const box=document.createElement("div");box.className="slotbox";
+  box.innerHTML=`<span class="pw">${B.isOrder?"место "+(i+1):"8<sup>"+t.powers[i]+"</sup>"}</span>`;
+  const slot=document.createElement("button");slot.className="slot "+(cid==null?"empty":"filled");slot.dataset.s=i;
+  if(cid!=null){const chip=B.chips.find(c=>c.id===cid);slot.innerHTML=`<span class="term">${chip.html}</span>`;}
+  slot.addEventListener("click",()=>{if(S.checked||cid==null)return;AudioFX.tick();B.pool.push(cid);B.slots[i]=null;drawBuild();updateCheck();});
+  box.appendChild(slot);sr.appendChild(box);
+ });
+ const pr=$("#poolRow");pr.innerHTML="";
+ B.pool.forEach(id=>{const chip=B.chips.find(c=>c.id===id);const b=document.createElement("button");b.className="tchip";b.innerHTML=chip.html;
+  b.addEventListener("click",()=>{if(S.checked)return;const si=B.slots.indexOf(null);if(si<0){toast("Все слоты заняты — верни карточку кликом по слоту ↩️");return;}AudioFX.tick();B.slots[si]=id;B.pool=B.pool.filter(x=>x!==id);drawBuild();updateCheck();});
+  pr.appendChild(b);});
+ if(!B.pool.length)pr.innerHTML=`<span style="font-size:13px;color:var(--muted);font-weight:700">Все карточки в слотах 👆 Проверяй!</span>`;
+}
+function answerReady(){
+ const t=TASKS[S.variant][S.idx];
+ if(t.type==="choice"||t.type==="findError")return S.selected!=null;
+ if(t.type==="gaps")return $$("#answerArea .gap").every(i=>i.value.trim()!=="");
+ if(t.type==="build"||t.type==="order")return S.build.slots.every(s=>s!=null);
+ if(t.type==="input")return $("#ansInp").value.trim()!=="";
+ if(t.type==="triads")return $$("#answerArea .tc-inp").every(i=>i.value.length===S.triadExp.need);
+ return false;}
+function updateCheck(){$("#checkBtn").disabled=S.checked||!answerReady();}
+
+$("#hintBtn").addEventListener("click",()=>{
+ if(S.checked||S.hintUsed)return;AudioFX.hint();S.hintUsed=true;
+ const t=TASKS[S.variant][S.idx];
+ $("#hintBox").innerHTML="💡 <b>Подсказка:</b> "+t.hint+" <small>(балл за задание уменьшится наполовину)</small>";
+ $("#hintBox").classList.add("show");$("#hintBtn").disabled=true;
+ setRobot("think",null,null,"Подсказка активирована 💡 Знания важнее баллов!");
+});
+
+$("#checkBtn").addEventListener("click",check);
+function check(){
+ if(S.checked||!answerReady())return;
+ const t=TASKS[S.variant][S.idx];const area=$("#answerArea");
+ let ok=false,user="";
+ if(t.type==="choice"){
+  ok=S.selected===t.correct;user=strip(t.options[S.selected]);
+  area.querySelectorAll(".opt").forEach(b=>{const i=+b.dataset.i;b.disabled=true;b.classList.remove("sel");
+   if(i===t.correct){b.classList.add("ok");b.querySelector(".mark").textContent="✔";}
+   else if(i===S.selected){b.classList.add("bad");b.querySelector(".mark").textContent="✖";}
+   else b.classList.add("dim");});
+ }
+ else if(t.type==="gaps"){
+  ok=true;const vals=[];
+  area.querySelectorAll(".gap").forEach(inp=>{const g=t.parts.filter(p=>typeof p!=="string")[+inp.dataset.g];const v=norm(inp.value);vals.push(inp.value.trim());
+   const good=g.g.some(a=>norm(a)===v);inp.readOnly=true;inp.classList.add(good?"ok":"bad");
+   if(!good){ok=false;const fx=inp.parentElement.querySelector(".fix");fx.textContent=g.g[0];fx.classList.add("show");}});
+  user=vals.join(", ");
+ }
+ else if(t.type==="build"||t.type==="order"){
+  ok=true;const chosen=[];
+  $$("#slotsRow .slot").forEach((slot,i)=>{const chip=S.build.chips.find(c=>c.id===S.build.slots[i]);chosen.push(strip(chip.html));
+   const good=chip.html===S.build.terms[i];slot.disabled=true;slot.classList.add(good?"ok":"bad");if(!good)ok=false;});
+  $$("#poolRow .tchip").forEach(b=>b.disabled=true);
+  user=chosen.join(S.build.isOrder?" < ":" + ");
+ }
+ else if(t.type==="input"){
+  const inp=$("#ansInp");user=inp.value.trim();ok=norm(user)===norm(t.answer);
+  inp.readOnly=true;inp.classList.add(ok?"ok":"bad");
+  if(!ok){$("#ansCorrect").innerHTML="✔ Верный ответ: <b>"+esc(t.answer)+"</b>";$("#ansCorrect").classList.add("show");}
+ }
+ else if(t.type==="findError"){
+  ok=S.selected===t.wrong;user=strip(t.terms[S.selected]);
+  area.querySelectorAll(".errterm").forEach(b=>{const i=+b.dataset.i;b.disabled=true;b.classList.remove("sel");
+   if(i===t.wrong)b.classList.add(ok?"found":"missed");
+   else if(i===S.selected&&!ok)b.classList.add("wrongpick");});
+ }
+ else if(t.type==="triads"){
+  ok=true;const vals=[];
+  area.querySelectorAll(".tc-inp").forEach(inp=>{const i=+inp.dataset.i;const exp=S.triadExp.exp[i];vals.push(inp.value);
+   const good=inp.value===exp;inp.readOnly=true;inp.classList.add(good?"ok":"bad");
+   const fx=area.querySelector('.tc-fix[data-f="'+i+'"]');
+   if(good){fx.textContent="✔";fx.style.color="var(--ok-ink)";}
+   else{ok=false;fx.textContent="→ "+exp;fx.style.color="var(--ok-ink)";}});
+  user=vals.join(" ");
+ }
+ const spent=Math.round((Date.now()-S.taskStart)/1000);
+ const basePts=LVL[t.lvl].pts;
+ const points=ok?(S.hintUsed?Math.max(1,Math.ceil(basePts/2)):basePts):0;
+ S.checked=true;S.accumMs+=spent*1000;
+ S.results.push({i:S.idx,lvl:t.lvl,ok,hinted:S.hintUsed,points,time:spent,user,correct:t.answerText,title:t.title});
+ S.score+=points;if(S.hintUsed)S.hints++;
+ if(ok){S.streak++;S.best=Math.max(S.best,S.streak);}else S.streak=0;
+ saveSession();renderSegs();updateRail();popScore();
+ $("#timerVal").textContent=fmt(S.accumMs/1000);
+ const fb=$("#feedback");
+ if(ok){fb.className="feedback ok show";
+  fb.innerHTML=`<span class="fi">🎉</span><span>Верно! +${points} ⭐${S.streak>=3?" · Серия "+S.streak+" 🔥":""}${S.hintUsed?"<small>с подсказкой — половина баллов</small>":""}</span>`;
+  AudioFX.correct();
+  const r=$("#checkBtn").getBoundingClientRect();FX.burst(r.left+r.width/2,r.top,36);
+  setRobot("happy","+",String(points),rnd(MSG.correct));
+ }else{fb.className="feedback bad show";
+  fb.innerHTML=`<span class="fi">🧐</span><span>Не совсем… Правильный ответ подсвечен — загляни в разбор 👇<small>0 ⭐ · но теперь ты знаешь, как надо!</small></span>`;
+  AudioFX.wrong();
+  setRobot("sad","−","0",rnd(MSG.wrong));
+ }
+ $("#explBox").innerHTML=`<h4>🧠 Разбор задания №${S.idx+1}</h4>`+t.expl;
+ $("#explBox").classList.add("show");
+ $("#hintBtn").style.display="none";$("#checkBtn").style.display="none";
+ const nb=$("#nextBtn");nb.style.display="";nb.textContent=S.idx===14?"К итогам 🏁":"Далее →";nb.focus({preventScroll:true});
+ setTimeout(()=>{$("#explBox").scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest"});},120);
+}
+$("#nextBtn").addEventListener("click",()=>{AudioFX.click();S.idx++;if(S.idx>=15)finish();else{renderTask();$("#taskCard").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});}});
+
+/* ============ finish & report ============ */
+function gradeOf(score){const p=score/30*100;return p>=90?5:p>=70?4:p>=45?3:2;}
+function finish(){
+ S.finished=true;clearSession();showScreen("result");
+ const g=gradeOf(S.score),okN=S.results.filter(r=>r.ok).length;
+ $("#resultWho").innerHTML=`👤 <b>${esc(S.name)}</b>${S.klass?" · "+esc(S.klass)+" класс":""} · Вариант ${S.variant} · ${new Date().toLocaleDateString("ru-RU")}`;
+ $("#ringScore").textContent=S.score+"/30";
+ const C=2*Math.PI*70;
+ $("#ringFg").style.strokeDashoffset=C;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{$("#ringFg").style.strokeDashoffset=C*(1-S.score/30);}));
+ const gb=$("#gradeBadge");gb.className="gradebadge g"+g;
+ gb.textContent="Оценка «"+g+"» "+({5:"🌟",4:"👍",3:"🙂",2:"💪"}[g]);
+ $("#resMsg").textContent={5:"Выдающийся результат! Восьмеричная система покорена полностью 🏆🐙",4:"Отличная работа! Ещё чуть-чуть — и будет высший пилотаж ✨",3:"Хорошая база! Разбери ошибки ниже и пройди второй вариант 🔁",2:"Это только начало пути! Открой шпаргалку 📚 и попробуй снова 🔥"}[g];
+ $("#stTime").textContent=fmt(S.accumMs/1000);
+ $("#stAcc").textContent=Math.round(okN/15*100)+"%";
+ $("#stStreak").textContent=S.best;
+ $("#stHints").textContent=S.hints;
+ for(let l=1;l<=3;l++){const n=S.results.filter(r=>r.lvl===l&&r.ok).length;$("#rcnt"+l).textContent=n+"/5";setTimeout(()=>{$("#rbar"+l).style.width=(n/5*100)+"%";},250);}
+ $("#timerVal").textContent=fmt(S.accumMs/1000);$("#scoreVal").textContent=S.score;
+ $("#teacherEmail").value=prefs.email||"";
+ $("#otherBtn").textContent=S.variant===1?"🔀 Перейти к варианту 2":"🔀 Перейти к варианту 1";
+ const rl=$("#reviewList");rl.innerHTML="";
+ S.results.forEach((r,i)=>{const t=TASKS[S.variant][i];
+  const d=document.createElement("details");d.className="rv";
+  d.innerHTML=`<summary><span class="rv-n">№${i+1}</span><span>${r.ok?"✅":"❌"}</span><span class="rv-title">${esc(r.title)}</span><span class="chip ${LVL[r.lvl].chip}" style="font-size:10.5px;padding:3px 8px">${["","🟢","🟡","🔴"][r.lvl]}</span><span class="rv-pts">+${r.points}⭐${r.hinted?" 💡":""}</span><span class="rv-time">⏱ ${fmt(r.time)}</span></summary>
+  <div class="rv-body"><div class="q">${t.prompt}</div>
+  <div class="ansrow ${r.ok?"good":"bad"}">${r.ok?"✔":"✖"} Твой ответ: ${esc(r.user)||"—"}</div>
+  ${r.ok?"":`<div class="ansrow good">✔ Верно: ${esc(r.correct)}</div>`}
+  <div class="expl show" style="margin-top:10px">${t.expl}</div></div>`;
+  rl.appendChild(d);});
+ setRobot(g>=4?"happy":g===3?"think":"sad",String(g),String(g),rnd(g>=4?MSG.finGood:g===3?MSG.finMid:MSG.finLow));
+ AudioFX.finish();
+ if(g>=4){setTimeout(()=>{FX.burst(innerWidth*.25,innerHeight*.3,70);FX.burst(innerWidth*.75,innerHeight*.3,70);},350);setTimeout(()=>FX.burst(innerWidth*.5,innerHeight*.25,80),800);}
+ else FX.burst(innerWidth*.5,innerHeight*.3,36);
+}
+function buildReport(){
+ const g=gradeOf(S.score),okN=S.results.filter(r=>r.ok).length;
+ const L=[];
+ L.push("══════════════════════════════════════════");
+ L.push("🐙 Тренажёр «ОктоКод·8» — восьмеричная система счисления");
+ L.push("АНО «Павловская гимназия» · информатика · 8 класс");
+ L.push("Учитель: Соловьянюк-Кротова Валентина Григорьевна");
+ L.push("──────────────────────────────────────────");
+ L.push("Ученик: "+S.name+(S.klass?" ("+S.klass+" класс)":""));
+ L.push("Вариант: "+S.variant+" · Дата: "+new Date().toLocaleString("ru-RU"));
+ L.push("Результат: "+S.score+" / 30 баллов · Оценка «"+g+"»");
+ L.push("Верных: "+okN+" из 15 · Время: "+fmt(S.accumMs/1000)+" · Подсказок: "+S.hints+" · Лучшая серия: "+S.best);
+ L.push("──────────────────────────────────────────");
+ L.push("ОТВЕТЫ ПО ЗАДАНИЯМ");
+ S.results.forEach((r,i)=>{
+  L.push("");
+  L.push("№"+(i+1)+" "+["","🟢","🟡","🔴"][r.lvl]+" "+(r.ok?"✔ ВЕРНО":"✖ ОШИБКА")+" · "+r.points+"⭐"+(r.hinted?" (💡 подсказка)":"")+" · "+fmt(r.time));
+  L.push("   Задание: "+r.title);
+  L.push("   Ответ ученика: "+(r.user||"—"));
+  if(!r.ok)L.push("   Верный ответ:  "+r.correct);
+ });
+ L.push("");
+ L.push("──────────────────────────────────────────");
+ L.push("Итог по уровням: 🟢 "+S.results.filter(r=>r.lvl===1&&r.ok).length+"/5 · 🟡 "+S.results.filter(r=>r.lvl===2&&r.ok).length+"/5 · 🔴 "+S.results.filter(r=>r.lvl===3&&r.ok).length+"/5");
+ L.push("Серия ответов: "+S.results.map(r=>r.ok?"✔":"✖").join(" "));
+ L.push("══════════════════════════════════════════");
+ L.push("Файл сформирован тренажёром · val-sk.github.io/info");
+ return L.join("\n");
+}
+function reportFile(){
+ const blob=new Blob(["\uFEFF"+buildReport()],{type:"text/plain;charset=utf-8"});
+ const fname="Otchet_OktoKod8_V"+S.variant+"_"+translit(S.name)+".txt";
+ return{blob,fname};}
+function download(silent){
+ const{blob,fname}=reportFile();
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ S.downloaded=true;if(!silent)toast("Отчёт скачан 📥 "+fname);AudioFX.tick();}
+$("#downloadBtn").addEventListener("click",()=>download(false));
+$("#copyBtn").addEventListener("click",async()=>{
+ const txt=buildReport();
+ try{await navigator.clipboard.writeText(txt);toast("Отчёт скопирован 📋 Вставь его в сообщение учителю!");}
+ catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Отчёт скопирован 📋");}catch(e2){toast("Не удалось скопировать 😔 Скачай файл 📥");}ta.remove();}
+ S.downloaded=true;AudioFX.tick();});
+$("#teacherEmail").addEventListener("input",e=>{prefs.email=e.target.value.trim();savePrefs();});
+$("#sendBtn").addEventListener("click",async()=>{
+ AudioFX.click();
+ const{blob,fname}=reportFile();
+ const g=gradeOf(S.score);
+ const summary=`Тренажёр «ОктоКод·8» (восьмеричная система счисления)\nУченик: ${S.name}${S.klass?" ("+S.klass+")":""}\nВариант ${S.variant} · ${S.score}/30 баллов · оценка «${g}» · время ${fmt(S.accumMs/1000)}\nОтветы: ${S.results.map(r=>r.ok?"✔":"✖").join(" ")}\nПолный отчёт — в прикреплённом файле ${fname}`;
+ if(navigator.canShare&&navigator.canShare({files:[new File([blob],fname,{type:"text/plain"})]})){
+  try{await navigator.share({files:[new File([blob],fname,{type:"text/plain"})],title:"Отчёт · ОктоКод·8",text:summary});S.downloaded=true;toast("Отчёт отправлен 📤 Молодец!");return;}
+  catch(e){if(e&&e.name==="AbortError")return;}
+ }
+ const email=$("#teacherEmail").value.trim();
+ if(!/.+@.+\..+/.test(email)){const inp=$("#teacherEmail");inp.classList.add("err");inp.focus();setTimeout(()=>inp.classList.remove("err"),500);toast("✉️ Укажи email учителя — или скачай файл и отправь его в мессенджере 📱");return;}
+ download(true);
+ const subject=`Тренажёр ОктоКод·8 · Вариант ${S.variant} · ${S.name} · ${S.score}/30`;
+ const body=summary+"\n\n(Файл отчёта скачан на устройство — прикрепи его к письму 📎)";
+ location.href="mailto:"+encodeURIComponent(email)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+ toast("Почта открыта ✉️ Прикрепи скачанный файл 📎");
+});
+$("#retryBtn").addEventListener("click",()=>{AudioFX.click();
+ const go=()=>{startSession(S.variant,null);};
+ if(!S.downloaded)confirmBox("📥","Пройти ещё раз?","Итоги сбросятся. Совет: сначала скачай отчёт 📄","Начать заново 🔁",go);else go();});
+$("#otherBtn").addEventListener("click",()=>{AudioFX.click();const v=S.variant===1?2:1;
+ const go=()=>{selectVar(v);startSession(v,null);};
+ if(!S.downloaded)confirmBox("🔀","Перейти к варианту "+v+"?","Текущие итоги сбросятся. Скачай отчёт, если ещё не скачал 📄","Перейти 🔀",go);else go();});
+$("#homeBtn").addEventListener("click",()=>{AudioFX.click();
+ const go=()=>{showScreen("start");setRobot("idle","0","7",rnd(MSG.idle));};
+ if(!S.downloaded)confirmBox("🏠","Вернуться на старт?","Итоги сбросятся. Не забудь скачать отчёт 📄","На старт 🏠",go);else go();});
+$("#restartBtn").addEventListener("click",()=>{AudioFX.click();confirmBox("↺","Начать заново?","Прогресс текущей тренировки будет сброшен.","Сбросить ↺",()=>{clearSession();showScreen("start");setRobot("idle","0","7","Новая попытка — новый шанс! 🚀");toast("Прогресс сброшен ↺");});});
+$("#brandBtn").addEventListener("click",()=>{AudioFX.click();
+ if(S.screen==="task"&&S.results.length>0)confirmBox("🏠","Выйти на старт?","Прогресс сохранится — сможешь продолжить ▶","Выйти 🏠",()=>{saveSession();showScreen("start");$("#resumeBox").classList.add("show");$("#resumeText").textContent=`⏸ Незавершённый сеанс: ${S.name||"ученик"} · вариант ${S.variant} · пройдено ${S.results.length}/15.`;setRobot("idle","0","7","Я сохранил твой прогресс 💾 Возвращайся!");});
+ else if(S.screen!=="start"){showScreen("start");setRobot("idle","0","7",rnd(MSG.idle));}});
+
+/* ============ drawer ============ */
+function openDrawer(){$("#drawer").classList.add("show");$("#drawerScrim").classList.add("show");AudioFX.click();}
+function closeDrawer(){$("#drawer").classList.remove("show");$("#drawerScrim").classList.remove("show");}
+$("#theoryBtn").addEventListener("click",openDrawer);
+$("#drawerClose").addEventListener("click",()=>{AudioFX.click();closeDrawer();});
+$("#drawerScrim").addEventListener("click",closeDrawer);
+
+/* ============ sound toggle ============ */
+function paintSound(){$("#soundBtn").textContent=prefs.muted?"🔇":"🔊";$("#soundBtn").title=prefs.muted?"Звук выключен":"Звук включён";}
+paintSound();
+$("#soundBtn").addEventListener("click",()=>{prefs.muted=!prefs.muted;savePrefs();paintSound();if(!prefs.muted)AudioFX.tick();toast(prefs.muted?"Звук выключен 🔇":"Звук включён 🔊");});
+
+/* ============ keyboard ============ */
+document.addEventListener("keydown",e=>{
+ if($("#modalWrap").classList.contains("show")){if(e.key==="Escape")closeModal();return;}
+ if($("#drawer").classList.contains("show")){if(e.key==="Escape")closeDrawer();return;}
+ if(S.screen==="task"){
+  if(e.key==="Enter"&&!e.repeat){if(!S.checked&&answerReady()){e.preventDefault();check();}else if(S.checked){e.preventDefault();$("#nextBtn").click();}return;}
+  const t=TASKS[S.variant]&&TASKS[S.variant][S.idx];
+  if(t&&t.type==="choice"&&!S.checked&&["1","2","3","4"].includes(e.key)&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+   const b=$("#answerArea .opt[data-i='"+(+e.key-1)+"']");if(b)b.click();}
+ }
+ else if(S.screen==="start"&&e.key==="Enter"&&document.activeElement===nameInput&&!startBtn.disabled)startBtn.click();
+});
+
+/* ============ master tick ============ */
+setInterval(()=>{tick++;
+ if(S.screen==="task"&&!S.finished){
+  const total=S.accumMs+(S.checked?0:Date.now()-S.taskStart);
+  $("#timerVal").textContent=fmt(total/1000);
+ }
+ if((robotMood==="think"||robotMood==="idle")&&!reduced)cycleEyes();
+ if(S.screen==="start"&&tick%8===0){const b=$("#bubbleStart");if(b){b.classList.add("swap");setTimeout(()=>{b.textContent=rnd(MSG.idle);b.classList.remove("swap");},220);}}
+},1000);
+
+/* ============ init ============ */
+mountDemo($("#demoHero"),"25",8);
+mountDemo($("#demoDrawer"),"101101",2);
+setRobot("idle","0","7",rnd(MSG.idle));
+showScreen("start");
+</script>
+</body>
+</html>
