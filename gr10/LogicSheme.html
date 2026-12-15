@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Логические элементы компьютера · 10 класс (углублённый)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#edf2f8; --bg1:#dde8f2; --sur:#ffffff; --sur2:#f2f7fc; --line:rgba(37,99,235,.17);
+  --ink:#132a43; --mut:#4e647c; --dim:#7c8fa4;
+  --cyan:#0369a1; --blue:#2563eb; --teal:#0f766e; --amber:#b45309; --magenta:#be185d;
+  --green:#15803d; --red:#dc2626; --copper:#b45309; --signal:#f59e0b;
+  --accent:var(--cyan); --accent2:var(--blue);
+  --flowdur:1.25s; --glowb:5px; --glowa:.4;
+  --hdr:60px; --ftr:64px;
+  --disp:'Unbounded',system-ui,sans-serif; --body:'Manrope',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg0);color:var(--ink);font-family:var(--body);overflow:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(2,132,199,.2)}
+/* ---- scrollbars in palette ---- */
+*{scrollbar-width:thin;scrollbar-color:#0284c7 var(--bg1)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg1);border-radius:8px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#93c5fd,#0284c7);border-radius:8px;border:2px solid var(--bg1)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#f59e0b,#d97706)}
+::-webkit-scrollbar-corner{background:var(--bg1)}
+/* ---- layered background ---- */
+.aurora{position:fixed;border-radius:50%;filter:blur(85px);opacity:.55;pointer-events:none;z-index:0}
+.a1{width:56vw;height:56vw;left:-14vw;top:-18vw;background:radial-gradient(circle,#bfdbfe 0%,transparent 65%);animation:drift1 34s ease-in-out infinite alternate}
+.a2{width:44vw;height:44vw;right:-12vw;top:22vh;background:radial-gradient(circle,#fbcfe8 0%,transparent 65%);animation:drift2 41s ease-in-out infinite alternate}
+.a3{width:40vw;height:40vw;left:26vw;bottom:-22vw;background:radial-gradient(circle,#fde68a 0%,transparent 65%);animation:drift3 47s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(9vw,7vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-7vw,-9vh) scale(.9)}}
+@keyframes drift3{to{transform:translate(-9vw,-6vh) scale(1.2)}}
+#fx{position:fixed;inset:0;z-index:1;pointer-events:none}
+body::after{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E")}
+/* ---- header ---- */
+header{position:fixed;top:0;left:0;right:0;height:var(--hdr);z-index:40;display:flex;align-items:center;gap:14px;padding:0 16px;
+  background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none}
+.brand b{font:700 12.5px var(--disp);letter-spacing:.02em;white-space:nowrap}
+.brand small{display:block;font:600 10px var(--mono);color:var(--mut);letter-spacing:.06em}
+.tabs{display:flex;gap:4px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font:700 11px var(--body);letter-spacing:.04em;color:var(--mut);background:none;border:1px solid transparent;border-radius:9px;padding:7px 11px;cursor:pointer;white-space:nowrap;transition:.2s}
+.tab:hover{color:var(--ink);border-color:var(--line)}
+.tab.on{color:#fff;background:linear-gradient(120deg,var(--accent),var(--accent2));font-weight:800}
+.hicons{display:flex;gap:8px}
+.icobtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.8);color:var(--cyan);cursor:pointer;display:grid;place-items:center;transition:.2s;flex:none}
+.icobtn:hover{border-color:var(--accent);box-shadow:0 0 14px rgba(2,132,199,.2);transform:translateY(-1px)}
+.icobtn.off{color:var(--dim)}
+.icobtn svg{width:19px;height:19px}
+#pbar{position:fixed;top:var(--hdr);left:0;height:3px;z-index:41;width:0;background:linear-gradient(90deg,#0ea5e9,#2563eb,#db2777,#f59e0b);background-size:300% 100%;animation:shine 6s linear infinite;transition:width .45s cubic-bezier(.6,0,.2,1);box-shadow:0 0 10px rgba(2,132,199,.35)}
+@keyframes shine{to{background-position:300% 0}}
+/* ---- stage & slides ---- */
+#stage{position:fixed;top:calc(var(--hdr) + 3px);bottom:var(--ftr);left:0;right:0;z-index:2;
+  background-image:linear-gradient(rgba(37,99,235,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(37,99,235,.06) 1px,transparent 1px),linear-gradient(rgba(37,99,235,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(37,99,235,.1) 1px,transparent 1px);
+  background-size:44px 44px,44px 44px,220px 220px,220px 220px}
+#stage[data-sec="history"]{--accent:var(--copper);--accent2:var(--amber)}
+#stage[data-sec="theory"]{--accent:var(--cyan);--accent2:var(--blue)}
+#stage[data-sec="examples"]{--accent:var(--teal);--accent2:var(--green)}
+#stage[data-sec="practice"]{--accent:var(--magenta);--accent2:var(--blue)}
+#stage[data-sec="assess"]{--accent:var(--green);--accent2:var(--teal)}
+#stage[data-sec="result"]{--accent:var(--amber);--accent2:var(--magenta)}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(60px);
+  transition:opacity .45s ease,transform .5s cubic-bezier(.5,0,.15,1),visibility 0s .5s}
+.slide.before{transform:translateX(-60px)}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .45s ease .08s,transform .5s cubic-bezier(.5,0,.15,1) .08s,visibility 0s}
+.sin{max-width:1240px;margin:0 auto;padding:clamp(18px,3.4vh,36px) clamp(16px,4vw,48px) 48px}
+[data-a]{opacity:0}
+.slide.active [data-a].in{animation:rise .6s cubic-bezier(.3,.7,.2,1) both;animation-delay:var(--d,0ms)}
+@keyframes rise{from{opacity:0;transform:translateY(20px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.kick{display:inline-flex;align-items:center;gap:8px;font:700 11px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.kick::before{content:"";width:26px;height:2px;background:linear-gradient(90deg,var(--accent),transparent)}
+h2{font:700 clamp(22px,3.2vw,38px)/1.15 var(--disp);letter-spacing:-.01em;margin-bottom:10px}
+h2 .hl{background:linear-gradient(92deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--mut);font-size:clamp(13.5px,1.4vw,16px);max-width:820px;line-height:1.55;margin-bottom:20px}
+.card{background:linear-gradient(180deg,#ffffff,#f3f8fd);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:0 14px 40px rgba(30,64,120,.1)}
+.card h3{font:700 14.5px var(--body);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.card p{color:var(--mut);font-size:13.5px;line-height:1.55}
+.grid{display:grid;gap:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--mono);letter-spacing:.05em;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--mut);background:rgba(255,255,255,.75)}
+.chip.am{color:var(--amber);border-color:rgba(180,83,9,.4)}
+.chip.mg{color:var(--magenta);border-color:rgba(190,24,93,.4)}
+.chip.gr{color:var(--green);border-color:rgba(21,128,61,.4)}
+.chip.cy{color:var(--cyan);border-color:rgba(3,105,161,.4)}
+.btn{font:700 12.5px var(--body);letter-spacing:.03em;padding:10px 15px;border-radius:11px;border:1px solid var(--line);cursor:pointer;color:var(--ink);
+  background:linear-gradient(180deg,#ffffff,#e9f1f9);transition:.18s;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:var(--accent);box-shadow:0 0 16px rgba(2,132,199,.18);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn.pri{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;font-weight:800;border:none}
+.btn.pri:hover{box-shadow:0 4px 22px rgba(37,99,235,.3)}
+.btn.amber{color:var(--amber);border-color:rgba(180,83,9,.45)}
+.btn.green{color:var(--green);border-color:rgba(21,128,61,.45)}
+.btn[aria-expanded="true"]{border-color:var(--accent);background:rgba(2,132,199,.08);color:var(--accent)}
+.btn.done-on{background:linear-gradient(120deg,var(--green),var(--teal));color:#fff;border:none;font-weight:800}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:8px}
+.mono{font-family:var(--mono)}
+.panel{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.8);animation:pop .35s cubic-bezier(.3,.7,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel h4{font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:9px}
+.expr{font:600 clamp(15px,2vw,21px)/1.6 var(--mono);word-break:break-word}
+.expr .op{color:var(--magenta);font-weight:700}
+.expr .vr{color:var(--cyan)}
+.expr .par{color:var(--dim)}
+.expr .fn{color:var(--amber);font-weight:700}
+.note{font-size:12.5px;color:var(--mut);line-height:1.5;margin-top:8px}
+.note b{color:var(--amber)}
+/* ---- circuits ---- */
+.cwrap{overflow-x:auto;border-radius:14px;background:radial-gradient(120% 130% at 30% 0%,rgba(219,234,254,.55),rgba(255,255,255,.75));border:1px solid var(--line);padding:8px}
+.cwrap svg{display:block;width:100%;height:auto;min-width:640px}
+.cwrap.nomin svg{min-width:0}
+.scrollhint{font:600 10.5px var(--mono);color:var(--dim);letter-spacing:.08em;margin-top:6px;display:none}
+.wire{fill:none;stroke:#a9bdd2;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;transition:stroke .25s}
+.wire.high{stroke:var(--signal);stroke-dasharray:7 9;filter:drop-shadow(0 0 var(--glowb) rgba(245,158,11,var(--glowa)))}
+.slide.active .wire.high{animation:flow var(--flowdur) linear infinite}
+@keyframes flow{to{stroke-dashoffset:-64}}
+.wire.pending,.jdot.pending{opacity:.08}
+.jdot{fill:#a9bdd2;transition:fill .25s}
+.jdot.high{fill:var(--signal)}
+.gate path,.gate rect{fill:#ffffff;stroke:rgba(3,105,161,.5);stroke-width:2;transition:.25s}
+.gate .g-extra{fill:none}
+.gate .g-bub{fill:#ffffff;stroke:rgba(3,105,161,.5);stroke-width:2}
+.gate.high path,.gate.high rect,.gate.high .g-bub{stroke:var(--signal);fill:#fff6e0;filter:drop-shadow(0 0 var(--glowb) rgba(245,158,11,calc(var(--glowa)*.6)))}
+.g-sym{font:700 17px var(--mono);fill:var(--cyan);text-anchor:middle}
+.gate.high .g-sym{fill:var(--amber)}
+.g-badge{fill:#ffffff;stroke:var(--accent);stroke-width:1.6}
+.g-num{font:700 10.5px var(--mono);fill:var(--ink);text-anchor:middle}
+.g-cap{font:600 9.5px var(--body);fill:#64788f;text-anchor:middle;letter-spacing:.04em}
+.gate.pending{opacity:.08}
+.gate.dim{opacity:.45}
+.gate.lit{opacity:1}
+.gate.cur path,.gate.cur rect{stroke:var(--magenta);filter:drop-shadow(0 0 8px rgba(190,24,93,.3))}
+.gate{transition:opacity .3s}
+.inp{cursor:pointer}
+.i-hit{fill:transparent}
+.i-c{fill:#ffffff;stroke:var(--cyan);stroke-width:2;transition:.2s}
+.inp:hover .i-c{stroke:var(--signal);filter:drop-shadow(0 0 6px rgba(245,158,11,.5))}
+.inp.high .i-c{fill:var(--signal);stroke:var(--signal)}
+.i-v{font:700 13px var(--mono);fill:var(--cyan);text-anchor:middle;pointer-events:none}
+.inp.high .i-v{fill:#431407}
+.i-l{font:700 14px var(--mono);fill:var(--mut);text-anchor:middle}
+.o-c{fill:#ffffff;stroke:var(--magenta);stroke-width:2;transition:.2s}
+.outp.high .o-c{fill:var(--signal);stroke:var(--signal);filter:drop-shadow(0 0 8px rgba(245,158,11,.6))}
+.o-v{font:700 13px var(--mono);fill:var(--magenta);text-anchor:middle}
+.outp.high .o-v{fill:#431407}
+.o-l{font:700 13px var(--mono);fill:var(--mut);text-anchor:middle}
+.outp.pending{opacity:.08}
+.inp,.outp{transform-box:fill-box;transform-origin:center}
+/* ---- truth tables ---- */
+.tt{border-collapse:collapse;font:600 12.5px var(--mono);width:auto}
+.tt th{color:var(--accent);padding:5px 13px;border-bottom:1.5px solid var(--line);font-weight:700}
+.tt td{padding:4px 13px;text-align:center;color:var(--mut);border-bottom:1px solid rgba(37,99,235,.08)}
+.tt td.f1{color:var(--amber);font-weight:700}
+.tt tr{cursor:pointer;transition:.15s}
+.tt tbody tr:hover{background:rgba(2,132,199,.06)}
+.tt tr.cur{background:rgba(245,158,11,.15);outline:1.5px solid rgba(180,83,9,.5);outline-offset:-1.5px}
+.tt-scroll{max-height:250px;overflow-y:auto;border-radius:10px}
+/* ---- footer ---- */
+footer{position:fixed;bottom:0;left:0;right:0;height:var(--ftr);z-index:40;display:flex;align-items:center;gap:14px;padding:0 16px;
+  background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.navbtn{width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:linear-gradient(180deg,#ffffff,#e9f1f9);color:var(--cyan);cursor:pointer;display:grid;place-items:center;transition:.18s;flex:none}
+.navbtn:hover{border-color:var(--accent);box-shadow:0 0 16px rgba(2,132,199,.25)}
+.navbtn:disabled{opacity:.3;pointer-events:none}
+.navbtn svg{width:20px;height:20px}
+#dots{display:flex;gap:5px;margin:0 auto;align-items:center;flex-wrap:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;border:none;background:#c3d2e2;cursor:pointer;padding:0;transition:.2s;flex:none}
+.dot:hover{transform:scale(1.5);background:var(--cyan)}
+.dot.on{background:var(--accent);box-shadow:0 0 8px var(--accent);transform:scale(1.45)}
+.dot.dn{background:var(--green)}
+.fmeta{display:flex;align-items:center;gap:12px;flex:none}
+#counter{font:700 13px var(--mono);color:var(--mut);letter-spacing:.06em}
+#secname{font:700 10.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+#pracchip{font:700 11px var(--mono);color:var(--magenta);border:1px solid rgba(190,24,93,.35);padding:5px 10px;border-radius:999px}
+/* ---- title ---- */
+.title-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;min-height:calc(100% - 40px)}
+.t-kick{font:700 12px var(--mono);letter-spacing:.3em;color:var(--amber);text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.t-kick::before{content:"";width:34px;height:2px;background:var(--amber)}
+h1{font:900 clamp(26px,4.3vw,54px)/1.12 var(--disp);letter-spacing:-.015em;margin-bottom:16px}
+h1 .grad{background:linear-gradient(92deg,#0284c7 10%,#2563eb 45%,#be185d 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.t-sub{color:var(--mut);font-size:clamp(13.5px,1.5vw,17px);line-height:1.6;max-width:560px;margin-bottom:22px}
+.t-chips{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:26px}
+.t-author{font:600 12px var(--mono);color:var(--dim);line-height:1.7;margin-top:26px}
+.t-keys{font:600 11px var(--mono);color:var(--dim);margin-top:14px;letter-spacing:.04em}
+.t-keys b{color:var(--cyan);border:1px solid var(--line);border-radius:6px;padding:1px 7px;background:#fff}
+/* ---- history ---- */
+.rail{position:relative;display:flex;gap:12px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x proximity}
+.hcard{flex:0 0 172px;scroll-snap-align:start;border:1px solid var(--line);border-radius:16px;padding:14px;background:linear-gradient(180deg,#ffffff,#f3f8fd);cursor:pointer;transition:.2s;text-align:left;color:var(--ink);font-family:var(--body)}
+.hcard:hover{transform:translateY(-4px);border-color:var(--accent)}
+.hcard.on{border-color:var(--amber);box-shadow:0 0 22px rgba(245,158,11,.2);background:linear-gradient(180deg,rgba(245,158,11,.12),#ffffff)}
+.hcard .yr{font:700 11px var(--mono);color:var(--amber);letter-spacing:.06em}
+.hcard .nm{font:700 13.5px var(--body);margin:7px 0 4px}
+.hcard .rl{font-size:11px;color:var(--mut);line-height:1.45}
+.hdetail{display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:start}
+.hava{width:96px;height:96px}
+.hdetail h3{font:700 17px var(--disp);margin-bottom:6px}
+.hdetail .bridge{margin-top:10px;padding:10px 13px;border-left:3px solid var(--amber);background:rgba(245,158,11,.08);border-radius:0 10px 10px 0;font-size:13px;color:var(--ink);line-height:1.5}
+/* ---- theory ---- */
+.defbanner{border:1px solid rgba(3,105,161,.3);background:linear-gradient(120deg,rgba(2,132,199,.08),rgba(37,99,235,.05));border-radius:16px;padding:16px 20px;font-size:clamp(14px,1.6vw,17px);line-height:1.6;margin-bottom:16px}
+.defbanner b{color:var(--cyan)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.gcard svg{width:100%;max-width:230px;height:auto;display:block;margin:4px auto}
+.gcard .gname{font:700 15px var(--disp);text-align:center;margin-bottom:2px}
+.gcard .gsym{font:700 12px var(--mono);color:var(--magenta);text-align:center;margin-bottom:8px}
+.gcard .mnemo{font-size:12px;color:var(--amber);text-align:center;margin-top:8px;font-weight:700}
+.gcard .tt{margin:8px auto 0}
+.statrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+/* ---- lab ---- */
+.lab-grid{display:grid;grid-template-columns:1fr 330px;gap:18px;align-items:start}
+.lab-ctl{position:sticky;top:12px}
+.gchips{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+.gchip{border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 4px;cursor:pointer;text-align:center;transition:.18s;color:var(--ink)}
+.gchip .s{font:700 16px var(--mono);color:var(--cyan);display:block}
+.gchip .n{font:600 9.5px var(--body);color:var(--mut);letter-spacing:.03em}
+.gchip:hover{border-color:var(--accent);transform:translateY(-2px)}
+.gchip.on{border-color:var(--amber);background:rgba(245,158,11,.1)}
+.gchip.on .s{color:var(--amber)}
+.ctlrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(37,99,235,.1)}
+.ctlrow label{font:700 11.5px var(--body);color:var(--mut);letter-spacing:.04em}
+.sw{width:62px;height:30px;border-radius:999px;border:1px solid var(--line);background:#e2e8f0;cursor:pointer;position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:4px;width:22px;height:22px;border-radius:50%;background:#94a3b8;transition:.22s cubic-bezier(.5,1.6,.4,1)}
+.sw[aria-checked="true"]{background:rgba(245,158,11,.3);border-color:var(--amber)}
+.sw[aria-checked="true"]::after{left:34px;background:var(--signal);box-shadow:0 0 10px rgba(245,158,11,.5)}
+.sw:disabled{opacity:.35;pointer-events:none}
+.swlab{font:700 14px var(--mono);color:var(--cyan);width:16px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:700 11px var(--mono);padding:7px 13px;background:none;border:none;color:var(--mut);cursor:pointer;transition:.15s;letter-spacing:.06em}
+.seg button.on{background:linear-gradient(120deg,var(--cyan),var(--blue));color:#fff}
+input[type=range]{width:130px;accent-color:var(--cyan);cursor:pointer;height:22px}
+.readout{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
+.readout .expr{font-size:19px}
+.numchip{font:700 14px var(--mono);padding:7px 14px;border-radius:10px;border:1px solid rgba(180,83,9,.35);color:var(--amber);background:rgba(245,158,11,.08)}
+.labfact{font-size:12.5px;color:var(--mut);line-height:1.55;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.labfact b{color:var(--teal)}
+/* ---- OOD / steps ---- */
+.ood2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.algo{counter-reset:st}
+.algo li{list-style:none;position:relative;padding:8px 0 8px 44px;color:var(--mut);font-size:13.5px;line-height:1.5;border-bottom:1px dashed rgba(37,99,235,.12)}
+.algo li:last-child{border:none}
+.algo li::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:9px;border:1.5px solid var(--accent);color:var(--accent);font:700 13px var(--mono);display:grid;place-items:center;background:#fff}
+.algo li b{color:var(--ink)}
+.prio{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.prio .p{font:700 13px var(--mono);padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.prio .ar{color:var(--dim);font-weight:700}
+.golden{margin-top:16px;border:1px solid rgba(180,83,9,.4);background:linear-gradient(120deg,rgba(245,158,11,.12),rgba(190,24,93,.06));border-radius:14px;padding:13px 18px;font-size:14px;line-height:1.55}
+.golden b{color:var(--amber)}
+.stepbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.stepcount{font:700 12px var(--mono);color:var(--accent);letter-spacing:.08em}
+.steptext{font-size:14px;line-height:1.6;color:var(--ink);min-height:44px;padding:10px 14px;border-left:3px solid var(--accent);background:rgba(2,132,199,.06);border-radius:0 10px 10px 0}
+.steplist{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.steplist li{list-style:none;font:600 12.5px var(--mono);color:var(--dim);padding:4px 0;transition:.25s}
+.steplist li.done{color:var(--ink)}
+.steplist li.cur{color:var(--magenta)}
+.answerstrip{margin-top:14px;border:1px solid rgba(21,128,61,.4);background:rgba(21,128,61,.06);border-radius:14px;padding:13px 18px;opacity:0;transform:translateY(8px);transition:.4s;pointer-events:none}
+.answerstrip.show{opacity:1;transform:none;pointer-events:auto}
+/* ---- practice ---- */
+.tracker{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin:14px 0}
+.tk{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 4px;text-align:center;cursor:pointer;transition:.18s;color:var(--ink)}
+.tk .n{font:700 14px var(--mono);color:var(--cyan);display:block}
+.tk .t{font:600 9px var(--body);color:var(--dim);letter-spacing:.02em}
+.tk:hover{border-color:var(--accent);transform:translateY(-3px)}
+.tk.done{border-color:var(--green);background:rgba(21,128,61,.08)}
+.tk.done .n{color:var(--green)}
+.legend{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:14px}
+.lg{border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;background:#fff}
+.lg svg{width:100%;height:auto;max-width:96px;margin:0 auto;display:block}
+.lg .n{font:700 10.5px var(--body);color:var(--ink)}
+.lg .s{font:700 11px var(--mono);color:var(--magenta)}
+.taskhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.razb{display:grid;grid-template-columns:1fr 1fr;gap:3px 20px}
+.razb li{list-style:none;font:600 13px var(--mono);color:var(--mut);padding:4px 0}
+.razb li b{color:var(--amber)}
+.xhero{border:1px solid rgba(190,24,93,.3);background:linear-gradient(120deg,rgba(190,24,93,.06),rgba(37,99,235,.05));border-radius:16px;padding:20px 22px;margin-bottom:4px}
+.xhero .expr{font-size:clamp(16px,2.3vw,24px)}
+.surprise{border-color:rgba(180,83,9,.45);background:linear-gradient(120deg,rgba(245,158,11,.12),rgba(190,24,93,.06))}
+/* ---- quiz / self ---- */
+.quiz-grid{display:grid;grid-template-columns:1fr 290px;gap:18px;align-items:start}
+.qcard{margin-bottom:14px}
+.qcard .qt{font:700 14.5px var(--body);margin-bottom:11px;line-height:1.45}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qopt{text-align:left;font:600 13px var(--mono);padding:10px 13px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:.15s}
+.qopt:hover{border-color:var(--accent)}
+.qopt.ok{border-color:var(--green);background:rgba(21,128,61,.1);color:var(--green);font-weight:700}
+.qopt.bad{border-color:var(--red);background:rgba(220,38,38,.08);color:var(--red)}
+.qopt.dimq{opacity:.4;pointer-events:none}
+.qcard.locked .qopt{pointer-events:none}
+.qexpl{margin-top:10px;font-size:12.5px;line-height:1.55;color:var(--mut);padding:9px 13px;border-radius:10px;background:rgba(13,148,136,.07);border-left:3px solid var(--teal);animation:pop .3s}
+.qexpl b{color:var(--teal)}
+.scorecard{position:sticky;top:12px;text-align:center}
+.scorebig{font:900 44px var(--disp);background:linear-gradient(120deg,var(--green),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.scoremsg{font-size:13px;color:var(--mut);line-height:1.55;margin:10px 0 14px}
+.crit{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed rgba(37,99,235,.12);flex-wrap:wrap}
+.crit .ct{flex:1;min-width:220px;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.lvls{display:flex;gap:6px}
+.lvl{font:700 10.5px var(--body);padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--mut);cursor:pointer;transition:.15s;letter-spacing:.02em}
+.lvl:hover{transform:translateY(-1px)}
+.lvl[data-l="0"].on{background:var(--red);color:#fff;border-color:var(--red)}
+.lvl[data-l="1"].on{background:var(--amber);color:#fff;border-color:var(--amber)}
+.lvl[data-l="2"].on{background:var(--green);color:#fff;border-color:var(--green)}
+.selfsum{position:sticky;top:12px}
+.selfsum .lv{font:700 17px var(--disp);margin:8px 0;line-height:1.3}
+.peer li{list-style:none;display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:13px;color:var(--mut);cursor:pointer;line-height:1.45}
+.peer .bx{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);display:grid;place-items:center;color:transparent;transition:.15s;margin-top:1px;font-size:12px}
+.peer li.ck .bx{background:var(--green);border-color:var(--green);color:#fff}
+.peer li.ck{color:var(--ink)}
+/* ---- result ---- */
+.dash{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px}
+.stat{text-align:center;padding:20px 14px}
+.ring{width:96px;height:96px;margin:0 auto 8px;display:block}
+.ring .bgc{fill:none;stroke:#d7e3ef;stroke-width:8}
+.ring .fgc{fill:none;stroke:url(#ringgrad);stroke-width:8;stroke-linecap:round;stroke-dasharray:213.6;stroke-dashoffset:213.6;transition:stroke-dashoffset 1s cubic-bezier(.3,.7,.2,1);transform:rotate(-90deg);transform-origin:center}
+.stat .sv{font:900 26px var(--disp);margin-top:-64px;margin-bottom:38px;position:relative}
+.stat .sl{font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.stat .ss{font-size:12px;color:var(--dim);margin-top:5px;line-height:1.4}
+.refl input{width:100%;font:600 13px var(--body);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 14px;margin-top:8px;transition:.2s}
+.refl input:focus{border-color:var(--amber);outline:none;box-shadow:0 0 12px rgba(245,158,11,.2)}
+.refl label{font:700 12.5px var(--body);color:var(--amber)}
+.hw{border-top:3px solid var(--accent)}
+.hw .tag{font:700 10px var(--mono);letter-spacing:.2em;color:var(--accent);text-transform:uppercase}
+.finalbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:20px;padding:18px 20px;border-radius:16px;border:1px solid rgba(180,83,9,.35);background:linear-gradient(120deg,rgba(245,158,11,.1),rgba(190,24,93,.06),rgba(2,132,199,.06))}
+.finalbar .q{font:700 clamp(14px,1.8vw,19px) var(--disp);flex:1;min-width:240px;line-height:1.4}
+/* ---- modals / toast ---- */
+.modal{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(19,42,67,.35);backdrop-filter:blur(8px)}
+.modal.open{display:grid}
+.mbox{width:min(880px,92vw);max-height:84vh;overflow-y:auto;background:linear-gradient(180deg,#ffffff,#f2f7fc);border:1px solid var(--line);border-radius:20px;padding:24px;animation:pop .3s cubic-bezier(.3,.7,.2,1)}
+.mbox h3{font:700 18px var(--disp);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.ovgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ovc{border:1px solid var(--line);border-radius:13px;padding:12px;background:#fff;cursor:pointer;text-align:left;color:var(--ink);transition:.15s;font-family:var(--body)}
+.ovc:hover{border-color:var(--accent);transform:translateY(-2px)}
+.ovc.on{border-color:var(--amber);box-shadow:0 0 14px rgba(245,158,11,.2)}
+.ovc .n{font:700 12px var(--mono);color:var(--accent)}
+.ovc .t{font:700 12.5px var(--body);margin-top:4px;line-height:1.35}
+.ovc .s{font:600 9.5px var(--mono);color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-top:5px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;font-size:13.5px;color:var(--mut);align-items:center}
+.keys b{font:700 12px var(--mono);color:var(--cyan);border:1px solid var(--line);border-radius:7px;padding:3px 10px;background:#fff;justify-self:start}
+#toast{position:fixed;bottom:calc(var(--ftr) + 16px);left:50%;transform:translate(-50%,20px);z-index:90;background:linear-gradient(120deg,#ffffff,#eef5fc);border:1px solid var(--accent);color:var(--ink);font:700 12.5px var(--body);padding:11px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 8px 30px rgba(30,64,120,.2)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* ---- responsive ---- */
+@media (max-width:1060px){
+  .tabs{display:none}
+  .lab-grid,.quiz-grid{grid-template-columns:1fr}
+  .lab-ctl,.scorecard,.selfsum{position:static}
+  .g3{grid-template-columns:1fr 1fr}
+  .legend{grid-template-columns:repeat(4,1fr)}
+  .tracker{grid-template-columns:repeat(5,1fr)}
+  .title-grid{grid-template-columns:1fr;gap:22px}
+  .dash{grid-template-columns:1fr 1fr}
+  .ovgrid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:680px){
+  :root{--hdr:54px;--ftr:58px}
+  .brand b{font-size:11px}.brand small{display:none}
+  .g3,.ood2,.dash,.g3,.steplist,.razb,.qopts{grid-template-columns:1fr}
+  .legend{grid-template-columns:repeat(3,1fr)}
+  .dot{width:7px;height:7px}
+  #dots{gap:3.5px}
+  #secname,#pracchip{display:none}
+  .scrollhint{display:block}
+  .cwrap svg{min-width:640px}
+  .hdetail{grid-template-columns:1fr}
+  .hava{display:none}
+  .aurora{opacity:.4}
+  .navbtn{width:40px;height:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
+  .slide.active .wire.high{animation:none}
+  #fx{display:none}
+}
+</style>
+</head>
+<body>
+<div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+<canvas id="fx"></canvas>
+
+<header>
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><rect x="7" y="7" width="20" height="20" rx="4" stroke="#0369a1" stroke-width="2"/><path d="M12 17h5m0 0 5-4m-5 4 5 4" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/><path d="M13 2v5M21 2v5M13 27v5M21 27v5M2 13h5M2 21h5M27 13h5M27 21h5" stroke="#0369a1" stroke-width="2" stroke-linecap="round"/></svg>
+    <div><b>Логические элементы и схемы</b><small>ИНФОРМАТИКА · 10 КЛАСС · УГЛУБЛЁННЫЙ</small></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Разделы урока"></nav>
+  <div class="hicons">
+    <button class="icobtn" id="sndbtn" aria-pressed="true" title="Звук: вкл/выкл (M)"></button>
+    <button class="icobtn" id="ovbtn" title="План урока (O)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+    <button class="icobtn" id="fsbtn" title="Полный экран (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="icobtn" id="helpbtn" title="Управление (?)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 9a3 3 0 1 1 4.6 2.5c-1 .7-1.6 1.3-1.6 2.5"/><circle cx="12" cy="18" r="0.6" fill="currentColor"/><circle cx="12" cy="12" r="9.2"/></svg></button>
+  </div>
+</header>
+<div id="pbar"></div>
+<main id="stage" data-sec="intro"></main>
+<footer>
+  <button class="navbtn" id="prev" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="dots" role="tablist" aria-label="Слайды"></div>
+  <div class="fmeta">
+    <span id="pracchip">Практикум 0/10</span>
+    <span id="secname"></span>
+    <span id="counter">1 / 21</span>
+  </div>
+  <button class="navbtn" id="next" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+</footer>
+
+<div class="modal" id="ovmodal" role="dialog" aria-modal="true" aria-label="План урока">
+  <div class="mbox"><h3>План урока <button class="icobtn" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h3>
+  <div class="ovgrid" id="ovgrid"></div></div>
+</div>
+<div class="modal" id="helpmodal" role="dialog" aria-modal="true" aria-label="Управление">
+  <div class="mbox" style="width:min(560px,92vw)"><h3>Управление <button class="icobtn" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h3>
+  <div class="keys">
+    <b>← →</b><span>листать слайды (также Space, PgUp/PgDn)</span>
+    <b>O</b><span>план урока — перейти к любому слайду</span>
+    <b>F</b><span>полный экран</span><b>M</b><span>звук вкл/выкл</span>
+    <b>Home / End</b><span>первый / последний слайд</span>
+    <b>свайп</b><span>листание на сенсорном экране</span>
+    <b>клик по A, B, C</b><span>переключить вход схемы — сигналы побегут по проводам</span>
+    <b>клик по строке ТИ</b><span>подставить этот набор на входы схемы</span>
+  </div>
+  <p class="note" style="margin-top:14px">Схемы — в обозначениях <b>ГОСТ 2.743</b>, провода входят слева и выходят справа, изгибаясь под прямым углом. <b>Точка</b> на проводе — соединение (разветвление сигнала); пересечение без точки — не соединение. Янтарный провод — сигнал 1, серый — 0.</p></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= helpers ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const CIRC=["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪"];
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function hlExpr(s){return esc(s).replace(/([¬∧∨⊕|↓≡→])/g,'<span class="op">$1</span>').replace(/([()])/g,'<span class="par">$1</span>').replace(/\b([ABCD])\b/g,'<span class="vr">$1</span>').replace(/\bF\b/g,'<span class="fn">F</span>');}
+let toastT=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2400);}
+/* ================= state ================= */
+const SKEY="logic10.lesson.v1";
+let state={slide:0,done:{},quiz:[null,null,null,null,null],self:[null,null,null,null,null],peer:[false,false,false],refl:["","",""],sound:true};
+try{const raw=localStorage.getItem(SKEY);if(raw){const p=JSON.parse(raw);state={...state,...p,done:p.done||{},quiz:p.quiz||state.quiz,self:p.self||state.self,peer:p.peer||state.peer,refl:p.refl||state.refl};}}catch(e){}
+let saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(SKEY,JSON.stringify(state));}catch(e){}},250);}
+/* ================= sound ================= */
+let AC=null,master=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=state.sound?1:0;master.connect(AC.destination);}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,dur,type="sine",vol=.06,delay=0,slide=0){const c=ac();if(!c||!state.sound)return;const t=c.currentTime+delay;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);}
+const SND={
+  nav:()=>tone(240,.07,"square",.035,0,-60),
+  tick:v=>tone(v?660:330,.09,"sine",.055),
+  reveal:()=>tone(300,.14,"triangle",.045,0,300),
+  step:()=>tone(440,.07,"sine",.045),
+  ok:()=>{tone(523,.1,"sine",.06);tone(784,.16,"sine",.06,.09);},
+  bad:()=>tone(170,.18,"sawtooth",.04,0,-40),
+  done:()=>{tone(523,.08,"sine",.055);tone(659,.08,"sine",.055,.07);tone(784,.14,"sine",.06,.14);}
+};
+function setSound(on){state.sound=on;if(master)master.gain.value=on?1:0;const b=$("#sndbtn");b.classList.toggle("off",!on);b.setAttribute("aria-pressed",on);b.title=on?"Звук включён — выключить (M)":"Звук выключен — включить (M)";b.innerHTML=on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';save();}
+/* ================= gates ================= */
+const GATE={
+  NOT:{sym:"¬",name:"НЕ",gost:"1",ins:1,bub:true,fn:a=>a^1},
+  AND:{sym:"∧",name:"И",gost:"&",ins:2,fn:(a,b)=>a&b},
+  OR:{sym:"∨",name:"ИЛИ",gost:"1",ins:2,fn:(a,b)=>a|b},
+  NAND:{sym:"|",name:"И-НЕ",gost:"&",ins:2,bub:true,fn:(a,b)=>(a&b)^1},
+  NOR:{sym:"↓",name:"ИЛИ-НЕ",gost:"1",ins:2,bub:true,fn:(a,b)=>(a|b)^1},
+  XOR:{sym:"⊕",name:"XOR",gost:"=1",ins:2,fn:(a,b)=>a^b},
+  XNOR:{sym:"≡",name:"XNOR",gost:"=",ins:2,bub:true,fn:(a,b)=>(a^b)^1}
+};
+function gateBody(t,notation){
+  const g=GATE[t];let body="",out=58;
+  if(notation==="gost"){
+    body='<rect width="58" height="44" rx="2"/><text class="g-sym" x="29" y="28">'+esc(g.gost)+"</text>";
+    const bub=(t==="NOT"||t==="NAND"||t==="NOR");
+    if(bub){body+='<circle class="g-bub" cx="62" cy="22" r="4"/>';out=66;}
+  }else{
+    if(t==="AND"||t==="NAND")body='<path d="M0 0 H36 A22 22 0 0 1 36 44 H0 Z"/>';
+    else if(t==="OR"||t==="NOR")body='<path d="M0 0 Q14 22 0 44 Q30 44 58 22 Q30 0 0 0 Z"/>';
+    else if(t==="XOR"||t==="XNOR")body='<path class="g-extra" d="M-7 0 Q7 22 -7 44"/><path d="M0 0 Q14 22 0 44 Q30 44 58 22 Q30 0 0 0 Z"/>';
+    else if(t==="NOT"){body='<path d="M0 0 L48 22 L0 44 Z"/><circle class="g-bub" cx="52" cy="22" r="4"/>';out=56;}
+    if(g.bub&&t!=="NOT"){body+='<circle class="g-bub" cx="62" cy="22" r="4"/>';out=66;}
+  }
+  return{body,out};
+}
+function miniGate(t,notation="gost"){const b=gateBody(t,notation);return '<svg viewBox="-12 -8 92 62" class="mini"><g class="gate">'+b.body+'<path class="wire" d="M-11 '+(GATE[t].ins===1?22:11)+' H'+((t==="OR"||t==="XOR"||t==="XNOR")&&notation==="ansi"?8:0)+'" />'+(GATE[t].ins===2?'<path class="wire" d="M-11 33 H'+((t==="OR"||t==="XOR"||t==="XNOR")&&notation==="ansi"?8:0)+'"/>':"")+'<path class="wire" d="M'+b.out+' 22 H'+(b.out+11)+'"/></g></svg>';}
+/* ================= circuit engine (ГОСТ + ортогональная трассировка) ================= */
+const CX=c=>130+158*c, RY=r=>46+78*r;
+class Circuit{
+  constructor(container,def,opts={}){
+    this.def=def;this.opts=opts;this.container=container;this.vals={};this.stepMode=opts.mode||null;
+    def.inputs.forEach(i=>this.vals[i.id]=0);
+    this.stepIdx={};(def.steps||def.gates.map(g=>g.id)).forEach((id,i)=>this.stepIdx[id]=i);
+    this.nSteps=(def.steps||def.gates).length;
+    this.render();
+  }
+  render(){
+    const d=this.def,not=this.opts.notation||"gost";
+    const pos={};
+    d.inputs.forEach(i=>pos[i.id]={x:67,y:RY(i.row)+22,col:-1});
+    d.gates.forEach(g=>{const b=gateBody(g.t,not);pos[g.id]={x:CX(g.c)+b.out,y:RY(g.r)+22,gx:CX(g.c),gy:RY(g.r),col:g.c};});
+    const fan={};d.gates.forEach(g=>g.in.forEach(x=>{const s=typeof x==="string"?x:x.s;fan[s]=(fan[s]||0)+1;}));
+    /* соединения */
+    const conns=[];
+    d.gates.forEach(g=>{const ins=GATE[g.t].ins;g.in.forEach((x,k)=>{
+      const src=typeof x==="string"?x:x.s,spec=typeof x==="object"?x:{};
+      const tp=pos[g.id];
+      conns.push({src,g,k,ins,spec,sp:pos[src],tp,ty:ins===1?tp.gy+22:tp.gy+(k===0?11:33),tx:tp.gx});
+    });});
+    const rects=d.gates.map(g=>({id:g.id,x1:pos[g.id].gx,x2:pos[g.id].x,y1:pos[g.id].gy,y2:pos[g.id].gy+44}));
+    const clearH=(y,x1,x2,skip)=>!rects.some(r=>r.id!==skip&&r.x2+2>=x1&&r.x1-2<=x2&&y>=r.y1-4&&y<=r.y2+4);
+    /* занятые вертикальные каналы */
+    const vseg=[];
+    const hits=(x,a,b)=>vseg.some(s=>Math.abs(s.x-x)<.5&&Math.min(s.b,b)-Math.max(s.a,a)>2);
+    const addV=(x,a,b)=>{if(Math.abs(b-a)>.5)vseg.push({x,a:Math.min(a,b),b:Math.max(a,b)});};
+    /* фиксированные маршруты: магистрали (lane) и ранний спуск (viaB) */
+    conns.forEach(c=>{
+      if(c.spec.lane){c._r="lane";c._lx=c.spec.lane.lx||c.sp.x+14;c._ly=c.spec.lane.y;c._ch=c.tx-(c.ins===1?48:(c.k===0?54:42));addV(c._lx,c.sp.y,c._ly);addV(c._ch,c._ly,c.ty);}
+      else if(c.spec.viaB){c._r="B";c._lx=c.spec.lx||c.sp.x+14;addV(c._lx,c.sp.y,c.ty);}
+    });
+    const usedLy=[];
+    conns.forEach(c=>{
+      if(c._r)return;
+      const span=c.tp.col-c.sp.col,base=c.tx-(c.ins===1?24:(c.k===0?30:18));
+      if(span<=1||clearH(c.sp.y,c.sp.x+3,base,c.g.id)){
+        /* вариант A: вправо → вертикаль у цели → вход слева */
+        c._r="A";let ch=base;const gl=c.tp.col===0?70:c.tx-86;
+        if(Math.abs(c.sp.y-c.ty)>.5){while(hits(ch,c.sp.y,c.ty)&&ch-12>=gl)ch-=12;addV(ch,c.sp.y,c.ty);}
+        c._ch=ch;
+      }else if(clearH(c.ty,c.sp.x+14,c.tx,c.g.id)){
+        /* вариант B: вправо → ранний спуск → горизонталь на уровне входа */
+        c._r="B";let lx=c.sp.x+14;
+        if(Math.abs(c.sp.y-c.ty)>.5){while(hits(lx,c.sp.y,c.ty)&&lx+12<c.tx-40)lx+=12;addV(lx,c.sp.y,c.ty);}
+        c._lx=lx;
+      }else{
+        /* магистраль сверху/снизу */
+        c._r="lane";let ly=(c.sp.y+c.ty)/2<d.vb[1]/2?14:d.vb[1]-14;
+        while(usedLy.includes(ly))ly+=(ly<d.vb[1]/2?12:-12);usedLy.push(ly);
+        c._ly=ly;c._lx=c.sp.x+14;c._ch=c.tx-(c.ins===1?48:(c.k===0?54:42));
+        addV(c._lx,c.sp.y,ly);addV(c._ch,ly,c.ty);
+      }
+    });
+    let wires="",dots="",gates="",nodes="";
+    const corn={};
+    const pc=(s,x,y)=>{corn[s]=corn[s]||{y,m:{}};corn[s].m[x]=(corn[s].m[x]||0)+1;};
+    conns.forEach(c=>{
+      const si=this.stepIdx[c.g.id],sx=c.sp.x,sy=c.sp.y;let path;
+      if(c._r==="lane"){path="M"+sx+" "+sy+" H"+c._lx+" V"+c._ly+" H"+c._ch+" V"+c.ty+" H"+c.tx;pc(c.src,c._lx,sy);}
+      else if(c._r==="B"){path="M"+sx+" "+sy+" H"+c._lx+" V"+c.ty+" H"+c.tx;pc(c.src,c._lx,sy);}
+      else if(Math.abs(sy-c.ty)<.5){path="M"+sx+" "+sy+" H"+c.tx;pc(c.src,c.tx,sy);}
+      else{path="M"+sx+" "+sy+" H"+c._ch+" V"+c.ty+" H"+c.tx;pc(c.src,c._ch,sy);}
+      wires+='<path class="wire" data-from="'+c.src+'" data-tstep="'+si+'" d="'+path+'"/>';
+    });
+    /* узлы: точка у источника + точки Т-разветвлений */
+    Object.keys(fan).forEach(s=>{if(fan[s]>1){const p=pos[s];
+      dots+='<circle class="jdot" data-from="'+s+'" cx="'+p.x+'" cy="'+p.y+'" r="3.6"/>';
+      const cn=corn[s];if(cn){const xs=Object.keys(cn.m).map(Number).sort((a,b)=>a-b);const mx=xs[xs.length-1];
+        xs.forEach(x=>{if(cn.m[x]>1||x<mx)dots+='<circle class="jdot" data-from="'+s+'" cx="'+x+'" cy="'+cn.y+'" r="3.6"/>';});}}});
+    d.gates.forEach(g=>{
+      const p=pos[g.id],si=this.stepIdx[g.id];const gb=gateBody(g.t,not);
+      gates+='<g class="gate" data-g="'+g.id+'" data-gstep="'+si+'" transform="translate('+p.gx+" "+p.gy+')">'+gb.body
+        +(this.opts.badges!==false?'<circle class="g-badge" cx="10" cy="-8" r="9"/><text class="g-num" x="10" y="-4.5">'+(si+1)+"</text>":"")
+        +(this.opts.captions!==false?'<text class="g-cap" x="29" y="57">'+GATE[g.t].name+"</text>":"")+"</g>";
+    });
+    d.inputs.forEach(i=>{const y=RY(i.row)+22;nodes+='<g class="inp" data-inp="'+i.id+'" tabindex="0" role="button" aria-label="Вход '+i.id+', переключить"><circle class="i-hit" cx="54" cy="'+y+'" r="21"/><circle class="i-c" cx="54" cy="'+y+'" r="13"/><text class="i-v" x="54" y="'+(y+4.5)+'">0</text><text class="i-l" x="24" y="'+(y+5)+'">'+i.id+"</text></g>";});
+    const op=pos[d.out];const fx=op.x+30,fy=op.y;
+    wires+='<path class="wire" data-from="'+d.out+'" data-tstep="'+this.nSteps+'" d="M'+op.x+" "+fy+" H"+(fx-13)+'"/>';
+    nodes+='<g class="outp" data-tstep="'+this.nSteps+'"><circle class="o-c" cx="'+fx+'" cy="'+fy+'" r="13"/><text class="o-v" x="'+fx+'" y="'+(fy+4.5)+'">0</text><text class="o-l" x="'+fx+'" y="'+(fy-20)+'">F</text></g>';
+    this.container.innerHTML='<svg viewBox="0 0 '+d.vb[0]+" "+d.vb[1]+'" role="img" aria-label="Логическая схема (ГОСТ)">'+wires+dots+gates+nodes+"</svg>";
+    this.svg=this.container.firstElementChild;
+    this.svg.addEventListener("click",e=>{const t=e.target.closest("[data-inp]");if(t)this.toggle(t.dataset.inp);});
+    this.svg.addEventListener("keydown",e=>{const t=e.target.closest("[data-inp]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();this.toggle(t.dataset.inp);}});
+    this.update();
+    if(this.stepMode)this.setStep(this._k||0);
+  }
+  eval(vals){const v={...vals};for(const g of this.def.gates){const ins=g.in.map(x=>v[typeof x==="string"?x:x.s]);v[g.id]=GATE[g.t].fn(...ins);}return v;}
+  update(){
+    const v=this.eval(this.vals);this._v=v;
+    $$(".wire,.jdot",this.svg).forEach(w=>{const h=v[w.dataset.from]===1;w.classList.toggle("high",h);});
+    $$(".gate",this.svg).forEach(g=>g.classList.toggle("high",v[g.dataset.g]===1));
+    $$(".inp",this.svg).forEach(n=>{const id=n.dataset.inp;n.classList.toggle("high",this.vals[id]===1);$(".i-v",n).textContent=this.vals[id];n.setAttribute("aria-label","Вход "+id+" = "+this.vals[id]+", переключить");});
+    const o=$(".outp",this.svg);o.classList.toggle("high",v[this.def.out]===1);$(".o-v",o).textContent=v[this.def.out];
+    if(this.opts.onChange)this.opts.onChange(v,this.vals);
+  }
+  set(vals,silent){Object.assign(this.vals,vals);this.update();if(!silent){SND.tick(1);Object.keys(vals).forEach(id=>{const n=$('[data-inp="'+id+'"]',this.svg);if(n&&!RM)n.animate([{transform:"scale(1)"},{transform:"scale(1.22)"},{transform:"scale(1)"}],{duration:260,easing:"ease-out"});});}}
+  toggle(id){this.set({[id]:this.vals[id]^1});SND.tick(this.vals[id]);}
+  setStep(k){
+    this._k=k;
+    if(this.stepMode==="build"){
+      $$("[data-gstep],[data-tstep]",this.svg).forEach(el=>{const si=+ (el.dataset.gstep??el.dataset.tstep);el.classList.toggle("pending",si>=k);});
+    }else{
+      $$(".gate",this.svg).forEach(g=>{const si=+g.dataset.gstep;g.classList.toggle("cur",si===k-1);g.classList.toggle("lit",si<k-1);g.classList.toggle("dim",k>0&&si>=k);if(k===0)g.classList.remove("dim");});
+    }
+  }
+}
+function truthTable(def,circuit){
+  const ids=def.inputs.map(i=>i.id);const n=ids.length,rows=1<<n;
+  let h='<div class="tt-scroll"><table class="tt"><thead><tr>'+ids.map(i=>"<th>"+i+"</th>").join("")+"<th>F</th></tr></thead><tbody>";
+  const combos=[];
+  for(let r=0;r<rows;r++){const vals={};ids.forEach((id,k)=>vals[id]=(r>>(n-1-k))&1);combos.push(vals);const F=circuit.eval(vals)[def.out];h+='<tr data-r="'+r+'">'+ids.map(i=>"<td>"+vals[i]+"</td>").join("")+'<td class="'+(F?"f1":"")+'">'+F+"</td></tr>";}
+  h+="</tbody></table></div>";
+  const wrap=document.createElement("div");wrap.innerHTML=h;
+  const upd=()=>{const cur=ids.reduce((a,id)=>(a<<1)|circuit.vals[id],0);$$("tbody tr",wrap).forEach(tr=>tr.classList.toggle("cur",+tr.dataset.r===cur));};
+  wrap.addEventListener("click",e=>{const tr=e.target.closest("tr[data-r]");if(tr){circuit.set({...combos[+tr.dataset.r]});}});
+  const prev=circuit.opts.onChange;
+  circuit.opts.onChange=(v,vals)=>{if(prev)prev(v,vals);upd();};
+  upd();return wrap;
+}
+/* ================= circuit definitions ================= */
+const I=(id,row)=>({id,row});
+const DEFS={
+E1:{vb:[620,300],inputs:[I("A",0),I("B",1.15),I("C",2.3)],out:"a2",
+ gates:[{id:"n1",t:"NOT",c:0,r:0,in:["A"]},{id:"a1",t:"AND",c:0,r:1.75,in:["B","C"]},{id:"o1",t:"OR",c:1,r:.55,in:["n1","B"]},{id:"n2",t:"NOT",c:1,r:1.75,in:["a1"]},{id:"a2",t:"AND",c:2,r:1.1,in:["o1","n2"]}],
+ steps:["n1","a1","o1","n2","a2"]},
+E2:{vb:[770,310],inputs:[I("A",0),I("B",1.3),I("C",2.6)],out:"o1",
+ gates:[{id:"nB",t:"NOT",c:0,r:1.3,in:["B"]},{id:"a1",t:"AND",c:1,r:.45,in:["A","nB"]},{id:"x1",t:"XOR",c:1,r:2.15,in:[{s:"A",lane:{y:16}},"C"]},{id:"n2",t:"NOT",c:2,r:.45,in:["a1"]},{id:"o1",t:"OR",c:3,r:1.3,in:["n2","x1"]}],
+ steps:["nB","a1","n2","x1","o1"]},
+S1:{vb:[750,300],inputs:[I("A",0),I("B",1.15),I("C",2.3)],out:"g6",
+ gates:[{id:"g1",t:"OR",c:0,r:.35,in:["A","B"]},{id:"g3",t:"NOT",c:0,r:2.3,in:["C"]},{id:"g2",t:"NOT",c:1,r:.35,in:["g1"]},{id:"g4",t:"XOR",c:1,r:1.85,in:["B","g3"]},{id:"g5",t:"AND",c:2,r:1.05,in:["g2","g4"]},{id:"g6",t:"NOT",c:3,r:1.05,in:["g5"]}],
+ steps:["g1","g2","g3","g4","g5","g6"]},
+S2:{vb:[780,310],inputs:[I("A",0),I("B",1.15),I("C",2.3)],out:"g7",
+ gates:[{id:"g1",t:"NOT",c:0,r:0,in:["A"]},{id:"g2",t:"NOT",c:0,r:1.15,in:["B"]},{id:"g6",t:"NOT",c:0,r:2.3,in:["C"]},{id:"g3",t:"AND",c:1,r:.35,in:[{s:"A",lane:{y:16}},"g2"]},{id:"g4",t:"AND",c:1,r:1.5,in:["g1",{s:"B",lane:{y:286}}]},{id:"g5",t:"OR",c:2,r:.95,in:["g3","g4"]},{id:"g7",t:"AND",c:3,r:1.6,in:["g5","g6"]}],
+ steps:["g1","g2","g3","g4","g5","g6","g7"]},
+S3:{vb:[910,300],inputs:[I("A",0),I("B",1.15),I("C",2.3)],out:"g7",
+ gates:[{id:"g1",t:"NAND",c:0,r:.3,in:["A","B"]},{id:"g2",t:"NOR",c:0,r:1.95,in:["B","C"]},{id:"g3",t:"AND",c:1,r:.75,in:["g1",{s:"C",lane:{y:282}}]},{id:"g4",t:"NOT",c:1,r:1.95,in:["g2"]},{id:"g5",t:"OR",c:2,r:1.35,in:["g3","g4"]},{id:"g6",t:"XOR",c:3,r:.6,in:[{s:"A",lane:{y:16}},"g5"]},{id:"g7",t:"NOT",c:4,r:.6,in:["g6"]}],
+ steps:["g1","g2","g3","g4","g5","g6","g7"]},
+S4:{vb:[1070,360],inputs:[I("A",0),I("B",1),I("C",2),I("D",3)],out:"g8",
+ gates:[{id:"g1",t:"AND",c:0,r:.3,in:["A","B"]},{id:"g6",t:"NAND",c:0,r:1.7,in:["A","C"]},{id:"g2",t:"NOT",c:0,r:3,in:["D"]},{id:"g3",t:"OR",c:1,r:2.5,in:[{s:"C",viaB:true,lx:95},"g2"]},{id:"g4",t:"XOR",c:2,r:1.15,in:["g1","g3"]},{id:"g5",t:"NOT",c:3,r:1.15,in:["g4"]},{id:"g7",t:"OR",c:4,r:1.7,in:["g5","g6"]},{id:"g8",t:"AND",c:5,r:2.2,in:["g7",{s:"B",lane:{y:344}}]}],
+ steps:["g1","g2","g3","g4","g5","g6","g7","g8"]},
+S5:{vb:[910,340],inputs:[I("A",0),I("B",1.15),I("C",2.3)],out:"g8",
+ gates:[{id:"g1",t:"NOR",c:0,r:.3,in:["A","B"]},{id:"g2",t:"XOR",c:0,r:1.7,in:["B","C"]},{id:"g4",t:"NOT",c:0,r:2.85,in:["A"]},{id:"g3",t:"AND",c:1,r:.95,in:["g1","g2"]},{id:"g5",t:"NAND",c:1,r:2.5,in:["g4","C"]},{id:"g6",t:"OR",c:2,r:1.7,in:["g3","g5"]},{id:"g7",t:"XNOR",c:3,r:1.35,in:["g6",{s:"B",lane:{y:16}}]},{id:"g8",t:"NOT",c:4,r:1.35,in:["g7"]}],
+ steps:["g1","g2","g3","g4","g5","g6","g7","g8"]},
+X1:{vb:[770,340],inputs:[I("A",0),I("B",1.15),I("C",2.3)],out:"o2",
+ gates:[{id:"a1",t:"AND",c:0,r:.25,in:["A","B"]},{id:"nA",t:"NOT",c:0,r:1.15,in:["A"]},{id:"x1",t:"XOR",c:0,r:2.05,in:["B","C"]},{id:"nC",t:"NOT",c:0,r:3,in:["C"]},{id:"n1",t:"NOT",c:1,r:.25,in:["a1"]},{id:"a2",t:"AND",c:1,r:1.6,in:["nA","x1"]},{id:"o1",t:"OR",c:2,r:.9,in:["n1","a2"]},{id:"o2",t:"OR",c:3,r:1.9,in:["o1","nC"]}],
+ steps:["a1","n1","nA","x1","a2","o1","nC","o2"]},
+X2:{vb:[760,320],inputs:[I("A",0),I("B",1.15),I("C",2.3)],out:"a3",
+ gates:[{id:"nB",t:"NOT",c:0,r:.6,in:["B"]},{id:"nA",t:"NOT",c:0,r:1.6,in:["A"]},{id:"a1",t:"AND",c:0,r:2.6,in:["B","C"]},{id:"o1",t:"OR",c:1,r:.2,in:["A","nB"]},{id:"o2",t:"OR",c:1,r:1.6,in:["nA",{s:"C",lane:{y:312}}]},{id:"n2",t:"NOT",c:1,r:2.6,in:["a1"]},{id:"a2",t:"AND",c:2,r:.9,in:["o1","o2"]},{id:"a3",t:"AND",c:3,r:1.75,in:["a2","n2"]}],
+ steps:["nB","o1","nA","o2","a1","n2","a2","a3"]},
+X3:{vb:[910,340],inputs:[I("A",0),I("B",1.15),I("C",2.3)],out:"n3",
+ gates:[{id:"nB",t:"NOT",c:0,r:.7,in:["B"]},{id:"nr",t:"NOR",c:0,r:1.9,in:["B","C"]},{id:"x1",t:"XOR",c:0,r:3,in:["A","C"]},{id:"na",t:"NAND",c:1,r:.3,in:["A","nB"]},{id:"a1",t:"AND",c:2,r:1,in:["na","nr"]},{id:"n2",t:"NOT",c:1,r:3,in:["x1"]},{id:"o1",t:"OR",c:3,r:2,in:["a1","n2"]},{id:"n3",t:"NOT",c:4,r:2,in:["o1"]}],
+ steps:["nB","na","nr","a1","x1","n2","o1","n3"]},
+X4:{vb:[910,360],inputs:[I("A",0),I("B",1),I("C",2),I("D",3)],out:"o2",
+ gates:[{id:"x1",t:"XOR",c:0,r:.3,in:["A","B"]},{id:"nA",t:"NOT",c:0,r:1.5,in:["A"]},{id:"nD",t:"NOT",c:0,r:2.9,in:["D"]},{id:"o1",t:"OR",c:1,r:2.45,in:["C","nD"]},{id:"a2",t:"AND",c:1,r:1.5,in:["nA","C"]},{id:"a1",t:"AND",c:2,r:1.15,in:["x1","o1"]},{id:"n2",t:"NOT",c:2,r:1.9,in:["a2"]},{id:"a3",t:"AND",c:3,r:2.3,in:["n2",{s:"D",lane:{y:340}}]},{id:"o2",t:"OR",c:4,r:1.7,in:["a1","a3"]}],
+ steps:["x1","nD","o1","a1","nA","a2","n2","a3","o2"]},
+X5:{vb:[910,360],inputs:[I("A",0),I("B",1.3)],out:"x1",
+ gates:[{id:"nA",t:"NOT",c:0,r:.15,in:["A"]},{id:"nB",t:"NOT",c:0,r:1.15,in:["B"]},{id:"a2",t:"AND",c:0,r:2.1,in:["A","B"]},{id:"o3",t:"OR",c:0,r:3.1,in:["A","B"]},{id:"o1",t:"OR",c:1,r:.15,in:["nA",{s:"B",lane:{y:16}}]},{id:"o2",t:"OR",c:1,r:1.15,in:[{s:"A",lane:{y:30,lx:95}},"nB"]},{id:"a1",t:"AND",c:2,r:.65,in:["o1","o2"]},{id:"n1",t:"NOT",c:3,r:.65,in:["a1"]},{id:"n2",t:"NOT",c:1,r:3.1,in:["o3"]},{id:"o4",t:"OR",c:2,r:2.6,in:["a2","n2"]},{id:"x1",t:"XOR",c:4,r:1.6,in:["n1","o4"]}],
+ steps:["nA","o1","nB","o2","a1","n1","a2","o3","n2","o4","x1"]}
+};
+/* step expressions per circuit (gate id -> expression text) */
+const STEP_EXPR={
+E1:{n1:"¬A",a1:"B ∧ C",o1:"① ∨ B",n2:"¬②",a2:"③ ∧ ④ = F"},
+E2:{nB:"¬B",a1:"A ∧ ①",n2:"¬②",x1:"A ⊕ C",o1:"③ ∨ ④ = F"},
+S1:{g1:"A ∨ B",g2:"¬①",g3:"¬C",g4:"B ⊕ ③",g5:"② ∧ ④",g6:"¬⑤ = F"},
+S2:{g1:"¬A",g2:"¬B",g3:"A ∧ ②",g4:"① ∧ B",g5:"③ ∨ ④",g6:"¬C",g7:"⑤ ∧ ⑥ = F"},
+S3:{g1:"A | B",g2:"B ↓ C",g3:"① ∧ C",g4:"¬②",g5:"③ ∨ ④",g6:"A ⊕ ⑤",g7:"¬⑥ = F"},
+S4:{g1:"A ∧ B",g2:"¬D",g3:"C ∨ ②",g4:"① ⊕ ③",g5:"¬④",g6:"A | C",g7:"⑤ ∨ ⑥",g8:"⑦ ∧ B = F"},
+S5:{g1:"A ↓ B",g2:"B ⊕ C",g3:"① ∧ ②",g4:"¬A",g5:"④ | C",g6:"③ ∨ ⑤",g7:"⑥ ≡ B",g8:"¬⑦ = F"},
+X1:{a1:"A ∧ B",n1:"¬①",nA:"¬A",x1:"B ⊕ C",a2:"③ ∧ ④",o1:"② ∨ ⑤",nC:"¬C",o2:"⑥ ∨ ⑦ = F"},
+X2:{nB:"¬B",o1:"A ∨ ①",nA:"¬A",o2:"③ ∨ C",a1:"B ∧ C",n2:"¬⑤",a2:"② ∧ ④",a3:"⑦ ∧ ⑥ = F"},
+X3:{nB:"¬B",na:"A | ①",nr:"B ↓ C",a1:"② ∧ ③",x1:"A ⊕ C",n2:"¬⑤",o1:"④ ∨ ⑥",n3:"¬⑦ = F"},
+X4:{x1:"A ⊕ B",nD:"¬D",o1:"C ∨ ②",a1:"① ∧ ③",nA:"¬A",a2:"⑤ ∧ C",n2:"¬⑥",a3:"⑦ ∧ D",o2:"④ ∨ ⑧ = F"},
+X5:{nA:"¬A",o1:"① ∨ B",nB:"¬B",o2:"A ∨ ③",a1:"② ∧ ④",n1:"¬⑤",a2:"A ∧ B",o3:"A ∨ B",n2:"¬⑧",o4:"⑦ ∨ ⑨",x1:"⑥ ⊕ ⑩ = F"}
+};
+const ANSWERS={
+S1:"F = ¬(¬(A ∨ B) ∧ (B ⊕ ¬C))",
+S2:"F = ((A ∧ ¬B) ∨ (¬A ∧ B)) ∧ ¬C",
+S3:"F = ¬(A ⊕ (((A | B) ∧ C) ∨ ¬(B ↓ C)))",
+S4:"F = (¬((A ∧ B) ⊕ (C ∨ ¬D)) ∨ (A | C)) ∧ B",
+S5:"F = ¬((((A ↓ B) ∧ (B ⊕ C)) ∨ (¬A | C)) ≡ B)"
+};
+const XEXPR={
+X1:"F = ¬(A ∧ B) ∨ (¬A ∧ (B ⊕ C)) ∨ ¬C",
+X2:"F = (A ∨ ¬B) ∧ (¬A ∨ C) ∧ ¬(B ∧ C)",
+X3:"F = ¬(((A | ¬B) ∧ (B ↓ C)) ∨ ¬(A ⊕ C))",
+X4:"F = ((A ⊕ B) ∧ (C ∨ ¬D)) ∨ (¬(¬A ∧ C) ∧ D)",
+X5:"F = ¬((¬A ∨ B) ∧ (A ∨ ¬B)) ⊕ ((A ∧ B) ∨ ¬(A ∨ B))"
+};
+/* ================= content data ================= */
+const HISTORY=[
+{yr:"IV в. до н. э.",nm:"Аристотель",rl:"формальная логика",ava:"А",ttl:"Аристотель: логика как наука",txt:"В трактатах «Органона» Аристотель впервые описал формы правильного рассуждения — силлогизмы — и законы: противоречия и исключённого третьего. Рассуждение стало можно проверять по форме, а не по содержанию.",br:"Отсюда родилось главное правило цифры: у высказывания ровно два значения — истина или ложь."},
+{yr:"1666–1703",nm:"Г. В. Лейбниц",rl:"мечта о вычислении мысли",ava:"Л",ttl:"Лейбниц: «Давайте вычислим!»",txt:"Лейбниц мечтал о characteristica universalis — языке, в котором любой спор решается вычислением: «Calculemus!». В 1703 году он описал двоичную арифметику из 0 и 1 и построил чертёж машины, считающей в двоичной системе.",br:"Двоичная система и идея «рассуждение = вычисление» — прямой предок процессора."},
+{yr:"1847 / 1854",nm:"Джордж Буль",rl:"алгебра логики",ava:"Б",ttl:"Буль: алгебра вместо философии",txt:"В работах «Математический анализ логики» (1847) и «Исследование законов мышления» (1854) Буль показал: высказывания можно обозначать буквами, принимать значения 0/1 и складывать-умножать по правилам алгебры. Так появились конъюнкция, дизъюнкция и отрицание.",br:"Булева алгебра — язык, на котором «разговаривает» любая логическая схема."},
+{yr:"1847",nm:"Огастес де Морган",rl:"законы двойственности",ava:"ДМ",ttl:"Де Морган: правила перестройки",txt:"Де Морган сформулировал законы: ¬(A ∧ B) = ¬A ∨ ¬B и ¬(A ∨ B) = ¬A ∧ ¬B. Отрицание «переворачивает» операцию И в ИЛИ и обратно.",br:"Эти законы позволяют упрощать схемы и собирать всё из одного базиса — например, только из И-НЕ."},
+{yr:"1938",nm:"Клод Шеннон",rl:"логика ↔ электрические цепи",ava:"Ш",ttl:"Шеннон: самая важная диссертация XX века",txt:"В магистерской диссертации MIT «Символический анализ релейных и переключательных схем» 21-летний Шеннон доказал: булева алгебра точно описывает работу реле — последовательное соединение = И, параллельное = ИЛИ. Схемы можно проектировать как формулы и упрощать как формулы.",br:"Момент рождения цифровой схемотехники: с этого дня схемы считают, а не подбирают."},
+{yr:"1941",nm:"Конрад Цузе",rl:"первая машина на реле",ava:"Ц",ttl:"Цузе: Z3 — логика в металле",txt:"В Берлине Цузе построил Z3 — первую работающую программируемую вычислительную машину: около 2600 реле, двоичное представление чисел, тактовая частота ≈ 5 Гц. Реле щёлкали, выполняя булевы операции.",br:"Каждое реле — один ключ. Схема из ключей уже умеет складывать и сравнивать."},
+{yr:"1947–1958",nm:"Транзистор и микросхема",rl:"вентиль становится крошечным",ava:"Т",ttl:"Бардин, Браттейн, Шокли → Килби и Нойс",txt:"В 1947 году в Bell Labs появился транзистор (Нобелевская премия 1956), заменивший реле бесшумным и быстрым ключом. В 1958–59 Джек Килби и Роберт Нойс предложили интегральную схему — много элементов на одном кристалле.",br:"Сегодня в одном процессоре — десятки миллиардов транзисторов, и каждый вентиль всё тот же: НЕ, И, ИЛИ."}
+];
+const GFACTS={
+NOT:{e:"F = ¬A",f:"<b>Инвертор.</b> Меняет сигнал на противоположный. В ГОСТ-обозначении — «1» с кружком инверсии на выходе.",u:"инверсия битов, получение ¬x"},
+AND:{e:"F = A ∧ B",f:"<b>Конъюнкция.</b> Выдаёт 1, только когда оба входа — 1. «Строгий охранник: пропускает, лишь когда оба документа». ГОСТ: «&».",u:"маскирование битов, проверка условий"},
+OR:{e:"F = A ∨ B",f:"<b>Дизъюнкция.</b> Выдаёт 1, когда хотя бы один вход — 1. В ГОСТ — «1»: достаточно одной единицы.",u:"установка битов, объединение условий"},
+NAND:{e:"F = A | B",f:"<b>Штрих Шеффера.</b> ¬(A ∧ B). Полный базис: из одних И-НЕ можно собрать НЕ, И, ИЛИ — и вообще любую схему. На нём построена реальная схемотехника. ГОСТ: «&» с инверсией.",u:"универсальный «кирпич» микросхем"},
+NOR:{e:"F = A ↓ B",f:"<b>Стрелка Пирса.</b> ¬(A ∨ B). Тоже полный базис — второй универсальный кирпич. 1 только при двух нулях. ГОСТ: «1» с инверсией.",u:"альтернативный полный базис"},
+XOR:{e:"F = A ⊕ B",f:"<b>Сумма по модулю 2.</b> «Детектор различия»: 1, когда входы разные. ГОСТ: «=1» — ровно одна единица.",u:"сложение битов, контрольные суммы, шифры"},
+XNOR:{e:"F = A ≡ B",f:"<b>Эквивалентность.</b> 1, когда входы равны. ГОСТ-обозначение — «=». Отрицание XOR.",u:"побитовое сравнение на равенство"}
+};
+const QUIZ=[
+{q:"1. Элемент «штрих Шеффера» — это…",o:["ИЛИ-НЕ","эквивалентность","И-НЕ","исключающее ИЛИ"],a:2,e:"A | B = ¬(A ∧ B). Из одних элементов И-НЕ собирается любая схема — это <b>полный базис</b>."},
+{q:"2. По закону де Моргана ¬(A ∨ B) равно…",o:["¬A ∨ ¬B","¬A ∧ ¬B","A ∧ ¬B","¬(A ∧ B)"],a:1,e:"Отрицание дизъюнкции — конъюнкция отрицаний: <b>¬(A∨B) = ¬A∧¬B</b>. Так ИЛИ-НЕ заменяется на И с инверторами."},
+{q:"3. Сколько логических операций в выражении ¬(A ∧ ¬B) ∨ C ?",o:["3","4","5","2"],a:1,e:"Считаем по порядку: ① ¬B ② A∧① ③ ¬② ④ ③∨C — <b>четыре операции</b>, значит и элементов в схеме будет 4."},
+{q:"4. Значение A ⊕ B при A = B равно…",o:["1","A","¬B","0"],a:3,e:"XOR — «детектор различия»: одинаковые входы дают <b>0</b>. Это сумма по модулю 2: 1⊕1 = 0."},
+{q:"5. Какой набор (A, B, C) даёт F = (A ∨ ¬B) ∧ C = 1 ?",o:["(1, 1, 0)","(0, 1, 1)","(1, 0, 1)","(0, 0, 0)"],a:2,e:"Нужно C = 1 и A∨¬B = 1. Проверяем (1,0,1): 1∨1 = 1, и 1∧1 = <b>1</b>. У (0,1,1): 0∨0 = 0 — не подходит."}
+];
+const CRIT=[
+"Знаю обозначения и таблицы истинности всех 7 элементов (НЕ, И, ИЛИ, И-НЕ, ИЛИ-НЕ, XOR, XNOR)",
+"Определяю порядок операций в выражении: скобки и приоритет ¬ → ∧ → ∨/⊕ → ≡",
+"Читаю схему по ярусам: нумерую элементы и подписываю выходы (ООД «схема → выражение»)",
+"Строю схему по выражению: одна операция — один элемент, входы слева, выход справа",
+"Проверяю адекватность результата: контрольный набор или таблица истинности"
+];
+const LVL=["пока трудно","с помощью","делаю сам(а)"];
+const PEER=["Порядок операций совпадает с эталоном (сверил(а) номера ярусов)","Все соединения на месте: разветвления отмечены точками, входы не перепутаны","Результат проверен контрольным набором значений, а не «на глаз»"];
+const TASKS=[
+{id:"S1",n:1,def:"S1",ops:6,stars:1,hint:"Ярус 1 у входов: ИЛИ и НЕ. Дальше — два элемента второго яруса, затем И и финальный инвертор.",note:"Обрати внимание: внешний НЕ инвертирует всю конъюнкцию — скобки обязательны."},
+{id:"S2",n:2,def:"S2",ops:7,stars:2,hint:"Три инвертора стоят у самых входов. Узнаёшь конструкцию из двух И и одного ИЛИ? Это классика.",note:"Подсхема ③∨④ — это A ⊕ B, собранная из базовых элементов. whole F = (A⊕B) ∧ ¬C."},
+{id:"S3",n:3,def:"S3",ops:7,stars:2,hint:"Сначала разберись с И-НЕ (|) и ИЛИ-НЕ (↓) у входов — это готовые отрицания. НЕ после ИЛИ-НЕ даёт двойное отрицание.",note:"¬(B ↓ C) = B ∨ C — инвертор «съедает» отрицание стрелки Пирса. Полезное упрощение!"},
+{id:"S4",n:4,def:"S4",ops:8,stars:3,hint:"Четыре входа. Проследи длинный провод от B к самому правому элементу — это разветвление, а не новый вход.",note:"Верхняя ветка строит XNOR через ¬(...⊕...), нижняя — штрих Шеффера. Финальный И — «разрешение» по B."},
+{id:"S5",n:5,def:"S5",ops:8,stars:3,hint:"Слева внизу прячется ¬A, который идёт в И-НЕ вместе с C. Последний элемент перед F — инвертор эквивалентности.",note:"⑦ ≡ B — эквивалентность (XNOR, ГОСТ «=»). Внешний НЕ превращает её обратно в «различие»: ¬(X ≡ B) = X ⊕ B."}
+];
+const XTASKS=[
+{id:"X1",n:6,def:"X1",ops:8,stars:1,note:"Три дизъюнкта: ¬(A∧B), (¬A∧(B⊕C)) и ¬C. Инверторы ¬A и ¬C — отдельные операции, не забудь их посчитать."},
+{id:"X2",n:7,def:"X2",ops:8,stars:2,note:"Заметь: (A∨¬B) = B→A и (¬A∨C) = A→C — в схеме живут две импликации! А ¬(B∧C) — штрих Шеффера."},
+{id:"X3",n:8,def:"X3",ops:8,stars:2,note:"Внутренние скобки (A|¬B) и (B↓C) строятся параллельно, независимо. ¬(A⊕C) — это XNOR, но по условию собери из XOR и НЕ."},
+{id:"X4",n:9,def:"X4",ops:9,stars:3,note:"Две большие ветки по 4 операции, затем общий ИЛИ. Ветка ¬(¬A∧C) — де Морган в действии: это A∨¬C."},
+{id:"X5",n:10,def:"X5",ops:11,stars:3,note:"Задача со звёздочкой. Построй схему, заполни таблицу истинности — и удивишься. Левая часть — ¬(A≡B), правая — (A≡B).",surprise:"Левая скобка: (¬A∨B)∧(A∨¬B) = (A→B)∧(B→A) = A≡B, значит ¬(...) = A⊕B. Правая скобка: (A∧B)∨¬(A∨B) = «оба 1 или оба 0» = A≡B. Итого F = (A⊕B) ⊕ (A≡B) = x ⊕ ¬x = <b>1 при любых A и B</b>. Таблица истинности подтверждает: столбец F — одни единицы. Одиннадцать элементов работают… как провод с константой 1. Так схемотехники ловят избыточность!"}
+];
+/* ================= slides meta ================= */
+const SEC={intro:"Введение",history:"История",theory:"Теория",examples:"Примеры",practice:"Практикум",assess:"Оценивание",result:"Итог"};
+const SLIDES=[
+{sec:"intro",t:"Тема урока"},
+{sec:"history",t:"От Аристотеля до микросхем"},
+{sec:"theory",t:"Что такое логический элемент"},
+{sec:"theory",t:"Лаборатория вентиля"},
+{sec:"theory",t:"ООД: читаем и строим схемы"},
+{sec:"examples",t:"Пример 1 · схема → выражение"},
+{sec:"examples",t:"Пример 2 · выражение → схема"},
+{sec:"practice",t:"Практикум: карта 10 задач"},
+...TASKS.map(t=>({sec:"practice",t:"Задача "+t.n+" · прочитай схему",task:t.id})),
+...XTASKS.map(t=>({sec:"practice",t:"Задача "+t.n+" · построй схему",task:t.id})),
+{sec:"assess",t:"Экспресс-проверка"},
+{sec:"assess",t:"Лист самооценки"},
+{sec:"result",t:"Результат урока"}
+];
+const N=SLIDES.length;
+const stage=$("#stage");
+/* ================= build slides ================= */
+function slideHTML(i,inner){return '<section class="slide" data-i="'+i+'" aria-hidden="true"><div class="sin">'+inner+"</div></section>";}
+let html="";
+/* 0 title */
+html+=slideHTML(0,`
+<div class="title-grid">
+ <div>
+  <div class="t-kick" data-a>Информатика · 10 класс · углублённый уровень</div>
+  <h1 data-a><span class="grad">Логические элементы</span> компьютера</h1>
+  <p class="t-sub" data-a>Построение логических схем. Запись логических выражений по логическим схемам. Пройдём путь от Аристотеля до транзистора — и научимся читать и собирать схемы, как инженеры.</p>
+  <div class="t-chips" data-a><span class="chip cy">21 слайд</span><span class="chip mg">10 живых задач</span><span class="chip am">схемы по ГОСТ</span><span class="chip gr">формирующее оценивание</span></div>
+  <div data-a><button class="btn pri" data-jump="1" style="font-size:14px;padding:13px 22px">Начать урок →</button></div>
+  <div class="t-author" data-a>АНО «Павловская гимназия» · учитель информатики<br>В. Г. Соловьянюк-Кротова</div>
+  <div class="t-keys" data-a><b>←</b> <b>→</b> листать · <b>O</b> план · <b>F</b> полный экран · <b>M</b> звук</div>
+ </div>
+ <div class="card" data-a>
+  <h3>Живая схема — кликни входы A, B, C</h3>
+  <div class="cwrap nomin" id="titlecirc"></div>
+  <p class="note">Это XOR из базовых элементов с «разрешением» ¬C. Янтарный провод — сигнал <b>1</b>, серый — 0. Схема переключает входы сама, но ты можешь перехватить управление.</p>
+ </div>
+</div>`);
+/* 1 history */
+html+=slideHTML(1,`
+<div class="kick" data-a>Историческая справка</div>
+<h2 data-a>2400 лет пути: <span class="hl">от силлогизма к вентилю</span></h2>
+<p class="lede" data-a>Логика долго была наукой о спорах. И лишь в XX веке стало ясно: рассуждение можно собрать из проводов и ключей. Выбери персоналию на ленте.</p>
+<div class="rail" id="hrail" data-a></div>
+<div class="card hdetail" id="hdetail" data-a></div>`);
+/* 2 theory basics */
+html+=slideHTML(2,`
+<div class="kick" data-a>Теория · основа</div>
+<h2 data-a>Логический элемент — <span class="hl">вентиль из транзисторов</span></h2>
+<div class="defbanner" data-a><b>Логический элемент (вентиль)</b> — электронная схема, реализующая одну булеву операцию. На входах и выходе — два устойчивых уровня напряжения: низкий ≈ <b>0</b> (ложь), высокий ≈ <b>1</b> (истина). Миллиарды транзисторов-ключей → вентили → сумматоры, триггеры, память → процессор.</div>
+<div class="statrow" data-a style="margin-bottom:18px"><span class="chip am">современный CPU: &gt; 10¹⁰ транзисторов</span><span class="chip cy">переключение: доли наносекунды</span><span class="chip mg">всего 2 состояния вместо 10 — надёжнее</span></div>
+<div class="g3" id="basegates" data-a></div>
+<p class="note" data-a style="margin-top:14px">Обозначения — по <b>ГОСТ 2.743</b>: «&amp;» — конъюнкция, «1» — дизъюнкция, «=1» — XOR, «=» — эквивалентность; кружок на выходе означает инверсию. Провода входят в элемент слева и выходят справа, изгибаясь под прямым углом. В лаборатории можно переключиться на международный стандарт ANSI. Янтарный цвет на всех схемах урока — сигнал 1, серый — 0.</p>`);
+/* 3 lab */
+html+=slideHTML(3,`
+<div class="kick" data-a>Теория · лаборатория</div>
+<h2 data-a>Лаборатория вентиля: <span class="hl">всё под твоим контролем</span></h2>
+<p class="lede" data-a>Выбери элемент, переключай входы, меняй стандарт обозначений и наблюдай, как сигнал бежит по проводам. Строка таблицы истинности подсвечивается live — клик по строке подставляет набор.</p>
+<div class="lab-grid">
+ <div class="card" data-a>
+  <h3 id="labname">И (конъюнкция)</h3>
+  <div class="cwrap nomin" id="labcirc"></div>
+  <div class="readout"><span class="expr" id="labexpr"></span><span class="numchip" id="labnum"></span></div>
+  <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:12px"><div id="labtt"></div><div class="labfact" id="labfact" style="flex:1;min-width:220px;border:none;padding:0;margin:0"></div></div>
+ </div>
+ <div class="card lab-ctl" data-a>
+  <h3>Пульт управления</h3>
+  <div class="gchips" id="gchips"></div>
+  <div class="ctlrow"><label>Вход <span class="swlab">A</span></label><button class="sw" id="swA" role="switch" aria-checked="false" aria-label="Вход A"></button></div>
+  <div class="ctlrow"><label>Вход <span class="swlab">B</span></label><button class="sw" id="swB" role="switch" aria-checked="false" aria-label="Вход B"></button></div>
+  <div class="ctlrow"><label>Обозначения</label><div class="seg" id="notseg"><button data-n="gost" class="on">ГОСТ</button><button data-n="ansi">ANSI</button></div></div>
+  <div class="ctlrow"><label>Скорость сигнала</label><input type="range" id="rgspeed" min="0.4" max="3" step="0.1" value="1" aria-label="Скорость сигнала"></div>
+  <div class="ctlrow"><label>Свечение</label><input type="range" id="rgglow" min="0" max="1" step="0.05" value="0.6" aria-label="Свечение"></div>
+  <div class="ctlrow" style="border-bottom:none"><button class="btn" id="labrand">🎲 Случайный набор</button><button class="btn" id="labreset">Сброс</button></div>
+ </div>
+</div>`);
+/* 4 OOD */
+html+=slideHTML(4,`
+<div class="kick" data-a>Теория · ориентировочная основа действий</div>
+<h2 data-a>Две инструкции, <span class="hl">которые решают всё</span></h2>
+<p class="lede" data-a>Прежде чем решать задачи — возьмём инструменты. Это твои ООД: держи их перед глазами на каждом шаге практикума.</p>
+<div class="ood2">
+ <div class="card" data-a><h3>📖 Читаем схему → выражение</h3><ol class="algo">
+  <li><b>Обозначь входы</b> буквами A, B, C…</li>
+  <li><b>Пронумеруй элементы по ярусам</b> — от входов к выходу: сначала те, чьи входы уже известны.</li>
+  <li><b>Подпиши выход каждого элемента</b> через выходы предыдущих: ①, ②, ③…</li>
+  <li><b>Выражение на последнем выходе</b> — ответ. Расставь скобки по структуре схемы.</li>
+  <li><b>Проверь адекватность:</b> подставь контрольный набор в схему и в выражение — значения должны совпасть.</li>
+ </ol></div>
+ <div class="card" data-a><h3>🔧 Строим схему ← выражение</h3><ol class="algo">
+  <li><b>Определи порядок операций:</b> скобки, затем приоритет ¬ → ∧ → ∨/⊕ → ≡.</li>
+  <li><b>Каждая операция — один элемент.</b> Посчитай операции: сколько операций, столько вентилей.</li>
+  <li><b>Входы слева, выход справа.</b> Располагай элементы ярусами по порядку вычисления.</li>
+  <li><b>Соедини выходы со входами.</b> Провода веди под прямым углом; разветвление сигнала отмечай точкой, пересечение без точки — не соединение.</li>
+  <li><b>Проверь:</b> возьми набор, где ответ известен заранее, и прогони его по схеме.</li>
+ </ol></div>
+</div>
+<div class="prio" data-a><span class="chip cy">приоритет:</span><span class="p">( )</span><span class="ar">→</span><span class="p" style="color:var(--magenta)">¬</span><span class="ar">→</span><span class="p" style="color:var(--cyan)">∧</span><span class="ar">→</span><span class="p" style="color:var(--green)">∨ ⊕</span><span class="ar">→</span><span class="p" style="color:var(--amber)">→</span><span class="ar">→</span><span class="p" style="color:var(--blue)">≡</span><span class="note" style="margin:0">в задачах урока все скобки явные — двусмысленности нет</span></div>
+<div class="golden" data-a>⚖️ <b>Золотое правило урока:</b> сверяем не только ответ, но и процесс — порядок операций, номера ярусов и соединения. Ответ без проверки — гипотеза, а не результат.</div>`);
+/* 5 example 1 */
+html+=slideHTML(5,`
+<div class="kick" data-a>Примеры · разбираем вместе</div>
+<h2 data-a>Пример 1. <span class="hl">Читаем схему по ярусам</span></h2>
+<p class="lede" data-a>Работаем по ООД «схема → выражение». Жми «шаг» — элементы будут подсвечиваться в порядке нумерации. Входы кликабельны: проверяй любой набор.</p>
+<div class="card" data-a><div class="cwrap" id="e1circ"></div><div class="scrollhint">↔ прокрути схему по горизонтали</div></div>
+<div class="card" data-a style="margin-top:16px" id="e1step"></div>
+<div class="answerstrip" id="e1ans"><span class="expr">${hlExpr("F = (¬A ∨ B) ∧ ¬(B ∧ C)")}</span><p class="note">Контроль: A=1, B=1, C=1 → (0∨1) ∧ ¬(1∧1) = 1 ∧ 0 = <b>0</b>. Совпало со схемой? Значит, выражение записано верно.</p></div>`);
+/* 6 example 2 */
+html+=slideHTML(6,`
+<div class="kick" data-a>Примеры · разбираем вместе</div>
+<h2 data-a>Пример 2. <span class="hl">Строим схему по выражению</span></h2>
+<div class="xhero" data-a><span class="expr">${hlExpr("F = ¬(A ∧ ¬B) ∨ (A ⊕ C)")}</span><div class="taskhead" style="margin:10px 0 0"><span class="chip am">5 операций</span><span class="chip cy">порядок: ¬B → ∧ → ¬(…) → ⊕ → ∨</span></div></div>
+<div class="card" data-a style="margin-top:16px"><div class="cwrap" id="e2circ"></div><div class="scrollhint">↔ прокрути схему по горизонтали</div></div>
+<div class="card" data-a style="margin-top:16px" id="e2step"></div>
+<div class="answerstrip" id="e2ans"><p class="note" style="margin:0">🎓 <b>Углублённая заметка:</b> ¬(A ∧ ¬B) = ¬A ∨ B = A → B. Верхняя ветка схемы — импликация! Контроль: A=1, B=0, C=0 → ¬(1∧1) ∨ (1⊕0) = 0 ∨ 1 = <b>1</b>.</p></div>`);
+/* 7 practice intro */
+html+=slideHTML(7,`
+<div class="kick" data-a>Практикум</div>
+<h2 data-a>10 задач: <span class="hl">5 прочитаем, 5 построим</span></h2>
+<p class="lede" data-a>Работаем в тетради по ООД: номера ярусов + подписи выходов. Затем открывай разбор и сверяй <b>процесс</b>, а не только ответ. Проверка — таблицей истинности прямо на слайде. Кликни номер, чтобы перейти к задаче.</p>
+<div class="grid" style="grid-template-columns:1fr 1fr" data-a>
+ <div class="card"><h3>📖 Задачи 1–5 · схема → выражение</h3><p>В каждой схеме <b>6–8 операций</b>. Запиши выражение по ярусам, проверь контрольным набором, затем открой ответ и таблицу истинности.</p></div>
+ <div class="card"><h3>🔧 Задачи 6–10 · выражение → схема</h3><p>В каждом выражении <b>8–11 операций</b>. Построй схему в тетради, сверь порядок операций и эталон. Задача 10 — со звёздочкой и сюрпризом.</p></div>
+</div>
+<div class="tracker" id="tracker" data-a></div>
+<div class="card" data-a><h3>Легенда элементов (ГОСТ 2.743)</h3><div class="legend" id="legend"></div>
+<p class="note">Точка на проводе — <b>разветвление</b> сигнала. Пересечение проводов без точки — не соединение. Номер в кружке у элемента — его очередь по ООД.</p></div>`);
+/* 8..12 S tasks */
+TASKS.forEach(t=>{
+html+=slideHTML(7+t.n,`
+<div class="kick" data-a>Практикум · задача ${t.n} из 10</div>
+<div class="taskhead" data-a><h2 style="margin:0">Прочитай схему №${t.n}</h2><span class="chip am">${t.ops} операций</span><span class="chip mg">${"★".repeat(t.stars)}${"☆".repeat(3-t.stars)}</span><span class="chip cy">схема → выражение</span></div>
+<p class="lede" data-a>Запиши в тетради выражение F по ярусам (ООД со слайда 5). Переключай входы и следи за сигналами — это твоя лаборатория проверки.</p>
+<div class="card" data-a><div class="cwrap" id="circ_${t.id}"></div><div class="scrollhint">↔ прокрути схему по горизонтали</div></div>
+<div class="toolbar" data-a>
+ <button class="btn" data-rev="hint_${t.id}">💡 Подсказка</button>
+ <button class="btn" data-rev="razb_${t.id}">Разбор по шагам</button>
+ <button class="btn amber" data-rev="ans_${t.id}">Ответ</button>
+ <button class="btn" data-rev="tt_${t.id}">Таблица истинности</button>
+ <button class="btn green" data-done="${t.id}">✓ Засчитать</button>
+</div>
+<div class="panel" id="hint_${t.id}" hidden><h4>Подсказка</h4><p class="note" style="margin:0">${t.hint}</p></div>
+<div class="panel" id="razb_${t.id}" hidden><h4>Разбор по ярусам — сверь свой процесс</h4><ol class="razb">${DEFS[t.def].steps.map((g,i)=>"<li><b>"+CIRC[i]+"</b> "+esc(STEP_EXPR[t.def][g])+"</li>").join("")}</ol></div>
+<div class="panel" id="ans_${t.id}" hidden><h4>Ответ</h4><div class="expr">${hlExpr(ANSWERS[t.id])}</div><p class="note">${t.note} Сверь не только ответ, но и <b>порядок операций</b>: открой разбор.</p></div>
+<div class="panel" id="tt_${t.id}" hidden><h4>Таблица истинности — клик по строке подставляет набор на схему</h4><div id="ttbox_${t.id}"></div></div>`);
+});
+/* 13..17 X tasks */
+XTASKS.forEach(t=>{
+html+=slideHTML(7+t.n,`
+<div class="kick" data-a>Практикум · задача ${t.n} из 10</div>
+<div class="taskhead" data-a><h2 style="margin:0">Построй схему №${t.n-5}</h2><span class="chip am">${t.ops} операций</span><span class="chip mg">${"★".repeat(t.stars)}${"☆".repeat(3-t.stars)}</span><span class="chip cy">выражение → схема</span></div>
+<div class="xhero" data-a><span class="expr">${hlExpr(XEXPR[t.id])}</span></div>
+<p class="lede" data-a style="margin-top:12px">Построй схему в тетради по ООД: порядок операций → ярусы → соединения под прямым углом → проверка. Затем открой эталон и сверь каждое соединение.</p>
+<div class="toolbar" data-a>
+ <button class="btn" data-rev="ord_${t.id}">Порядок операций</button>
+ <button class="btn amber" data-rev="ref_${t.id}">Эталонная схема</button>
+ <button class="btn" data-rev="tt_${t.id}">Таблица истинности</button>
+ ${t.surprise?'<button class="btn" data-rev="sur_'+t.id+'" id="surbtn" disabled title="Сначала открой эталонную схему">⭐ Сюрприз</button>':""}
+ <button class="btn green" data-done="${t.id}">✓ Засчитать</button>
+</div>
+<div class="panel" id="ord_${t.id}" hidden><h4>Порядок операций — ${t.ops} элементов</h4><ol class="razb">${DEFS[t.def].steps.map((g,i)=>"<li><b>"+CIRC[i]+"</b> "+esc(STEP_EXPR[t.def][g])+"</li>").join("")}</ol></div>
+<div class="panel" id="ref_${t.id}" hidden><h4>Эталон (ГОСТ) — живая схема, проверяй свои наборы</h4><div class="cwrap" id="circ_${t.id}"></div><div class="scrollhint">↔ прокрути схему по горизонтали</div><p class="note">${t.note}</p></div>
+<div class="panel" id="tt_${t.id}" hidden><h4>Таблица истинности — клик по строке подставляет набор</h4><div id="ttbox_${t.id}"></div></div>
+${t.surprise?'<div class="panel surprise" id="sur_'+t.id+'" hidden><h4>⭐ Сюрприз задачи 10</h4><p class="note" style="margin:0;font-size:13.5px">'+t.surprise+'</p><div class="expr" style="margin-top:10px">'+hlExpr("F ≡ 1")+"</div></div>":""}`);
+});
+/* 18 quiz */
+html+=slideHTML(18,`
+<div class="kick" data-a>Формирующее оценивание · экспресс-проверка</div>
+<h2 data-a>Пять вопросов — <span class="hl">мгновенная обратная связь</span></h2>
+<p class="lede" data-a>Ошибка здесь — не оценка, а информация: после каждого ответа появится объяснение процесса. Прочитай его, даже если ответил(а) верно.</p>
+<div class="quiz-grid">
+ <div id="quizbox" data-a></div>
+ <div class="card scorecard" data-a><div class="sl" style="font:700 11px var(--mono);letter-spacing:.14em;color:var(--mut)">РЕЗУЛЬТАТ</div><div class="scorebig" id="qscore">0 / 5</div><p class="scoremsg" id="qmsg">Отвечай — результат появится здесь.</p><button class="btn" id="qreset">Пройти заново</button></div>
+</div>`);
+/* 19 self */
+html+=slideHTML(19,`
+<div class="kick" data-a>Формирующее оценивание · лист самооценки</div>
+<h2 data-a>Оцени <span class="hl">свой процесс</span>, а не настроение</h2>
+<p class="lede" data-a>Отметь по каждому критерию честный уровень. Лист живой: итог и рекомендация пересчитываются сразу. Это ориентир, что тренировать дальше.</p>
+<div class="quiz-grid">
+ <div>
+  <div class="card" data-a><h3>Критерии успеха</h3><div id="critbox"></div></div>
+  <div class="card" data-a style="margin-top:14px"><h3>Лист взаимопроверки (проверь работу соседа)</h3><ul class="peer" id="peerbox"></ul></div>
+ </div>
+ <div class="card selfsum" data-a><h3>Мой итог</h3><div class="lv" id="selflv">Лист не заполнен</div><p class="scoremsg" id="selfmsg">Отметь все пять критериев — и получишь персональную рекомендацию.</p><div id="selfweak" class="note"></div></div>
+</div>`);
+/* 20 result */
+html+=slideHTML(20,`
+<div class="kick" data-a>Результат урока</div>
+<h2 data-a>Что у нас <span class="hl">получилось</span></h2>
+<p class="lede" data-a>Живой dashboard урока: он собирается из твоих действий — засчитанных задач, экспресс-проверки и листа самооценки.</p>
+<svg width="0" height="0"><defs><linearGradient id="ringgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0284c7"/><stop offset=".5" stop-color="#db2777"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs></svg>
+<div class="dash" data-a>
+ <div class="card stat"><svg class="ring" viewBox="0 0 96 96"><circle class="bgc" cx="48" cy="48" r="34"/><circle class="fgc" id="ring1" cx="48" cy="48" r="34"/></svg><div class="sv" id="statT">0/10</div><div class="sl">Практикум</div><div class="ss" id="statTs">задач засчитано</div></div>
+ <div class="card stat"><svg class="ring" viewBox="0 0 96 96"><circle class="bgc" cx="48" cy="48" r="34"/><circle class="fgc" id="ring2" cx="48" cy="48" r="34"/></svg><div class="sv" id="statQ">0/5</div><div class="sl">Экспресс-проверка</div><div class="ss" id="statQs">верных ответов</div></div>
+ <div class="card stat"><svg class="ring" viewBox="0 0 96 96"><circle class="bgc" cx="48" cy="48" r="34"/><circle class="fgc" id="ring3" cx="48" cy="48" r="34"/></svg><div class="sv" id="statS">—</div><div class="sl">Самооценка</div><div class="ss" id="statSs">лист не заполнен</div></div>
+</div>
+<div class="grid" style="grid-template-columns:1fr 1fr" data-a>
+ <div class="card"><h3>Сегодня мы прошли путь</h3><ol class="algo">
+  <li>От <b>Аристотеля и Буля</b> до диссертации Шеннона — логика стала схемотехникой.</li>
+  <li>Освоили <b>7 вентилей</b> в обозначениях ГОСТ и научились читать международные ANSI.</li>
+  <li>Взяли в работу <b>две ООД</b>: чтение схемы по ярусам и построение по порядку операций.</li>
+  <li>Решили <b>10 задач</b> уровня «углублённый»: Шеффер, Пирс, XOR, эквивалентность.</li>
+  <li>Научились главному: <b>проверять адекватность</b> результата таблицей истинности.</li>
+ </ol></div>
+ <div class="card refl"><h3>Рефлексия — продолжи фразы (сохраняется)</h3>
+  <label>«Сегодня я понял(а), что…»</label><input type="text" data-refl="0" placeholder="например: схема и выражение — это одно и то же на двух языках">
+  <label style="display:block;margin-top:12px">«Труднее всего было…»</label><input type="text" data-refl="1" placeholder="например: не запутаться в длинных проводах-разветвлениях">
+  <label style="display:block;margin-top:12px">«Теперь я точно умею…»</label><input type="text" data-refl="2" placeholder="например: читать схему по ярусам и проверять её набором">
+ </div>
+</div>
+<div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:16px" data-a>
+ <div class="card hw"><span class="tag">Домашнее · базовый</span><p style="margin-top:8px">Построй схему F = ¬(A ∨ B) ∧ (B ∨ ¬C) в обозначениях ГОСТ и полную таблицу истинности. Проверь себя набором (0, 0, 1).</p></div>
+ <div class="card hw"><span class="tag">Домашнее · углублённый</span><p style="margin-top:8px">Собери XOR <b>только из И-НЕ</b> — хватит 4 элементов. Проверь тождество: A⊕B = (A|(A|B)) | (B|(A|B)).</p></div>
+ <div class="card hw"><span class="tag">Со звёздочкой · исследование</span><p style="margin-top:8px">Мини-сообщение: почему И-НЕ — универсальный базис? Принеси схемы НЕ, И, ИЛИ, собранные только из И-НЕ.</p></div>
+</div>
+<div class="finalbar" data-a>
+ <div class="q">«Любая мысль компьютера — это всего лишь переключённый транзистор.»</div>
+ <button class="btn pri" data-jump="0">↺ К началу</button>
+ <button class="btn" id="resetall">Сбросить прогресс</button>
+</div>`);
+stage.innerHTML=html;
+const slides=$$(".slide");
+/* ================= mount circuits ================= */
+const circuits={};
+function mount(id,defKey,opts={}){const el=$("#circ_"+id)||$("#"+id);const c=new Circuit(el,DEFS[defKey],opts);circuits[id]=c;return c;}
+const titleC=new Circuit($("#titlecirc"),DEFS.S2,{captions:true});
+const e1=mount("e1circ","E1",{mode:"read"});
+const e2=mount("e2circ","E2",{mode:"build"});
+TASKS.forEach(t=>{const c=mount(t.id,t.def);$("#ttbox_"+t.id).appendChild(truthTable(DEFS[t.def],c));});
+XTASKS.forEach(t=>{const c=mount(t.id,t.def);$("#ttbox_"+t.id).appendChild(truthTable(DEFS[t.def],c));});
+/* base gate cards (ГОСТ) */
+$("#basegates").innerHTML=["NOT","AND","OR"].map(t=>{
+ const g=GATE[t];const rows=t==="NOT"?[[0,1],[1,0]]:[[0,0,0],[0,1,t==="AND"?0:1],[1,0,t==="AND"?0:1],[1,1,1]];
+ const tt='<table class="tt"><thead><tr><th>A</th>'+(g.ins===2?"<th>B</th>":"")+"<th>F</th></tr></thead><tbody>"+rows.map(r=>"<tr style='cursor:default'>"+r.slice(0,-1).map(v=>"<td>"+v+"</td>").join("")+'<td class="'+(r[r.length-1]?"f1":"")+'">'+r[r.length-1]+"</td></tr>").join("")+"</tbody></table>";
+ const mn={NOT:"«наоборот»",AND:"«оба, иначе 0»",OR:"«хотя бы один»"}[t];
+ return '<div class="card gcard"><div class="gname">'+g.name+'</div><div class="gsym">'+esc(GFACTS[t].e)+'</div>'+miniGate(t,"gost")+tt+'<div class="mnemo">'+mn+"</div></div>";
+}).join("");
+/* legend (ГОСТ) */
+$("#legend").innerHTML=Object.keys(GATE).map(t=>'<div class="lg">'+miniGate(t,"gost")+'<div class="n">'+GATE[t].name+'</div><div class="s">'+esc(GATE[t].sym)+"</div></div>").join("");
+/* ================= history ================= */
+function avaSVG(txt){return '<svg class="hava" viewBox="0 0 96 96"><rect x="18" y="18" width="60" height="60" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2.5"/><path d="M32 6v12M48 6v12M64 6v12M32 78v12M48 78v12M64 78v12M6 32h12M6 48h12M6 64h12M78 32h12M78 48h12M78 64h12" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/><text x="48" y="57" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="700" font-size="'+(txt.length>1?22:30)+'" fill="#b45309">'+txt+"</text></svg>";}
+$("#hrail").innerHTML=HISTORY.map((h,i)=>'<button class="hcard" data-h="'+i+'"><span class="yr">'+h.yr+'</span><div class="nm">'+h.nm+'</div><div class="rl">'+h.rl+"</div></button>").join("");
+function showHist(i){$$("#hrail .hcard").forEach((c,k)=>c.classList.toggle("on",k===i));const h=HISTORY[i];$("#hdetail").innerHTML=avaSVG(h.ava)+"<div><h3>"+h.ttl+'</h3><p style="color:var(--mut);font-size:14px;line-height:1.65">'+h.txt+'</p><div class="bridge">🔗 <b>Мостик к теме:</b> '+h.br+"</div></div>";}
+$("#hrail").addEventListener("click",e=>{const c=e.target.closest("[data-h]");if(c){showHist(+c.dataset.h);SND.step();}});
+showHist(4);
+/* ================= steppers ================= */
+function stepper(rootId,circuit,defKey,texts,ansEl,intro){
+ const root=$("#"+rootId);const steps=DEFS[defKey].steps;let k=0;
+ root.innerHTML='<div class="stepbar"><span class="stepcount" id="'+rootId+'_cnt">ШАГ 0 / '+steps.length+'</span><button class="btn" data-st="prev">◀ Шаг</button><button class="btn pri" data-st="next">Шаг ▶</button><button class="btn" data-st="all">Все шаги</button><button class="btn" data-st="reset">Сброс</button></div><div class="steptext" id="'+rootId+'_txt">'+intro+'</div><ol class="steplist" id="'+rootId+'_list">'+steps.map((g,i)=>"<li>"+CIRC[i]+" "+esc(STEP_EXPR[defKey][g])+"</li>").join("")+"</ol>";
+ function upd(){$("#"+rootId+"_cnt").textContent="ШАГ "+k+" / "+steps.length;$("#"+rootId+"_txt").innerHTML=k?texts[k-1]:intro;
+  $$("#"+rootId+"_list li").forEach((li,i)=>{li.classList.toggle("done",i<k-1);li.classList.toggle("cur",i===k-1);});
+  circuit.setStep(k);ansEl.classList.toggle("show",k>=steps.length);
+  root.querySelector('[data-st="prev"]').disabled=k===0;root.querySelector('[data-st="next"]').disabled=k>=steps.length;}
+ root.addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(!b)return;const a=b.dataset.st;
+  if(a==="prev")k=Math.max(0,k-1);else if(a==="next")k=Math.min(steps.length,k+1);else if(a==="all")k=steps.length;else k=0;
+  SND.step();upd();});
+ upd();
+}
+stepper("e1step",e1,"E1",[
+"Ярус 1: инвертор НЕ получает A → на выходе <b>¬A</b>. Это элемент ①.",
+"Ярус 1: элемент И получает B и C → <b>B ∧ C</b>. Это ②. Заметь: B разветвляется — точка на проводе.",
+"Ярус 2: ИЛИ собирает ① и B → <b>¬A ∨ B</b>. Это ③.",
+"Ярус 2: НЕ инвертирует ② → <b>¬(B ∧ C)</b>. Это ④. Скобки обязательны: инверсия всей конъюнкции.",
+"Выход: И собирает ③ и ④ → <b>F = (¬A ∨ B) ∧ ¬(B ∧ C)</b>. Проверь набором A=1, B=1, C=1: должно получиться 0."
+],$("#e1ans"),"Перед нами схема из 5 элементов (ГОСТ). Начинаем чтение с яруса у входов — жми «Шаг ▶».");
+stepper("e2step",e2,"E2",[
+"Операция №1 — <b>¬B</b>: инверсия старше всех. Ставим НЕ у входа B.",
+"Операция №2 — скобка <b>(A ∧ ¬B)</b>: элемент И, входы A и ①. A разветвляется — понадобится и для XOR.",
+"Операция №3 — <b>¬(A ∧ ¬B)</b>: инвертор после И. Заметка: это ¬A ∨ B = A → B!",
+"Операция №4 — параллельная ветка <b>A ⊕ C</b>: элемент XOR («=1»). Ярус не зависит от верхней ветки.",
+"Операция №5 — ИЛИ собирает ③ и ④ → <b>F</b>. Контроль: A=1, B=0, C=0 → 0 ∨ 1 = 1. Схема готова и проверена."
+],$("#e2ans"),"Строим по порядку операций: ¬B → ∧ → ¬(…) → ⊕ → ∨. Схема будет появляться по шагам — жми «Шаг ▶».");
+/* ================= lab ================= */
+let labGate="AND",labNot="gost",labC=null,labVals={A:0,B:0};
+$("#gchips").innerHTML=Object.keys(GATE).map(t=>'<button class="gchip'+(t===labGate?" on":"")+'" data-g="'+t+'"><span class="s">'+esc(GATE[t].sym)+'</span><span class="n">'+GATE[t].name+"</span></button>").join("");
+function labDef(t){const one=GATE[t].ins===1;return{vb:[310,one?150:200],inputs:one?[I("A",.55)]:[I("A",0),I("B",1.1)],out:"g",gates:[{id:"g",t:t,c:0,r:.55,in:one?["A"]:["A","B"]}],steps:["g"]};}
+function buildLab(){
+ const def=labDef(labGate);
+ labC=new Circuit($("#labcirc"),def,{notation:labNot,badges:false,captions:true,onChange:(v)=>{
+  const ins=GATE[labGate].ins===1?[labVals.A]:[labVals.A,labVals.B];
+  $("#labnum").textContent=ins.join(" "+GATE[labGate].sym+" ")+" = "+v.g;
+  $("#swA").setAttribute("aria-checked",labVals.A===1);$("#swB").setAttribute("aria-checked",labVals.B===1);
+ }});
+ labC.vals={...labVals};if(GATE[labGate].ins===1)delete labC.vals.B;labC.update();
+ $("#labtt").innerHTML="";$("#labtt").appendChild(truthTable(def,labC));
+ $("#labname").textContent=GATE[labGate].name+(labGate==="NAND"?" · штрих Шеффера":labGate==="NOR"?" · стрелка Пирса":labGate==="XOR"?" · исключающее ИЛИ":labGate==="XNOR"?" · эквивалентность":labGate==="AND"?" · конъюнкция":labGate==="OR"?" · дизъюнкция":" · инверсия");
+ $("#labexpr").innerHTML=hlExpr(GFACTS[labGate].e);
+ $("#labfact").innerHTML=GFACTS[labGate].f+'<br><span style="color:var(--dim)">Где встречается: '+GFACTS[labGate].u+".</span>";
+ $("#swB").disabled=GATE[labGate].ins===1;
+ $$("#gchips .gchip").forEach(c=>c.classList.toggle("on",c.dataset.g===labGate));
+}
+buildLab();
+$("#gchips").addEventListener("click",e=>{const c=e.target.closest("[data-g]");if(c){labGate=c.dataset.g;buildLab();SND.reveal();}});
+$("#swA").addEventListener("click",()=>{labVals.A^=1;labC.set({A:labVals.A});});
+$("#swB").addEventListener("click",()=>{labVals.B^=1;labC.set({B:labVals.B});});
+$("#notseg").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b){labNot=b.dataset.n;$$("#notseg button").forEach(x=>x.classList.toggle("on",x===b));buildLab();SND.step();}});
+$("#rgspeed").addEventListener("input",e=>{$("#labcirc").style.setProperty("--flowdur",(1.25/+e.target.value).toFixed(2)+"s");});
+$("#rgglow").addEventListener("input",e=>{const v=+e.target.value;$("#labcirc").style.setProperty("--glowb",(2+v*7).toFixed(1)+"px");$("#labcirc").style.setProperty("--glowa",(.1+v*.45).toFixed(2));});
+$("#labrand").addEventListener("click",()=>{labVals.A=Math.round(Math.random());labVals.B=Math.round(Math.random());labC.set({A:labVals.A,B:labVals.B});});
+$("#labreset").addEventListener("click",()=>{labVals={A:0,B:0};labNot="gost";$$("#notseg button").forEach(x=>x.classList.toggle("on",x.dataset.n==="gost"));$("#rgspeed").value=1;$("#rgglow").value=.6;$("#labcirc").style.setProperty("--flowdur","1.25s");$("#labcirc").style.setProperty("--glowb","5px");$("#labcirc").style.setProperty("--glowa",".4");buildLab();SND.tick(0);toast("Лаборатория сброшена");});
+/* ================= trackers / done ================= */
+const ALLTASKS=[...TASKS,...XTASKS];
+$("#tracker").innerHTML=ALLTASKS.map(t=>'<button class="tk" data-jump="'+(7+t.n)+'" data-tk="'+t.id+'"><span class="n">'+t.n+'</span><span class="t">'+(t.id[0]==="S"?"схема→F":"F→схема")+"</span></button>").join("");
+function doneCount(){return ALLTASKS.filter(t=>state.done[t.id]).length;}
+function syncDone(){
+ ALLTASKS.forEach(t=>{
+  const on=!!state.done[t.id];
+  $$('[data-done="'+t.id+'"]').forEach(b=>{b.classList.toggle("done-on",on);b.innerHTML=on?"✓ Засчитано":"✓ Засчитать";});
+  $$('[data-tk="'+t.id+'"]').forEach(c=>c.classList.toggle("done",on));
+ });
+ $("#pracchip").textContent="Практикум "+doneCount()+"/10";
+ $$("#dots .dot").forEach((d,i)=>{const m=SLIDES[i];d.classList.toggle("dn",!!(m.task&&state.done[m.task]));});
+ updateDash();
+}
+stage.addEventListener("click",e=>{
+ const j=e.target.closest("[data-jump]");if(j){go(+j.dataset.jump);return;}
+ const r=e.target.closest("[data-rev]");
+ if(r){const p=$("#"+r.dataset.rev);const open=p.hidden;p.hidden=!open;r.setAttribute("aria-expanded",open);if(open){SND.reveal();if(r.dataset.rev==="ref_X5"){const sb=$("#surbtn");if(sb){sb.disabled=false;sb.title="Открыть сюрприз";}}}return;}
+ const d=e.target.closest("[data-done]");
+ if(d){const id=d.dataset.done;state.done[id]=!state.done[id];if(state.done[id]){SND.done();toast("Задача засчитана · практикум "+doneCount()+"/10");if(id==="X5"){const sb=$("#surbtn");if(sb){sb.disabled=false;sb.title="Открыть сюрприз";}}}else SND.tick(0);syncDone();save();}
+});
+/* ================= quiz ================= */
+function renderQuiz(){
+ $("#quizbox").innerHTML=QUIZ.map((q,i)=>{
+  const chosen=state.quiz[i];const locked=chosen!==null;
+  return '<div class="card qcard'+(locked?" locked":"")+'" data-q="'+i+'"><div class="qt">'+q.q+'</div><div class="qopts">'+q.o.map((o,k)=>{
+   let cls="qopt";if(locked){if(k===q.a)cls+=" ok";else if(k===chosen)cls+=" bad";else cls+=" dimq";}
+   return '<button class="'+cls+'" data-opt="'+k+'">'+esc(o)+"</button>";}).join("")+"</div>"+(locked?'<div class="qexpl">'+(chosen===q.a?"✅ <b>Верно.</b> ":"❌ <b>Разбор:</b> ")+q.e+"</div>":"")+"</div>";
+ }).join("");
+ const answered=state.quiz.filter(x=>x!==null).length;
+ const score=state.quiz.reduce((a,x,i)=>a+(x===QUIZ[i].a?1:0),0);
+ $("#qscore").textContent=score+" / 5";
+ $("#qmsg").innerHTML=answered<5?"Отвечено "+answered+" из 5. Каждый ответ сопровождается разбором процесса.":score===5?"Безупречно! Ты готов(а) к задачам со звёздочкой и можешь объяснять соседу.":score>=3?"Хороший результат. Перечитай разборы ошибок — там спрятан процесс, который стоит довести до автоматизма.":"Пока трудно — это нормально. Вернись к лаборатории (слайд 4) и ООД (слайд 5), затем пройди ещё раз.";
+ updateDash();
+}
+$("#quizbox").addEventListener("click",e=>{
+ const o=e.target.closest("[data-opt]");if(!o)return;const card=o.closest("[data-q]");const i=+card.dataset.q;
+ if(state.quiz[i]!==null)return;const k=+o.dataset.opt;state.quiz[i]=k;
+ if(k===QUIZ[i].a)SND.ok();else SND.bad();
+ renderQuiz();save();
+});
+$("#qreset").addEventListener("click",()=>{state.quiz=[null,null,null,null,null];renderQuiz();save();SND.tick(0);toast("Экспресс-проверка сброшена");});
+/* ================= self assessment ================= */
+function renderSelf(){
+ $("#critbox").innerHTML=CRIT.map((c,i)=>'<div class="crit"><div class="ct">'+c+'</div><div class="lvls">'+LVL.map((l,k)=>'<button class="lvl'+(state.self[i]===k?" on":"")+'" data-c="'+i+'" data-l="'+k+'">'+l+"</button>").join("")+"</div></div>").join("");
+ $("#peerbox").innerHTML=PEER.map((p,i)=>'<li class="'+(state.peer[i]?"ck":"")+'" data-p="'+i+'"><span class="bx">✓</span>'+p+"</li>").join("");
+ const filled=state.self.filter(x=>x!==null);
+ const lvEl=$("#selflv"),msg=$("#selfmsg"),weak=$("#selfweak");
+ if(filled.length<5){lvEl.textContent="Заполнено "+filled.length+" / 5";lvEl.style.color="var(--mut)";msg.textContent="Отметь все пять критериев — и получишь персональную рекомендацию.";weak.textContent="";}
+ else{
+  const avg=state.self.reduce((a,b)=>a+b,0)/5;
+  const minI=state.self.indexOf(Math.min(...state.self));
+  if(avg>=1.8){lvEl.textContent="Уверенный уровень";lvEl.style.color="var(--green)";msg.textContent="Отлично! Возьми задачу со ★, помоги соседу по листу взаимопроверки или собери XOR из И-НЕ.";weak.innerHTML="";}
+  else if(avg>=1){lvEl.textContent="Рабочий уровень";lvEl.style.color="var(--amber)";msg.textContent="База есть. Выбери самый «жёлтый» критерий и потренируй именно его на ближайшей задаче практикума.";weak.innerHTML="Слабое место: <b>"+CRIT[minI]+"</b>";}
+  else{lvEl.textContent="Нужна поддержка";lvEl.style.color="var(--red)";msg.textContent="Это нормальная точка старта. Вернись к ООД (слайд 5) и лаборатории (слайд 4), пройди примеры по шагам — и лист изменится.";weak.innerHTML="Начни с: <b>"+CRIT[minI]+"</b>";}
+ }
+ updateDash();
+}
+$("#critbox").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b){state.self[+b.dataset.c]=+b.dataset.l;SND.tick(+b.dataset.l>0?1:0);renderSelf();save();}});
+$("#peerbox").addEventListener("click",e=>{const li=e.target.closest("[data-p]");if(li){const i=+li.dataset.p;state.peer[i]=!state.peer[i];SND.tick(state.peer[i]?1:0);renderSelf();save();}});
+/* ================= dashboard ================= */
+function setRing(id,frac){$("#"+id).style.strokeDashoffset=(213.6*(1-clamp(frac,0,1))).toFixed(1);}
+function updateDash(){
+ const dc=doneCount();setRing("ring1",dc/10);$("#statT").textContent=dc+"/10";
+ $("#statTs").textContent=dc===10?"все задачи закрыты — блестяще!":dc>0?"продолжай, осталось "+(10-dc):"открой практикум и засчитывай решённые";
+ const score=state.quiz.reduce((a,x,i)=>a+(x===QUIZ[i].a?1:0),0);const answered=state.quiz.filter(x=>x!==null).length;
+ setRing("ring2",score/5);$("#statQ").textContent=score+"/5";$("#statQs").textContent=answered<5?"пройдено "+answered+" из 5":score===5?"идеально":"разборы ошибок прочитаны?";
+ const filled=state.self.filter(x=>x!==null).length;
+ if(filled<5){setRing("ring3",0);$("#statS").textContent="—";$("#statSs").textContent="лист заполнен на "+filled+"/5";}
+ else{const avg=state.self.reduce((a,b)=>a+b,0)/5;setRing("ring3",avg/2);$("#statS").textContent=avg.toFixed(1);$("#statSs").textContent=avg>=1.8?"уверенный уровень":avg>=1?"рабочий уровень":"нужна поддержка";}
+}
+/* reflection */
+$$("[data-refl]").forEach(inp=>{inp.value=state.refl[+inp.dataset.refl]||"";inp.addEventListener("input",()=>{state.refl[+inp.dataset.refl]=inp.value;save();});});
+/* reset all */
+let resetArm=false;
+$("#resetall").addEventListener("click",e=>{
+ const b=e.currentTarget;
+ if(!resetArm){resetArm=true;b.textContent="Точно сбросить? Да";b.classList.add("amber");setTimeout(()=>{resetArm=false;b.textContent="Сбросить прогресс";b.classList.remove("amber");},3000);return;}
+ resetArm=false;b.textContent="Сбросить прогресс";b.classList.remove("amber");
+ state.done={};state.quiz=[null,null,null,null,null];state.self=[null,null,null,null,null];state.peer=[false,false,false];state.refl=["","",""];
+ $$("[data-refl]").forEach(i=>i.value="");
+ renderQuiz();renderSelf();syncDone();save();SND.tick(0);toast("Прогресс урока сброшен");
+});
+/* ================= navigation ================= */
+const dotsBox=$("#dots"),tabsBox=$("#tabs");
+dotsBox.innerHTML=SLIDES.map((s,i)=>'<button class="dot" data-jump="'+i+'" title="'+(i+1)+". "+esc(s.t)+'" aria-label="Слайд '+(i+1)+": "+esc(s.t)+'"></button>').join("");
+const secFirst={};SLIDES.forEach((s,i)=>{if(secFirst[s.sec]===undefined)secFirst[s.sec]=i;});
+tabsBox.innerHTML=Object.keys(SEC).map(k=>'<button class="tab" data-jump="'+secFirst[k]+'" data-sec="'+k+'">'+SEC[k]+"</button>").join("");
+let cur=-1,demoT=null;
+function startDemo(){stopDemo();if(RM)return;demoT=setInterval(()=>{if(document.hidden)return;titleC.set({A:Math.round(Math.random()),B:Math.round(Math.random()),C:Math.round(Math.random())},true);},1700);}
+function stopDemo(){clearInterval(demoT);demoT=null;}
+function go(i,silent){
+ i=clamp(i,0,N-1);if(i===cur)return;
+ const prev=cur;cur=i;state.slide=i;save();
+ slides.forEach((s,k)=>{
+  const act=k===i;s.classList.toggle("active",act);s.classList.toggle("before",k<i);
+  s.setAttribute("aria-hidden",!act);try{s.inert=!act;}catch(e){}
+  if(act){$$("[data-a]",s).forEach((el,j)=>{el.classList.remove("in");el.style.setProperty("--d",(j*80)+"ms");});
+   requestAnimationFrame(()=>requestAnimationFrame(()=>$$("[data-a]",s).forEach(el=>el.classList.add("in"))));
+   s.scrollTop=0;}
+ });
+ stage.dataset.sec=SLIDES[i].sec;
+ $$("#dots .dot").forEach((d,k)=>d.classList.toggle("on",k===i));
+ $$("#tabs .tab").forEach(t=>t.classList.toggle("on",t.dataset.sec===SLIDES[i].sec));
+ $("#pbar").style.width=((i+1)/N*100)+"%";
+ $("#counter").textContent=(i+1)+" / "+N;
+ $("#secname").textContent=SEC[SLIDES[i].sec];
+ $("#prev").disabled=i===0;$("#next").disabled=i===N-1;
+ try{history.replaceState(null,"","#/"+(i+1));}catch(e){}
+ if(i===0)startDemo();else stopDemo();
+ if(i===20)updateDash();
+ if(!silent&&prev!==-1)SND.nav();
+ syncDone();
+}
+$("#prev").addEventListener("click",()=>go(cur-1));
+$("#next").addEventListener("click",()=>go(cur+1));
+document.addEventListener("click",e=>{const j=e.target.closest("#dots [data-jump],#tabs [data-jump]");if(j)go(+j.dataset.jump);});
+/* keys */
+document.addEventListener("keydown",e=>{
+ const tag=(e.target.tagName||"").toLowerCase();
+ if(tag==="input"||tag==="textarea"||tag==="select"||e.target.isContentEditable)return;
+ if(e.key==="Escape"){closeModals();return;}
+ if($("#ovmodal").classList.contains("open")||$("#helpmodal").classList.contains("open"))return;
+ if(e.key==="ArrowRight"||e.key==="PageDown"||(e.key===" "&&tag!=="button")){e.preventDefault();go(cur+1);}
+ else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(cur-1);}
+ else if(e.key==="Home"){e.preventDefault();go(0);}
+ else if(e.key==="End"){e.preventDefault();go(N-1);}
+ else if(e.key==="o"||e.key==="O"||e.key==="щ"||e.key==="Щ")openOv();
+ else if(e.key==="f"||e.key==="F"||e.key==="а"||e.key==="А")toggleFS();
+ else if(e.key==="m"||e.key==="M"||e.key==="ь"||e.key==="Ь"){setSound(!state.sound);toast(state.sound?"Звук включён":"Звук выключен");}
+ else if(e.key==="?")openModal("#helpmodal");
+});
+/* swipe */
+let tx=0,ty=0;
+stage.addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+stage.addEventListener("touchend",e=>{
+ if(e.target.closest("button,a,input,.cwrap,.tt,.lab-ctl,.rail"))return;
+ const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+ if(Math.abs(dx)>64&&Math.abs(dy)<80)go(cur+(dx<0?1:-1));
+},{passive:true});
+/* modals */
+let lastFocus=null;
+function openModal(sel){lastFocus=document.activeElement;$(sel).classList.add("open");const f=$(sel).querySelector("button");if(f)f.focus();}
+function closeModals(){$$(".modal.open").forEach(m=>m.classList.remove("open"));if(lastFocus)lastFocus.focus();}
+function openOv(){
+ $("#ovgrid").innerHTML=SLIDES.map((s,i)=>'<button class="ovc'+(i===cur?" on":"")+'" data-ov="'+i+'"><span class="n">'+String(i+1).padStart(2,"0")+(s.task&&state.done[s.task]?' <span style="color:var(--green)">✓</span>':"")+'</span><div class="t">'+esc(s.t)+'</div><div class="s">'+SEC[s.sec]+"</div></button>").join("");
+ openModal("#ovmodal");
+}
+$("#ovgrid").addEventListener("click",e=>{const c=e.target.closest("[data-ov]");if(c){closeModals();go(+c.dataset.ov);}});
+$("#ovbtn").addEventListener("click",openOv);
+$("#helpbtn").addEventListener("click",()=>openModal("#helpmodal"));
+$$(".modal").forEach(m=>{m.addEventListener("click",e=>{if(e.target===m||e.target.closest("[data-close]"))closeModals();});});
+/* fullscreen */
+function toggleFS(){if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});}else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>toast("Полный экран недоступен"));}else toast("Полный экран недоступен");}
+$("#fsbtn").addEventListener("click",toggleFS);
+document.addEventListener("fullscreenchange",()=>{$("#fsbtn").style.color=document.fullscreenElement?"var(--amber)":"";});
+/* sound btn */
+$("#sndbtn").addEventListener("click",()=>{setSound(!state.sound);if(state.sound)SND.tick(1);toast(state.sound?"Звук включён":"Звук выключен");});
+setSound(state.sound!==false);
+/* ================= particles ================= */
+const cv=$("#fx"),ctx=cv.getContext("2d");
+let PW=0,PH=0,parts=[],raf=null;
+function sizeFx(){const dpr=Math.min(devicePixelRatio||1,1.5);PW=innerWidth;PH=innerHeight;cv.width=PW*dpr;cv.height=PH*dpr;cv.style.width=PW+"px";cv.style.height=PH+"px";ctx.setTransform(dpr,0,0,dpr,0,0);}
+function initParts(){const n=PW<720?26:56;parts=Array.from({length:n},()=>({x:Math.random()*PW,y:Math.random()*PH,vx:(Math.random()-.5)*14,vy:(Math.random()-.5)*14-6,r:Math.random()*1.8+.7,c:["#0284c7","#f59e0b","#db2777"][Math.floor(Math.random()*3)],tw:Math.random()*6.28}));}
+let lastT=0;
+function fxLoop(t){
+ raf=requestAnimationFrame(fxLoop);
+ if(document.hidden)return;
+ const dt=Math.min(.05,(t-lastT)/1000||.016);lastT=t;
+ ctx.clearRect(0,0,PW,PH);
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.tw+=dt*2;
+  if(p.x<-10)p.x=PW+10;if(p.x>PW+10)p.x=-10;if(p.y<-10)p.y=PH+10;if(p.y>PH+10)p.y=-10;}
+ ctx.lineWidth=1;
+ for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){const a=parts[i],b=parts[j];const dx=a.x-b.x,dy=a.y-b.y;const d2=dx*dx+dy*dy;if(d2<8100){ctx.strokeStyle="rgba(37,99,235,"+(0.07*(1-d2/8100)).toFixed(3)+")";ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+ for(const p of parts){ctx.globalAlpha=.35+.3*Math.sin(p.tw);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fill();}
+ ctx.globalAlpha=1;
+}
+if(!RM){sizeFx();initParts();raf=requestAnimationFrame(fxLoop);
+ let rsT=null;addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(()=>{sizeFx();initParts();},200);});}
+/* ================= init ================= */
+renderQuiz();renderSelf();syncDone();
+let start=state.slide||0;
+const m=location.hash.match(/^#\/(\d+)$/);if(m)start=clamp(+m[1]-1,0,N-1);
+go(start,true);
+</script>
+</body>
+</html>
