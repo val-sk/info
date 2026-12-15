@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Файловая система. Иерархическая файловая система · 6 класс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;900&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--paper:#FBF8F1;--ink:#17233B;--mut:#5B6A85;--soft:#8D9AAE;--line:#E6E1D4;
+--folder:#F2B23E;--folderD:#B8791A;--folderL:#FDF0D5;
+--blue:#2563EB;--blueD:#1D4ED8;--blueL:#DEEAFE;
+--teal:#0D9488;--tealL:#CCFBF1;--mag:#DB2777;--magL:#FCE7F3;
+--lime:#4D7C0F;--limeL:#ECFCCB;--vio:#7C3AED;--vioL:#EDE9FE;
+--red:#DC2626;--redL:#FEE2E2;--cyan:#0891B2;--orange:#EA580C;--ok:#16A34A;
+--acc:var(--folder);--acc2:var(--folderD);
+--disp:'Unbounded',system-ui,sans-serif;--body:'Nunito',system-ui,sans-serif;
+--mono:'JetBrains Mono',ui-monospace,monospace;--hand:'Caveat',cursive;
+--hdr:62px;--ftr:58px;--sh:0 10px 28px rgba(40,52,80,.10);--sh2:0 18px 44px rgba(40,52,80,.16);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);overflow:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(242,178,62,.4)}
+*{scrollbar-width:thin;scrollbar-color:#D9B871 #F0EADE}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#F0EADE;border-radius:9px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#F2B23E,#B8791A);border-radius:9px;border:2px solid #F0EADE}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#2563EB,#1D4ED8)}
+#bg{position:fixed;inset:0;z-index:-4;background:linear-gradient(175deg,#FFFDF7,#F6F2E8 45%,#F2F6FC)}
+.blob{position:fixed;border-radius:50%;filter:blur(78px);opacity:.45;z-index:-3;pointer-events:none}
+.b1{width:48vw;height:48vw;left:-14vw;top:-14vw;background:radial-gradient(circle,#FDE68A,transparent 68%);animation:d1 30s ease-in-out infinite alternate}
+.b2{width:40vw;height:40vw;right:-12vw;top:18vh;background:radial-gradient(circle,#BFDBFE,transparent 68%);animation:d2 36s ease-in-out infinite alternate}
+.b3{width:42vw;height:42vw;left:28vw;bottom:-22vw;background:radial-gradient(circle,#99F6E4,transparent 68%);animation:d3 42s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(8vw,7vh) scale(1.15)}}
+@keyframes d2{to{transform:translate(-7vw,-8vh) scale(.88)}}
+@keyframes d3{to{transform:translate(-9vw,-6vh) scale(1.2)}}
+#drift{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.dr{position:absolute;opacity:.15;animation:drift linear infinite}
+@keyframes drift{from{transform:translateY(112vh) rotate(-15deg)}to{transform:translateY(-22vh) rotate(190deg)}}
+body::after{content:"";position:fixed;inset:0;z-index:7;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E")}
+#cf{position:fixed;inset:0;z-index:92;pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;height:var(--hdr);z-index:50;display:flex;align-items:center;gap:11px;padding:0 clamp(10px,2.2vw,20px);background:rgba(255,253,247,.92);backdrop-filter:blur(14px);border-bottom:2px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;cursor:pointer;font-family:var(--body);flex:none}
+.brand b{font:800 13px var(--disp);letter-spacing:-.3px;text-align:left;line-height:1.15;white-space:nowrap}
+.brand small{display:block;font:700 9px var(--body);color:var(--mut);letter-spacing:.1em;text-transform:uppercase}
+.tabs{display:flex;gap:3px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font:800 11px var(--body);color:var(--mut);background:none;border:2px solid transparent;border-radius:10px;padding:6px 10px;cursor:pointer;white-space:nowrap;transition:.18s}
+.tab:hover{color:var(--ink);border-color:var(--line)}
+.tab.on{color:#fff;background:linear-gradient(120deg,var(--acc),var(--acc2))}
+.hi{display:flex;gap:7px;flex:none}
+.ib{width:37px;height:37px;border-radius:11px;border:2px solid var(--line);background:#fff;color:var(--folderD);cursor:pointer;display:grid;place-items:center;transition:.16s;flex:none}
+.ib:hover{border-color:var(--folder);transform:translateY(-2px);box-shadow:0 6px 16px rgba(242,178,62,.3)}
+.ib.off{color:var(--soft)}
+.ib svg{width:18px;height:18px}
+#pb{position:fixed;top:var(--hdr);left:0;height:3px;z-index:51;width:6%;background:linear-gradient(90deg,var(--folder),var(--orange),var(--mag),var(--blue),var(--teal));background-size:300% 100%;animation:shine 7s linear infinite;transition:width .45s cubic-bezier(.6,0,.2,1)}
+@keyframes shine{to{background-position:300% 0}}
+#stage{position:fixed;top:calc(var(--hdr) + 3px);bottom:var(--ftr);left:0;right:0;z-index:2;background-image:linear-gradient(rgba(120,110,80,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,110,80,.05) 1px,transparent 1px);background-size:36px 36px}
+#stage[data-sec=order]{--acc:var(--mag);--acc2:#9D174D}
+#stage[data-sec=files]{--acc:var(--blue);--acc2:var(--blueD)}
+#stage[data-sec=system]{--acc:var(--teal);--acc2:#0F766E}
+#stage[data-sec=practice]{--acc:var(--vio);--acc2:#5B21B6}
+#stage[data-sec=test]{--acc:var(--lime);--acc2:#3F6212}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(50px);transition:opacity .4s ease,transform .48s cubic-bezier(.5,0,.15,1),visibility 0s .48s}
+.slide.before{transform:translateX(-50px)}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .4s ease .06s,transform .48s cubic-bezier(.5,0,.15,1) .06s,visibility 0s}
+.sin{max-width:1240px;margin:0 auto;padding:clamp(16px,3vh,32px) clamp(14px,3.4vw,40px) 54px}
+.slide.active [data-a].in{animation:rise .55s cubic-bezier(.3,.75,.25,1) both;animation-delay:var(--d,0ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.kick{display:inline-flex;align-items:center;gap:8px;font:800 10.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--acc2);margin-bottom:11px}
+.kick::before{content:"";width:26px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--acc),transparent)}
+h2{font:700 clamp(21px,3.1vw,36px)/1.15 var(--disp);letter-spacing:-.5px;margin-bottom:9px}
+h2 .hl{background:linear-gradient(96deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--mut);font-size:clamp(13.5px,1.4vw,16px);line-height:1.6;max-width:880px;font-weight:600;margin-bottom:18px}
+.card{background:linear-gradient(180deg,#fff,#FCFAF4);border:2px solid var(--line);border-radius:20px;padding:17px 19px;box-shadow:var(--sh)}
+.card h3{font:800 14.5px var(--body);margin-bottom:8px}
+.card p{color:var(--mut);font-size:13.5px;line-height:1.6;font-weight:600}
+.grid{display:grid;gap:15px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:800 11px var(--body);padding:5px 11px;border-radius:99px;border:2px solid var(--line);color:var(--mut);background:#fff}
+.chip.a{color:var(--folderD);border-color:#F5D48A;background:var(--folderL)}
+.chip.b{color:var(--blueD);border-color:#B9D2FB;background:var(--blueL)}
+.chip.l{color:#3F6212;border-color:#BEF264;background:var(--limeL)}
+.chip.m{color:#9D174D;border-color:#F9A8D4;background:var(--magL)}
+.chip.r{color:#991B1B;border-color:#FCA5A5;background:var(--redL)}
+.btn{font:800 13.5px var(--body);padding:12px 20px;border-radius:13px;border:0;cursor:pointer;color:#fff;transition:.16s;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 8px 20px rgba(40,52,80,.2);display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(40,52,80,.26)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn.blue{background:linear-gradient(135deg,#3B82F6,#1D4ED8)}
+.btn.ok{background:linear-gradient(135deg,#4ADE80,#16A34A)}
+.btn.mag{background:linear-gradient(135deg,#F472B6,#DB2777)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--acc);color:var(--acc2)}
+.btn.sm{font-size:12px;padding:9px 14px;border-radius:11px}
+.btn.big{font-size:15.5px;padding:15px 28px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--folder);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.note{display:flex;gap:11px;align-items:flex-start;padding:13px 16px;border-radius:15px;background:linear-gradient(150deg,#FEFCE8,#FEF3C7);border:2px solid #FDE047;margin-top:14px}
+.note .nt{font:700 19px var(--hand);line-height:1.35;color:#713F12}
+.note .nl{font:800 9.5px var(--body);letter-spacing:.15em;text-transform:uppercase;color:#A16207;margin-bottom:2px}
+.def{border:2px solid #B9D2FB;background:linear-gradient(120deg,rgba(37,99,235,.08),rgba(13,148,136,.06));border-radius:17px;padding:15px 19px;font-size:clamp(14px,1.6vw,17px);line-height:1.6;font-weight:600;margin-bottom:15px}
+.def b{color:var(--blueD)}
+.tg{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center}
+h1{font:900 clamp(27px,4.6vw,52px)/1.1 var(--disp);letter-spacing:-1px;margin:12px 0}
+h1 .grad{background:linear-gradient(96deg,var(--folderD),var(--orange) 35%,var(--mag) 70%,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.quote{padding:11px 15px;border-left:4px solid var(--folder);background:#fff;border-radius:0 13px 13px 0;box-shadow:var(--sh);margin-bottom:9px}
+.quote i{font:700 19px var(--hand);font-style:normal;line-height:1.3}
+.quote span{display:block;font:800 10.5px var(--body);color:var(--mut);margin-top:3px}
+.fields{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.field{flex:1;min-width:160px}
+.field label{display:block;font:800 9.5px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
+.field input{width:100%;font:800 14px var(--body);padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.field input:focus{outline:0;border-color:var(--folder)}
+.author{font:600 11.5px var(--mono);color:var(--soft);line-height:1.7;margin-top:18px}
+.keys{font:700 10.5px var(--mono);color:var(--soft);margin-top:10px}
+.keys b{color:var(--folderD);border:2px solid var(--line);border-radius:6px;padding:1px 7px;background:#fff}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pane{border:2px solid var(--line);border-radius:19px;background:#fff;padding:14px;box-shadow:var(--sh);overflow:hidden}
+.pane.mess{border-color:#FCA5A5;background:linear-gradient(180deg,#FFF7F7,#fff)}
+.pane.neat{border-color:#86EFAC;background:linear-gradient(180deg,#F6FEF9,#fff)}
+.pane h4{font:800 13px var(--body);margin-bottom:9px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.pile{position:relative;height:220px;border-radius:14px;background:repeating-linear-gradient(45deg,#FDF6EC,#FDF6EC 12px,#FAF1E2 12px,#FAF1E2 24px);overflow:hidden}
+.it{position:absolute;font-size:26px;transition:transform .16s,filter .16s}
+.it.scan{transform:scale(1.45) rotate(0)!important;z-index:3}
+.it.found{transform:scale(1.7)!important;filter:drop-shadow(0 0 12px #16A34A);z-index:4}
+.dws{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.dw{border:2px solid #E3D9C4;border-radius:12px;background:linear-gradient(180deg,#FDF3DF,#F7E7C6);padding:11px 6px;text-align:center;transition:.2s;min-height:72px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.dw .dl{font:800 11px var(--body);color:#7A5A18}
+.dw .di{font-size:20px;opacity:.55}
+.dw.open{background:linear-gradient(180deg,#DCFCE7,#BBF7D0);border-color:#4ADE80;transform:translateY(-3px)}
+.dw.open .di{opacity:1}
+.meters{display:flex;gap:10px;margin-top:11px;flex-wrap:wrap}
+.meter{flex:1;min-width:104px;border:2px solid var(--line);border-radius:12px;padding:9px;background:#fff;text-align:center}
+.meter .mv{font:900 20px var(--disp);color:var(--blueD)}
+.meter.bad .mv{color:var(--red)}.meter.good .mv{color:var(--ok)}
+.meter .ml{font:700 10px var(--body);color:var(--mut);text-transform:uppercase;margin-top:2px}
+.funny{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.fc{border:2px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;box-shadow:var(--sh);cursor:pointer;transition:.2s;text-align:left;font-family:var(--body);display:flex;flex-direction:column;padding:0}
+.fc:hover{transform:translateY(-4px);border-color:var(--mag);box-shadow:var(--sh2)}
+.fc .scene{height:110px;background:linear-gradient(160deg,#EFF6FF,#F5F3FF);display:grid;place-items:center;overflow:hidden;border-bottom:2px solid var(--line)}
+.fc .body{padding:12px 14px;flex:1}
+.fc .ttl{font:800 13px var(--body);margin-bottom:5px}
+.fc .rev{display:none;margin-top:8px;padding:9px 11px;border-radius:11px;background:var(--limeL);border:2px solid #BEF264;font:700 12px var(--body);color:#3F6212;line-height:1.45}
+.fc.open .rev{display:block}
+.fc .hint{font:700 11px var(--body);color:var(--mag);margin-top:7px}
+.fc.open .hint{display:none}
+.mfs{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:8px;max-height:104px;overflow:hidden}
+.mf{font:600 8.5px var(--mono);background:#fff;border:1.5px solid #C7D2E5;border-radius:5px;padding:2px 5px;color:#334155}
+.mf.hot{border-color:var(--red);color:var(--red);background:#FEF2F2}
+.desk{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;padding:8px;width:100%}
+.desk i{font-size:11px;font-style:normal;text-align:center;opacity:.8}
+.nb{display:grid;grid-template-columns:1fr 310px;gap:16px;align-items:start}
+.nbp{font:700 clamp(15px,2.3vw,25px) var(--mono);padding:18px;border-radius:16px;background:#0F172A;color:#E2E8F0;word-break:break-all;line-height:1.5;box-shadow:var(--sh2)}
+.nbp .base{color:#FDE68A}.nbp .dot{color:#94A3B8}.nbp .ext{color:#F9A8D4}
+.nbp .bad{color:#FCA5A5;text-decoration:underline wavy #EF4444}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font:700 11.5px var(--body)}
+.leg i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:5px}
+.errs{margin-top:11px;display:grid;gap:6px}
+.err{font:700 12px var(--body);padding:8px 12px;border-radius:10px;background:var(--redL);border:2px solid #FCA5A5;color:#991B1B}
+.okm{font:700 12px var(--body);padding:8px 12px;border-radius:10px;background:var(--limeL);border:2px solid #BEF264;color:#3F6212}
+.extpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.extb{font:700 11.5px var(--mono);padding:6px 10px;border-radius:9px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--mut)}
+.extb.on{background:var(--blueL);border-color:var(--blue);color:var(--blueD)}
+.tools{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.search{flex:1;min-width:180px;font:700 13px var(--body);padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:#fff}
+.search:focus{outline:0;border-color:var(--blue)}
+.eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:10px}
+.ec{border:2px solid var(--line);border-radius:15px;padding:12px;background:#fff;box-shadow:var(--sh);transition:.16s}
+.ec:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.ec .eh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ec .ex{font:700 12px var(--mono);color:#fff;padding:3px 8px;border-radius:7px}
+.ec .en{font:800 12.5px var(--body)}
+.ec p{font-size:11.5px;line-height:1.45;color:var(--mut);font-weight:600}
+.t5{display:grid;grid-template-columns:250px 1fr;gap:16px;align-items:start}
+.flist{border:2px solid var(--line);border-radius:16px;background:#fff;padding:10px;box-shadow:var(--sh)}
+.fr{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:11px;cursor:pointer;font:600 12.5px var(--mono);border:2px solid transparent;background:none;width:100%;text-align:left;color:var(--ink)}
+.fr:hover{background:#F4F8FF;border-color:#C7D9F7}
+.fr.right{background:var(--limeL);border-color:#4ADE80}
+.fr.wrong{background:var(--redL);border-color:#F87171}
+.q5{font:800 clamp(14px,2vw,18px) var(--body);line-height:1.4;margin-bottom:10px}
+.attrs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.at{border:2px solid var(--line);border-radius:17px;padding:14px;background:#fff;cursor:pointer;transition:.18s;text-align:left;font-family:var(--body);box-shadow:var(--sh)}
+.at:hover{transform:translateY(-3px)}
+.at.on{border-color:var(--blue);background:linear-gradient(180deg,#F5F9FF,#fff);box-shadow:0 0 0 4px rgba(37,99,235,.12),var(--sh)}
+.at .ai{font-size:24px}
+.at b{display:block;font:800 13px var(--body);margin:6px 0 3px}
+.at span{font:600 11.5px var(--body);color:var(--mut);line-height:1.45;display:block}
+.at .en{font:700 10px var(--mono);color:var(--soft)}
+.dlist{border:2px dashed var(--line);border-radius:15px;padding:12px;background:#FCFBF6;margin-top:14px;display:grid;gap:6px}
+.dr2{display:flex;align-items:center;gap:9px;font:600 12.5px var(--mono);padding:7px 10px;border-radius:9px;background:#fff;border:2px solid var(--line);transition:.25s}
+.dr2.hid{opacity:.28}
+.fst{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.fsb{font:800 12.5px var(--body);padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--mut)}
+.fsb.on{background:linear-gradient(135deg,var(--teal),#0F766E);color:#fff;border-color:transparent}
+.box{border:2px solid var(--line);border-radius:16px;padding:12px;background:#fff;max-height:290px;overflow:auto}
+.flat{display:flex;flex-wrap:wrap;gap:5px}
+.flat .mf{font-size:10px;padding:4px 7px}
+.exp{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+.em{border:2px solid var(--line);border-radius:19px;background:#fff;box-shadow:var(--sh2);overflow:hidden}
+.ebar{display:flex;align-items:center;gap:8px;padding:10px 13px;background:linear-gradient(180deg,#F7F9FE,#EFF4FC);border-bottom:2px solid var(--line);flex-wrap:wrap}
+.crumb{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font:700 12px var(--mono);flex:1;min-width:150px}
+.crumb button{font:700 12px var(--mono);background:none;border:0;cursor:pointer;color:var(--blueD);padding:3px 6px;border-radius:7px}
+.crumb button:hover{background:var(--blueL)}
+.ebody{padding:12px;max-height:420px;overflow:auto;font-size:calc(13px * var(--ts,1))}
+.tree{font:600 1em var(--mono)}
+.kids{margin-left:15px;padding-left:8px;border-left:2px dashed #E2DED2}
+.row{display:flex;align-items:center;gap:7px;padding:4px 8px;border-radius:9px;cursor:pointer;border:2px solid transparent;width:100%;background:none;text-align:left;color:var(--ink);font:inherit;transition:.12s}
+.row:hover{background:#F3F7FF}
+.row.sel{background:linear-gradient(90deg,rgba(37,99,235,.15),rgba(37,99,235,.03));border-color:rgba(37,99,235,.4)}
+.row.pth{background:rgba(242,178,62,.16)}
+.row.mt .nm{background:#FDE68A;border-radius:4px;padding:0 3px}
+.row.dim{opacity:.45}
+.car{width:15px;flex:none;color:var(--soft);font-size:10px;transition:transform .2s;display:inline-block}
+.node.open>.row .car{transform:rotate(90deg)}
+.ico{width:19px;height:17px;flex:none}
+.nm{white-space:nowrap}
+.bd{font:700 8.5px var(--body);padding:1px 5px;border-radius:5px;background:#EEF2F7;color:#64748B}
+.bd.h{background:#E0E7FF;color:#4338CA}.bd.s{background:#FEE2E2;color:#B91C1C}.bd.r{background:#FEF3C7;color:#92400E}
+.sz{margin-left:auto;font:600 9.5px var(--mono);color:var(--soft);padding-left:8px}
+.efoot{border-top:2px solid var(--line);padding:11px 13px;background:#FCFBF6}
+.fp{font:700 clamp(11px,1.5vw,14px) var(--mono);word-break:break-all;line-height:1.7}
+.fpd{color:var(--blueD);background:var(--blueL);padding:1px 4px;border-radius:4px}
+.fpk{color:var(--folderD);background:var(--folderL);padding:1px 4px;border-radius:4px}
+.fpn{color:var(--ink)}
+.fpe{color:#9D174D;background:var(--magL);padding:1px 4px;border-radius:4px}
+.ctrl{border:2px solid var(--line);border-radius:19px;background:#fff;padding:14px;box-shadow:var(--sh);position:sticky;top:10px}
+.ctrl h3{font:800 12px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
+.cg{border-top:2px dashed var(--line);padding-top:9px;margin-top:9px}
+.cg:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.cr{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:5px 0}
+.cr label{font:800 11.5px var(--body);color:var(--mut)}
+.sw{width:46px;height:25px;border-radius:99px;border:2px solid var(--line);background:#EFEDE6;cursor:pointer;position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#B6AE9C;transition:.22s cubic-bezier(.5,1.6,.4,1)}
+.sw[aria-checked=true]{background:rgba(37,99,235,.2);border-color:var(--blue)}
+.sw[aria-checked=true]::after{left:23px;background:var(--blue)}
+input[type=range]{width:110px;accent-color:var(--folderD);cursor:pointer;height:20px}
+.sel{font:800 11.5px var(--body);padding:6px 9px;border-radius:9px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;max-width:132px}
+.cb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.det{margin-top:11px;border-top:2px dashed var(--line);padding-top:10px;font:600 11.5px var(--body);color:var(--mut);line-height:1.6}
+.det b{color:var(--ink)}
+.walk{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+.wb{border:2px solid var(--line);border-radius:18px;background:#fff;padding:15px;box-shadow:var(--sh)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.sc{font:700 11px var(--mono);padding:5px 10px;border-radius:9px;background:#F1F5F9;border:2px solid var(--line);color:var(--mut)}
+.sc.done{background:var(--limeL);border-color:#86EFAC;color:#3F6212}
+.nav{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.tc{border:2px solid #F5D48A;background:linear-gradient(150deg,#FFFDF5,#FEF3C7);border-radius:17px;padding:14px}
+.tc .tn{font:800 10px var(--mono);letter-spacing:.16em;color:var(--folderD);text-transform:uppercase}
+.tc .tq{font:700 14px var(--body);line-height:1.5;margin:7px 0}
+.ways{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.way{border:2px solid var(--line);border-radius:17px;padding:14px;background:#fff;box-shadow:var(--sh);transition:.18s}
+.way:hover{transform:translateY(-4px);border-color:var(--vio)}
+.way .wi{font-size:25px}
+.way b{display:block;font:800 13px var(--body);margin:7px 0 5px}
+.way p{font-size:12px;color:var(--mut);font-weight:600;line-height:1.45}
+.way .ex{font:600 10.5px var(--mono);color:var(--vio);background:var(--vioL);padding:6px 8px;border-radius:8px;margin-top:7px;line-height:1.5;word-break:break-all}
+.args{counter-reset:a;display:grid;gap:7px;margin-top:12px}
+.arg{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:12px;background:#fff;border:2px solid var(--line);font:600 13px var(--body);color:var(--mut);line-height:1.45;cursor:pointer;text-align:left}
+.arg::before{counter-increment:a;content:counter(a);flex:none;width:24px;height:24px;border-radius:8px;background:var(--vioL);color:#5B21B6;display:grid;place-items:center;font:900 12px var(--disp)}
+.arg.on{border-color:#86EFAC;background:#F6FEF9;color:var(--ink)}
+.arg.on::before{background:var(--ok);color:#fff;content:"✓"}
+.plist{display:grid;gap:7px;margin-top:10px}
+.pi{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:12px;border:2px solid var(--line);background:#fff;font:700 12.5px var(--body);cursor:pointer;color:var(--ink);text-align:left}
+.pi.on{background:var(--limeL);border-color:#4ADE80}
+.pb2{width:21px;height:21px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:transparent;flex:none;font-size:12px}
+.pi.on .pb2{background:var(--ok);border-color:var(--ok);color:#fff}
+.th{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tp{flex:1;min-width:160px;height:12px;border-radius:99px;background:#EAE7DC;border:2px solid var(--line);overflow:hidden}
+.tp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#A3E635,#4D7C0F);transition:width .5s}
+.tsc{font:900 17px var(--disp);color:#3F6212}
+.qc{border:2px solid var(--line);border-radius:20px;background:#fff;padding:clamp(15px,2.4vw,22px);box-shadow:var(--sh2)}
+.qt{font:800 9.5px var(--body);letter-spacing:.16em;text-transform:uppercase;padding:5px 11px;border-radius:99px;background:var(--limeL);color:#3F6212}
+.qn{font:800 11px var(--mono);color:var(--soft);letter-spacing:.12em}
+.qq{font:800 clamp(15px,2.2vw,21px) var(--body);line-height:1.4;margin:11px 0 14px}
+.opts{display:grid;gap:9px}
+.opt{display:flex;gap:11px;align-items:flex-start;padding:12px 15px;border-radius:14px;border:2px solid var(--line);background:#FCFBF6;font:700 13.5px var(--body);cursor:pointer;text-align:left;color:var(--ink);line-height:1.4;transition:.14s}
+.opt:hover:not(:disabled){border-color:var(--lime);background:#fff;transform:translateX(3px)}
+.opt .ol{width:26px;height:26px;border-radius:8px;background:#EFEDD9;color:#6B7280;display:grid;place-items:center;font:900 12px var(--disp);flex:none}
+.opt.sel{border-color:var(--blue);background:var(--blueL)}.opt.sel .ol{background:var(--blue);color:#fff}
+.opt.right{border-color:var(--ok);background:var(--limeL)}.opt.right .ol{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--red);background:var(--redL)}.opt.wrong .ol{background:var(--red);color:#fff}
+.opt:disabled{cursor:default}
+.mw{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mc{display:grid;gap:8px;align-content:start}
+.mc h5{font:800 10px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.mi{display:flex;align-items:center;gap:9px;padding:11px 13px;border-radius:13px;border:2px solid var(--line);background:#FCFBF6;font:700 12.5px var(--body);cursor:pointer;text-align:left;color:var(--ink)}
+.mi.act{border-color:var(--blue);background:var(--blueL)}
+.mi.paired{border-color:var(--vio);background:var(--vioL)}
+.mi .pn{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font:900 11px var(--disp);color:#fff;background:#CBD5E1;flex:none}
+.mi.right{border-color:var(--ok);background:var(--limeL)}
+.mi.wrong{border-color:var(--red);background:var(--redL)}
+.pool{display:flex;flex-wrap:wrap;gap:7px;padding:11px;border:2px dashed var(--line);border-radius:14px;background:#FCFBF6;min-height:54px}
+.gi{font:700 12px var(--mono);padding:8px 12px;border-radius:11px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.gi.act{border-color:var(--blue);background:var(--blueL)}
+.gi.right{border-color:var(--ok);background:var(--limeL)}
+.gi.wrong{border-color:var(--red);background:var(--redL)}
+.bins{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:11px}
+.bin{border:2px solid var(--line);border-radius:15px;background:#fff;padding:11px;cursor:pointer;transition:.15s}
+.bin:hover{border-color:var(--blue);background:#F8FBFF}
+.bin b{font:800 12.5px var(--body);display:block;margin-bottom:8px}
+.bin .items{display:flex;flex-wrap:wrap;gap:6px;min-height:32px}
+.empty{font:600 11px var(--body);color:var(--soft)}
+.qf{display:none;margin-top:13px;padding:13px 16px;border-radius:14px;font:700 13px var(--body);line-height:1.5}
+.qf.on{display:block}
+.qf.good{background:var(--limeL);border:2px solid #4ADE80;color:#3F6212}
+.qf.bad{background:var(--redL);border:2px solid #F87171;color:#991B1B}
+.qf .fx{font:700 17px var(--hand);margin-top:5px}
+.qa{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.done{text-align:center;padding:20px}
+.done .big{font:900 clamp(30px,6vw,54px) var(--disp);background:linear-gradient(120deg,#4D7C0F,#0D9488);-webkit-background-clip:text;background-clip:text;color:transparent}
+.refl{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+.rr{margin-bottom:12px}
+.rr label{display:block;font:800 12.5px var(--body);color:var(--folderD);margin-bottom:6px}
+.rr input{width:100%;font:700 13px var(--body);padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.rr input:focus{outline:0;border-color:var(--folder)}
+.crit{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:2px dashed var(--line);flex-wrap:wrap}
+.crit .ct{flex:1;min-width:180px;font:700 12.5px var(--body);line-height:1.4}
+.lvls{display:flex;gap:5px}
+.lv{font:800 10.5px var(--body);padding:6px 10px;border-radius:99px;border:2px solid var(--line);background:#fff;color:var(--mut);cursor:pointer}
+.lv[data-l="0"].on{background:var(--red);border-color:var(--red);color:#fff}
+.lv[data-l="1"].on{background:var(--folder);border-color:var(--folder);color:#3B2000}
+.lv[data-l="2"].on{background:var(--ok);border-color:var(--ok);color:#fff}
+.moods{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.mood{font-size:24px;width:46px;height:46px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.mood.on{border-color:var(--folder);background:var(--folderL);transform:scale(1.08)}
+.rep{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+.rp{font:600 11.5px var(--mono);white-space:pre-wrap;background:#0F172A;color:#CBD5E1;padding:16px;border-radius:16px;max-height:330px;overflow:auto;line-height:1.6;box-shadow:var(--sh2)}
+.rb{display:grid;gap:9px}
+.mb{border:2px solid #B9D2FB;background:linear-gradient(150deg,#F5F9FF,#EFF6FF);border-radius:16px;padding:14px;margin-top:12px}
+.mb .addr{font:800 14px var(--mono);color:var(--blueD);word-break:break-all}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:10px;margin-bottom:14px}
+.sm2{border:2px solid var(--line);border-radius:15px;background:#fff;padding:13px;text-align:center}
+.sm2 .sv{font:900 22px var(--disp);color:var(--folderD)}
+.sm2 .sl{font:700 10.5px var(--body);color:var(--mut);margin-top:3px;line-height:1.3}
+footer{position:fixed;bottom:0;left:0;right:0;height:var(--ftr);z-index:50;display:flex;align-items:center;gap:12px;padding:0 clamp(10px,2.2vw,20px);background:rgba(255,253,247,.94);backdrop-filter:blur(14px);border-top:2px solid var(--line)}
+.nbt{width:42px;height:42px;border-radius:13px;border:2px solid var(--line);background:#fff;color:var(--folderD);cursor:pointer;display:grid;place-items:center;transition:.16s;flex:none}
+.nbt:hover{border-color:var(--folder);transform:translateY(-2px)}
+.nbt:disabled{opacity:.3;pointer-events:none}
+.nbt svg{width:19px;height:19px}
+#dots{display:flex;gap:4px;margin:0 auto;align-items:center;overflow-x:auto;scrollbar-width:none;padding:4px}
+#dots::-webkit-scrollbar{display:none}
+.dot{width:9px;height:9px;border-radius:50%;border:0;background:#DCD5C4;cursor:pointer;padding:0;transition:.2s;flex:none}
+.dot:hover{transform:scale(1.5);background:var(--folder)}
+.dot.on{background:var(--acc);box-shadow:0 0 8px var(--acc);transform:scale(1.45)}
+.dot.seen{background:#A7B4C8}
+.fm{display:flex;align-items:center;gap:11px;flex:none}
+#cnt{font:800 12.5px var(--mono);color:var(--mut)}
+#sn{font:800 10px var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--acc2)}
+.ov{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:16px;background:rgba(23,35,59,.42);backdrop-filter:blur(7px)}
+.ov.on{display:grid}
+.ovb{width:min(880px,96vw);max-height:86vh;overflow-y:auto;background:#fff;border-radius:22px;border:2px solid var(--line);box-shadow:0 30px 80px rgba(20,30,55,.35);padding:clamp(17px,3vw,26px)}
+.ovh{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.ovh .gr{flex:1}
+.xb{width:34px;height:34px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--mut);font:900 15px var(--body);flex:none}
+.ovg{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.ovc{border:2px solid var(--line);border-radius:13px;padding:11px;background:#FCFBF6;cursor:pointer;text-align:left;font-family:var(--body);color:var(--ink)}
+.ovc.on{border-color:var(--folder);background:var(--folderL)}
+.ovc .n{font:800 11px var(--mono);color:var(--folderD)}
+.ovc .t{font:800 12.5px var(--body);margin-top:3px;line-height:1.3}
+.ovc .s{font:700 9px var(--mono);color:var(--soft);text-transform:uppercase;margin-top:4px}
+.kg{display:grid;grid-template-columns:auto 1fr;gap:8px 15px;font:600 13px var(--body);color:var(--mut);align-items:center}
+.kg b{font:700 11.5px var(--mono);color:var(--folderD);border:2px solid var(--line);border-radius:7px;padding:3px 9px;background:#FCFBF6;justify-self:start}
+#toast{position:fixed;left:50%;bottom:calc(var(--ftr) + 16px);transform:translate(-50%,22px);z-index:95;padding:12px 20px;border-radius:13px;background:#17233B;color:#fff;font:800 13px var(--body);opacity:0;pointer-events:none;transition:.28s;box-shadow:0 16px 40px rgba(20,30,55,.35);max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.good{background:linear-gradient(120deg,#16A34A,#4D7C0F)}
+#toast.bad{background:linear-gradient(120deg,#DC2626,#BE123C)}
+@media(max-width:1080px){.tabs{display:none}.exp,.walk,.nb,.refl,.rep,.t5{grid-template-columns:1fr}.ctrl{position:static}.g4,.attrs,.ways{grid-template-columns:1fr 1fr}.funny{grid-template-columns:1fr 1fr}.tg{grid-template-columns:1fr;gap:20px}.ovg{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){:root{--hdr:56px;--ftr:54px}.brand b{font-size:11px}.brand small{display:none}.g2,.g3,.g4,.race,.attrs,.ways,.funny,.mw{grid-template-columns:1fr}.dot{width:7px;height:7px}#sn{display:none}.nbt{width:38px;height:38px}.ebody{max-height:330px}.pile{height:180px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="bg"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div id="drift"></div><canvas id="cf"></canvas>
+<header>
+  <button class="brand" id="home">
+    <svg width="38" height="32" viewBox="0 0 44 36" fill="none"><path d="M3 9a3 3 0 0 1 3-3h11l4 5h17a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9z" fill="#F2B23E" stroke="#B8791A" stroke-width="2.4"/><path d="M3 15h38" stroke="#B8791A" stroke-width="2" opacity=".5"/><rect x="24" y="18" width="13" height="10" rx="2" fill="#fff" stroke="#2563EB" stroke-width="2"/></svg>
+    <b>Файлы и папки<small>6 класс · по учебнику Л. Ю. Босовой</small></b>
+  </button>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="hi">
+    <button class="ib" id="snd" title="Звук (M)"></button>
+    <button class="ib" id="plan" title="План урока (O)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+    <button class="ib" id="fs" title="Полный экран (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="ib" id="help" title="Подсказки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 1 1 4.4 2.5c-1 .6-1.6 1.2-1.6 2.3"/><circle cx="12" cy="17.6" r=".7" fill="currentColor"/></svg></button>
+  </div>
+</header>
+<div id="pb"></div>
+<main id="stage" data-sec="intro"></main>
+<footer>
+  <button class="nbt" id="prev" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="dots"></div>
+  <div class="fm"><span id="sn"></span><span id="cnt">1 / 17</span></div>
+  <button class="nbt" id="next" aria-label="Вперёд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+</footer>
+<div class="ov" id="ovPlan"><div class="ovb"><div class="ovh"><div class="gr"><span class="kick">Навигация</span><h2 style="font-size:22px">План урока</h2></div><button class="xb" data-close>✕</button></div><div class="ovg" id="ovg"></div></div></div>
+<div class="ov" id="ovHelp"><div class="ovb" style="max-width:560px"><div class="ovh"><div class="gr"><span class="kick">Помощь</span><h2 style="font-size:22px">Как работать</h2></div><button class="xb" data-close>✕</button></div>
+<div class="kg"><b>← →</b><span>листать слайды (также Space)</span><b>O</b><span>план урока</span><b>F</b><span>полный экран</span><b>M</b><span>звук</span><b>свайп</b><span>листание на телефоне</span><b>клик по папке</b><span>раскрыть или свернуть</span><b>клик по файлу</b><span>показать полное имя</span></div>
+<div class="note"><span style="font-size:23px">📌</span><div><div class="nl">Важно</div><div class="nt">В конце урока заполни рефлексию, скачай отчёт и отправь его учителю на val-sk@yandex.ru.</div></div></div>
+<div style="margin-top:14px"><button class="btn" data-close>Понятно!</button></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><div style="padding:90px 24px;font:700 16px sans-serif">Для работы презентации включите JavaScript в браузере.</div></noscript>
+<script>
+(function(){
+"use strict";
+var BS=String.fromCharCode(92);
+function P(){return Array.prototype.join.call(arguments,BS);}
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function plain(s){return String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');}
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rnd(a,b){return a+Math.random()*(b-a);}
+var tT=null;
+function toast(m,k){var t=$('#toast');t.textContent=m;t.className='on'+(k?' '+k:'');clearTimeout(tT);tT=setTimeout(function(){t.className='';},2600);}
+
+/* ---------- состояние ---------- */
+var KEY='fs6.v3';
+var S={name:'',cls:'6А',slide:0,seen:[],sound:true,refl:['','',''],self:[null,null,null,null],mood:null,args:[],prac:[],started:Date.now()};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);for(var k in p)if(k in S)S[k]=p[k];}}catch(e){}
+var svT=null;
+function save(){clearTimeout(svT);svT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}},250);}
+
+/* ---------- звук ---------- */
+var AC=null,MG=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=S.sound?1:0;MG.connect(AC.destination);}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function tone(f,d,t,v,dl){var c=ac();if(!c||!S.sound)return;var s=c.currentTime+(dl||0);var o=c.createOscillator(),g=c.createGain();o.type=t||'sine';o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v||.06,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(MG);o.start(s);o.stop(s+d+.05);}
+var SND={nav:function(){tone(300,.06,'triangle',.035);},click:function(){tone(560,.05,'triangle',.04);},
+open:function(){tone(420,.07,'sine',.05);tone(640,.09,'sine',.04,.05);},close:function(){tone(500,.06,'sine',.04);tone(330,.08,'sine',.035,.05);},
+ok:function(){[523,659,784,1047].forEach(function(f,i){tone(f,.22,'triangle',.06,i*.08);});},
+bad:function(){tone(190,.28,'sawtooth',.06);},tick:function(){tone(880,.03,'square',.028);},
+win:function(){[523,659,784,1047,1319].forEach(function(f,i){tone(f,.34,'triangle',.07,i*.12);});}};
+function setSound(on){S.sound=on;if(MG)MG.gain.value=on?1:0;var b=$('#snd');b.classList.toggle('off',!on);
+b.innerHTML=on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16.5 9.2a4 4 0 0 1 0 5.6M19 6.6a8 8 0 0 1 0 10.8"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>';save();}
+
+/* ---------- конфетти ---------- */
+var cvs=$('#cf'),cx=cvs.getContext('2d'),parts=[],raf=null;
+function sizeC(){var d=Math.min(window.devicePixelRatio||1,2);cvs.width=innerWidth*d;cvs.height=innerHeight*d;cvs.style.width=innerWidth+'px';cvs.style.height=innerHeight+'px';cx.setTransform(d,0,0,d,0,0);}
+sizeC();var rz=null;addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(sizeC,180);});
+var CC=['#F2B23E','#2563EB','#DB2777','#0D9488','#7C3AED','#65A30D','#EA580C','#0891B2'];
+function burst(x,y,n){if(RM)return;for(var i=0;i<n;i++)parts.push({x:x,y:y,vx:rnd(-6,6),vy:rnd(-11,-3),g:rnd(.18,.32),s:rnd(5,11),r:rnd(0,6.3),vr:rnd(-.22,.22),c:CC[(Math.random()*CC.length)|0],l:rnd(70,130),ro:Math.random()<.4});if(!raf)raf=requestAnimationFrame(loopC);}
+function loopC(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(function(p){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;p.l--;if(p.l<=0||p.y>innerHeight+40)return false;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.min(1,p.l/28);cx.fillStyle=p.c;if(p.ro){cx.beginPath();cx.arc(0,0,p.s/2,0,6.3);cx.fill();}else cx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);cx.restore();return true;});if(parts.length)raf=requestAnimationFrame(loopC);else{raf=null;cx.clearRect(0,0,innerWidth,innerHeight);}}
+(function(){var b=$('#drift'),g=['📁','📄','🖼','🎵','🎬','📦','💾','📁','📄','🗂','📁','📝'];for(var i=0;i<14;i++){var s=document.createElement('span');s.className='dr';s.textContent=g[i%g.length];s.style.left=rnd(0,97)+'vw';s.style.fontSize=rnd(14,30)+'px';s.style.animationDuration=rnd(30,58)+'s';s.style.animationDelay=(-rnd(0,45))+'s';b.appendChild(s);}})();
+
+/* ---------- типы файлов ---------- */
+var KIND={text:{n:'Текстовый',c:'#2563EB',ex:['txt','doc','docx','odt','rtf','pdf'],app:'Блокнот / Word'},
+img:{n:'Графический',c:'#DB2777',ex:['bmp','jpg','jpeg','png','gif'],app:'Paint / Просмотр фото'},
+snd:{n:'Звуковой',c:'#0D9488',ex:['wav','mp3','ogg'],app:'Проигрыватель'},
+vid:{n:'Видео',c:'#7C3AED',ex:['avi','mp4','mkv'],app:'Видеоплеер'},
+exe:{n:'Исполняемый',c:'#DC2626',ex:['exe','com','bat','msi'],app:'Запускается как программа'},
+arc:{n:'Архив',c:'#65A30D',ex:['zip','rar','7z','arj'],app:'Архиватор'},
+pres:{n:'Презентация',c:'#EA580C',ex:['ppt','pptx','odp'],app:'PowerPoint'},
+tab:{n:'Таблица',c:'#16A34A',ex:['xls','xlsx','ods','csv'],app:'Excel / Calc'},
+web:{n:'Веб-страница',c:'#0891B2',ex:['htm','html'],app:'Браузер'},
+sys:{n:'Системный',c:'#64748B',ex:['dll','sys','dat','tmp','hlp'],app:'Служебный файл'}};
+function kindOf(e){for(var k in KIND)if(KIND[k].ex.indexOf(e)>=0)return k;return 'sys';}
+function icoFile(ext,sz){sz=sz||19;var c=KIND[kindOf(ext)].c;return '<svg class="ico" width="'+sz+'" height="'+(sz*.9)+'" viewBox="0 0 22 20" fill="none"><path d="M3 1.5h9l6 6v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 18.5v-16A1.5 1.5 0 0 1 3 1.5z" fill="#fff" stroke="'+c+'" stroke-width="1.8"/><path d="M12 1.5v6h6" stroke="'+c+'" stroke-width="1.8"/><rect x="4.5" y="11" width="12" height="2" rx="1" fill="'+c+'" opacity=".45"/></svg>';}
+var ICO_DIR='<svg class="ico" width="20" height="18" viewBox="0 0 22 20" fill="none"><path d="M1.5 4a2 2 0 0 1 2-2h5.5l2 2.5h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-16a2 2 0 0 1-2-2V4z" fill="#F2B23E" stroke="#B8791A" stroke-width="1.7"/></svg>';
+var ICO_DISK='<svg class="ico" width="20" height="18" viewBox="0 0 22 20" fill="none"><rect x="1.5" y="4" width="19" height="12" rx="2.5" fill="#DEEAFE" stroke="#2563EB" stroke-width="1.8"/><circle cx="16.5" cy="10" r="1.6" fill="#2563EB"/></svg>';
+
+/* ---------- модель дерева ---------- */
+var uid=0;
+function D(n,ch){return{id:'n'+(++uid),name:n,type:'disk',children:ch||[],at:{}};}
+function F(n,ch,at){return{id:'n'+(++uid),name:n,type:'folder',children:ch||[],at:at||{}};}
+function f(n,size,at){var d=n.lastIndexOf('.');return{id:'n'+(++uid),name:n,type:'file',base:n.slice(0,d),ext:n.slice(d+1).toLowerCase(),size:size||120,at:at||{}};}
+function mainTree(){uid=0;return D('C:',[
+ F('Документы',[F('Школа',[F('Информатика',[F('Пятнашки',[f('Пятнашки.com',48),f('Пятнашки.txt',3),f('Пятнашки.wav',860),f('Пятнашки.bmp',310),f('Пятнашки.avi',2400)]),f('Файлы_и_папки.pptx',1840),f('Реферат_по_истории.docx',96),f('Правила.txt',4,{readonly:1})]),F('Математика',[f('Задачи.xlsx',64),f('График.bmp',210)])]),F('Личное',[f('Стихи.txt',6),f('Черновик.tmp',2,{hidden:1,archive:1})])]),
+ F('Фото',[F('2026',[f('Кот.jpg',420),f('Класс.bmp',900)]),F('2027',[f('Поход.jpg',510)])]),
+ F('Видео',[f('Урок.avi',5400),f('Клип.mp4',3200)]),
+ F('Музыка',[f('Мелодия.mp3',3100),f('Звонок.wav',180)]),
+ F('Windows',[f('system.dll',760,{system:1,hidden:1}),f('explorer.exe',2100,{system:1})],{system:1})]);}
+function detTree(){uid=5000;return F('Этот компьютер',[
+ D('C:',[F('Лето',[F('Растения',[F('Ежевика',[f('Урожай.txt',5)]),F('Полив',[f('График.xlsx',12)]),F('Уход',[f('Памятка.docx',20)])])]),
+ F('Документы',[F('Договоры',[F('Продажа',[f('Акт.pdf',60)])]),F('Срочные',[F('Покупка',[f('Счёт.pdf',44)])])]),
+ F('Физика',[F('Задачи',[F('Кинематика',[f('Задача1.docx',18)])]),F('Экзамен',[f('Билеты.docx',30)])])]),
+ D('D:',[F('Квартиры',[F('Цены',[F('Дорогие',[f('Прайс.xlsx',88)]),F('Премиум',[F('Центральный',[f('Обзор.docx',52)])])])])])]);}
+function index(root){var map={},par={};(function w(n,p){map[n.id]=n;par[n.id]=p?p.id:null;(n.children||[]).forEach(function(c){w(c,n);});})(root,null);return{map:map,par:par};}
+function pathOf(n,ix){var seg=[],c=n;while(c){seg.unshift(c);c=ix.par[c.id]?ix.map[ix.par[c.id]]:null;}
+ if(seg[0]&&seg[0].name==='Этот компьютер')seg.shift();if(!seg.length)return '';
+ return seg[0].name+BS+seg.slice(1).map(function(x){return x.name;}).join(BS);}
+function anc(id,ix){var a=[],c=ix.par[id];while(c){a.push(c);c=ix.par[c];}return a;}
+
+/* ---------- ПРОВОДНИК ---------- */
+var E={root:null,ix:null,open:{},sel:null,files:true,ext:true,hid:false,sort:'name',depth:2,scale:1,light:true,q:''};
+function eInit(){E.root=mainTree();E.ix=index(E.root);E.open={};depth(E.depth);E.sel=E.root.id;}
+function depth(d){E.open={};(function w(n,l){if(n.type==='file')return;if(l<d)E.open[n.id]=1;(n.children||[]).forEach(function(c){w(c,l+1);});})(E.root,0);}
+function kids(n){var k=(n.children||[]).slice(),dir=function(x){return x.type==='file'?1:0;};
+ k.sort(function(a,b){if(dir(a)!==dir(b))return dir(a)-dir(b);
+  if(E.sort==='size')return (b.size||0)-(a.size||0);
+  if(E.sort==='type'){var ka=a.type==='file'?kindOf(a.ext):'',kb=b.type==='file'?kindOf(b.ext):'';if(ka!==kb)return ka<kb?-1:1;}
+  return a.name.localeCompare(b.name,'ru');});return k;}
+function match(n){if(!E.q)return true;if(n.name.toLowerCase().indexOf(E.q)>=0)return true;return (n.children||[]).some(match);}
+function eRender(){
+ var box=$('#ebody');if(!box)return;
+ var ps={};if(E.sel){anc(E.sel,E.ix).forEach(function(i){ps[i]=1;});ps[E.sel]=1;}
+ function nd(n){
+  if(n.type==='file'&&!E.files)return '';
+  if((n.at.hidden||n.at.system)&&!E.hid)return '';
+  if(!match(n))return '';
+  var isD=n.type!=='file',op=E.open[n.id]||(E.q&&isD);
+  var kk=isD?kids(n).map(nd).join(''):'';
+  var lab=n.type==='file'?(E.ext?n.name:n.base):n.name;
+  var ic=n.type==='disk'?ICO_DISK:isD?ICO_DIR:icoFile(n.ext);
+  var bd=(n.at.hidden?'<span class="bd h">скрытый</span>':'')+(n.at.system?'<span class="bd s">системный</span>':'')+(n.at.readonly?'<span class="bd r">только чтение</span>':'');
+  var cl='row';if(E.sel===n.id)cl+=' sel';else if(E.light&&ps[n.id])cl+=' pth';
+  if(E.q&&n.name.toLowerCase().indexOf(E.q)>=0)cl+=' mt';
+  if(n.at.hidden||n.at.system)cl+=' dim';
+  var sz=n.type==='file'?'<span class="sz">'+(n.size>=1024?(n.size/1024).toFixed(1)+' МБ':n.size+' КБ')+'</span>':'';
+  return '<div class="node'+(op?' open':'')+'"><button class="'+cl+'" data-row="'+n.id+'"><span class="car">'+(isD?'▶':'')+'</span>'+ic+'<span class="nm">'+esc(lab)+'</span>'+bd+sz+'</button>'+(isD&&op&&kk?'<div class="kids">'+kk+'</div>':'')+'</div>';
+ }
+ box.innerHTML='<div class="tree">'+nd(E.root)+'</div>';
+ box.style.setProperty('--ts',E.scale);
+ var chain=[],c=E.ix.map[E.sel];while(c){chain.unshift(c);c=E.ix.par[c.id]?E.ix.map[E.ix.par[c.id]]:null;}
+ $('#crumb').innerHTML=chain.map(function(n,i){return '<button data-cr="'+n.id+'">'+esc(n.name)+'</button>'+(i<chain.length-1?'<span style="color:var(--soft)">›</span>':'');}).join('');
+ var n=E.ix.map[E.sel],p=pathOf(n,E.ix),disk=p.slice(0,3),rest=p.slice(3);
+ var html='<span class="fpd">'+esc(disk)+'</span>';
+ if(n.type==='file'){var dir=rest.slice(0,rest.lastIndexOf(BS)+1),nm=n.base;
+  html+=dir.split(BS).filter(Boolean).map(function(s){return '<span class="fpk">'+esc(s)+'</span>';}).join('<span style="color:var(--soft)">'+BS+'</span>')+(dir?'<span style="color:var(--soft)">'+BS+'</span>':'')+'<span class="fpn">'+esc(nm)+'</span><span class="fpe">.'+esc(n.ext)+'</span>';
+ }else html+=rest.split(BS).filter(Boolean).map(function(s){return '<span class="fpk">'+esc(s)+'</span>';}).join('<span style="color:var(--soft)">'+BS+'</span>');
+ $('#efp').innerHTML=html;
+ var d=$('#edet');
+ if(n.type==='file'){var K=KIND[kindOf(n.ext)];
+  var opts=[];(function w(x){if(x.type!=='file'){opts.push('<option value="'+x.id+'">'+esc(pathOf(x,E.ix))+'</option>');(x.children||[]).forEach(w);}})(E.root);
+  d.innerHTML='<b>'+esc(n.name)+'</b><br>Тип: '+K.n+'<br>Размер: '+(n.size>=1024?(n.size/1024).toFixed(1)+' МБ':n.size+' КБ')+'<br>Откроется в: '+K.app+
+  '<div style="margin-top:8px"><label style="font:800 10px var(--body);text-transform:uppercase;color:var(--mut)">Переместить в папку</label><select class="sel" id="mvSel" style="width:100%;max-width:none;margin-top:4px">'+opts.join('')+'</select></div><div class="cb"><button class="btn sm ghost" id="mvGo">Переместить</button></div>';
+ }else d.innerHTML='<b>'+esc(n.name)+'</b><br>'+(n.type==='disk'?'Логический диск':'Папка (каталог)')+'<br>Вложено объектов: '+(n.children||[]).length+'<br>Путь: <span class="mono">'+esc(p)+'</span>';
+}
+function eBind(){
+ $('#ebody').addEventListener('click',function(ev){var r=ev.target.closest('[data-row]');if(!r)return;var id=r.getAttribute('data-row'),n=E.ix.map[id];E.sel=id;
+  if(n.type!=='file'){if(E.open[id]){delete E.open[id];SND.close();}else{E.open[id]=1;SND.open();}}else SND.click();eRender();});
+ $('#crumb').addEventListener('click',function(ev){var b=ev.target.closest('[data-cr]');if(!b)return;E.sel=b.getAttribute('data-cr');E.open[E.sel]=1;SND.click();eRender();});
+ $('#edet').addEventListener('click',function(ev){if(!ev.target.closest('#mvGo'))return;var sel=$('#mvSel');if(!sel)return;
+  var t=sel.value,n=E.ix.map[E.sel];if(t===E.sel||anc(t,E.ix).indexOf(E.sel)>=0){toast('Нельзя переместить папку внутрь себя','bad');SND.bad();return;}
+  var fp=E.ix.map[E.ix.par[n.id]];fp.children.splice(fp.children.indexOf(n),1);E.ix.map[t].children.push(n);E.ix.par[n.id]=t;E.open[t]=1;SND.open();eRender();toast('Файл перемещён — полное имя изменилось!','good');});
+ function tog(id,key){var b=$(id);b.setAttribute('aria-checked',E[key]);b.addEventListener('click',function(){E[key]=!E[key];b.setAttribute('aria-checked',E[key]);SND.click();eRender();});}
+ tog('#swF','files');tog('#swE','ext');tog('#swH','hid');tog('#swP','light');
+ $('#rgD').addEventListener('input',function(e){E.depth=+e.target.value;$('#dVal').textContent=E.depth;depth(E.depth);eRender();});
+ $('#rgS').addEventListener('input',function(e){E.scale=+e.target.value;$('#sVal').textContent=Math.round(E.scale*100)+'%';$('#ebody').style.setProperty('--ts',E.scale);});
+ $('#selSort').addEventListener('change',function(e){E.sort=e.target.value;SND.click();eRender();});
+ $('#eSearch').addEventListener('input',function(e){E.q=e.target.value.trim().toLowerCase();eRender();});
+ $('#bExp').addEventListener('click',function(){depth(9);E.depth=5;$('#rgD').value=5;$('#dVal').textContent=5;SND.open();eRender();});
+ $('#bCol').addEventListener('click',function(){E.open={};E.open[E.root.id]=1;E.depth=1;$('#rgD').value=1;$('#dVal').textContent=1;SND.close();eRender();});
+ $('#bUp').addEventListener('click',function(){var p=E.ix.par[E.sel];if(!p){toast('Выше корневого уровня не подняться');return;}E.sel=p;E.open[p]=1;SND.close();eRender();});
+ $('#bRst').addEventListener('click',function(){E.files=E.ext=E.light=true;E.hid=false;E.sort='name';E.scale=1;E.q='';E.depth=2;
+  $('#swF').setAttribute('aria-checked',true);$('#swE').setAttribute('aria-checked',true);$('#swP').setAttribute('aria-checked',true);$('#swH').setAttribute('aria-checked',false);
+  $('#selSort').value='name';$('#eSearch').value='';$('#rgD').value=2;$('#dVal').textContent=2;$('#rgS').value=1;$('#sVal').textContent='100%';eInit();SND.click();eRender();toast('Проводник сброшен');});
+ $('#bShuf').addEventListener('click',function(){eInit();E.q='';$('#eSearch').value='';SND.open();eRender();toast('Дерево перестроено');});
+ $('#bExport').addEventListener('click',function(){var t='СТРУКТУРА ПАПОК'+String.fromCharCode(10)+String.fromCharCode(10);
+  (function w(n,d){if(n.type==='file'&&!E.files)return;if((n.at.hidden||n.at.system)&&!E.hid)return;t+=new Array(d+1).join('  ')+(n.type==='file'?'[файл] ':'[папка] ')+n.name+String.fromCharCode(10);(n.children||[]).forEach(function(c){w(c,d+1);});})(E.root,0);
+  download('Struktura_papok.txt',t);SND.ok();toast('Структура сохранена в файл','good');});
+}
+
+/* ---------- ДЕТЕКТИВЫ ---------- */
+var TASKS=[
+ {t:'Ученик работал в каталоге '+P('C:','Лето','Растения','Ежевика')+'. Он поднялся на уровень вверх, спустился в каталог Полив, снова поднялся на уровень вверх и спустился в каталог Уход. Где он оказался?',start:'Ежевика',steps:['⬆ вверх','⬇ Полив','⬆ вверх','⬇ Уход'],ans:P('C:','Лето','Растения','Уход')},
+ {t:'Пользователь находился в каталоге '+P('C:','Документы','Договоры','Продажа')+'. Он поднялся на уровень вверх, спустился в каталог Срочные, затем спустился в каталог Покупка. Укажите полный путь.',start:'Продажа',steps:['⬆ вверх','⬇ Срочные','⬇ Покупка'],ans:P('C:','Документы','Срочные','Покупка')},
+ {t:'Риэлтор работал в каталоге '+P('D:','Квартиры','Цены','Дорогие')+'. Он поднялся на уровень вверх, спустился в Премиум, потом в Центральный и поднялся на уровень вверх. Где он оказался?',start:'Дорогие',steps:['⬆ вверх','⬇ Премиум','⬇ Центральный','⬆ вверх'],ans:P('D:','Квартиры','Цены','Премиум')},
+ {t:'Пользователь работал в каталоге '+P('C:','Физика','Задачи','Кинематика')+'. Он поднялся на уровень вверх, ещё раз поднялся на уровень вверх и спустился в каталог Экзамен. Укажите полный путь.',start:'Кинематика',steps:['⬆ вверх','⬆ вверх','⬇ Экзамен'],ans:P('C:','Физика','Экзамен')}];
+var W={root:null,ix:null,cur:null,ti:0,mv:[]};
+function findName(n,nm){if(n.name===nm)return n;var r=null;(n.children||[]).some(function(c){r=findName(c,nm);return !!r;});return r;}
+function wLoad(){var t=TASKS[W.ti],n=findName(W.root,t.start);W.cur=n?n.id:W.root.children[0].id;W.mv=[];wRender();}
+function wInit(){W.root=detTree();W.ix=index(W.root);W.ti=0;wLoad();}
+function wRender(){
+ var t=TASKS[W.ti],n=W.ix.map[W.cur];
+ $('#wNum').textContent='ЗАДАЧА '+(W.ti+1)+' ИЗ '+TASKS.length;
+ $('#wQ').textContent=t.t;
+ $('#wSteps').innerHTML=t.steps.map(function(s,i){return '<span class="sc'+(i<W.mv.length?' done':'')+'">'+esc(s)+'</span>';}).join('');
+ $('#wPath').textContent=pathOf(n,W.ix);
+ var kk=(n.children||[]).filter(function(c){return c.type!=='file';});
+ $('#wBtns').innerHTML='<button class="btn sm ghost" id="wUp">⬆ На уровень вверх</button>'+kk.map(function(c){return '<button class="btn sm blue" data-dn="'+c.id+'">⬇ '+esc(c.name)+'</button>';}).join('');
+ $('#wTree').innerHTML='<div class="tree">'+(function r(x){var isD=x.type!=='file',ch=isD?(x.children||[]).filter(function(c){return c.type!=='file';}):[];
+  return '<div class="node open"><div class="row'+(x.id===W.cur?' sel':'')+'" style="cursor:default"><span class="car">'+(isD?'▾':'')+'</span>'+(x.type==='disk'?ICO_DISK:ICO_DIR)+'<span class="nm">'+esc(x.name)+'</span></div>'+(ch.length?'<div class="kids">'+ch.map(r).join('')+'</div>':'')+'</div>';})(W.root)+'</div>';
+ var f=$('#wFeed');f.className='qf';f.innerHTML='';
+}
+function wBind(){
+ $('#wBtns').addEventListener('click',function(ev){
+  if(ev.target.closest('#wUp')){var p=W.ix.par[W.cur],pn=p?W.ix.map[p]:null;
+   if(!p||pn.name==='Этот компьютер'){toast('Выше диска не подняться','bad');SND.bad();return;}
+   W.cur=p;W.mv.push('⬆ вверх');SND.close();wRender();return;}
+  var d=ev.target.closest('[data-dn]');if(d){var id=d.getAttribute('data-dn');W.cur=id;W.mv.push('⬇ '+W.ix.map[id].name);SND.open();wRender();}});
+ $('#wCheck').addEventListener('click',function(){var t=TASKS[W.ti],got=pathOf(W.ix.map[W.cur],W.ix),ok=got===t.ans;
+  var f=$('#wFeed');f.className='qf on '+(ok?'good':'bad');
+  f.innerHTML=(ok?'✅ <b>Верно!</b> Ты пришёл в нужную папку.':'❌ <b>Пока не то.</b> Сейчас ты в '+esc(got))+'<div class="fx">Правильно: '+esc(t.ans)+'. Шаги: '+t.steps.join(' → ')+'</div>';
+  if(ok){SND.ok();burst(innerWidth/2,innerHeight*.4,26);}else SND.bad();});
+ $('#wNext').addEventListener('click',function(){W.ti=(W.ti+1)%TASKS.length;wLoad();SND.click();});
+ $('#wReset').addEventListener('click',function(){wLoad();SND.click();});
+}
+
+/* ---------- ТЕСТ ---------- */
+var QUIZ=[
+{type:'single',q:'Что такое файл?',
+ o:['Любая папка на рабочем столе','Программа или данные, имеющие имя и хранящиеся во внешней (долговременной) памяти','Устройство для хранения информации','Команда, которую выполняет процессор'],
+ a:1,ex:'Правильный ответ — Б. Файл — это программа или данные, имеющие имя и хранящиеся в долговременной (внешней) памяти: на диске, флешке, SSD. Папка — не файл, а контейнер для файлов и других папок.'},
+{type:'single',q:'Какое имя файла записано ПРАВИЛЬНО?',o:['«Реферат».doc','Реферат*.doc','&lt;6 класс&gt;.doc','Реферат_по_истории.docx'],a:3,ex:'Правильный ответ — Г. В имени нельзя использовать девять символов и кавычки. Верно: Реферат_по_истории.docx'},
+{type:'single',q:'Файл Вьюга.doc имел полное имя '+P('D:','2013','Зима','Вьюга.doc')+'. В каталоге Зима создали подкаталог Январь и переместили туда файл. Каким стало полное имя?',o:[P('D:','Январь','Вьюга.doc'),P('D:','2013','Зима','Вьюга.doc'),P('D:','2013','Январь','Вьюга.doc'),P('D:','2013','Зима','Январь','Вьюга.doc')],a:3,ex:'Правильный ответ — Г. Подкаталог создаётся ВНУТРИ текущего каталога, поэтому путь удлиняется на одно звено.'},
+{type:'multi',q:'Какие символы ЗАПРЕЩЕНО использовать в имени файла? Выберите все верные.',o:['Звёздочка *','Вопросительный знак ?','Подчёркивание _','Двоеточие :','Вертикальная черта |','Цифра 7'],a:[0,1,3,4],ex:'Запрещены девять символов. Подчёркивание, цифры, буквы и пробел использовать можно.'},
+{type:'multi',q:'Какие расширения относятся к ТЕКСТОВЫМ файлам? Выберите все верные.',o:['txt','docx','odt','jpg','mp3','exe'],a:[0,1,2],ex:'txt, doc, docx, odt, rtf — текстовые. jpg — графика, mp3 — звук, exe — программа.'},
+{type:'multi',q:'Что верно об ИЕРАРХИЧЕСКОЙ (многоуровневой) файловой системе?',o:['Папки образуют дерево с корнем','Папки можно вкладывать в другие папки','Все файлы обязательно лежат в одной папке','Полное имя файла содержит путь к нему','Чем глубже папка, тем длиннее полный путь'],a:[0,1,3,4],ex:'Иерархия — это дерево: корень (диск), ветви (папки), листья (файлы).'},
+{type:'match',q:'Сопоставьте расширение и тип файла.',left:[{id:'l1',t:'bmp, jpg'},{id:'l2',t:'wav, mp3'},{id:'l3',t:'exe, com, bat'},{id:'l4',t:'zip, rar, 7z'},{id:'l5',t:'pptx, odp'}],right:[{id:'r1',t:'Архив'},{id:'r2',t:'Графический файл'},{id:'r3',t:'Презентация'},{id:'r4',t:'Исполняемый файл'},{id:'r5',t:'Звуковой файл'}],a:{l1:'r2',l2:'r5',l3:'r4',l4:'r1',l5:'r3'},ex:'bmp/jpg — графика; wav/mp3 — звук; exe/com/bat — программы; zip/rar — архивы; pptx/odp — презентации.'},
+{type:'match',q:'Игра «Пятнашки». Сопоставьте файл и задачу, для которой его открывают.',left:[{id:'l1',t:'Пятнашки.txt'},{id:'l2',t:'Пятнашки.wav'},{id:'l3',t:'Пятнашки.avi'},{id:'l4',t:'Пятнашки.com'},{id:'l5',t:'Пятнашки.bmp'}],right:[{id:'r1',t:'Посмотреть демонстрационный ролик'},{id:'r2',t:'Запустить игру'},{id:'r3',t:'Прочитать инструкцию'},{id:'r4',t:'Увидеть картинку-заставку'},{id:'r5',t:'Прослушать музыку'}],a:{l1:'r3',l2:'r5',l3:'r1',l4:'r2',l5:'r4'},ex:'Расширение — «фамилия» файла: оно подсказывает, какая программа его откроет.'},
+{type:'group',q:'Разложите файлы по папкам: нажми файл, затем нужную папку.',bins:[{id:'b1',t:'🎵 Музыка'},{id:'b2',t:'🖼 Рисунки'},{id:'b3',t:'📄 Тексты'},{id:'b4',t:'🎬 Фильмы'}],items:[{id:'i1',t:'Мелодия.mp3',b:'b1'},{id:'i2',t:'Кот.jpg',b:'b2'},{id:'i3',t:'Доклад.docx',b:'b3'},{id:'i4',t:'Урок.avi',b:'b4'},{id:'i5',t:'Звонок.wav',b:'b1'},{id:'i6',t:'Схема.bmp',b:'b2'},{id:'i7',t:'Стихи.txt',b:'b3'},{id:'i8',t:'Клип.mp4',b:'b4'}],ex:'Это организация файлов ПО СОДЕРЖИМОМУ. Так искать намного быстрее.'},
+{type:'group',q:'Распределите признаки по типам файловых систем.',bins:[{id:'b1',t:'📋 Одноуровневая'},{id:'b2',t:'🌳 Многоуровневая'}],items:[{id:'i1',t:'Все файлы в одном каталоге',b:'b1'},{id:'i2',t:'Папки образуют дерево',b:'b2'},{id:'i3',t:'Удобна при малом числе файлов',b:'b1'},{id:'i4',t:'Есть корень и уровни вложенности',b:'b2'},{id:'i5',t:'Имена уникальны во всей системе',b:'b1'},{id:'i6',t:'Полное имя содержит путь',b:'b2'},{id:'i7',t:'Одинаковые имена в разных папках',b:'b2'},{id:'i8',t:'Нет вложенных папок',b:'b1'}],ex:'Одноуровневая — один общий каталог. Иерархическая — дерево папок с путями.'}];
+var TN={single:'один ответ',multi:'несколько ответов',match:'сопоставление',group:'группировка'};
+var T={i:0,ans:{},chk:{},done:false,actL:null,actI:null};
+function correct(i){var q=QUIZ[i],a=T.ans[i];
+ if(q.type==='single')return a===q.a;
+ if(q.type==='multi'){if(!a||!a.length)return false;return a.length===q.a.length&&q.a.every(function(x){return a.indexOf(x)>=0;});}
+ if(q.type==='match'){if(!a)return false;return q.left.every(function(l){return a[l.id]===q.a[l.id];});}
+ if(q.type==='group'){if(!a)return false;return q.items.every(function(it){return a[it.id]===it.b;});}
+ return false;}
+function score(){var s=0;QUIZ.forEach(function(q,i){if(T.chk[i]&&correct(i))s++;});return s;}
+function ansText(i,right){var q=QUIZ[i],a=T.ans[i];
+ if(right){if(q.type==='single')return 'БВГД'.charAt(0)&&('АБВГДЕ'[q.a]+') '+plain(q.o[q.a]));
+  if(q.type==='multi')return q.a.map(function(k){return 'АБВГДЕ'[k]+') '+plain(q.o[k]);}).join('; ');
+  if(q.type==='match')return q.left.map(function(l){return l.t+' → '+q.right.filter(function(r){return r.id===q.a[l.id];})[0].t;}).join('; ');
+  return q.bins.map(function(b){return b.t+': '+q.items.filter(function(x){return x.b===b.id;}).map(function(x){return x.t;}).join(', ');}).join('; ');}
+ if(a===undefined||a===null)return '— нет ответа —';
+ if(q.type==='single')return 'АБВГДЕ'[a]+') '+plain(q.o[a]);
+ if(q.type==='multi')return a.length?a.map(function(k){return 'АБВГДЕ'[k]+') '+plain(q.o[k]);}).join('; '):'— ничего не выбрано —';
+ if(q.type==='match')return q.left.filter(function(l){return a[l.id];}).map(function(l){return l.t+' → '+q.right.filter(function(r){return r.id===a[l.id];})[0].t;}).join('; ')||'—';
+ return q.bins.map(function(b){var it=q.items.filter(function(x){return a[x.id]===b.id;});return it.length?b.t+': '+it.map(function(x){return x.t;}).join(', '):null;}).filter(Boolean).join('; ')||'—';}
+function tHead(){var n=Object.keys(T.chk).length;$('#tProg').style.width=(n/QUIZ.length*100)+'%';$('#tScore').textContent=score()+' / 10';$('#tLeft').textContent='Отвечено: '+n+' из '+QUIZ.length;}
+function tRender(){
+ var box=$('#testBox');if(!box)return;
+ if(T.done){var s=score(),mark=s>=9?'5':s>=7?'4':s>=5?'3':'повтори тему';
+  box.innerHTML='<div class="qc done"><div class="qn">ТЕСТ ЗАВЕРШЁН</div><div class="big">'+s+' / 10</div><p style="font:700 15px var(--body);color:var(--mut);margin:8px 0 14px">Отметка: <b style="color:var(--ink)">'+mark+'</b></p><div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap"><button class="btn ok" data-jump="15">К рефлексии →</button><button class="btn ghost" id="tRetry">↻ Пройти заново</button></div></div>';
+  tHead();return;}
+ var i=T.i,q=QUIZ[i],ck=!!T.chk[i],a=T.ans[i],body='';
+ if(q.type==='single'||q.type==='multi'){
+  body='<div class="opts">'+q.o.map(function(o,k){var cl='opt';
+   if(ck){var r=q.type==='single'?q.a===k:q.a.indexOf(k)>=0;var ch=q.type==='single'?a===k:(a&&a.indexOf(k)>=0);if(r)cl+=' right';else if(ch)cl+=' wrong';}
+   else{var ch2=q.type==='single'?a===k:(a&&a.indexOf(k)>=0);if(ch2)cl+=' sel';}
+   return '<button class="'+cl+'" data-opt="'+k+'"'+(ck?' disabled':'')+'><span class="ol">'+'АБВГДЕ'[k]+'</span><span>'+o+'</span></button>';}).join('')+'</div>';
+ }else if(q.type==='match'){
+  a=a||{};var used={};Object.keys(a).forEach(function(l){used[a[l]]=l;});
+  var col=['#2563EB','#DB2777','#0D9488','#7C3AED','#EA580C'];
+  var li=function(id){return q.left.map(function(x,j){return x.id===id?j:-1;}).filter(function(x){return x>=0;})[0];};
+  body='<div class="mw"><div class="mc"><h5>Файл / расширение</h5>'+q.left.map(function(l,k){var cl='mi';if(T.actL===l.id)cl+=' act';if(a[l.id])cl+=' paired';if(ck)cl+=a[l.id]===q.a[l.id]?' right':' wrong';
+   return '<button class="'+cl+'" data-left="'+l.id+'"'+(ck?' disabled':'')+'><span class="pn" style="background:'+(a[l.id]?col[k%5]:'#CBD5E1')+'">'+(k+1)+'</span><span class="mono">'+esc(l.t)+'</span></button>';}).join('')+'</div><div class="mc"><h5>Что это / зачем открыть</h5>'+
+   q.right.map(function(r){var ow=used[r.id],k=ow!==undefined?li(ow):-1;var cl='mi';if(ow)cl+=' paired';if(ck)cl+=(ow&&q.a[ow]===r.id)?' right':(ow?' wrong':'');
+   return '<button class="'+cl+'" data-right="'+r.id+'"'+(ck?' disabled':'')+'><span class="pn" style="background:'+(k>=0?col[k%5]:'#CBD5E1')+'">'+(k>=0?k+1:'·')+'</span><span>'+esc(r.t)+'</span></button>';}).join('')+'</div></div>';
+ }else{
+  a=a||{};var pool=q.items.filter(function(it){return !a[it.id];});
+  var chip=function(it,inb){var cl='gi';if(T.actI===it.id)cl+=' act';if(ck)cl+=a[it.id]===it.b?' right':' wrong';
+   return '<button class="'+cl+'" data-item="'+it.id+'" data-inbin="'+(inb||'')+'"'+(ck?' disabled':'')+'>'+esc(it.t)+'</button>';};
+  body='<h5 style="font:800 10px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:6px">Нераспределённые файлы</h5><div class="pool">'+(pool.length?pool.map(function(it){return chip(it,'');}).join(''):'<span class="empty">Все файлы разложены ✓</span>')+'</div><div class="bins">'+
+   q.bins.map(function(b){var ins=q.items.filter(function(it){return a[it.id]===b.id;});
+   return '<div class="bin" data-bin="'+b.id+'"><b>'+esc(b.t)+'</b><div class="items">'+(ins.length?ins.map(function(it){return chip(it,b.id);}).join(''):'<span class="empty">нажми сюда, чтобы положить файл</span>')+'</div></div>';}).join('')+'</div>';
+ }
+ var feed=ck?'<div class="qf on '+(correct(i)?'good':'bad')+'">'+(correct(i)?'✅ <b>Верно!</b>':'❌ <b>Разбор ошибки.</b>')+'<div class="fx">'+esc(q.ex)+'</div></div>':'';
+ var acts=ck?'<button class="btn ok" id="tNext">'+(T.i<QUIZ.length-1?'Следующий вопрос →':'Завершить тест ✓')+'</button>':'<button class="btn" id="tCheck">Проверить</button><button class="btn ghost sm" id="tClear">Сбросить ответ</button>';
+ box.innerHTML='<div class="qc"><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><span class="qn">ВОПРОС '+(i+1)+' / '+QUIZ.length+'</span><span class="qt">'+TN[q.type]+'</span></div><div class="qq">'+esc(q.q)+'</div>'+body+feed+'<div class="qa">'+acts+'</div></div>';
+ tHead();
+}
+function tBind(){
+ $('#testBox').addEventListener('click',function(ev){
+  var i=T.i,q=QUIZ[i];
+  if(ev.target.closest('#tRetry')){T.i=0;T.ans={};T.chk={};T.done=false;SND.click();tRender();return;}
+  if(ev.target.closest('#tCheck')){var a=T.ans[i];
+   var empty=(a===undefined||a===null)||(q.type==='multi'&&!a.length)||(q.type==='match'&&Object.keys(a).length<q.left.length)||(q.type==='group'&&Object.keys(a).length<q.items.length);
+   if(empty){toast('Сначала ответь на вопрос полностью','bad');SND.bad();return;}
+   T.chk[i]=true;if(correct(i)){SND.ok();burst(innerWidth/2,innerHeight*.45,30);}else SND.bad();tRender();return;}
+  if(ev.target.closest('#tClear')){T.ans[i]=q.type==='multi'?[]:q.type==='single'?null:{};T.actL=T.actI=null;SND.click();tRender();return;}
+  if(ev.target.closest('#tNext')){if(T.i<QUIZ.length-1){T.i++;T.actL=T.actI=null;SND.click();}else{T.done=true;SND.win();burst(innerWidth/2,innerHeight*.35,70);}tRender();return;}
+  if(T.chk[i])return;
+  var o=ev.target.closest('[data-opt]');
+  if(o){var k=+o.getAttribute('data-opt');if(q.type==='single')T.ans[i]=k;else{var arr=T.ans[i]||[];var p=arr.indexOf(k);if(p>=0)arr.splice(p,1);else arr.push(k);T.ans[i]=arr;}SND.click();tRender();return;}
+  var l=ev.target.closest('[data-left]');if(l){T.actL=l.getAttribute('data-left');SND.click();tRender();return;}
+  var r=ev.target.closest('[data-right]');
+  if(r){if(!T.actL){toast('Сначала выбери элемент слева','bad');return;}var am=T.ans[i]||{};var rid=r.getAttribute('data-right');
+   Object.keys(am).forEach(function(kk){if(am[kk]===rid)delete am[kk];});am[T.actL]=rid;T.ans[i]=am;T.actL=null;SND.open();tRender();return;}
+  var it=ev.target.closest('[data-item]');
+  if(it){var id=it.getAttribute('data-item');if(it.getAttribute('data-inbin')){var ag=T.ans[i]||{};delete ag[id];T.ans[i]=ag;T.actI=null;SND.close();}else{T.actI=id;SND.click();}tRender();return;}
+  var b=ev.target.closest('[data-bin]');
+  if(b){if(!T.actI){toast('Сначала выбери файл в списке','bad');return;}var ab=T.ans[i]||{};ab[T.actI]=b.getAttribute('data-bin');T.ans[i]=ab;T.actI=null;SND.open();tRender();}
+ });
+}
+
+/* ---------- контент слайдов ---------- */
+var SEC={intro:'Начало',order:'Порядок',files:'Файлы',system:'Система',practice:'Практика',test:'Тест',result:'Итог'};
+var FORB='&#92; / : * ? &quot; &lt; &gt; |';
+var SL=[
+{sec:'intro',t:'Тема урока',h:'<div class="tg"><div><span class="kick" data-a>Информатика · 6 класс · Файлы и папки</span><h1 data-a>Файловая система.<br><span class="grad">Иерархическая файловая система</span></h1><p class="lede" data-a>Почему компьютер не теряет наши рисунки и доклады? Как из сотен тысяч файлов получается стройное дерево папок? Разбираемся на примере обычного шкафа — и наводим порядок на диске.</p><div data-a><div class="quote"><i>«Порядок учит время сберегать»</i><span>ИОГАНН ВОЛЬФГАНГ ГЁТЕ</span></div><div class="quote" style="border-left-color:var(--blue)"><i>«Только глупец нуждается в порядке — гений господствует над хаосом»</i><span>АЛЬБЕРТ ЭЙНШТЕЙН · но файлы он всё-таки раскладывал по папкам 🙂</span></div></div><div class="fields" data-a><div class="field"><label>Имя и фамилия</label><input id="iName" placeholder="Например: Мария Григорьева" maxlength="40"></div><div class="field" style="max-width:110px"><label>Класс</label><input id="iCls" placeholder="6А" maxlength="6"></div></div><div data-a><button class="btn big" data-jump="1">Начать урок →</button> <button class="btn ghost big" data-jump="9">Сразу к проводнику</button></div><div class="author" data-a>По учебнику Л. Ю. Босовой «Информатика. 6 класс»<br>АНО «Павловская гимназия» · В. Г. Соловьянюк-Кротова</div><div class="keys" data-a><b>←</b> <b>→</b> листать · <b>O</b> план · <b>F</b> экран · <b>M</b> звук</div></div><div class="card" data-a style="padding:0;overflow:hidden"><div style="background:linear-gradient(160deg,#1D4ED8,#3730A3);padding:18px;color:#fff"><div style="font:800 11px var(--body);letter-spacing:.16em;text-transform:uppercase;opacity:.85">Проводник · этот компьютер</div><div style="font:700 14px var(--mono);margin-top:6px">'+P('C:','Документы','Школа','Информатика')+'</div></div><div style="padding:16px" id="tTree"></div><div style="padding:0 16px 16px"><div class="note" style="margin:0"><span style="font-size:22px">🌳</span><div><div class="nl">Главная идея</div><div class="nt">Папки вкладываются друг в друга — получается дерево. Путь по дереву и есть адрес файла.</div></div></div></div></div></div>'},
+{sec:'order',t:'Пример из жизни: шкаф Пети',h:'<span class="kick" data-a>Начнём с жизни</span><h2 data-a>Шкаф Пети: <span class="hl">где мой красный носок?</span></h2><p class="lede" data-a>Утром Петя опаздывает. Ему нужен один красный носок. Слева — шкаф, где всё свалено кучей. Справа — вещи разложены по подписанным ящикам. Нажми кнопку и посмотри, кто найдёт быстрее.</p><div class="race" data-a><div class="pane mess"><h4>😱 Шкаф-хаос <span class="chip r">24 вещи вперемешку</span></h4><div class="pile" id="pile"></div><div class="meters"><div class="meter bad"><div class="mv" id="cTry">0</div><div class="ml">попыток</div></div><div class="meter bad"><div class="mv" id="cTime">0.0 с</div><div class="ml">времени</div></div></div></div><div class="pane neat"><h4>😎 Шкаф-порядок <span class="chip l">6 подписанных ящиков</span></h4><div class="dws" id="dws"></div><div class="meters"><div class="meter good"><div class="mv" id="nTry">0</div><div class="ml">попыток</div></div><div class="meter good"><div class="mv" id="nTime">0.0 с</div><div class="ml">времени</div></div></div></div></div><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:15px" data-a><button class="btn mag" id="raceGo">🔍 Найти красный носок!</button><button class="btn ghost" id="raceRst">Сбросить</button></div><div class="note" data-a><span style="font-size:23px">💡</span><div><div class="nl">Мостик к теме</div><div class="nt" id="raceNote">Компьютер ищет файл точно так же. Если 240 файлов свалены в папку «Загрузки», он перебирает их по очереди. А если они разложены по папкам — путь короткий и понятный.</div></div></div>'},
+{sec:'order',t:'Забавные ситуации с файлами',h:'<span class="kick" data-a>Забавные и очень жизненные ситуации</span><h2 data-a>Шесть способов <span class="hl">потерять свой доклад</span></h2><p class="lede" data-a>Нажми на карточку — узнаешь, что пошло не так и как надо было сделать. Все ситуации настоящие: такие файлы учитель видит каждый год.</p><div class="funny" data-a id="funny"></div><div class="note" data-a><span style="font-size:23px">⏱</span><div><div class="nl">Цена беспорядка</div><div class="nt">Поиск «того самого файла» отнимает 5–10 минут за урок. За учебный год это больше двух уроков. Порядок — это не красота, это сэкономленное время.</div></div></div>'},
+{sec:'files',t:'Что такое файл. Имя файла',h:'<span class="kick" data-a>Теория · файл</span><h2 data-a>Файл и его <span class="hl">имя с «фамилией»</span></h2><div class="def" data-a><b>Файл</b> — это программа или данные, имеющие имя и хранящиеся в долговременной (внешней) памяти компьютера. Имя файла может содержать до <b>255 символов</b> и состоит из <b>персонального имени</b> и <b>расширения</b>, разделённых точкой.</div><div class="nb" data-a><div><div class="nbp" id="nbp"></div><div class="leg"><span><i style="background:#FDE68A"></i>персональное имя</span><span><i style="background:#94A3B8"></i>точка</span><span><i style="background:#F9A8D4"></i>расширение («фамилия»)</span></div><div class="errs" id="nbErr"></div><div class="note"><span style="font-size:22px">🚫</span><div><div class="nl">Запрещённые символы</div><div class="nt">В имени файла нельзя использовать: '+FORB+' — девять символов, которые система использует для своих нужд.</div></div></div></div><div class="card"><h3>🛠 Конструктор имени</h3><div class="field" style="margin-bottom:10px"><label>Персональное имя</label><input id="nbName" value="Реферат по истории" maxlength="60"></div><label style="font:800 9.5px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)">Расширение</label><div class="extpick" id="nbExt"></div><p style="margin-top:11px;font-size:12.5px" id="nbHint"></p><div class="cb"><button class="btn sm ghost" id="nbBad">Показать ошибку</button><button class="btn sm ghost" id="nbGood">Правильный пример</button></div></div></div>'},
+{sec:'files',t:'Расширения: каталог',h:'<span class="kick" data-a>Теория · расширения</span><h2 data-a>Расширение — <span class="hl">«фамилия» файла</span></h2><p class="lede" data-a>По расширению система понимает, какие данные внутри и какой программой их открывать. Найди нужное поиском или отфильтруй по типу.</p><div class="tools" data-a><input class="search" id="exQ" placeholder="🔍 Поиск: doc, звук, архив…"><select class="sel" id="exF" style="max-width:none;padding:11px 13px;font-size:13px"></select><span class="chip b" id="exC"></span></div><div class="eg" data-a id="exG"></div><div class="note" data-a><span style="font-size:23px">🎭</span><div><div class="nl">Осторожно</div><div class="nt">Переименуешь «Кот.jpg» в «Кот.mp3» — музыка не появится! Расширение не меняет содержимое, оно только сообщает системе, чем файл открывается.</div></div></div>'},
+{sec:'files',t:'Задание «Пятнашки»',h:'<span class="kick" data-a>Задание из учебника</span><h2 data-a>Папка с игрой <span class="hl">«Пятнашки»</span></h2><p class="lede" data-a>Ты открыл папку с игрой и увидел пять файлов с одинаковым именем, но разными расширениями. Выбери файл, который решает задачу.</p><div class="t5" data-a><div class="flist" id="p5l"></div><div><div class="card"><div class="q5" id="p5q"></div><div class="qf" id="p5f"></div><div class="qa"><button class="btn ghost sm" id="p5n">Следующая задача →</button><span class="chip l" id="p5s">Решено: 0 / 4</span></div></div><div class="note"><span style="font-size:22px">🧩</span><div><div class="nl">Подсказка</div><div class="nt">Смотри на «фамилию»: .txt — текст, .wav — звук, .avi — видео, .com — программа, .bmp — рисунок.</div></div></div></div></div>'},
+{sec:'files',t:'Атрибуты файла',h:'<span class="kick" data-a>Теория · атрибуты</span><h2 data-a>Атрибуты: <span class="hl">характер файла</span></h2><p class="lede" data-a><b>Атрибут</b> — один из признаков файла. Включай атрибуты и смотри, что происходит со списком файлов внизу.</p><div class="attrs" data-a id="atC"></div><div class="dlist" data-a id="atD"></div><div class="note" data-a><span style="font-size:23px">🕵️</span><div><div class="nl">Фокус с исчезновением</div><div class="nt">Файл с атрибутом «Скрытый» никуда не делся — он просто не показывается. В проводнике есть переключатель «Скрытые и системные» — попробуй его!</div></div></div>'},
+{sec:'system',t:'Папка и файловая система',h:'<span class="kick" data-a>Теория · файловая система</span><h2 data-a>Папка, каталог <span class="hl">и файловая система</span></h2><div class="grid g3" data-a><div class="card"><h3>📁 Папка (каталог)</h3><p><b>Папка</b> — поименованная совокупность файлов и других папок. Папка, содержащая другую, называется <b>родительской</b>, а вложенная — <b>подкаталогом</b>.</p></div><div class="card"><h3>🗂 Файловая система</h3><p><b>Файловая система</b> — способ организации, хранения и именования файлов на носителях информации. Она определяет, где файлы лежат и как их найти.</p></div><div class="card"><h3>🌱 Корень</h3><p><b>Корневой каталог</b> — самый верхний уровень дерева. На диске C: это <span class="mono">C:&#92;</span>. Всё остальное «растёт» из него.</p></div></div><div class="def" data-a style="margin-top:15px"><b>Рабочая папка (текущий каталог)</b> — папка, с которой пользователь работает в данный момент. От неё отсчитываются команды «спуститься вниз» и «подняться на уровень вверх».</div><div class="grid g2" data-a><div class="card"><h3>🌳 Дерево папок</h3><p>Папки можно вкладывать друг в друга сколько угодно раз. Получается <b>иерархия</b> — путь от корня к нужному файлу.</p><div class="mono" style="margin-top:10px;font-size:12px;line-height:1.9;color:var(--folderD)">C:&#92;<br>└─ Документы<br>&nbsp;&nbsp;&nbsp;└─ Школа<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ Информатика<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ Реферат.docx</div></div><div class="card"><h3>🧭 Зачем это нужно</h3><p>В памяти компьютера хранятся <b>сотни тысяч файлов</b>. Без папок найти нужный невозможно. Дерево быстро сужает поиск: диск → предмет → тема → файл.</p><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px"><span class="chip a">порядок</span><span class="chip b">быстрый поиск</span><span class="chip l">одинаковые имена в разных папках</span></div></div></div>'},
+{sec:'system',t:'Одноуровневая и многоуровневая',h:'<span class="kick" data-a>Теория · два вида систем</span><h2 data-a>Один каталог <span class="hl">или целое дерево?</span></h2><p class="lede" data-a>Переключай вид файловой системы и меняй количество файлов. Смотри, как быстро плоский список превращается в свалку, а дерево остаётся понятным.</p><div class="fst" data-a><button class="fsb on" data-fs="flat">📋 Одноуровневая</button><button class="fsb" data-fs="tree">🌳 Многоуровневая</button><label style="display:inline-flex;align-items:center;gap:8px;font:800 12px var(--body);color:var(--mut)">Файлов: <input type="range" id="fsN" min="8" max="60" step="4" value="20" style="width:130px"><b id="fsNV" class="mono">20</b></label></div><div class="grid g2" data-a><div class="pane"><h4 id="fsT">📋 Все файлы в одном каталоге</h4><div class="box" id="fsV"></div><div class="meters"><div class="meter"><div class="mv" id="fsL">1</div><div class="ml">уровней</div></div><div class="meter"><div class="mv" id="fsS">10</div><div class="ml">шагов до файла</div></div></div></div><div class="card"><h3>📖 Что говорит учебник</h3><p><b>Одноуровневая</b> — все файлы в одном каталоге, имена уникальны во всей системе. Подходит, когда файлов немного.</p><p style="margin-top:9px"><b>Многоуровневая (иерархическая)</b> — дерево папок. Одинаковые имена возможны в разных папках, полное имя включает путь.</p><div class="note" style="margin-top:12px"><span style="font-size:22px">🔎</span><div><div class="nl">Вывод</div><div class="nt" id="fsNote">При 20 файлах плоский список ещё терпим. Добавь файлов — и заметишь, как искать становится невозможно.</div></div></div></div></div>'},
+{sec:'system',t:'Проводник: дерево папок',h:'<span class="kick" data-a>Главный инструмент урока</span><h2 data-a>Проводник: <span class="hl">дерево папок вживую</span></h2><p class="lede" data-a>Раскрывай папки, выбирай файлы, меняй настройки справа — полное имя файла внизу пересчитывается мгновенно.</p><div class="exp" data-a><div class="em"><div class="ebar"><span class="chip a">📁 Проводник</span><div class="crumb" id="crumb"></div><button class="btn sm ghost" id="bUp">⬆ Вверх</button></div><div class="ebody" id="ebody"></div><div class="efoot"><div style="font:800 9.5px var(--body);letter-spacing:.15em;text-transform:uppercase;color:var(--mut);margin-bottom:5px">Полное имя файла</div><div class="fp" id="efp"></div><div class="leg" style="color:var(--mut)"><span><i style="background:var(--blueL);border:1px solid var(--blue)"></i>диск</span><span><i style="background:var(--folderL);border:1px solid var(--folder)"></i>путь</span><span><i style="background:#E2E8F0"></i>имя</span><span><i style="background:var(--magL);border:1px solid var(--mag)"></i>расширение</span></div></div></div><div class="ctrl"><h3>🎛 Панель управления</h3><div class="cg"><div class="cr"><label>Показывать файлы</label><button class="sw" id="swF" role="switch" aria-label="Показывать файлы"></button></div><div class="cr"><label>Показывать расширения</label><button class="sw" id="swE" role="switch" aria-label="Расширения"></button></div><div class="cr"><label>Скрытые и системные</label><button class="sw" id="swH" role="switch" aria-label="Скрытые"></button></div><div class="cr"><label>Подсветка пути</label><button class="sw" id="swP" role="switch" aria-label="Подсветка"></button></div></div><div class="cg"><div class="cr"><label>Глубина: <b id="dVal" class="mono">2</b></label><input type="range" id="rgD" min="1" max="5" step="1" value="2"></div><div class="cr"><label>Масштаб: <b id="sVal" class="mono">100%</b></label><input type="range" id="rgS" min="0.8" max="1.5" step="0.05" value="1"></div><div class="cb"><button class="btn sm ghost" id="bExp">Развернуть всё</button><button class="btn sm ghost" id="bCol">Свернуть всё</button></div></div><div class="cg"><div class="cr"><label>Сортировка</label><select class="sel" id="selSort"><option value="name">по имени</option><option value="type">по типу</option><option value="size">по размеру</option></select></div><input class="search" id="eSearch" placeholder="🔍 Поиск по дереву…" style="width:100%;margin-top:6px;font-size:12px;padding:9px 12px"></div><div class="cg"><div class="cb"><button class="btn sm ghost" id="bShuf">🎲 Перестроить</button><button class="btn sm ghost" id="bRst">↺ Сброс</button><button class="btn sm blue" id="bExport">⬇ Экспорт .txt</button></div></div><div class="det" id="edet"></div></div></div>'},
+{sec:'system',t:'Полное имя файла и путь',h:'<span class="kick" data-a>Теория · путь к файлу</span><h2 data-a>Полное имя = <span class="hl">диск + путь + имя</span></h2><div class="def" data-a><b>Полное имя файла</b> состоит из имени логического диска, пути к файлу (последовательности папок через обратный слэш) и собственно имени файла с расширением.</div><div class="card" data-a style="margin-bottom:15px"><div class="fp" style="font-size:clamp(14px,2.4vw,26px);text-align:center;padding:12px 0"><span class="fpd">C:</span><span style="color:var(--soft)">&#92;</span><span class="fpk">Документы</span><span style="color:var(--soft)">&#92;</span><span class="fpk">Школа</span><span style="color:var(--soft)">&#92;</span><span class="fpk">Информатика</span><span style="color:var(--soft)">&#92;</span><span class="fpn">Реферат</span><span class="fpe">.docx</span></div><div class="grid g4" style="margin-top:10px"><div style="text-align:center"><span class="chip b">1 · диск</span><p style="font-size:12px;margin-top:6px">где лежит</p></div><div style="text-align:center"><span class="chip a">2 · путь</span><p style="font-size:12px;margin-top:6px">через какие папки</p></div><div style="text-align:center"><span class="chip">3 · имя</span><p style="font-size:12px;margin-top:6px">как назвал человек</p></div><div style="text-align:center"><span class="chip m">4 · расширение</span><p style="font-size:12px;margin-top:6px">тип данных</p></div></div></div><div class="grid g2" data-a><div class="card"><h3>⬆ Подняться на уровень вверх</h3><p>Перейти в <b>родительскую папку</b>. Из <span class="mono">'+P('C:','Документы','Школа')+'</span> наверх — это <span class="mono">'+P('C:','Документы')+'</span>. Ещё раз — <span class="mono">C:&#92;</span>. Выше корня подняться нельзя.</p></div><div class="card"><h3>⬇ Спуститься на уровень вниз</h3><p>Войти в <b>подкаталог</b> текущей папки. Из <span class="mono">'+P('C:','Документы')+'</span> вниз в «Школа» — это <span class="mono">'+P('C:','Документы','Школа')+'</span>.</p></div></div><div class="note" data-a><span style="font-size:23px">🧠</span><div><div class="nl">Как не запутаться</div><div class="nt">Выписывай путь по шагам, как маршрут: был → вверх → вниз → вверх. Каждый шаг меняет только последнюю часть пути.</div></div></div>'},
+{sec:'system',t:'Файловые детективы',h:'<span class="kick" data-a>Практикум · рабочая тетрадь</span><h2 data-a>🕵️ Файловые детективы: <span class="hl">дело исчезнувших файлов</span></h2><p class="lede" data-a>Файлы не исчезли — они просто в других папках! Пройди маршрут кнопками «вверх» и «вниз» и найди, где оказался пользователь.</p><div class="walk" data-a><div class="wb"><div style="font:800 9.5px var(--body);letter-spacing:.15em;text-transform:uppercase;color:var(--mut)">Текущий каталог</div><div class="fp" id="wPath" style="font-size:clamp(13px,2vw,19px);margin:6px 0 4px"></div><div class="steps" id="wSteps"></div><div class="nav" id="wBtns"></div><div class="qa"><button class="btn ok" id="wCheck">Проверить маршрут</button><button class="btn ghost sm" id="wReset">Начать заново</button><button class="btn ghost sm" id="wNext">Следующая задача →</button></div><div class="qf" id="wFeed"></div></div><div><div class="tc" style="margin-bottom:12px"><div class="tn" id="wNum"></div><div class="tq" id="wQ"></div></div><div class="card"><h3>🗺 Карта дисков</h3><div class="box" id="wTree" style="max-height:250px"></div></div></div></div>'},
+{sec:'practice',t:'Как навести порядок',h:'<span class="kick" data-a>Практика · организация</span><h2 data-a>Четыре способа <span class="hl">разложить файлы</span></h2><p class="lede" data-a>Один и тот же набор файлов можно организовать по-разному. Главное — выбрать принцип и придерживаться его всегда.</p><div class="ways" data-a><div class="way"><div class="wi">🎯</div><b>По назначению</b><p>Что это за работа: учёба, игры, творчество.</p><div class="ex">Учёба / Игры / Рисунки</div></div><div class="way"><div class="wi">📅</div><b>По времени</b><p>Год, месяц или учебная четверть.</p><div class="ex">2026 / 2027 / Четверть_1</div></div><div class="way"><div class="wi">🎨</div><b>По содержимому</b><p>Тип данных: музыка, тексты, фильмы.</p><div class="ex">Музыка / Тексты / Фильмы</div></div><div class="way"><div class="wi">👤</div><b>По принадлежности</b><p>Чей файл: мой, брата, общий.</p><div class="ex">Мои / Брата / Общие</div></div></div><div class="grid g2" data-a style="margin-top:15px"><div class="card"><h3>✍️ Правила хорошего имени</h3><p>✅ Имя говорит о содержании: <span class="mono" style="color:var(--ok)">Доклад_вулканы.docx</span><br>✅ Дата и версия: <span class="mono" style="color:var(--ok)">2026-03-14_Доклад_v2.docx</span><br>❌ Никаких <span class="mono" style="color:var(--red)">asdfg.docx</span> и <span class="mono" style="color:var(--red)">Новая папка (7)</span><br>❌ Без символов <span class="mono" style="color:var(--red)">'+FORB+'</span><br>✅ Пробелы и подчёркивания разрешены</p></div><div class="card"><h3>🧾 Семь аргументов: зачем нужны файлы и папки</h3><p style="font-size:12px">Отмечай те аргументы, которые можешь объяснить своими словами. Они попадут в отчёт.</p><div class="args" id="args"></div></div></div>'},
+{sec:'practice',t:'Практика за компьютером',h:'<span class="kick" data-a>Практика за компьютером</span><h2 data-a>Собери свою <span class="hl">папку «Информатика»</span></h2><p class="lede" data-a>Задание из презентации: создай пять файлов разных типов и наполни их содержанием «2–3 варианта использования компьютеров в современном мире». Отмечай выполненное.</p><div class="grid g2" data-a><div class="card"><h3>💻 Что создать</h3><p>В папке <span class="mono">'+P('C:','Документы','Школа','Информатика')+'</span> создай пять файлов. У каждого — понятное имя и своё расширение.</p><div class="plist" id="prac"></div></div><div class="card"><h3>📋 Порядок действий</h3><p><b style="color:var(--vio)">1.</b> Открой Проводник и перейди в свою рабочую папку.<br><b style="color:var(--vio)">2.</b> Создай подпапку <span class="mono">Компьютеры_вокруг_нас</span>.<br><b style="color:var(--vio)">3.</b> Создай в ней файлы: docx, jpg, pptx, pdf, bmp.<br><b style="color:var(--vio)">4.</b> Наполни каждый: 2–3 варианта использования компьютеров.<br><b style="color:var(--vio)">5.</b> Запиши в тетрадь <b>полное имя</b> каждого файла.<br><b style="color:var(--vio)">6.</b> Проверь: одинаковых имён в одной папке быть не должно.</p><div class="note"><span style="font-size:22px">🏆</span><div><div class="nl">Критерий успеха</div><div class="nt">Я могу назвать полное имя любого своего файла и объяснить, почему он лежит именно в этой папке.</div></div></div></div></div>'},
+{sec:'test',t:'Тест: 10 вопросов',h:'<span class="kick" data-a>Проверь себя</span><h2 data-a>Тест: <span class="hl">10 вопросов четырёх типов</span></h2><p class="lede" data-a>Один ответ, несколько ответов, сопоставление и группировка. После проверки появится разбор — прочитай его, даже если ответил верно.</p><div class="th" data-a><span class="chip l" id="tLeft">Отвечено: 0 из 10</span><div class="tp"><i id="tProg"></i></div><span class="tsc" id="tScore">0 / 10</span></div><div data-a id="testBox"></div>'},
+{sec:'result',t:'Рефлексия',h:'<span class="kick" data-a>Рефлексия</span><h2 data-a>Что я <span class="hl">понял и чему научился</span></h2><p class="lede" data-a>Ответы сохранятся автоматически и попадут в отчёт для учителя. Пиши честно — это помогает и тебе, и учителю.</p><div class="refl" data-a><div class="card"><div class="rr"><label>«Сегодня я понял(а), что файловая система — это…»</label><input data-refl="0" placeholder="например: способ организации файлов в виде дерева папок"></div><div class="rr"><label>«Труднее всего было…»</label><input data-refl="1" placeholder="например: не запутаться в подъёмах на уровень вверх"></div><div class="rr"><label>«Теперь я точно умею…»</label><input data-refl="2" placeholder="например: записать полное имя файла и найти его в проводнике"></div><div class="rr" style="margin-bottom:0"><label>Какое настроение после урока?</label><div class="moods" id="moods"></div></div></div><div class="card"><h3>📶 Лестница успеха</h3><p style="font-size:12px;margin-bottom:6px">Оцени себя по каждому умению.</p><div id="crits"></div><div class="note" style="margin-top:12px"><span style="font-size:22px">🎯</span><div><div class="nl">Следующий шаг</div><div class="nt" id="rHint">Отметь все четыре умения — и получишь подсказку, что потренировать дома.</div></div></div></div></div>'},
+{sec:'result',t:'Отчёт учителю',h:'<span class="kick" data-a>Итог урока</span><h2 data-a>Отчёт <span class="hl">учителю</span></h2><p class="lede" data-a>Отчёт собирает всё: имя, класс, результат теста с разбором, рефлексию и самооценку. Скачай файл и отправь его на почту учителя — кнопка сама откроет письмо.</p><div class="sg" data-a id="rSum"></div><div class="rep" data-a><div><div style="font:800 9.5px var(--body);letter-spacing:.15em;text-transform:uppercase;color:var(--mut);margin-bottom:7px">Предпросмотр отчёта</div><div class="rp" id="rPrev"></div></div><div><div class="rb"><button class="btn ok big" id="rDl">⬇ Скачать отчёт (.txt)</button><button class="btn blue big" id="rMail">✉ Отправить учителю</button><button class="btn ghost" id="rCopy">📋 Скопировать текст</button><button class="btn ghost sm" id="rUpd">↻ Обновить отчёт</button></div><div class="mb"><div style="font:800 9.5px var(--body);letter-spacing:.15em;text-transform:uppercase;color:var(--mut);margin-bottom:5px">Адрес учителя</div><div class="addr">val-sk@yandex.ru</div><p style="font-size:12px;margin-top:8px;line-height:1.5">Кнопка «Отправить» откроет почтовую программу с готовым письмом. <b>Прикрепи скачанный файл</b> — так учитель получит и текст, и документ.</p></div><div class="note"><span style="font-size:22px">🔁</span><div><div class="nl">Хочешь лучше?</div><div class="nt">Пройди тест заново — отчёт обновится автоматически.</div></div></div></div></div>'}];
+var N=SL.length,stage=$('#stage');
+stage.innerHTML=SL.map(function(s,i){return '<section class="slide'+(i===0?' active':'')+'" data-i="'+i+'"><div class="sin">'+s.h+'</div></section>';}).join('');
+var slides=$$('.slide');
+
+/* ---------- инициализация слайдов ---------- */
+var FUNNY=[
+{t:'«Новая папка (7)»',s:'<div class="mfs">'+[1,2,3,4,5,6,7,8].map(function(i){return '<span class="mf'+(i===8?' hot':'')+'">📁 Новая папка ('+i+')</span>';}).join('')+'</div>',r:'Восьмая папка ничем не отличается от первой. Называй папки по смыслу: «Доклад_вулканы», «Фото_поход_2026».'},
+{t:'Бесконечные версии',s:'<div class="mfs"><span class="mf">Доклад.docx</span><span class="mf">Доклад_финал.docx</span><span class="mf">Доклад_финал2.docx</span><span class="mf hot">Доклад_ТОЧНО_последний.docx</span></div>',r:'«Финал» никогда не бывает финалом. Ставь дату и версию: 2026-03-14_Доклад_v3.docx — сразу видно самый свежий.'},
+{t:'Имя без смысла',s:'<div class="mfs"><span class="mf hot">asdfgh.docx</span><span class="mf">111.docx</span><span class="mf">Безымянный.docx</span><span class="mf">йцукен.pptx</span></div>',r:'Через неделю ты не вспомнишь, что такое asdfgh. Имя должно отвечать на вопрос «что это?».'},
+{t:'Рабочий стол-свалка',s:'<div class="desk">'+new Array(46).join('|').split('|').map(function(){return '<i>'+['📄','🖼','🎵','📁','🎬','📦'][(Math.random()*6)|0]+'</i>';}).join('')+'</div>',r:'Рабочий стол — не склад. Оставь 5–7 ярлыков, остальное разложи по папкам.'},
+{t:'«Я сохранил… но куда?»',s:'<div style="text-align:center;padding:10px"><div style="font-size:36px">🤷</div><div class="mono" style="font-size:10px;margin-top:6px;color:#64748B">C:&#92;…&#92;???&#92;Доклад.docx</div></div>',r:'Сохраняя файл, всегда смотри на адрес вверху окна. Записывай полное имя — и файл не «потеряется».'},
+{t:'Windows не даёт сохранить',s:'<div style="text-align:center;padding:12px"><div class="mono" style="font-size:14px;color:#DC2626;font-weight:700">Реферат?.docx</div><div style="font-size:11px;margin-top:8px;color:#64748B">⚠ Имя содержит недопустимые символы</div></div>',r:'Символы &#92; / : * ? &quot; &lt; &gt; | запрещены. Замени «?» на слово: Реферат_вопрос.docx.'}];
+var CLOTH=['👕','👖','🧢','🧤','👗','🩳','👔','🧣','🥾','👟','🎽','🧥','👚','🩴','🧦','👒','🎒','🧦','👞','🩱','👕','🧦','👘','🥿'],TARGET=21,raceT=null;
+var DRAW=[['Носки','🧦'],['Футболки','👕'],['Штаны','👖'],['Шапки','🧢'],['Обувь','👟'],['Шарфы','🧣']];
+var BAD=[BS,'/',':','*','?','"','<','>','|'],nbExt='docx';
+var EXTL=[{e:'exe, com, bat',k:'exe',d:'Программы и команды. Запускаются двойным щелчком.'},{e:'dll',k:'sys',d:'Библиотека с кодом для программ.'},{e:'hlp',k:'sys',d:'Файл справки — подсказки по программе.'},{e:'ppt, pptx, odp',k:'pres',d:'Презентации: слайды с текстом и картинками.'},{e:'txt, doc, docx, odt',k:'text',d:'Текстовые документы: доклады, рефераты.'},{e:'htm, html',k:'web',d:'Веб-страницы, которые открывает браузер.'},{e:'xls, xlsx, ods',k:'tab',d:'Таблицы с формулами и диаграммами.'},{e:'dat',k:'sys',d:'Данные произвольного формата.'},{e:'wav, mp3',k:'snd',d:'Звук и музыка. wav — без сжатия, mp3 — сжатый.'},{e:'bmp, jpg',k:'img',d:'Изображения. bmp — большой, jpg — компактный.'},{e:'arj, zip, rar, 7z',k:'arc',d:'Архивы: несколько файлов в одном.'},{e:'avi, mp4',k:'vid',d:'Видеоролики и фильмы.'},{e:'pdf',k:'text',d:'Документ, одинаковый на любом устройстве.'},{e:'png, gif',k:'img',d:'Изображения с прозрачностью и анимацией.'}];
+var P5=[{q:'Какой файл вы откроете, чтобы прочесть инструкцию к игре?',a:'Пятнашки.txt',e:'.txt — простой текст, читается в Блокноте.'},{q:'Какой файл вы откроете, чтобы прослушать музыкальное сопровождение?',a:'Пятнашки.wav',e:'.wav — звуковой файл.'},{q:'Какой файл вы откроете, чтобы посмотреть демонстрационный ролик?',a:'Пятнашки.avi',e:'.avi — видеофайл.'},{q:'С помощью какого файла вы запустите игру?',a:'Пятнашки.com',e:'.com — исполняемый файл, сама программа.'}];
+var P5F=['Пятнашки.avi','Пятнашки.txt','Пятнашки.wav','Пятнашки.bmp','Пятнашки.com'],p5i=0,p5ok=0,p5lock=false;
+var ATTR=[{k:'hidden',i:'👻',n:'Скрытый',en:'Hidden',d:'Не показывается в обычном списке.'},{k:'readonly',i:'🔒',n:'Только для чтения',en:'Read-Only',d:'Можно открыть, но нельзя изменить.'},{k:'system',i:'⚙️',n:'Системный',en:'System',d:'Принадлежит системе. Удалять опасно!'},{k:'archive',i:'📦',n:'Архивный',en:'Archive',d:'Отметка «файл изменился» для резервных копий.'}];
+var ATF=[{n:'Доклад.docx',a:{archive:1}},{n:'Черновик.tmp',a:{hidden:1}},{n:'Правила.txt',a:{readonly:1}},{n:'system.dll',a:{system:1,hidden:1}},{n:'Фото.jpg',a:{}}],atOn={};
+var FSF=['Доклад.docx','Кот.jpg','Мелодия.mp3','Урок.avi','Стихи.txt','Схема.bmp','Задачи.xlsx','Презентация.pptx','Архив.zip','Фото.jpg','Звонок.wav','Правила.txt'],fsMode='flat',fsN=20;
+var ARGS=['Файл даёт данным имя — без имени найти информацию невозможно.','Папки группируют файлы по смыслу, и область поиска сужается в разы.','Дерево папок позволяет хранить сотни тысяч файлов и не путаться.','В разных папках могут лежать файлы с одинаковыми именами.','Полное имя файла — точный адрес, которым можно поделиться.','Порядок экономит время: путь из 3 папок вместо перебора 240 имён.','Резервное копирование и передача файлов проще, когда структура понятна.'];
+var PRAC=[['docx','Текстовый документ: 2–3 варианта использования компьютеров'],['jpg','Фотография или коллаж на ту же тему'],['pptx','Презентация из 3 слайдов'],['pdf','Готовый документ для печати'],['bmp','Рисунок в графическом редакторе']];
+var CRIT=['Знаю, что такое файл, имя и расширение','Различаю одноуровневую и иерархическую систему','Умею записать полное имя файла по дереву','Нахожу файл в проводнике и объясняю путь'],LVL=['пока трудно','с помощью','сам(а)'];
+var MOOD=['😍','🙂','🤔','😐','😵'];
+
+function initTitle(){
+ var t=mainTree(),ix=index(t),d=t.children[0],sc=d.children[0],inf=sc.children[0];
+ function row(n,dep,sel){return '<div style="display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:8px;'+(sel?'background:var(--blueL);border:2px solid var(--blue)':'')+';margin-left:'+(dep*15)+'px;font:600 12.5px var(--mono)">'+(n.type==='disk'?ICO_DISK:n.type==='folder'?ICO_DIR:icoFile(n.ext))+'<span>'+esc(n.name)+'</span></div>';}
+ $('#tTree').innerHTML=row(t,0)+row(d,1)+row(sc,2)+row(inf,3)+row(inf.children[1],4,true)+row(inf.children[2],4);
+ $('#iName').value=S.name;$('#iCls').value=S.cls;
+ $('#iName').addEventListener('input',function(e){S.name=e.target.value;save();});
+ $('#iCls').addEventListener('input',function(e){S.cls=e.target.value;save();});
+}
+function buildPile(){var p=$('#pile');p.innerHTML=CLOTH.map(function(c,i){return '<span class="it" data-i="'+i+'" style="left:'+rnd(4,84)+'%;top:'+rnd(4,78)+'%;transform:rotate('+rnd(-40,40)+'deg);'+(i===TARGET?'filter:hue-rotate(-40deg) saturate(2.2)':'')+'">'+c+'</span>';}).join('');}
+function raceReset(){clearInterval(raceT);raceT=null;buildPile();
+ $('#dws').innerHTML=DRAW.map(function(x,i){return '<div class="dw" data-d="'+i+'"><span class="di">'+x[1]+'</span><span class="dl">'+x[0]+'</span></div>';}).join('');
+ $('#cTry').textContent='0';$('#nTry').textContent='0';$('#cTime').textContent='0.0 с';$('#nTime').textContent='0.0 с';$('#raceGo').disabled=false;}
+function initRace(){
+ raceReset();
+ $('#raceRst').addEventListener('click',function(){raceReset();SND.click();});
+ $('#raceGo').addEventListener('click',function(){
+  if(raceT)return;$('#raceGo').disabled=true;SND.click();
+  var items=$$('.it',$('#pile')),i=0,tries=0,t0=performance.now();
+  raceT=setInterval(function(){
+   items.forEach(function(x){x.classList.remove('scan');});
+   items[i].classList.add('scan');tries++;SND.tick();
+   $('#cTry').textContent=tries;$('#cTime').textContent=((performance.now()-t0)/1000).toFixed(1)+' с';
+   if(i===TARGET){clearInterval(raceT);raceT=null;items[i].classList.remove('scan');items[i].classList.add('found');$('#raceGo').disabled=false;SND.ok();
+    $('#raceNote').innerHTML='Хаос: <b>'+tries+' попыток</b>. Порядок: <b>1 попытка</b> и 0.3 секунды. Разница — в '+tries+' раз! Так же и с файлами: путь по папкам заменяет перебор сотен имён.';
+    burst(innerWidth*.3,innerHeight*.5,26);return;}
+   i++;},70);
+  var t1=performance.now();
+  setTimeout(function(){var dw=$('.dw[data-d="0"]');if(dw){dw.classList.add('open');$('#nTry').textContent='1';$('#nTime').textContent=((performance.now()-t1)/1000).toFixed(1)+' с';SND.open();}},300);
+ });
+}
+function initFunny(){
+ $('#funny').innerHTML=FUNNY.map(function(f,i){return '<button class="fc" data-fc="'+i+'"><div class="scene">'+f.s+'</div><div class="body"><div class="ttl">'+esc(f.t)+'</div><div class="hint">👆 Нажми: что не так?</div><div class="rev">'+f.r+'</div></div></button>';}).join('');
+ $('#funny').addEventListener('click',function(e){var c=e.target.closest('[data-fc]');if(c){c.classList.toggle('open');SND.click();}});
+}
+function nbRender(){
+ var name=$('#nbName').value,bad=[];
+ name.split('').forEach(function(c){if(BAD.indexOf(c)>=0&&bad.indexOf(c)<0)bad.push(c);});
+ var html=name.split('').map(function(c){var e=esc(c);return BAD.indexOf(c)>=0?'<span class="bad">'+e+'</span>':'<span class="base">'+e+'</span>';}).join('');
+ $('#nbp').innerHTML=(html||'<span style="color:#64748B">введите имя</span>')+'<span class="dot">.</span><span class="ext">'+nbExt+'</span>';
+ var errs=[];if(bad.length)errs.push('Запрещённые символы: '+bad.map(esc).join(' '));
+ if(!name.trim())errs.push('Имя не может быть пустым');
+ if(name.length+nbExt.length+1>255)errs.push('Полное имя длиннее 255 символов');
+ $('#nbErr').innerHTML=errs.length?errs.map(function(x){return '<div class="err">⚠ '+x+'</div>';}).join(''):'<div class="okm">✅ Имя записано правильно: '+esc(name)+'.'+nbExt+'</div>';
+ var K=KIND[kindOf(nbExt)];
+ $('#nbHint').innerHTML='Тип: <b style="color:'+K.c+'">'+K.n+'</b><br>Откроется в: '+K.app+'<br>Символов: '+name.length+' из 255';
+}
+function initName(){
+ $('#nbExt').innerHTML=['docx','txt','pptx','jpg','bmp','mp3','avi','zip','pdf','xlsx'].map(function(x){return '<button class="extb'+(x===nbExt?' on':'')+'" data-ext="'+x+'">.'+x+'</button>';}).join('');
+ $('#nbName').addEventListener('input',nbRender);
+ $('#nbExt').addEventListener('click',function(e){var b=e.target.closest('[data-ext]');if(!b)return;nbExt=b.getAttribute('data-ext');$$('.extb',$('#nbExt')).forEach(function(x){x.classList.toggle('on',x===b);});SND.click();nbRender();});
+ $('#nbBad').addEventListener('click',function(){$('#nbName').value='Реферат*?:_final';nbRender();SND.bad();toast('Смотри, какие символы подсвечены');});
+ $('#nbGood').addEventListener('click',function(){$('#nbName').value='2026-03-14_Реферат_по_истории';nbExt='docx';$$('.extb',$('#nbExt')).forEach(function(x){x.classList.toggle('on',x.getAttribute('data-ext')==='docx');});nbRender();SND.ok();});
+ nbRender();
+}
+function exRender(){
+ var q=$('#exQ').value.trim().toLowerCase(),fl=$('#exF').value;
+ var list=EXTL.filter(function(x){return (fl==='all'||x.k===fl)&&(!q||x.e.toLowerCase().indexOf(q)>=0||x.d.toLowerCase().indexOf(q)>=0||KIND[x.k].n.toLowerCase().indexOf(q)>=0);});
+ $('#exG').innerHTML=list.length?list.map(function(x){var K=KIND[x.k];return '<div class="ec"><div class="eh"><span class="ex" style="background:'+K.c+'">.'+esc(x.e.split(',')[0].trim())+'</span><span class="en">'+K.n+'</span></div><div class="mono" style="font-size:11px;color:var(--mut);margin-bottom:5px">'+esc(x.e)+'</div><p>'+esc(x.d)+'</p></div>';}).join(''):'<div class="card" style="grid-column:1/-1"><p>Ничего не найдено. Попробуй другой запрос.</p></div>';
+ $('#exC').textContent='Найдено: '+list.length;
+}
+function initExt(){
+ $('#exF').innerHTML='<option value="all">Все типы</option>'+Object.keys(KIND).map(function(k){return '<option value="'+k+'">'+KIND[k].n+'</option>';}).join('');
+ $('#exQ').addEventListener('input',exRender);
+ $('#exF').addEventListener('change',function(){exRender();SND.click();});
+ exRender();
+}
+function p5Render(){
+ $('#p5q').textContent=P5[p5i].q;
+ $('#p5l').innerHTML=P5F.map(function(n){return '<button class="fr" data-p5="'+esc(n)+'">'+icoFile(n.split('.').pop(),20)+'<span>'+esc(n)+'</span></button>';}).join('');
+ $('#p5f').className='qf';$('#p5f').innerHTML='';p5lock=false;$('#p5s').textContent='Решено: '+p5ok+' / 4';
+}
+function initP5(){
+ p5Render();
+ $('#p5l').addEventListener('click',function(e){var b=e.target.closest('[data-p5]');if(!b||p5lock)return;p5lock=true;
+  var ok=b.getAttribute('data-p5')===P5[p5i].a;
+  $$('.fr',$('#p5l')).forEach(function(x){if(x.getAttribute('data-p5')===P5[p5i].a)x.classList.add('right');else if(x===b)x.classList.add('wrong');});
+  var f=$('#p5f');f.className='qf on '+(ok?'good':'bad');f.innerHTML=(ok?'✅ <b>Верно!</b>':'❌ <b>Не тот файл.</b>')+'<div class="fx">'+esc(P5[p5i].e)+'</div>';
+  if(ok){p5ok++;SND.ok();burst(innerWidth*.35,innerHeight*.5,22);}else SND.bad();
+  $('#p5s').textContent='Решено: '+p5ok+' / 4';});
+ $('#p5n').addEventListener('click',function(){p5i=(p5i+1)%P5.length;if(p5i===0)p5ok=0;p5Render();SND.click();});
+}
+function atRender(){
+ $('#atD').innerHTML=ATF.map(function(f){
+  var hid=(f.a.hidden&&atOn.hidden)||(f.a.system&&atOn.system),lock=f.a.readonly&&atOn.readonly,arc=f.a.archive&&atOn.archive;
+  return '<div class="dr2'+(hid?' hid':'')+'">'+icoFile(f.n.split('.').pop(),18)+'<span>'+esc(f.n)+'</span>'+(arc?'<span class="bd" style="background:var(--limeL);color:#3F6212">архивный</span>':'')+(f.a.system&&atOn.system?'<span class="bd s">системный</span>':'')+(f.a.hidden&&atOn.hidden?'<span class="bd h">скрытый</span>':'')+(lock?'<span style="margin-left:auto">🔒</span>':'')+'</div>';}).join('');
+}
+function initAttr(){
+ $('#atC').innerHTML=ATTR.map(function(a){return '<button class="at" data-at="'+a.k+'"><div class="ai">'+a.i+'</div><b>'+a.n+'</b><span class="en">'+a.en+'</span><span>'+a.d+'</span></button>';}).join('');
+ $('#atC').addEventListener('click',function(e){var b=e.target.closest('[data-at]');if(!b)return;var k=b.getAttribute('data-at');atOn[k]=!atOn[k];b.classList.toggle('on',atOn[k]);SND.click();atRender();});
+ atRender();
+}
+function fsRender(){
+ var files=[],i;for(i=0;i<fsN;i++)files.push(FSF[i%FSF.length].replace(/(\.\w+)$/,'_'+(i+1)+'$1'));
+ var v=$('#fsV');
+ if(fsMode==='flat'){v.innerHTML='<div class="flat">'+files.map(function(n){return '<span class="mf">'+esc(n)+'</span>';}).join('')+'</div>';
+  $('#fsT').textContent='📋 Все файлы в одном каталоге';$('#fsL').textContent='1';$('#fsS').textContent=Math.round(fsN/2);
+  $('#fsNote').innerHTML=fsN>36?'Файлов '+fsN+' — плоский список превратился в свалку. Компьютер перебирает имена по очереди.':'При '+fsN+' файлах список ещё терпим. Увеличь количество — и заметишь, как искать становится невозможно.';
+ }else{
+  var g={'📄 Тексты':[],'🖼 Рисунки':[],'🎵 Музыка':[],'🎬 Фильмы':[],'📦 Прочее':[]};
+  files.forEach(function(n){var k=kindOf(n.split('.').pop());var key=k==='text'||k==='pres'||k==='tab'?'📄 Тексты':k==='img'?'🖼 Рисунки':k==='snd'?'🎵 Музыка':k==='vid'?'🎬 Фильмы':'📦 Прочее';g[key].push(n);});
+  v.innerHTML='<div class="tree">'+Object.keys(g).filter(function(k){return g[k].length;}).map(function(k){
+   return '<div class="node open"><div class="row" style="cursor:default"><span class="car">▾</span>'+ICO_DIR+'<span class="nm">'+k.slice(2)+'</span><span class="sz">'+g[k].length+'</span></div><div class="kids">'+g[k].map(function(n){return '<div class="row" style="cursor:default"><span class="car"></span>'+icoFile(n.split('.').pop())+'<span class="nm">'+esc(n)+'</span></div>';}).join('')+'</div></div>';}).join('')+'</div>';
+  $('#fsT').textContent='🌳 Файлы разложены по папкам';$('#fsL').textContent='2';$('#fsS').textContent='3';
+  $('#fsNote').innerHTML='Даже при '+fsN+' файлах путь короткий: диск → папка → файл. Всего 3 шага вместо перебора '+Math.round(fsN/2)+' имён!';
+ }
+ $('#fsNV').textContent=fsN;
+}
+function initFs(){
+ $$('.fsb').forEach(function(b){b.addEventListener('click',function(){fsMode=b.getAttribute('data-fs');$$('.fsb').forEach(function(x){x.classList.toggle('on',x===b);});SND.click();fsRender();});});
+ $('#fsN').addEventListener('input',function(e){fsN=+e.target.value;fsRender();});
+ fsRender();
+}
+function initArgs(){
+ $('#args').innerHTML=ARGS.map(function(a,i){return '<button class="arg'+(S.args.indexOf(i)>=0?' on':'')+'" data-arg="'+i+'">'+esc(a)+'</button>';}).join('');
+ $('#args').addEventListener('click',function(e){var a=e.target.closest('[data-arg]');if(!a)return;var i=+a.getAttribute('data-arg'),p=S.args.indexOf(i);
+  if(p>=0)S.args.splice(p,1);else S.args.push(i);a.classList.toggle('on',S.args.indexOf(i)>=0);SND.click();save();});
+}
+function initPrac(){
+ $('#prac').innerHTML=PRAC.map(function(p,i){return '<button class="pi'+(S.prac.indexOf(i)>=0?' on':'')+'" data-pr="'+i+'"><span class="pb2">✓</span>'+icoFile(p[0],20)+'<span>.'+p[0]+' — '+esc(p[1])+'</span></button>';}).join('');
+ $('#prac').addEventListener('click',function(e){var b=e.target.closest('[data-pr]');if(!b)return;var i=+b.getAttribute('data-pr'),p=S.prac.indexOf(i);
+  if(p>=0)S.prac.splice(p,1);else S.prac.push(i);b.classList.toggle('on',S.prac.indexOf(i)>=0);SND.click();save();});
+}
+function rHint(){
+ var el=$('#rHint'),f=S.self.filter(function(x){return x!==null;}).length;
+ if(f<4){el.textContent='Отмечено '+f+' из 4. Заполни все — и получишь подсказку, что потренировать дома.';return;}
+ var avg=S.self.reduce(function(a,b){return a+b;},0)/4,mn=Math.min.apply(null,S.self),mi=S.self.indexOf(mn);
+ el.innerHTML=avg>=1.8?'Уверенный уровень! Дома создай дерево папок для своих материалов и запиши полные имена пяти файлов.':avg>=1?'Хорошо! Потренируй самое слабое: <b>'+CRIT[mi]+'</b> — вернись к проводнику и детективам.':'Начни с азов: слайды «Что такое файл» и «Проводник», потом пройди тест заново.';
+}
+function initRefl(){
+ $('#crits').innerHTML=CRIT.map(function(c,i){return '<div class="crit"><div class="ct">'+esc(c)+'</div><div class="lvls">'+LVL.map(function(l,k){return '<button class="lv'+(S.self[i]===k?' on':'')+'" data-c="'+i+'" data-l="'+k+'">'+l+'</button>';}).join('')+'</div></div>';}).join('');
+ $('#crits').addEventListener('click',function(e){var b=e.target.closest('[data-l]');if(!b)return;var c=b.getAttribute('data-c');S.self[+c]=+b.getAttribute('data-l');SND.click();save();
+  $$('#crits .lv').forEach(function(x){if(x.getAttribute('data-c')===c)x.classList.toggle('on',x===b);});rHint();});
+ $('#moods').innerHTML=MOOD.map(function(m,i){return '<button class="mood'+(S.mood===i?' on':'')+'" data-m="'+i+'">'+m+'</button>';}).join('');
+ $('#moods').addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b)return;S.mood=+b.getAttribute('data-m');SND.click();save();$$('.mood').forEach(function(x){x.classList.toggle('on',x===b);});});
+ $$('[data-refl]').forEach(function(inp){inp.value=S.refl[+inp.getAttribute('data-refl')]||'';
+  inp.addEventListener('input',function(){S.refl[+inp.getAttribute('data-refl')]=inp.value;save();});});
+ rHint();
+}
+
+/* ---------- отчёт ---------- */
+function report(){
+ var now=new Date(),sc=score(),an=Object.keys(T.chk).length,mark=sc>=9?'5':sc>=7?'4':sc>=5?'3':'требуется повторение',L=[];
+ var mins=Math.floor((Date.now()-S.started)/60000);
+ L.push('===========================================');
+ L.push('   ОТЧЁТ ПО УРОКУ ИНФОРМАТИКИ · 6 КЛАСС');
+ L.push('===========================================');
+ L.push('Тема: Файловая система. Иерархическая файловая система');
+ L.push('Учебник: Л. Ю. Босова, Информатика. 6 класс');
+ L.push('Ученик: '+(S.name||'(имя не указано)'));
+ L.push('Класс: '+(S.cls||'—'));
+ L.push('Дата: '+now.toLocaleDateString('ru-RU')+' '+now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));
+ L.push('Время работы: '+mins+' мин');
+ L.push('Просмотрено слайдов: '+S.seen.length+' из '+N);
+ L.push('');L.push('--- ТЕСТ (10 вопросов) ---');
+ L.push('Отвечено: '+an+' из 10 · Верно: '+sc+' из 10 · Отметка: '+mark);L.push('');
+ QUIZ.forEach(function(q,i){L.push((i+1)+'. ['+TN[q.type]+'] '+plain(q.q));
+  L.push('   Ответ ученика: '+(T.chk[i]?ansText(i,false):'— не отвечен —'));
+  L.push('   Правильный:    '+ansText(i,true));
+  L.push('   Результат:     '+(T.chk[i]?(correct(i)?'ВЕРНО':'ошибка'):'нет ответа'));L.push('');});
+ L.push('--- РЕФЛЕКСИЯ ---');
+ L.push('Понял(а), что файловая система — это: '+(S.refl[0]||'—'));
+ L.push('Труднее всего было: '+(S.refl[1]||'—'));
+ L.push('Теперь умею: '+(S.refl[2]||'—'));
+ L.push('Настроение: '+(S.mood!==null?MOOD[S.mood]:'—'));L.push('');
+ L.push('--- САМООЦЕНКА (0 трудно, 1 с помощью, 2 сам) ---');
+ CRIT.forEach(function(c,i){L.push('   '+(S.self[i]===null?'—':S.self[i])+' · '+c);});L.push('');
+ L.push('--- ПРАКТИКА ---');
+ L.push('Аргументов отмечено: '+S.args.length+' из 7');
+ S.args.forEach(function(i){L.push('   + '+ARGS[i]);});
+ L.push('Файлов создано: '+S.prac.length+' из 5');
+ S.prac.forEach(function(i){L.push('   + .'+PRAC[i][0]+' — '+PRAC[i][1]);});L.push('');
+ L.push('Учитель: В. Г. Соловьянюк-Кротова · val-sk@yandex.ru');
+ return L.join(String.fromCharCode(10));
+}
+function fname(){var n=(S.name||'Ученик').trim().replace(/[^\wа-яА-ЯёЁ -]/g,'').replace(/\s+/g,'_');return 'Otchet_Faylovaya_sistema_'+n+'_'+new Date().toISOString().slice(0,10)+'.txt';}
+function download(name,text){var b=new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');
+ a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},400);}
+function repRender(){
+ $('#rPrev').textContent=report();
+ var mins=Math.floor((Date.now()-S.started)/60000);
+ $('#rSum').innerHTML=[[score()+'/10','результат теста'],[Object.keys(T.chk).length+'/10','вопросов пройдено'],[S.seen.length+'/'+N,'слайдов просмотрено'],[S.prac.length+'/5','файлов создано'],[mins+' мин','время на уроке']]
+  .map(function(x){return '<div class="sm2"><div class="sv">'+x[0]+'</div><div class="sl">'+x[1]+'</div></div>';}).join('');
+}
+function initReport(){
+ $('#rDl').addEventListener('click',function(){download(fname(),report());SND.ok();toast('Отчёт скачан: '+fname(),'good');});
+ $('#rCopy').addEventListener('click',function(){var t=report();
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('Текст отчёта скопирован','good');},function(){toast('Скопируй текст из предпросмотра','bad');});
+  else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Текст скопирован','good');}catch(e){toast('Скопируй текст вручную','bad');}ta.remove();}
+  SND.click();});
+ $('#rMail').addEventListener('click',function(){
+  var t=report(),subj='Отчёт 6 класс · Файловая система · '+(S.name||'Ученик')+' '+(S.cls||'');
+  var body='Отчёт по уроку «Файловая система».'+String.fromCharCode(10)+'Ученик: '+(S.name||'—')+' '+(S.cls||'')+String.fromCharCode(10)+'Результат теста: '+score()+' из 10.'+String.fromCharCode(10)+String.fromCharCode(10)+'Полный отчёт во вложении — прикрепите скачанный файл '+fname()+'.';
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){});
+  download(fname(),t);
+  location.href='mailto:val-sk@yandex.ru?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+  SND.ok();toast('Письмо открыто. Прикрепи скачанный файл отчёта!','good');});
+ $('#rUpd').addEventListener('click',function(){repRender();SND.click();toast('Отчёт обновлён');});
+ repRender();
+}
+
+/* ---------- навигация ---------- */
+var cur=0;
+$('#dots').innerHTML=SL.map(function(s,i){return '<button class="dot" data-jump="'+i+'" title="'+(i+1)+'. '+esc(s.t)+'" aria-label="Слайд '+(i+1)+'"></button>';}).join('');
+var first={};SL.forEach(function(s,i){if(first[s.sec]===undefined)first[s.sec]=i;});
+$('#tabs').innerHTML=Object.keys(SEC).map(function(k){return '<button class="tab" data-jump="'+first[k]+'" data-sec="'+k+'">'+SEC[k]+'</button>';}).join('');
+function go(i,silent){
+ i=Math.max(0,Math.min(N-1,i));if(i===cur&&silent)return;var prev=cur;cur=i;S.slide=i;
+ if(S.seen.indexOf(i)<0)S.seen.push(i);save();
+ slides.forEach(function(s,k){var act=k===i;s.classList.toggle('active',act);s.classList.toggle('before',k<i);
+  if(act){$$('[data-a]',s).forEach(function(el,j){el.classList.remove('in');el.style.setProperty('--d',(j*70)+'ms');});
+   requestAnimationFrame(function(){requestAnimationFrame(function(){$$('[data-a]',s).forEach(function(el){el.classList.add('in');});});});s.scrollTop=0;}});
+ stage.setAttribute('data-sec',SL[i].sec);
+ $$('#dots .dot').forEach(function(d,k){d.classList.toggle('on',k===i);d.classList.toggle('seen',k!==i&&S.seen.indexOf(k)>=0);});
+ $$('#tabs .tab').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-sec')===SL[i].sec);});
+ $('#pb').style.width=((i+1)/N*100)+'%';$('#cnt').textContent=(i+1)+' / '+N;$('#sn').textContent=SEC[SL[i].sec];
+ $('#prev').disabled=i===0;$('#next').disabled=i===N-1;
+ if(i===16)repRender();if(i===15)rHint();
+ try{history.replaceState(null,'','#/'+(i+1));}catch(e){}
+ if(!silent&&prev!==i)SND.nav();
+}
+function closeOv(){$$('.ov').forEach(function(o){o.classList.remove('on');});}
+function openPlan(){$('#ovg').innerHTML=SL.map(function(s,i){return '<button class="ovc'+(i===cur?' on':'')+'" data-jump="'+i+'"><span class="n">'+(i+1)+'</span><div class="t">'+esc(s.t)+'</div><div class="s">'+SEC[s.sec]+'</div></button>';}).join('');$('#ovPlan').classList.add('on');}
+$('#prev').addEventListener('click',function(){go(cur-1);});
+$('#next').addEventListener('click',function(){go(cur+1);});
+$('#home').addEventListener('click',function(){go(0);});
+$('#plan').addEventListener('click',openPlan);
+$('#help').addEventListener('click',function(){$('#ovHelp').classList.add('on');});
+$('#snd').addEventListener('click',function(){setSound(!S.sound);if(S.sound)SND.click();toast(S.sound?'Звук включён':'Звук выключен');});
+$('#fs').addEventListener('click',function(){if(document.fullscreenElement)document.exitFullscreen().catch(function(){});else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){toast('Полный экран недоступен');});});
+document.addEventListener('click',function(e){var j=e.target.closest('[data-jump]');if(j){go(+j.getAttribute('data-jump'));closeOv();return;}
+ if(e.target.closest('[data-close]')||e.target.classList.contains('ov'))closeOv();});
+document.addEventListener('keydown',function(e){
+ var tag=(e.target.tagName||'').toLowerCase();
+ if(e.key==='Escape'){closeOv();return;}
+ if(tag==='input'||tag==='select'||tag==='textarea')return;
+ if($('.ov.on'))return;
+ if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&tag!=='button')){e.preventDefault();go(cur+1);}
+ else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+ else if(e.key==='Home'){e.preventDefault();go(0);}
+ else if(e.key==='End'){e.preventDefault();go(N-1);}
+ else if(e.key==='o'||e.key==='O'||e.key==='щ')openPlan();
+ else if(e.key==='f'||e.key==='F'||e.key==='а')$('#fs').click();
+ else if(e.key==='m'||e.key==='M'||e.key==='ь')$('#snd').click();
+});
+var tx=0,ty=0;
+stage.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+stage.addEventListener('touchend',function(e){
+ if(e.target.closest('button,input,select,.ebody,.box,.pile,.rp'))return;
+ var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+ if(Math.abs(dx)>66&&Math.abs(dy)<80)go(cur+(dx<0?1:-1));},{passive:true});
+
+/* ---------- запуск ---------- */
+var mods=[initTitle,initRace,initFunny,initName,initExt,initP5,initAttr,initFs,
+ function(){eInit();eRender();eBind();},function(){wInit();wBind();},
+ initArgs,initPrac,function(){tRender();tBind();},initRefl,initReport];
+mods.forEach(function(fn,i){try{fn();}catch(err){if(window.console)console.error('Модуль '+i+':',err);}});
+setSound(S.sound!==false);
+var st=S.slide||0,mh=location.hash.match(/^#\/(\d+)$/);if(mh)st=Math.max(0,Math.min(N-1,+mh[1]-1));
+cur=-1;go(st,true);
+})();
+</script>
+</body>
+</html>
