@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Рабочий лист · Преобразования с двоичным кодом · 6 класс</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#17123B; --muted:#6B6787; --line:#DAD6EE; --paper:#F2F1F9;
+    --volt:#4F3DFF; --blue:#2E7CFF; --mag:#FF3D8A; --lime:#8FCB0A; --amber:#FFB020; --cyan:#19C3E6; --ok:#12B76A;
+    --volt-t:#EEEBFF; --blue-t:#E8F1FF; --mag-t:#FFE9F2; --lime-t:#F3FBE0; --amber-t:#FFF4DC; --cyan-t:#E3F7FB;
+    --disp:'Unbounded',system-ui,sans-serif; --body:'Manrope',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:var(--paper)}
+  body{font-family:var(--body);color:var(--ink);display:flex;flex-direction:column;align-items:center;padding:24px 12px 60px}
+  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap;justify-content:center}
+  .toolbar .note{font-size:12.5px;font-weight:700;color:var(--muted)}
+  .pbtn{font-family:var(--body);font-weight:800;font-size:14px;border:none;border-radius:14px;padding:11px 22px;cursor:pointer;
+    background:linear-gradient(135deg,var(--volt),var(--blue));color:#fff;box-shadow:0 8px 22px rgba(79,61,255,.35);transition:.2s}
+  .pbtn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(79,61,255,.45)}
+  .pbtn:active{transform:scale(.97)}
+
+  /* ================= ЛИСТ А4 ================= */
+  @page{size:A4 portrait;margin:9mm}
+  .sheet{
+    width:192mm;height:279mm;background:#fff;color:var(--ink);overflow:hidden;
+    box-shadow:0 20px 60px rgba(23,18,59,.22);border-radius:6px;
+    display:grid;grid-template-rows:22mm 48mm 80mm 82mm 25mm 6mm;gap:2.4mm;padding:4mm 4.5mm 2mm;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .row2cols{display:grid;grid-template-columns:1fr 1fr;gap:2.4mm;min-height:0}
+  .row2cols.split55{grid-template-columns:1.04fr .96fr}
+  .card{border:1.4px solid var(--line);border-radius:4mm;padding:2.6mm 3mm;position:relative;overflow:hidden;background:#fff;display:flex;flex-direction:column;min-height:0}
+  .card.acc-volt{border-color:#C9C2F5}.card.acc-blue{border-color:#BBD6FF}.card.acc-mag{border-color:#FFC4DD}
+  .card.acc-lime{border-color:#D6E9A8}.card.acc-amber{border-color:#F5DFA6}.card.acc-cyan{border-color:#B7E7F2}
+  .ctitle{display:flex;align-items:center;gap:1.8mm;font-family:var(--disp);font-weight:800;font-size:8.6pt;line-height:1.15;margin-bottom:1.6mm}
+  .ctitle .badge{flex:none;width:5.6mm;height:5.6mm;border-radius:1.8mm;display:grid;place-items:center;font-size:9.5pt}
+  .b-volt{background:var(--volt-t)}.b-blue{background:var(--blue-t)}.b-mag{background:var(--mag-t)}
+  .b-lime{background:var(--lime-t)}.b-amber{background:var(--amber-t)}.b-cyan{background:var(--cyan-t)}
+  .ctitle small{margin-left:auto;font-family:var(--body);font-weight:800;font-size:6.4pt;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+  .steps{font-size:7.4pt;font-weight:600;line-height:1.42;color:#3E3866}
+  .steps b{color:var(--ink)}
+  .steps .st{display:flex;gap:1.6mm;margin-bottom:.7mm}
+  .steps .n{flex:none;font-family:var(--mono);font-weight:800;font-size:6.4pt;width:3.6mm;height:3.6mm;border-radius:50%;display:grid;place-items:center;color:#fff;margin-top:.3mm}
+  .mono{font-family:var(--mono)}
+  .blank{display:inline-block;border-bottom:1.4px solid #A7A1C8;min-width:9mm;height:3.6mm}
+  .box{display:inline-grid;place-items:center;border:1.3px solid #B9B2E8;border-radius:1.4mm;background:#FBFAFF;font-family:var(--mono);font-weight:800}
+  /* ---------- header ---------- */
+  .hdr{display:grid;grid-template-columns:auto 1fr auto auto;gap:3.5mm;align-items:center;
+    background:linear-gradient(120deg,var(--volt-t),#fff 45%,var(--mag-t));border:1.4px solid #D5CFF3;border-radius:4mm;padding:2.5mm 4mm}
+  .hlogo{width:15mm;height:15mm;flex:none}
+  .htitle .eyebrow{font-family:var(--mono);font-weight:700;font-size:6.4pt;letter-spacing:.16em;text-transform:uppercase;color:var(--volt)}
+  .htitle h1{font-family:var(--disp);font-weight:800;font-size:14.5pt;line-height:1.1;margin:1mm 0 .8mm}
+  .htitle h1 span{background:linear-gradient(90deg,var(--volt),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .htitle .sub{font-size:7.6pt;font-weight:700;color:var(--muted)}
+  .hfields{display:grid;gap:1.8mm;font-size:7.8pt;font-weight:700}
+  .hfields .fl{display:flex;align-items:flex-end;gap:1.6mm}
+  .hfields .bl{flex:1;border-bottom:1.4px solid #A7A1C8;height:4.4mm}
+  .hfields .bl.w1{width:11mm;flex:none}.hfields .bl.w2{width:16mm;flex:none}
+  /* ---------- tic-tac-toe ---------- */
+  .ttt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6mm;flex:1;min-height:0}
+  .ttt-cell{border:1.3px solid #C9C2F5;border-radius:2.2mm;background:#FBFAFF;display:flex;align-items:center;justify-content:center;
+    text-align:center;font-weight:800;font-size:7.6pt;line-height:1.15;padding:1mm;position:relative}
+  .ttt-cell::after{content:"○";position:absolute;top:.8mm;right:1.6mm;font-size:8pt;color:#B9B2E8}
+  .ttt-cell.hl{background:var(--volt-t);border-color:var(--volt)}
+  .ttt-hint{font-size:6.9pt;font-weight:600;color:var(--muted);margin:.9mm 0 1.2mm;line-height:1.35}
+  .ttt-line{display:flex;align-items:flex-end;gap:1.6mm;font-size:7.6pt;font-weight:700}
+  .ttt-line .bl{flex:1;border-bottom:1.4px solid #A7A1C8;height:4.6mm}
+  /* ---------- weights card ---------- */
+  .wruler{display:grid;grid-template-columns:repeat(8,1fr);gap:1.3mm;margin-top:1mm}
+  .wchip{border:1.3px solid #BBD6FF;background:var(--blue-t);border-radius:2mm;padding:1.1mm .5mm 1.3mm;text-align:center}
+  .wchip .pw{display:block;font-family:var(--mono);font-weight:700;font-size:6pt;color:var(--blue)}
+  .wchip .vl{display:block;font-family:var(--mono);font-weight:800;font-size:8.4pt}
+  .warrow{text-align:center;font-size:6.4pt;font-weight:800;color:var(--blue);letter-spacing:.1em;margin-top:1mm}
+  .gloss{margin-top:auto;border-top:1.3px dashed var(--line);padding-top:1.6mm;display:grid;gap:1.2mm}
+  .gloss .g{display:flex;gap:1.8mm;font-size:7.2pt;font-weight:600;line-height:1.35}
+  .gloss .g .k{flex:none;font-family:var(--mono);font-weight:800;color:var(--blue)}
+  /* ---------- method 1 (разряды) ---------- */
+  .bits-table{display:inline-grid;grid-auto-flow:column;grid-template-rows:auto auto;gap:.8mm 2mm;justify-content:center;margin:1mm auto 1.2mm}
+  .bits-table .d{font-family:var(--mono);font-weight:800;font-size:10pt;text-align:center;padding:.4mm 1.6mm;border-radius:1.4mm;background:var(--blue-t);color:#153E8F}
+  .bits-table .w{font-family:var(--mono);font-weight:700;font-size:7.4pt;text-align:center;color:var(--blue)}
+  .bits-table .w.blankw{color:transparent;border-bottom:1.3px solid #A7A1C8;border-radius:0;background:none;min-width:6mm}
+  .sumline{font-family:var(--mono);font-weight:700;font-size:8pt;text-align:center}
+  .trybox{border:1.3px dashed #BBD6FF;background:#FBFDFF;border-radius:2.4mm;padding:1.6mm 2mm;margin-top:1.2mm}
+  .trybox .tl{font-size:6.9pt;font-weight:800;color:var(--blue);letter-spacing:.05em;text-transform:uppercase;margin-bottom:1mm;display:flex;gap:1.4mm;align-items:center}
+  /* ---------- method 2 (деление) ---------- */
+  .ladder{display:grid;gap:.8mm;margin:1mm 0}
+  .lrow{display:flex;align-items:center;gap:1.4mm;font-family:var(--mono);font-weight:700;font-size:7.6pt}
+  .lrow .start{flex:none;font-size:9.5pt;font-weight:800;background:var(--mag-t);color:#8E1152;border-radius:1.6mm;padding:.4mm 1.8mm}
+  .lrow .op{color:var(--muted);font-size:6.9pt}
+  .lrow .q{width:8mm;height:4.2mm;border:1.3px solid #E0A9C6;border-radius:1.4mm;background:#FFF7FB}
+  .lrow .r{width:4.6mm;height:4.6mm;border:1.3px solid #E0A9C6;border-radius:50%;background:#FFF7FB}
+  .lrow.fill .q,.lrow.fill .r{border-color:transparent;background:none}
+  .lrow .arr{color:var(--mag);font-size:7pt}
+  .ladder-note{font-size:6.6pt;font-weight:700;color:var(--mag-ink,#8E1152)}
+  .ans-line{display:flex;align-items:flex-end;gap:1.6mm;font-size:7.6pt;font-weight:700;margin-top:1mm}
+  .ans-line .bl{border-bottom:1.4px solid #A7A1C8;height:4.2mm}
+  /* ---------- calc variants ---------- */
+  .calc-cols{display:grid;grid-template-columns:1fr 1fr;gap:2.4mm;flex:1;min-height:0}
+  .vcard{border:1.3px solid #F0E1B4;background:#FFFDF6;border-radius:2.6mm;padding:1.8mm 2mm;display:flex;flex-direction:column;min-height:0}
+  .vcard.v2{background:#F8FCF2;border-color:#D9EBB0}
+  .vhead{display:flex;align-items:center;gap:1.6mm;font-family:var(--disp);font-weight:800;font-size:7.8pt;margin-bottom:1.2mm}
+  .vhead .pill{font-family:var(--body);font-weight:800;font-size:6.2pt;padding:.6mm 2mm;border-radius:99px;background:var(--amber-t);color:#7A5200;margin-left:auto}
+  .vcard.v2 .pill{background:var(--lime-t);color:#3E5A00}
+  .ladders-pair{display:grid;grid-template-columns:1fr 1fr;gap:2mm;flex:1;min-height:0}
+  .lad{display:flex;flex-direction:column;gap:.7mm}
+  .lad .lnum{font-family:var(--mono);font-weight:800;font-size:9.5pt;text-align:center;margin-bottom:.4mm}
+  .lad .lnum sub{font-size:.55em;font-weight:800;color:var(--muted)}
+  .lad .lrow{font-size:7pt}
+  .lad .lrow .q{width:7.4mm;height:3.8mm}
+  .lad .lrow .r{width:4.2mm;height:4.2mm}
+  .lad .ans{margin-top:.6mm;display:flex;align-items:flex-end;gap:1.2mm;font-size:7pt;font-weight:800}
+  .lad .ans .bl{border-bottom:1.4px solid #A7A1C8;height:4mm;flex:1}
+  .calc-note{margin-top:1.2mm;font-size:6.8pt;font-weight:700;color:var(--muted);text-align:center}
+  /* ---------- reflection ---------- */
+  .refl{display:grid;grid-template-columns:1.9fr 1fr 1.5fr 1.25fr 1.25fr;gap:2.4mm;min-height:0}
+  .rcell{border:1.4px solid #BDE9F2;background:#FAFEFF;border-radius:3mm;padding:1.8mm 2mm;display:flex;flex-direction:column;min-height:0}
+  .rcell .rl{font-size:6.6pt;font-weight:800;color:var(--cyan-ink,#0B6E85);letter-spacing:.04em;text-transform:uppercase;margin-bottom:1mm;line-height:1.25}
+  .rcell .rbody{font-size:7.6pt;font-weight:700;line-height:1.4;flex:1;display:flex;flex-direction:column;justify-content:center;gap:1mm}
+  .rline{border-bottom:1.4px solid #A7A1C8;height:4mm}
+  .checks{display:grid;gap:.8mm}
+  .checks .ck{display:flex;align-items:center;gap:1.4mm;font-size:7pt;font-weight:700}
+  .ck .sq{flex:none;width:3.6mm;height:3.6mm;border:1.3px solid #6BC4D8;border-radius:1mm;background:#fff}
+  .emojis{display:flex;gap:1.4mm;font-size:10pt;justify-content:center}
+  .emojis span{position:relative;width:6mm;height:6mm;display:grid;place-items:center}
+  .emojis span::after{content:"";position:absolute;inset:-.4mm;border:1.3px solid transparent;border-radius:50%}
+  .stars{display:flex;gap:1.2mm;font-size:10.5pt;color:#D9D4EE;justify-content:center;letter-spacing:.4mm}
+  .stars b{color:#E8C95C}
+  /* ---------- footer ---------- */
+  .foot{display:flex;align-items:center;justify-content:space-between;font-size:6.6pt;font-weight:700;color:var(--muted);padding:0 1mm}
+  .foot .bin{font-family:var(--mono);letter-spacing:.14em;color:#B9B2E8}
+  .foot a{color:var(--volt);text-decoration:none}
+  .chip-mini{display:inline-flex;align-items:center;gap:1mm;font-size:6.6pt;font-weight:800;border-radius:99px;padding:.5mm 2mm}
+  .cm-blue{background:var(--blue-t);color:var(--blue)}
+  .cm-mag{background:var(--mag-t);color:#B0166A}
+  .cm-amber{background:var(--amber-t);color:#7A5200}
+  /* ---------- print ---------- */
+  @media print{
+    body{background:#fff;padding:0;display:block}
+    .toolbar{display:none}
+    .sheet{box-shadow:none;border-radius:0;width:auto;height:100%;min-height:279mm}
+  }
+  @media (max-width:760px){
+    .sheet{transform:scale(.62);transform-origin:top center;margin-bottom:-40vh}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span class="note">📄 Рабочий лист · 1 сторона А4 · готов к печати</span>
+  <button class="pbtn" onclick="window.print()">🖨 Печать</button>
+</div>
+
+<div class="sheet">
+
+  <!-- ═══════ ШАПКА ═══════ -->
+  <div class="hdr">
+    <svg class="hlogo" viewBox="0 0 120 120" aria-hidden="true">
+      <line x1="60" y1="18" x2="60" y2="6" stroke="#17123B" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="60" cy="6" r="6" fill="#FF3D8A"/>
+      <rect x="14" y="18" width="92" height="66" rx="20" fill="#fff" stroke="#17123B" stroke-width="4"/>
+      <rect x="26" y="30" width="68" height="34" rx="12" fill="#17123B"/>
+      <text x="46" y="54" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-weight="800" font-size="24" fill="#A8E10C">1</text>
+      <text x="76" y="54" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-weight="800" font-size="24" fill="#A8E10C">0</text>
+      <path d="M48 74 Q60 81 72 74" fill="none" stroke="#17123B" stroke-width="3.4" stroke-linecap="round"/>
+      <rect x="34" y="88" width="52" height="24" rx="12" fill="#EEEBFF" stroke="#17123B" stroke-width="4"/>
+      <text x="60" y="105" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-weight="800" font-size="13" fill="#4F3DFF">10</text>
+    </svg>
+    <div class="htitle">
+      <div class="eyebrow">АНО «Павловская гимназия» · информатика · 6 класс</div>
+      <h1>Преобразования с <span>двоичным кодом</span></h1>
+      <div class="sub">Рабочий лист · методы разрядов и деления на 2 · 🤖 помощник — робот Битик</div>
+    </div>
+    <div class="hfields">
+      <div class="fl">Ученик(ца): <span class="bl"></span></div>
+      <div class="fl">Класс: <span class="bl w1"></span> Дата: <span class="bl w2"></span></div>
+    </div>
+  </div>
+
+  <!-- ═══════ РЯД 1: ТИК-ТЭК-ТОУ + ШПАРГАЛКА ═══════ -->
+  <div class="row2cols">
+    <div class="card acc-volt">
+      <div class="ctitle"><span class="badge b-volt">⭕</span>Приём «Тик-Тэк-Тоу»<small>сингапурский метод</small></div>
+      <div class="ttt-hint">Отметь <b>3 ячейки в ряд</b> (по горизонтали, вертикали или диагонали) и составь из них одно связное предложение.</div>
+      <div class="ttt-grid">
+        <div class="ttt-cell">0 и 1</div><div class="ttt-cell hl">Бит</div><div class="ttt-cell">8</div>
+        <div class="ttt-cell">Двоичная система</div><div class="ttt-cell hl">Компьютер</div><div class="ttt-cell">1010</div>
+        <div class="ttt-cell">Байт</div><div class="ttt-cell">Перевод</div><div class="ttt-cell hl">Степень двойки</div>
+      </div>
+      <div class="ttt-line" style="margin-top:1.4mm">Моё предложение: <span class="bl"></span></div>
+    </div>
+    <div class="card acc-blue">
+      <div class="ctitle"><span class="badge b-blue">📏</span>Шпаргалка: веса разрядов <small>справа налево</small></div>
+      <div class="wruler">
+        <div class="wchip"><span class="pw">2⁷</span><span class="vl">128</span></div>
+        <div class="wchip"><span class="pw">2⁶</span><span class="vl">64</span></div>
+        <div class="wchip"><span class="pw">2⁵</span><span class="vl">32</span></div>
+        <div class="wchip"><span class="pw">2⁴</span><span class="vl">16</span></div>
+        <div class="wchip"><span class="pw">2³</span><span class="vl">8</span></div>
+        <div class="wchip"><span class="pw">2²</span><span class="vl">4</span></div>
+        <div class="wchip"><span class="pw">2¹</span><span class="vl">2</span></div>
+        <div class="wchip"><span class="pw">2⁰</span><span class="vl">1</span></div>
+      </div>
+      <div class="warrow">◀ старшие разряды · · · младшие разряды ▶</div>
+      <div class="gloss">
+        <div class="g"><span class="k">БИТ</span><span>— одна двоичная цифра: <b>0</b> или <b>1</b>.</span></div>
+        <div class="g"><span class="k">БАЙТ</span><span>— 8 бит. Пример: <span class="mono" style="font-weight:800">10101010₂</span> — один байт.</span></div>
+        <div class="g"><span class="k">ПРАВИЛО</span><span>каждая цифра числа умножается на вес своего разряда.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ РЯД 2: ДВА МЕТОДА ═══════ -->
+  <div class="row2cols split55">
+    <div class="card acc-blue">
+      <div class="ctitle"><span class="badge b-blue">📐</span>Метод разрядов <span class="chip-mini cm-blue">2 → 10</span></div>
+      <div class="steps">
+        <div class="st"><span class="n" style="background:var(--blue)">1</span><span>Над каждой цифрой подпиши <b>вес разряда</b> — степень двойки, справа налево: 1, 2, 4, 8, 16…</span></div>
+        <div class="st"><span class="n" style="background:var(--blue)">2</span><span>Сложи веса только тех разрядов, где стоит цифра <b>1</b>.</span></div>
+      </div>
+      <div class="bits-table">
+        <span class="w">8</span><span class="w">4</span><span class="w">2</span><span class="w">1</span>
+        <span class="d">1</span><span class="d">0</span><span class="d">1</span><span class="d">1</span>
+      </div>
+      <div class="sumline">8 + 0 + 2 + 1 = <b>11</b> → 1011₂ = 11₁₀ ✅</div>
+      <div class="trybox">
+        <div class="tl">✏️ Попробуй сам: <span class="mono" style="font-size:8.6pt;color:var(--ink)">1101₂ = ?</span></div>
+        <div class="bits-table" style="margin:.4mm auto .8mm">
+          <span class="w blankw">□</span><span class="w blankw">□</span><span class="w blankw">□</span><span class="w blankw">□</span>
+          <span class="d">1</span><span class="d">1</span><span class="d">0</span><span class="d">1</span>
+        </div>
+        <div class="sumline">□ + □ + □ + □ = <span class="blank" style="min-width:7mm"></span></div>
+      </div>
+      <div class="trybox">
+        <div class="tl">🚀 Посложнее: <span class="mono" style="font-size:8.6pt;color:var(--ink)">10110₂ = ?</span></div>
+        <div class="bits-table" style="margin:.4mm auto .8mm">
+          <span class="w blankw">□</span><span class="w blankw">□</span><span class="w blankw">□</span><span class="w blankw">□</span><span class="w blankw">□</span>
+          <span class="d">1</span><span class="d">0</span><span class="d">1</span><span class="d">1</span><span class="d">0</span>
+        </div>
+        <div class="sumline">□ + □ + □ + □ + □ = <span class="blank" style="min-width:7mm"></span></div>
+      </div>
+    </div>
+    <div class="card acc-mag">
+      <div class="ctitle"><span class="badge b-mag">✏️</span>Метод деления на 2 <span class="chip-mini cm-mag">10 → 2</span></div>
+      <div class="steps">
+        <div class="st"><span class="n" style="background:var(--mag)">1</span><span>Дели число на 2 и записывай <b>остаток</b> (0 или 1).</span></div>
+        <div class="st"><span class="n" style="background:var(--mag)">2</span><span>Продолжай делить <b>частное</b>, пока оно не станет равно 0.</span></div>
+        <div class="st"><span class="n" style="background:var(--mag)">3</span><span>Выпиши остатки <b>снизу вверх</b> — это двоичное число!</span></div>
+      </div>
+      <div class="ladder" style="grid-template-columns:auto auto;gap:.6mm 4mm">
+        <div class="lrow fill"><span class="start">13</span><span class="op">÷ 2 =</span><span style="width:8mm;text-align:center">6</span><span class="op">ост.</span><b>1</b></div>
+        <div class="lrow fill"><span class="arr">↓ 6</span><span class="op">÷ 2 =</span><span style="width:8mm;text-align:center">3</span><span class="op">ост.</span><b>0</b></div>
+        <div class="lrow fill"><span class="arr">↓ 3</span><span class="op">÷ 2 =</span><span style="width:8mm;text-align:center">1</span><span class="op">ост.</span><b>1</b></div>
+        <div class="lrow fill"><span class="arr">↓ 1</span><span class="op">÷ 2 =</span><span style="width:8mm;text-align:center">0</span><span class="op">ост.</span><b>1</b></div>
+      </div>
+      <div class="ladder-note">⬆ читаем остатки снизу вверх: 13₁₀ = <b>1101₂</b> ✅</div>
+      <div class="trybox" style="border-color:#F0BCD4;background:#FFFBFD;margin-top:1.6mm">
+        <div class="tl" style="color:#B0166A">✏️ Попробуй сам: <span class="mono" style="font-size:8.6pt;color:var(--ink)">10₁₀ = ?</span></div>
+        <div class="ladder">
+          <div class="lrow"><span class="start">10</span><span class="op">÷ 2 =</span><span class="q"></span><span class="op">ост.</span><span class="r"></span></div>
+          <div class="lrow"><span class="q" style="width:7mm;height:3.6mm"></span><span class="op">÷ 2 =</span><span class="q"></span><span class="op">ост.</span><span class="r"></span></div>
+          <div class="lrow"><span class="q" style="width:7mm;height:3.6mm"></span><span class="op">÷ 2 =</span><span class="q"></span><span class="op">ост.</span><span class="r"></span></div>
+          <div class="lrow"><span class="q" style="width:7mm;height:3.6mm"></span><span class="op">÷ 2 =</span><span class="q"></span><span class="op">ост.</span><span class="r"></span></div>
+        </div>
+        <div class="ans-line">Ответ (снизу вверх): <span class="bl" style="flex:1"></span>₂</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ РЯД 3: ВЫЧИСЛЯЕМ (ВАРИАНТЫ) ═══════ -->
+  <div class="card acc-amber" style="min-height:0">
+    <div class="ctitle"><span class="badge b-amber">📝</span>Вычисляем! Переведите числа в двоичный код <small>⏱ время: 5 минут · метод деления на 2</small></div>
+    <div class="calc-cols">
+      <div class="vcard">
+        <div class="vhead">🅰 Вариант 1 <span class="pill">74₁₀ и 101₁₀</span></div>
+        <div class="ladders-pair">
+          <div class="lad">
+            <div class="lnum">74<sub>₁₀</sub></div>
+            <div class="lrow"><span class="start">74</span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="ans">Ответ: <span class="bl"></span>₂</div>
+          </div>
+          <div class="lad">
+            <div class="lnum">101<sub>₁₀</sub></div>
+            <div class="lrow"><span class="start">101</span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="ans">Ответ: <span class="bl"></span>₂</div>
+          </div>
+        </div>
+      </div>
+      <div class="vcard v2">
+        <div class="vhead">🅱 Вариант 2 <span class="pill">81₁₀ и 110₁₀</span></div>
+        <div class="ladders-pair">
+          <div class="lad">
+            <div class="lnum">81<sub>₁₀</sub></div>
+            <div class="lrow"><span class="start">81</span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="ans">Ответ: <span class="bl"></span>₂</div>
+          </div>
+          <div class="lad">
+            <div class="lnum">110<sub>₁₀</sub></div>
+            <div class="lrow"><span class="start">110</span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="lrow"><span class="q" style="width:6.6mm;height:3.4mm"></span><span class="op">÷2=</span><span class="q"></span><span class="op">ост</span><span class="r"></span></div>
+            <div class="ans">Ответ: <span class="bl"></span>₂</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="calc-note">💡 Не забудь: остатки записываем <b>снизу вверх</b> — сначала младший разряд!</div>
+  </div>
+
+  <!-- ═══════ РЯД 4: РЕФЛЕКСИЯ ═══════ -->
+  <div class="refl">
+    <div class="rcell">
+      <div class="rl">📚 Вопрос 1 · Что такое бит?</div>
+      <div class="rbody"><span class="rline"></span><span class="rline"></span></div>
+    </div>
+    <div class="rcell">
+      <div class="rl">🔢 Вопрос 2</div>
+      <div class="rbody"><span style="font-size:7.2pt;line-height:1.3">Чему равно <span class="mono" style="font-weight:800">1010₂</span> в десятичной системе?</span>
+      <span style="display:flex;align-items:flex-end;gap:1.4mm"><span class="mono" style="font-weight:800">=</span><span class="rline" style="flex:1"></span><span class="mono" style="font-weight:800">₁₀</span></span></div>
+    </div>
+    <div class="rcell">
+      <div class="rl">🧠 Вопрос 3 · Какой метод запомнился лучше?</div>
+      <div class="rbody checks">
+        <span class="ck"><span class="sq"></span>📐 Метод разрядов</span>
+        <span class="ck"><span class="sq"></span>✏️ Метод деления на 2</span>
+        <span class="ck"><span class="sq"></span>🤝 Оба метода</span>
+      </div>
+    </div>
+    <div class="rcell">
+      <div class="rl">😊 Вопрос 4 · Настроение после урока</div>
+      <div class="rbody"><div class="emojis"><span>🤩</span><span>🙂</span><span>😐</span><span>😕</span><span>😢</span></div>
+      <span style="font-size:6.4pt;font-weight:700;color:var(--muted);text-align:center">обведи свой смайлик</span></div>
+    </div>
+    <div class="rcell">
+      <div class="rl">⭐ Вопрос 5 · Оцени свою работу</div>
+      <div class="rbody"><div class="stars"><b>☆</b><b>☆</b><b>☆</b><b>☆</b><b>☆</b></div>
+      <span style="font-size:6.4pt;font-weight:700;color:var(--muted);text-align:center">закрась звёзды</span></div>
+    </div>
+  </div>
+
+  <!-- ═══════ ПОДВАЛ ═══════ -->
+  <div class="foot">
+    <span>🤖 Робот Битик верит в тебя: каждая ошибка — шаг к пониманию! 💪</span>
+    <span class="bin">01110101 01100100 01100001 01110104 01101001</span>
+    <span>Материалы: <a href="https://val-sk.github.io/info">val-sk.github.io/info</a></span>
+  </div>
+
+</div>
+
+</body>
+</html>
