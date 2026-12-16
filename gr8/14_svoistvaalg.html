@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Свойства алгоритма — веб-тест · 8 класс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0e1a2b; --ink2:#3c4f68; --paper:#eef1f6; --panel:#ffffff; --line:#d8dfe9;
+  --ok:#2b8a3e; --okbg:#eafbef; --bad:#c92a2a; --badbg:#fff3f3;
+  --home:#f59f00;  --home-d:#7d5200;
+  --ocean:#0c8599; --ocean-d:#075765;
+  --mount:#2f9e44; --mount-d:#1c642c;
+  --space:#e8590c; --space-d:#963a06;
+  --social:#c2255c;--social-d:#831740;
+  --assess:#3b5bdb;--assess-d:#263c94;
+  --disp:'Unbounded',sans-serif; --body:'Golos Text',system-ui,sans-serif; --mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body); color:var(--ink); background:
+  radial-gradient(circle at 1px 1px, rgba(14,26,43,.08) 1px, transparent 0) 0 0/22px 22px,
+  var(--paper);
+  padding-top:52px; font-size:16px; line-height:1.55;
+}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+a{color:var(--assess)}
+b{font-weight:700}
+::selection{background:#ffd43b}
+
+/* ---------- HUD ---------- */
+.hud{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--ink);color:#e8eef7;
+  display:flex;align-items:center;gap:14px;padding:10px 16px;font-family:var(--mono);font-size:12px;
+  border-bottom:3px solid #ffd43b}
+.hud .logo{font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:.06em;white-space:nowrap}
+.hud .logo span{color:#ffd43b}
+.hud-dots{display:flex;gap:5px;flex-wrap:wrap;flex:1;justify-content:center}
+.dot{width:18px;height:18px;border:1.5px solid #55708f;display:grid;place-items:center;
+  font-size:9px;border-radius:4px;transition:.3s;text-decoration:none;color:#8fa3bd}
+.dot:hover{border-color:#ffd43b;color:#ffd43b}
+.dot.done{color:#04280f;font-weight:700}
+.dot.dot-ok{background:#51cf66;border-color:#51cf66}
+.dot.dot-bad{background:#ff8787;border-color:#ff8787}
+.dot-fin{width:auto;padding:0 6px}
+.hud-pct{white-space:nowrap;color:#ffd43b;font-weight:700}
+.hud-line{position:absolute;left:0;bottom:-3px;height:3px;background:#ffd43b;width:0%;transition:width .5s}
+
+/* ---------- HERO ---------- */
+.hero{background:#0b1626;color:#eef2f7;position:relative;overflow:hidden;padding:64px 0 0}
+.hero::before{content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:36px 36px}
+.hero::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(560px 300px at 12% 8%, rgba(12,133,153,.20), transparent 70%),
+             radial-gradient(560px 320px at 90% 90%, rgba(232,89,12,.14), transparent 70%)}
+.tok{position:absolute;font-family:var(--mono);font-size:13px;color:#ffd43b;opacity:.16;animation:drift 9s ease-in-out infinite alternate;z-index:1}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-26px)}}
+.hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:44px;align-items:center;padding-bottom:56px}
+.term{background:#08101d;border:1.5px solid #2a3d58;border-radius:10px;box-shadow:8px 8px 0 rgba(0,0,0,.35)}
+.term-bar{display:flex;gap:6px;align-items:center;padding:9px 12px;border-bottom:1.5px solid #2a3d58;font-family:var(--mono);font-size:11px;color:#6c84a3}
+.term-bar i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.term-body{padding:16px 16px 20px;font-family:var(--mono);font-size:13.5px;line-height:1.9;min-height:150px;color:#bcd2ec}
+.term-body .p{color:#51cf66}
+.cursor{display:inline-block;width:9px;height:16px;background:#ffd43b;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.h-label{font-family:var(--mono);color:#ffd43b;font-size:13px;letter-spacing:.22em;margin-bottom:14px}
+h1{font-family:var(--disp);font-weight:900;font-size:clamp(34px,5.4vw,58px);line-height:1.04;letter-spacing:.01em;text-transform:uppercase}
+h1 .outline{color:transparent;-webkit-text-stroke:2px #ffd43b}
+.h-sub{margin:18px 0 20px;color:#b9c8dc;font-size:17px;max-width:520px}
+.h-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.hchip{font-family:var(--mono);font-size:12px;border:1.5px solid #3a506e;padding:6px 11px;border-radius:999px;transition:.2s;cursor:default}
+.hchip:hover{transform:translateY(-3px);border-color:#ffd43b;color:#ffd43b}
+.btn{display:inline-block;font:600 15px var(--body);background:#ffd43b;color:var(--ink);border:2px solid var(--ink);
+  padding:12px 20px;border-radius:9px;box-shadow:4px 4px 0 rgba(0,0,0,.45);cursor:pointer;text-decoration:none;transition:.15s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 rgba(0,0,0,.45)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(0,0,0,.45)}
+.btn.ghost{background:transparent;color:#eef2f7;border-color:#eef2f7}
+.h-btns{display:flex;gap:14px;flex-wrap:wrap}
+.ticker{position:relative;z-index:2;background:#ffd43b;color:var(--ink);overflow:hidden;border-top:2px solid var(--ink)}
+.ticker-in{display:flex;gap:0;white-space:nowrap;width:max-content;animation:tick 26s linear infinite;font-family:var(--disp);font-weight:700;font-size:13px;padding:9px 0;letter-spacing:.12em}
+@keyframes tick{to{transform:translateX(-50%)}}
+.ticker-in span{padding:0 18px}
+
+/* ---------- SECTIONS ---------- */
+section{padding:56px 0}
+.sec-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.sec-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.24em;color:var(--ink2)}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(24px,3.4vw,36px);text-transform:uppercase;letter-spacing:.01em}
+.sec-line{height:4px;width:88px;margin:14px 0 30px;border-radius:2px}
+
+/* ---------- THEORY ---------- */
+.theory-grid{display:grid;grid-template-columns:330px 1fr;gap:28px;align-items:start}
+.t-aside{position:sticky;top:70px;display:flex;flex-direction:column;gap:16px}
+.def-card{background:var(--ink);color:#eef2f7;padding:24px;border-radius:12px;box-shadow:8px 8px 0 rgba(14,26,43,.15)}
+.def-card .k{font-family:var(--mono);font-size:11px;color:#ffd43b;letter-spacing:.2em;margin-bottom:10px}
+.def-card p{font-size:16.5px;line-height:1.6}
+.def-card p b{color:#ffd43b}
+.isp-card{background:#fff;border:1.5px solid var(--line);padding:20px;border-radius:12px;box-shadow:6px 6px 0 rgba(14,26,43,.08);font-size:14.5px}
+.isp-card .k{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--ocean-d);margin-bottom:8px}
+.prop{display:grid;grid-template-columns:74px 1fr;gap:18px;background:#fff;border:1.5px solid var(--line);
+  border-left:7px solid var(--pc);border-radius:12px;padding:20px 22px;margin-bottom:16px;box-shadow:6px 6px 0 rgba(14,26,43,.07);
+  transition:transform .25s, box-shadow .25s}
+.prop:hover{transform:translateY(-4px);box-shadow:8px 12px 0 rgba(14,26,43,.09)}
+.prop .pn{font-family:var(--disp);font-weight:900;font-size:34px;color:var(--pc);opacity:.9}
+.prop h3{font-family:var(--disp);font-weight:700;font-size:18px;margin-bottom:7px;display:flex;gap:9px;align-items:center}
+.prop .em{font-size:19px}
+.prop p{color:var(--ink2);font-size:15px}
+.prop .ex{margin-top:11px;font-family:var(--mono);font-size:12.5px;background:var(--paper);border:1px dashed var(--line);padding:8px 11px;border-radius:7px;color:var(--ink)}
+
+/* ---------- QUESTION CARDS ---------- */
+.d-home{--dom:var(--home);--domd:var(--home-d)}
+.d-ocean{--dom:var(--ocean);--domd:var(--ocean-d)}
+.d-mount{--dom:var(--mount);--domd:var(--mount-d)}
+.d-space{--dom:var(--space);--domd:var(--space-d)}
+.d-social{--dom:var(--social);--domd:var(--social-d)}
+.d-assess{--dom:var(--assess);--domd:var(--assess-d)}
+.q-card{position:relative;background:#fff;border:1.5px solid var(--line);border-left:8px solid var(--dom);
+  border-radius:12px;padding:24px 26px 22px;margin-bottom:26px;box-shadow:7px 7px 0 rgba(14,26,43,.08);overflow:hidden}
+.q-num-big{position:absolute;right:12px;top:-6px;font-family:var(--disp);font-weight:900;font-size:76px;color:var(--dom);opacity:.10;pointer-events:none}
+.q-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-family:var(--mono)}
+.tag{font-size:11px;font-weight:700;letter-spacing:.14em;color:#fff;background:var(--dom);padding:4px 10px;border-radius:5px}
+.d-home .tag{color:#3d2a00}
+.q-type{font-size:11px;color:var(--ink2);border:1px solid var(--line);padding:4px 9px;border-radius:5px;background:var(--paper)}
+.q-points{font-size:11px;color:var(--domd);margin-left:auto;font-weight:700}
+.q-card h3{font-size:18.5px;line-height:1.5;margin-bottom:16px;font-weight:700;max-width:86%}
+.q-body{margin-bottom:6px}
+.q-foot{display:flex;align-items:center;gap:14px;margin-top:16px}
+.hint{font-family:var(--mono);font-size:11.5px;color:var(--ink2)}
+.check-btn{font:700 14px var(--body);background:var(--dom);color:#fff;border:2px solid var(--domd);
+  padding:10px 22px;border-radius:8px;box-shadow:4px 4px 0 rgba(14,26,43,.22);cursor:pointer;transition:.15s}
+.check-btn:hover:not(:disabled){transform:translate(-1px,-1px)}
+.check-btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(14,26,43,.22)}
+.check-btn:disabled{opacity:.45;cursor:not-allowed}
+.q-card.locked .q-body{pointer-events:none;opacity:.8}
+.q-card.locked .check-btn,.q-card.locked .hint{display:none}
+.feedback{margin-top:16px}
+.fb{border-radius:9px;padding:14px 16px;font-size:15px;line-height:1.55;border:1.5px solid}
+.fb-ok{background:var(--okbg);border-color:var(--ok)}
+.fb-bad{background:var(--badbg);border-color:var(--bad)}
+.fb b{display:block;margin-bottom:4px;font-family:var(--disp);font-size:13.5px;letter-spacing:.03em}
+.fb-ok b{color:var(--ok)} .fb-bad b{color:var(--bad)}
+
+/* options */
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:9px;
+  padding:11px 14px;margin-bottom:9px;cursor:pointer;transition:.15s;background:#fff;font-size:15.5px}
+.opt:hover{border-color:var(--dom);transform:translateX(4px)}
+.opt input{position:absolute;opacity:0}
+.opt .box{flex:none;width:20px;height:20px;border:2px solid var(--ink2);border-radius:50%;margin-top:1px;position:relative;transition:.15s}
+.opt.chk .box{border-radius:5px}
+.opt input:checked ~ .box{border-color:var(--dom)}
+.opt input:checked ~ .box::after{content:'';position:absolute;inset:4px;background:var(--dom);border-radius:50%}
+.opt.chk input:checked ~ .box::after{border-radius:2px}
+.opt:has(input:checked){border-color:var(--dom);background:color-mix(in srgb,var(--dom) 7%,#fff)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right .box{border-color:var(--ok)} .opt.right .box::after{background:var(--ok)}
+.opt.wrongpick{border-color:var(--bad);background:var(--badbg)}
+.opt.wrongpick .box{border-color:var(--bad)} .opt.wrongpick .box::after{background:var(--bad)}
+.txt-input{font:500 16px var(--body);border:2px solid var(--ink2);border-radius:8px;padding:10px 14px;width:min(320px,100%)}
+.txt-input:focus{outline:none;border-color:var(--dom)}
+
+/* matching */
+.match{display:grid;grid-template-columns:230px 1fr;gap:18px}
+.chips{display:flex;flex-direction:column;gap:8px}
+.chip{font:600 13.5px var(--body);background:var(--dom);color:#fff;border:2px solid var(--domd);
+  padding:9px 12px;border-radius:8px;cursor:pointer;transition:.15s;text-align:center}
+.d-space .chip,.d-assess .chip{color:#fff}
+.chip.sel{outline:3px solid var(--ink);outline-offset:2px;transform:scale(1.03)}
+.chip.used{opacity:.25;pointer-events:none}
+.slot{border:1.5px dashed var(--ink2);border-radius:9px;padding:10px 12px;margin-bottom:9px;background:#fbfcfe}
+.slot .def{font-size:14px;color:var(--ink2);margin-bottom:7px}
+.slot .drop{font:700 13px var(--body);border:1.5px solid var(--line);border-radius:7px;padding:7px 10px;background:#fff;cursor:pointer;transition:.15s;color:var(--ink2)}
+.slot .drop.filled{background:var(--dom);border-color:var(--domd);color:#fff}
+.d-home .slot .drop.filled{color:#3d2a00}
+.slot .drop.sel-target{outline:3px solid var(--ink);outline-offset:1px}
+.slot.right{border-color:var(--ok);border-style:solid;background:var(--okbg)}
+.slot.wrong{border-color:var(--bad);border-style:solid;background:var(--badbg)}
+
+/* ordering */
+.ord{list-style:none;counter-reset:st}
+.ord li{counter-increment:st;display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);
+  border-radius:9px;padding:10px 13px;margin-bottom:8px;background:#fff;font-size:15px}
+.ord li::before{content:counter(st,decimal-leading-zero);font-family:var(--disp);font-weight:700;font-size:13px;color:var(--dom)}
+.ord .mv{margin-left:auto;display:flex;gap:6px}
+.ord button{width:30px;height:30px;border:1.5px solid var(--ink2);background:#fff;border-radius:7px;cursor:pointer;font-size:14px;transition:.12s}
+.ord button:hover{background:var(--dom);color:#fff;border-color:var(--domd)}
+
+/* simulations */
+.sim{border:1.5px solid var(--line);border-radius:11px;background:#f6f9fc;padding:16px;margin-bottom:14px}
+.sim-top{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px;align-items:flex-start}
+.prog{display:flex;gap:7px;flex-wrap:wrap;flex:1}
+.cmd{font-family:var(--mono);font-size:12px;background:#fff;border:1.5px solid var(--ink2);border-radius:7px;padding:7px 10px;position:relative;transition:.2s}
+.cmd i{font-style:normal;color:var(--domd);margin-right:6px;font-weight:700}
+.cmd.active{border-color:var(--dom);box-shadow:0 0 0 3px color-mix(in srgb,var(--dom) 25%,transparent)}
+.cmd.done{opacity:.45}
+.cmd.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.sim-ctrl{display:flex;gap:8px}
+.sim-btn{font:700 13px var(--body);border:2px solid var(--domd);background:var(--dom);color:#fff;padding:9px 15px;border-radius:8px;cursor:pointer;transition:.15s}
+.d-home .sim-btn{color:#3d2a00}
+.sim-btn.alt{background:#fff;color:var(--ink);border-color:var(--ink2)}
+.sim-btn:disabled{opacity:.5;cursor:not-allowed}
+.sim-log{width:100%;font-family:var(--mono);font-size:12.5px;color:var(--ink2);border-top:1px dashed var(--line);padding-top:9px}
+.sim-log.err{color:var(--bad);font-weight:700}
+.sim-log.ok{color:var(--ok);font-weight:700}
+.grid{position:relative;width:306px;height:202px;margin:0 auto;background:#dcebf2;border:2px solid var(--ocean-d);border-radius:10px}
+.cell{position:absolute;width:46px;height:46px;border-radius:8px;background:#e9f3f8;box-shadow:inset 0 0 0 1px #c8dcea;display:grid;place-items:center;font-size:21px;transition:background .3s}
+.cell.rock{background:#5d6b7a;box-shadow:inset 0 0 0 2px #46525f}
+.cell.base{background:#fff3bf;box-shadow:inset 0 0 0 2px var(--home-d);font:700 9px var(--mono);color:var(--home-d);letter-spacing:.08em;animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 2px var(--home-d),0 0 0 5px rgba(245,159,0,.22)}}
+.cell.trail{background:#b8dff0}
+.sub{position:absolute;width:32px;height:19px;background:#ffd43b;border:2px solid var(--home-d);border-radius:10px;transition:left .38s,top .38s,transform .3s;z-index:3}
+.sub::before{content:'';position:absolute;right:-7px;top:4px;border-left:7px solid var(--home-d);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.sub::after{content:'';position:absolute;left:6px;top:4px;width:7px;height:7px;background:#0c8599;border-radius:50%}
+.sub.alarm{animation:shake .5s 3}
+@keyframes shake{25%{transform:translateX(-4px) rotate(var(--rot,0deg))}75%{transform:translateX(4px) rotate(var(--rot,0deg))}}
+.sci{font-family:var(--mono);font-size:12px;color:var(--ocean-d);margin-bottom:12px}
+.sci b{color:var(--ink)}
+
+/* kettle */
+.ket-grid{display:grid;grid-template-columns:1fr 1fr 220px;gap:16px}
+.ket-pool .chip{background:var(--home);border-color:var(--home-d);color:#3d2a00;margin-bottom:8px;display:block;text-align:left}
+.ket-prog .pslot{border:1.5px dashed var(--ink2);border-radius:8px;padding:8px 11px;margin-bottom:7px;font-size:13.5px;
+  color:var(--ink2);cursor:pointer;display:flex;gap:9px;align-items:center;background:#fff;min-height:38px;transition:.15s}
+.ket-prog .pslot.filled{border-style:solid;border-color:var(--home-d);background:#fff8e6;color:var(--ink);font-weight:600}
+.ket-prog .pslot .n{font-family:var(--disp);font-size:11px;color:var(--home-d)}
+.ket-visual{border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:14px;text-align:center}
+.kettle{font-size:52px;line-height:1;display:inline-block;position:relative}
+.steam span{position:absolute;top:-18px;left:50%;font-size:16px;opacity:0;color:#9aa7b5}
+.hot .steam span{animation:steam 1.6s ease-out infinite}
+.hot .steam span:nth-child(2){animation-delay:.5s;left:38%}
+.hot .steam span:nth-child(3){animation-delay:1s;left:62%}
+@keyframes steam{0%{opacity:0;transform:translate(-50%,0)}30%{opacity:.9}100%{opacity:0;transform:translate(-50%,-26px)}}
+.temp{height:12px;border:1.5px solid var(--ink2);border-radius:6px;margin:14px 0 6px;overflow:hidden;background:#eef4ff}
+.temp i{display:block;height:100%;width:14%;background:linear-gradient(90deg,#74c0fc,#ffa94d,#ff6b6b);transition:width 1s ease}
+.temp-val{font-family:var(--mono);font-size:13px;color:var(--ink2)}
+.ket-status{font-family:var(--mono);font-size:12px;margin-top:10px;min-height:34px;color:var(--ink2)}
+.ket-status.err{color:var(--bad);font-weight:700}
+.ket-status.ok{color:var(--ok);font-weight:700}
+
+/* formative & results */
+.f-card{background:#fff;border:1.5px solid var(--line);border-left:8px solid var(--assess);border-radius:12px;
+  padding:22px 24px;margin-bottom:20px;box-shadow:7px 7px 0 rgba(14,26,43,.08)}
+.f-card h3{font-size:17px;margin-bottom:14px}
+.selfrow{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.selfrow:last-child{border:none}
+.selfrow .sn{font-weight:600;font-size:14.5px}
+.self-opts{display:flex;gap:8px;flex-wrap:wrap}
+.self-opts label{font:600 12.5px var(--body);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;transition:.15s;background:#fff}
+.self-opts input{display:none}
+.self-opts input:checked + span{color:#fff}
+.self-opts label:has(input:checked){background:var(--assess);border-color:var(--assess-d);color:#fff}
+.f3fb{margin-top:10px;font-size:14px;font-family:var(--mono)}
+.results{background:var(--ink);color:#eef2f7;border-radius:14px;padding:32px;box-shadow:10px 10px 0 rgba(14,26,43,.18)}
+.res-top{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.res-score{font-family:var(--disp);font-weight:900;font-size:60px;color:#ffd43b;line-height:1}
+.res-score small{font-size:22px;color:#8fa3bd}
+.res-grade{font-family:var(--disp);font-weight:700;font-size:15px;border:2px solid #ffd43b;color:#ffd43b;padding:8px 16px;border-radius:9px}
+.res-msg{flex:1;min-width:220px;color:#c6d3e4}
+.results h3{font-family:var(--disp);font-size:14px;color:#ffd43b;margin:18px 0 8px;letter-spacing:.06em}
+.results ul{list-style:none}
+.results li{padding:7px 0;border-bottom:1px solid #2a3d58;font-size:14.5px}
+.res-btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+
+footer{background:var(--ink);color:#8fa3bd;padding:30px 0;font-size:13px;border-top:3px solid #ffd43b}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--mono)}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr;gap:30px}
+  .theory-grid{grid-template-columns:1fr}
+  .t-aside{position:static}
+  .match{grid-template-columns:1fr}
+  .ket-grid{grid-template-columns:1fr}
+  .selfrow{grid-template-columns:1fr}
+  .q-card h3{max-width:100%}
+  .hud-dots .dot{width:14px;height:14px;font-size:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- HUD -->
+<div class="hud">
+  <div class="logo">АЛГОРИТМЫ·<span>8</span></div>
+  <div class="hud-dots" id="hudDots">
+    <a class="dot" id="dot1" href="#q1">1</a><a class="dot" id="dot2" href="#q2">2</a><a class="dot" id="dot3" href="#q3">3</a>
+    <a class="dot" id="dot4" href="#q4">4</a><a class="dot" id="dot5" href="#q5">5</a><a class="dot" id="dot6" href="#q6">6</a>
+    <a class="dot" id="dot7" href="#q7">7</a><a class="dot" id="dot8" href="#q8">8</a><a class="dot" id="dot9" href="#q9">9</a>
+    <a class="dot" id="dot10" href="#q10">10</a><a class="dot dot-fin" href="#formative">финиш</a>
+  </div>
+  <div class="hud-pct" id="hudPct">0%</div>
+  <div class="hud-line" id="progFill"></div>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <span class="tok" style="top:14%;left:6%;animation-duration:8s">вперёд</span>
+  <span class="tok" style="top:70%;left:12%;animation-duration:11s">повтори 3 раза</span>
+  <span class="tok" style="top:24%;left:46%;animation-duration:9s;color:#51cf66">если … то …</span>
+  <span class="tok" style="top:82%;left:58%;animation-duration:10s">стоп</span>
+  <span class="tok" style="top:12%;left:78%;animation-duration:12s;color:#ff8787">начало → конец</span>
+  <span class="tok" style="top:58%;left:88%;animation-duration:8s">шаг 04</span>
+  <div class="wrap hero-grid">
+    <div class="term">
+      <div class="term-bar"><i style="background:#ff6b6b"></i><i style="background:#ffd43b"></i><i style="background:#51cf66"></i>&nbsp;терминал_ученика</div>
+      <div class="term-body" id="term"></div>
+    </div>
+    <div>
+      <div class="h-label">ИНФОРМАТИКА · 8 КЛАСС · ВЕБ-ТЕСТ</div>
+      <h1>Свойства <span class="outline">алгоритма</span></h1>
+      <p class="h-sub">10 миссий из реальной жизни: умный дом, океан, горы, космос и соцсети. Разберись, почему одни алгоритмы работают, а другие — ломаются.</p>
+      <div class="h-chips">
+        <span class="hchip">🏠 умный дом</span><span class="hchip">🌊 океан</span><span class="hchip">⛰️ горы</span>
+        <span class="hchip">🚀 космос</span><span class="hchip">💬 соцсети</span>
+      </div>
+      <div class="h-btns">
+        <a class="btn" href="#theory">📖 Сначала теория</a>
+        <a class="btn ghost" href="#q1">🚀 Сразу к миссиям</a>
+      </div>
+    </div>
+  </div>
+  <div class="ticker"><div class="ticker-in" id="ticker">
+    <span>ДИСКРЕТНОСТЬ ◆</span><span>ОПРЕДЕЛЁННОСТЬ ◆</span><span>ПОНЯТНОСТЬ ◆</span><span>РЕЗУЛЬТАТИВНОСТЬ ◆</span><span>МАССОВОСТЬ ◆</span><span>АЛГОРИТМ = Д·О·П·Р·М ◆</span>
+    <span>ДИСКРЕТНОСТЬ ◆</span><span>ОПРЕДЕЛЁННОСТЬ ◆</span><span>ПОНЯТНОСТЬ ◆</span><span>РЕЗУЛЬТАТИВНОСТЬ ◆</span><span>МАССОВОСТЬ ◆</span><span>АЛГОРИТМ = Д·О·П·Р·М ◆</span>
+  </div></div>
+</header>
+
+<!-- THEORY -->
+<section id="theory">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-kicker">БЛОК 00</span><h2>Брифинг: теория</h2></div>
+    <div class="sec-line" style="background:var(--ink)"></div>
+    <div class="theory-grid">
+      <aside class="t-aside">
+        <div class="def-card">
+          <div class="k">ОПРЕДЕЛЕНИЕ</div>
+          <p><b>Алгоритм</b> — это конечная последовательность точно заданных шагов, выполнение которой приводит от исходных данных к результату за конечное время.</p>
+        </div>
+        <div class="isp-card">
+          <div class="k">ИСПОЛНИТЕЛЬ И СЧИ</div>
+          <b>Исполнитель</b> — тот, кто выполняет алгоритм: робот, программа или человек, действующий по инструкции. Он понимает <b>только команды из своей системы команд (СЧИ)</b> и никогда не «додумывает» сам.
+        </div>
+        <div class="isp-card">
+          <div class="k">КАК РЕШАТЬ</div>
+          Читай ситуацию → ищи, какое из пяти свойств нарушено → нажимай «Проверить» → читай объяснение, даже если ответил верно.
+        </div>
+      </aside>
+      <div>
+        <div class="prop reveal" id="p1" style="--pc:var(--home)">
+          <div class="pn">01</div>
+          <div><h3><span class="em">🧩</span>ДИСКРЕТНОСТЬ</h3>
+          <p>Алгоритм делится на отдельные шаги-команды. Каждый шаг выполняется за конечное время, и к следующему шагу исполнитель переходит только после завершения предыдущего.</p>
+          <div class="ex">🏠 Робот-пылесос: просканируй → построй маршрут → убери → вернись на базу.</div></div>
+        </div>
+        <div class="prop reveal" id="p2" style="--pc:var(--mount)">
+          <div class="pn">02</div>
+          <div><h3><span class="em">🎯</span>ОПРЕДЕЛЁННОСТЬ (ТОЧНОСТЬ)</h3>
+          <p>Каждый шаг однозначен: при одинаковых исходных данных алгоритм всегда даёт одинаковый результат. Никаких «примерно», «на глаз» и «по вкусу».</p>
+          <div class="ex">✅ «Добавь 5 г соли» &nbsp;·&nbsp; ❌ «Добавь соль по вкусу»</div></div>
+        </div>
+        <div class="prop reveal" id="p3" style="--pc:var(--ocean)">
+          <div class="pn">03</div>
+          <div><h3><span class="em">🧠</span>ПОНЯТНОСТЬ</h3>
+          <p>Все команды должны входить в систему команд исполнителя (СЧИ) — набор действий, которые он в принципе умеет выполнять.</p>
+          <div class="ex">🏠 Умной колонке нельзя скомандовать «свари борщ» — такой команды нет в её СЧИ.</div></div>
+        </div>
+        <div class="prop reveal" id="p4" style="--pc:var(--space)">
+          <div class="pn">04</div>
+          <div><h3><span class="em">⏱️</span>РЕЗУЛЬТАТИВНОСТЬ (КОНЕЧНОСТЬ)</h3>
+          <p>Алгоритм обязан завершиться за конечное число шагов и выдать результат либо понятное сообщение о том, что задача не решается.</p>
+          <div class="ex">🏠 Таймер полива выключает воду через 10 минут — цикл не бесконечен.</div></div>
+        </div>
+        <div class="prop reveal" id="p5" style="--pc:var(--social)">
+          <div class="pn">05</div>
+          <div><h3><span class="em">🌍</span>МАССОВОСТЬ</h3>
+          <p>Алгоритм рассчитан на целый класс однотипных задач: исходные данные могут меняться, а способ решения остаётся одним и тем же.</p>
+          <div class="ex">🚀 Навигатор строит маршрут для любой пары точек, а не только «дом → школа».</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUESTIONS -->
+<section id="quiz" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-kicker">БЛОК 01–10</span><h2>10 миссий — 7 форматов</h2></div>
+    <div class="sec-line" style="background:var(--home)"></div>
+
+    <!-- Q1 -->
+    <div class="q-card d-home reveal" id="q1">
+      <span class="q-num-big">01</span>
+      <div class="q-head"><span class="tag">🏠 УМНЫЙ ДОМ</span><span class="q-type">одиночный выбор</span><span class="q-points">1 балл</span></div>
+      <h3>Утром контроллер умного дома получил четыре записи. Какая из них — алгоритм?</h3>
+      <div class="q-body">
+        <label class="opt"><input type="radio" name="q1" value="a"><span class="box"></span><span>Расписание: свет — 7:00, шторы — 7:05, кофемашина — 7:10</span></label>
+        <label class="opt" data-correct><input type="radio" name="q1" value="b"><span class="box"></span><span>Последовательность: выключи будильник → включи свет на кухне → открой шторы → запусти кофемашину</span></label>
+        <label class="opt"><input type="radio" name="q1" value="c"><span class="box"></span><span>Дом с датчиками света, температуры и движения</span></label>
+        <label class="opt"><input type="radio" name="q1" value="d"><span class="box"></span><span>Температура в комнате сейчас 22 °C</span></label>
+      </div>
+      <div class="q-foot"><button class="check-btn" data-chk="1">Проверить</button><span class="hint">выбери один вариант</span></div>
+      <div class="feedback" hidden></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q-card d-ocean reveal" id="q2">
+      <span class="q-num-big">02</span>
+      <div class="q-head"><span class="tag">🌊 ОКЕАН</span><span class="q-type">множественный выбор</span><span class="q-points">1 балл</span></div>
+      <h3>Океанологи запускают алгоритм управления сетью буёв-датчиков. Отметь <b>все</b> свойства, которыми обязан обладать любой алгоритм:</h3>
+      <div class="q-body">
+        <label class="opt chk"><input type="checkbox" name="q2" value="a" data-correct><span class="box"></span><span>Дискретность</span></label>
+        <label class="opt chk"><input type="checkbox" name="q2" value="b" data-correct><span class="box"></span><span>Определённость</span></label>
+        <label class="opt chk"><input type="checkbox" name="q2" value="c"><span class="box"></span><span>Неоднозначность</span></label>
+        <label class="opt chk"><input type="checkbox" name="q2" value="d" data-correct><span class="box"></span><span>Понятность</span></label>
+        <label class="opt chk"><input type="checkbox" name="q2" value="e"><span class="box"></span><span>Субъективность</span></label>
+        <label class="opt chk"><input type="checkbox" name="q2" value="f" data-correct><span class="box"></span><span>Результативность</span></label>
+      </div>
+      <div class="q-foot"><button class="check-btn" data-chk="2">Проверить</button><span class="hint">правильных ответов несколько · балл только за полный набор</span></div>
+      <div class="feedback" hidden></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="q-card d-mount reveal" id="q3">
+      <span class="q-num-big">03</span>
+      <div class="q-head"><span class="tag">⛰️ ГОРЫ</span><span class="q-type">верно / неверно</span><span class="q-points">1 балл</span></div>
+      <h3>Группа туристов получила инструкцию проводника: «Идите туда, где посветлее». Каждый шаг такой инструкции можно понять по-разному. Это нарушение <b>дискретности</b>.</h3>
+      <div class="q-body">
+        <label class="opt"><input type="radio" name="q3" value="yes"><span class="box"></span><span>Верно</span></label>
+        <label class="opt" data-correct><input type="radio" name="q3" value="no"><span class="box"></span><span>Неверно</span></label>
+      </div>
+      <div class="q-foot"><button class="check-btn" data-chk="3">Проверить</button></div>
+      <div class="feedback" hidden></div>
+    </div>
+
+    <!-- Q4 matching -->
+    <div class="q-card d-space reveal" id="q4">
+      <span class="q-num-big">04</span>
+      <div class="q-head"><span class="tag">🚀 КОСМОС</span><span class="q-type">установи соответствие</span><span class="q-points">1 балл</span></div>
+      <h3>Перед стыковкой грузового корабля с МКС бортовой компьютер проверяет алгоритм по пяти свойствам. Соедини свойство с его описанием: щёлкни по свойству слева, затем по окошку у описания.</h3>
+      <div class="q-body">
+        <div class="match">
+          <div class="chips" id="pool4">
+            <div class="chip" data-k="p4">Результативность</div>
+            <div class="chip" data-k="p2">Определённость</div>
+            <div class="chip" data-k="p5">Массовость</div>
+            <div class="chip" data-k="p1">Дискретность</div>
+            <div class="chip" data-k="p3">Понятность</div>
+          </div>
+          <div class="slots">
+            <div class="slot" data-key="p3"><div class="def">Команды берутся только из системы команд исполнителя (СЧИ).</div><div class="drop">выбери свойство…</div></div>
+            <div class="slot" data-key="p1"><div class="def">Алгоритм состоит из отдельных шагов; следующий шаг — после завершения предыдущего.</div><div class="drop">выбери свойство…</div></div>
+            <div class="slot" data-key="p5"><div class="def">Один алгоритм решает целый класс однотипных задач.</div><div class="drop">выбери свойство…</div></div>
+            <div class="slot" data-key="p2"><div class="def">Каждый шаг понимается однозначно, без «примерно» и «по вкусу».</div><div class="drop">выбери свойство…</div></div>
+            <div class="slot" data-key="p4"><div class="def">Работа завершается за конечное число шагов и даёт результат.</div><div class="drop">выбери свойство…</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="q-foot"><button class="check-btn" data-chk="4">Проверить</button><span class="hint">заполни все пять окошек</span></div>
+      <div class="feedback" hidden></div>
+    </div>
+
+    <!-- Q5 ordering -->
+    <div class="q-card d-home reveal" id="q5">
+      <span class="q-num-big">05</span>
+      <div class="q-head"><span class="tag">🏠 УМНЫЙ ДОМ</span><span class="q-type">восстанови порядок</span><span class="q-points">1 балл</span></div>
+      <h3>Робот-пылесос получил задачу «убери комнату». Шаги перепутались. Восстанови правильный порядок стрелками ↑ ↓ — помни про дискретность: шаг за шагом.</h3>
+      <div class="q-body"><ol class="ord" id="ord5"></ol></div>
+      <div class="q-foot"><button class="check-btn" data-chk="5">Проверить</button></div>
+      <div class="feedback" hidden></div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="q-card d-social reveal" id="q6">
+      <span class="q-num-big">06</span>
+      <div class="q-head"><span class="tag">💬 СОЦСЕТИ</span><span class="q-type">одиночный выбор</span><span class="q-points">1 балл</span></div>
+      <h3>Разработчик записал для алгоритма ленты команду: «Покажи пользователю что-нибудь интересное». Почему это плохая команда?</h3>
+      <div class="q-body">
+        <label class="opt"><input type="radio" name="q6" value="a"><span class="box"></span><span>Она слишком длинная для памяти сервера</span></label>
+        <label class="opt" data-correct><input type="radio" name="q6" value="b"><span class="box"></span><span>«Интересное» не определено точно — у каждого пользователя оно своё</span></label>
+        <label class="opt"><input type="radio" name="q6" value="c"><span class="box"></span><span>Она состоит из слишком большого числа шагов</span></label>
+        <label class="opt"><input type="radio" name="q6" value="d"><span class="box"></span><span>Лента не может показывать видео</span></label>
+      </div>
+      <div class="q-foot"><button class="check-btn" data-chk="6">Проверить</button><span class="hint">вспомни блок 02 теории</span></div>
+      <div class="feedback" hidden></div>
+    </div>
+
+    <!-- Q7 interactive model A -->
+    <div class="q-card d-ocean reveal" id="q7">
+      <span class="q-num-big">07</span>
+      <div class="q-head"><span class="tag">🌊 ОКЕАН</span><span class="q-type">интерактивная модель</span><span class="q-points">1 балл</span></div>
+      <h3>Подводный аппарат должен дойти до исследовательской базы. Сначала <b>запусти модель</b> и посмотри, что произойдёт с программой.</h3>
+      <div class="q-body">
+        <div class="sci">СЧИ аппарата: <b>вперёд</b> · <b>поверни вправо</b> · <b>поверни влево</b> — и ничего больше.</div>
+        <div class="sim">
+          <div class="sim-top">
+            <div class="prog" id="progA"></div>
+            <div class="sim-ctrl"><button class="sim-btn" id="runA">▶ Запустить</button><button class="sim-btn alt" id="resetA">Сброс</button></div>
+            <div class="sim-log" id="logA">// аппарат готов к запуску…</div>
+          </div>
+          <div class="grid" id="gridA"></div>
+        </div>
+        <label class="opt"><input type="radio" name="q7" value="a"><span class="box"></span><span>Дискретность — шагов слишком много</span></label>
+        <label class="opt" data-correct><input type="radio" name="q7" value="b"><span class="box"></span><span>Понятность — команда не входит в СЧИ исполнителя</span></label>
+        <label class="opt"><input type="radio" name="q7" value="c"><span class="box"></span><span>Массовость — аппарат рассчитан только на один маршрут</span></label>
+        <label class="opt"><input type="radio" name="q7" value="d"><span class="box"></span><span>Результативность — база слишком далеко</span></label>
+        <div style="font-size:15px;margin-top:6px"><b>Почему симуляция остановилась с ошибкой? Какое свойство нарушено?</b></div>
+      </div>
+      <div class="q-foot"><button class="check-btn" data-chk="7" id="chk7" disabled title="Сначала запусти модель">Проверить</button><span class="hint" id="hint7">сначала нажми «Запустить»</span></div>
+      <div class="feedback" hidden></div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="q-card d-mount reveal" id="q8">
+      <span class="q-num-big">08</span>
+      <div class="q-head"><span class="tag">⛰️ ГОРЫ</span><span class="q-type">одиночный выбор</span><span class="q-points">1 балл</span></div>
+      <h3>Спасательный дрон получил команду: «Ищи пропавших туристов, пока не найдёшь». Условие остановки не продумано, заряд батареи не учитывается. Дрон кружит над ущельем бесконечно. Какое свойство нарушено?</h3>
+      <div class="q-body">
+        <label class="opt" data-correct><input type="radio" name="q8" value="a"><span class="box"></span><span>Результативность — алгоритм не завершается и не даёт результата</span></label>
+        <label class="opt"><input type="radio" name="q8" value="b"><span class="box"></span><span>Дискретность — шагов слишком мало</span></label>
+        <label class="opt"><input type="radio" name="q8" value="c"><span class="box"></span><span>Понятность — дрон не знает слова «ищи»</span></label>
+        <label class="opt"><input type="radio" name="q8" value="d"><span class="box"></span><span>Массовость — дрон ищет только туристов</span></label>
+      </div>
+      <div class="q-foot"><button class="check-btn" data-chk="8">Проверить</button></div>
+      <div class="feedback" hidden></div>
+    </div>
+
+    <!-- Q9 interactive model B -->
+    <div class="q-card d-home reveal" id="q9">
+      <span class="q-num-big">09</span>
+      <div class="q-head"><span class="tag">🏠 УМНЫЙ ДОМ</span><span class="q-type">интерактивная модель</span><span class="q-points">1 балл</span></div>
+      <h3>Собери алгоритм для умного чайника: щёлкай по командам слева — они встанут в программу по порядку. Затем нажми <b>«Выполнить программу»</b>. Если порядок неудачный — чайник объяснит, что пошло не так. Исправляй, пока миссия не будет выполнена!</h3>
+      <div class="q-body">
+        <div class="sim">
+          <div class="ket-grid">
+            <div class="ket-pool" id="pool9"></div>
+            <div class="ket-prog" id="prog9"></div>
+            <div class="ket-visual" id="ketVisual">
+              <div class="kettle">🫖<div class="steam"><span>≋</span><span>≋</span><span>≋</span></div></div>
+              <div class="temp"><i id="tempBar"></i></div>
+              <div class="temp-val" id="tempVal">18 °C</div>
+              <div class="ket-status" id="ketStatus">чайник ждёт программу…</div>
+            </div>
+          </div>
+          <div class="sim-ctrl" style="margin-top:14px"><button class="sim-btn" id="run9">▶ Выполнить программу</button><button class="sim-btn alt" id="reset9">Сброс</button></div>
+        </div>
+        <div style="font-size:15px;margin-top:4px"><b>Мы собирали алгоритм из отдельных шагов, и порядок шагов оказался важен. Какое свойство здесь главное?</b></div>
+        <label class="opt"><input type="radio" name="q9" value="a"><span class="box"></span><span>Массовость — чайник один на всех</span></label>
+        <label class="opt"><input type="radio" name="q9" value="b"><span class="box"></span><span>Понятность — команды написаны по-русски</span></label>
+        <label class="opt" data-correct><input type="radio" name="q9" value="c"><span class="box"></span><span>Дискретность — отдельные шаги, выполняемые в строгом порядке</span></label>
+        <label class="opt"><input type="radio" name="q9" value="d"><span class="box"></span><span>Результативность — вода всегда закипает</span></label>
+      </div>
+      <div class="q-foot"><button class="check-btn" data-chk="9" id="chk9" disabled title="Сначала выполни программу">Проверить</button><span class="hint" id="hint9">сначала выполни программу чайника</span></div>
+      <div class="feedback" hidden></div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="q-card d-social reveal" id="q10">
+      <span class="q-num-big">10</span>
+      <div class="q-head"><span class="tag">💬 СОЦСЕТИ</span><span class="q-type">короткий ответ</span><span class="q-points">1 балл</span></div>
+      <h3>Алгоритм рекомендаций подбирает видео не для одного человека, а сразу для миллионов пользователей с разными вкусами. Как называется свойство алгоритма, означающее, что он рассчитан на целый класс похожих задач?</h3>
+      <div class="q-body"><input type="text" class="txt-input" id="ans10" placeholder="введи одно слово" autocomplete="off"></div>
+      <div class="q-foot"><button class="check-btn" data-chk="10">Проверить</button><span class="hint">слово из блока теории 01–05</span></div>
+      <div class="feedback" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- FORMATIVE -->
+<section id="formative" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-kicker">ФИНАЛ</span><h2>Формирующее оценивание</h2></div>
+    <div class="sec-line" style="background:var(--assess)"></div>
+    <p style="max-width:640px;color:var(--ink2);margin-bottom:24px">Это не на оценку, а для следующего шага: ответь честно на 4 вопроса — и увидишь свой результат с подсказками.</p>
+
+    <div class="f-card reveal">
+      <h3>Вопрос 1 · Оцени своё понимание каждого свойства</h3>
+      <div id="selfRows"></div>
+    </div>
+
+    <div class="f-card reveal">
+      <h3>Вопрос 2 · Какой формат заданий помог тебе больше всего?</h3>
+      <div class="q-body">
+        <label class="opt" style="border-color:var(--line)"><input type="radio" name="f2" value="sim"><span class="box"></span><span>Интерактивные модели (аппарат и чайник)</span></label>
+        <label class="opt"><input type="radio" name="f2" value="drag"><span class="box"></span><span>Соответствие и порядок шагов</span></label>
+        <label class="opt"><input type="radio" name="f2" value="pick"><span class="box"></span><span>Вопросы с выбором ответа</span></label>
+        <label class="opt"><input type="radio" name="f2" value="text"><span class="box"></span><span>Короткий ответ словами</span></label>
+      </div>
+    </div>
+
+    <div class="f-card reveal">
+      <h3>Вопрос 3 · Быстрая проверка</h3>
+      <p style="margin-bottom:10px">Команда «Нарисуй красиво» не подходит исполнителю Робот-художник, потому что…</p>
+      <div class="q-body">
+        <label class="opt"><input type="radio" name="f3" value="a"><span class="box"></span><span>Роботы не умеют держать карандаш</span></label>
+        <label class="opt"><input type="radio" name="f3" value="b"><span class="box"></span><span>Она неоднозначна и не входит в систему команд исполнителя</span></label>
+        <label class="opt"><input type="radio" name="f3" value="c"><span class="box"></span><span>В ней слишком мало букв</span></label>
+      </div>
+      <div class="f3fb" id="f3fb"></div>
+    </div>
+
+    <div class="f-card reveal">
+      <h3>Вопрос 4 · Оценка результата по цели</h3>
+      <p style="margin-bottom:10px">Цель теста — научиться замечать нарушения свойств алгоритма в реальных ситуациях. Как ты оцениваешь свой результат?</p>
+      <div class="q-body">
+        <label class="opt"><input type="radio" name="f4" value="yes"><span class="box"></span><span>Да, теперь вижу нарушения свойств без подсказок</span></label>
+        <label class="opt"><input type="radio" name="f4" value="part"><span class="box"></span><span>Частично — с некоторыми свойствами ещё путаюсь</span></label>
+        <label class="opt"><input type="radio" name="f4" value="no"><span class="box"></span><span>Пока нет — нужно ещё поработать с теорией</span></label>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin:30px 0"><button class="btn" id="showRes" style="background:var(--ink);color:#fff;border-color:var(--ink)">📊 Показать итог</button></div>
+
+    <!-- RESULTS -->
+    <div class="results reveal" id="results" hidden>
+      <div class="res-top">
+        <div class="res-score"><span id="resScore">0</span><small>/10</small></div>
+        <div class="res-grade" id="resGrade">—</div>
+        <div class="res-msg" id="resMsg"></div>
+      </div>
+      <h3>РАЗБОР ПОЛЁТОВ</h3>
+      <ul id="resWrong"></ul>
+      <h3>САМОДИАГНОСТИКА</h3>
+      <ul id="resSelf"><li>—</li></ul>
+      <div class="res-btns">
+        <button class="btn" id="dlMine">⬇ Скачать мой результат</button>
+        <button class="btn" id="dlTeach">⬇ Файл для учителя</button>
+        <button class="btn ghost" id="resetAll">↺ Пройти заново</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>интерактивный веб-тест · свойства алгоритма · 8 класс</span>
+    <span>Соловьянюк-Кротова В. Г. · АНО «Павловская гимназия» · 2026</span>
+  </div>
+</footer>
+
+<script>
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state={score:0,answered:0,done:{},results:{}};
+const TOTAL=10;
+
+const QMETA={
+ 1:{name:'Умный дом: что является алгоритмом',ex:'theory'},
+ 2:{name:'Океан: свойства алгоритма',ex:'p1'},
+ 3:{name:'Горы: верно/неверно',ex:'p2'},
+ 4:{name:'Космос: соответствие свойств',ex:'p1'},
+ 5:{name:'Умный дом: порядок шагов',ex:'p1'},
+ 6:{name:'Соцсети: «покажи интересное»',ex:'p2'},
+ 7:{name:'Океан: модель подводного аппарата',ex:'p3'},
+ 8:{name:'Горы: бесконечный поиск дрона',ex:'p4'},
+ 9:{name:'Умный дом: модель чайника',ex:'p1'},
+ 10:{name:'Соцсети: свойство одним словом',ex:'p5'}
+};
+
+const EXPL={
+ 1:'Алгоритм — это последовательность команд, которая ведёт к цели. Расписание — это данные, описание дома — информация, температура — значение. Только цепочка «выключи → включи → открой → запусти» — алгоритм. <a href="#theory">К определению ↑</a>',
+ 2:'Свойства алгоритма: <b>дискретность, определённость, понятность, результативность, массовость</b>. Неоднозначность и субъективность — как раз то, чего у алгоритма быть не должно.',
+ 3:'Если шаг можно понять по-разному, нарушена <b>определённость (точность)</b>, а не дискретность. Дискретность — это про деление алгоритма на отдельные шаги. <a href="#p2">Блок 02 ↑</a>',
+ 4:'Верная пара: Дискретность → «отдельные шаги», Определённость → «однозначно», Понятность → «команды из СЧИ», Результативность → «завершается и даёт результат», Массовость → «класс задач». <a href="#theory">Повтори блоки 01–05 ↑</a>',
+ 5:'Сначала база и разведка (отстыковаться, просканировать, построить маршрут), затем работа по маршруту, потом возврат и отчёт. Любой исполнитель действует по схеме: <b>цель → план → выполнение → результат</b>.',
+ 6:'«Интересное» у каждого своё — команда неоднозначна. Машине нужны точные критерии: просмотры, лайки, время просмотра. Значит, нарушена <b>определённость</b>. <a href="#p2">Блок 02 ↑</a>',
+ 7:'Команды «всплывай» нет в системе команд аппарата — исполнитель не смог её выполнить. Это нарушение <b>понятности</b>. <a href="#p3">Блок 03 ↑</a>',
+ 8:'Цикл без достижимого условия выхода работает вечно — результат так и не получен. Нарушена <b>результативность (конечность)</b>. <a href="#p4">Блок 04 ↑</a>',
+ 9:'Алгоритм собирался из отдельных шагов, и порядок оказался важен: каждое действие выполняется строго после предыдущего. Это <b>дискретность</b>. <a href="#p1">Блок 01 ↑</a>',
+ 10:'<b>Массовость</b>: один и тот же алгоритм работает для миллионов пользователей — это целый класс задач с разными исходными данными. <a href="#p5">Блок 05 ↑</a>'
+};
+
+/* ============ HUD & feedback ============ */
+function updHUD(){
+  $('#hudPct').textContent=(state.answered*100/TOTAL)+'%';
+  $('#progFill').style.width=(state.answered*100/TOTAL)+'%';
+}
+function finishQ(n,ok,pts,explain){
+  if(state.done[n])return;
+  state.done[n]=true; state.answered++; state.score+=pts; state.results[n]=ok;
+  const card=$('#q'+n);
+  card.classList.add('locked');
+  const fb=card.querySelector('.feedback');
+  fb.innerHTML='<div class="fb '+(ok?'fb-ok':'fb-bad')+'"><b>'+(ok?'✔ ВЕРНО':'✘ ПОКА НЕВЕРНО')+'</b>'+explain+'</div>';
+  fb.hidden=false;
+  const dot=$('#dot'+n);
+  dot.classList.add('done',ok?'dot-ok':'dot-bad');
+  dot.textContent=ok?'✓':'✗';
+  updHUD();
+}
+function markOpts(card){
+  card.querySelectorAll('.opt').forEach(l=>{
+    const inp=l.querySelector('input');
+    if(!inp)return;
+    const correct=l.hasAttribute('data-correct')||inp.hasAttribute('data-correct');
+    if(inp.checked)l.classList.add(correct?'right':'wrongpick');
+    else if(correct)l.classList.add('right');
+  });
+}
+
+/* ============ terminal typing ============ */
+const termLines=['загрузка модуля: ИНФОРМАТИКА_8','тема: СВОЙСТВА АЛГОРИТМА','исполнитель: УЧЕНИК_8КЛАССА','миссий: 10 · форматов: 7 · моделей: 2','старт:'];
+(async function type(){
+  const t=$('#term');
+  if(reduced){t.innerHTML=termLines.map(l=>'<div><span class="p">&gt;</span> '+l+'</div>').join('')+'<span class="cursor"></span>';return;}
+  for(const line of termLines){
+    const div=document.createElement('div');
+    div.innerHTML='<span class="p">&gt;</span> <span class="lt"></span>';
+    t.appendChild(div);
+    const lt=div.querySelector('.lt');
+    for(const ch of line){lt.textContent+=ch;await sleep(16);}
+    await sleep(220);
+  }
+  t.insertAdjacentHTML('beforeend','<span class="cursor"></span>');
+})();
+
+/* ============ reveal on scroll ============ */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
+$$('.reveal').forEach(el=>io.observe(el));
+
+/* ============ Q1,Q3,Q6,Q8 : radio ============ */
+const RADIO_ANS={1:'b',3:'no',6:'b',8:'a'};
+[1,3,6,8].forEach(n=>{
+  $('[data-chk="'+n+'"]').onclick=()=>{
+    const v=document.querySelector('input[name=q'+n+']:checked');
+    if(!v){alert('Сначала выбери вариант ответа');return;}
+    markOpts($('#q'+n));
+    finishQ(n,v.value===RADIO_ANS[n],v.value===RADIO_ANS[n]?1:0,EXPL[n]);
+  };
+});
+
+/* ============ Q2 : checkboxes ============ */
+$('[data-chk="2"]').onclick=()=>{
+  const got=[...$$('input[name=q2]:checked')].map(i=>i.value).sort().join('');
+  if(!got){alert('Отметь все подходящие свойства');return;}
+  markOpts($('#q2'));
+  const ok=(got==='abdf');
+  finishQ(2,ok,ok?1:0,EXPL[2]);
+};
+
+/* ============ Q4 : matching ============ */
+let selChip=null;
+$$('#pool4 .chip').forEach(ch=>{
+  ch.onclick=()=>{
+    if(ch.classList.contains('used'))return;
+    $$('#pool4 .chip').forEach(c=>c.classList.remove('sel'));
+    selChip=(selChip===ch)?null:ch;
+    if(selChip)ch.classList.add('sel');
+  };
+});
+$$('#q4 .slot .drop').forEach(dr=>{
+  dr.onclick=()=>{
+    const slot=dr.parentElement;
+    if(selChip){
+      if(slot.dataset.placed){
+        const old=$('#pool4 .chip[data-k="'+slot.dataset.placed+'"]');
+        if(old)old.classList.remove('used');
+      }
+      slot.dataset.placed=selChip.dataset.k;
+      dr.textContent=selChip.textContent;
+      dr.classList.add('filled');
+      selChip.classList.add('used');selChip.classList.remove('sel');
+      selChip=null;
+    }else if(slot.dataset.placed){
+      const old=$('#pool4 .chip[data-k="'+slot.dataset.placed+'"]');
+      if(old)old.classList.remove('used');
+      delete slot.dataset.placed;
+      dr.textContent='выбери свойство…';dr.classList.remove('filled');
+    }
+  };
+});
+$('[data-chk="4"]').onclick=()=>{
+  const slots=$$('#q4 .slot');
+  if(slots.some(s=>!s.dataset.placed)){alert('Заполни все пять окошек');return;}
+  let n=0;
+  slots.forEach(s=>{const ok=s.dataset.placed===s.dataset.key;s.classList.add(ok?'right':'wrong');if(ok)n++;});
+  finishQ(4,n===5,n===5?1:0,EXPL[4]+ (n===5?'':' Разобрано '+n+' из 5.'));
+};
+
+/* ============ Q5 : ordering ============ */
+const STEPS5={
+ dock:'🔌 Отстыкуйся от зарядной базы',
+ scan:'📡 Просканируй комнату датчиками',
+ route:'🗺️ Построй карту и маршрут',
+ clean:'🧹 Пройди маршрут, убирая мусор',
+ home:'🏠 Вернись на базу',
+ report:'📩 Отправь отчёт владельцу'
+};
+let order5=['route','home','dock','clean','scan','report'];
+function renderOrd(){
+  const ol=$('#ord5');ol.innerHTML='';
+  order5.forEach((k,i)=>{
+    const li=document.createElement('li');
+    li.innerHTML='<span>'+STEPS5[k]+'</span><span class="mv"><button data-i="'+i+'" data-d="-1" aria-label="вверх">↑</button><button data-i="'+i+'" data-d="1" aria-label="вниз">↓</button></span>';
+    ol.appendChild(li);
+  });
+  ol.querySelectorAll('button').forEach(b=>{
+    b.onclick=()=>{
+      const i=+b.dataset.i,d=+b.dataset.d,j=i+d;
+      if(j<0||j>=order5.length)return;
+      [order5[i],order5[j]]=[order5[j],order5[i]];
+      renderOrd();
+    };
+  });
+}
+renderOrd();
+$('[data-chk="5"]').onclick=()=>{
+  const ok=order5.join()==='dock,scan,route,clean,home,report';
+  finishQ(5,ok,ok?1:0,EXPL[5]);
+};
+
+/* ============ Q7 : submarine simulation ============ */
+const WA=6,HA=4,CS=46,GAP=6;
+const rocks=[[3,1],[4,2],[1,3]],basePos=[5,0],startPos=[0,2];
+const progA=[
+ {t:'вперёд',k:'fwd'},{t:'вперёд',k:'fwd'},{t:'поверни вправо',k:'tr'},
+ {t:'вперёд',k:'fwd'},{t:'всплывай',k:'err'},{t:'вперёд',k:'fwd'}
+];
+const grid=$('#gridA');
+for(let y=0;y<HA;y++)for(let x=0;x<WA;x++){
+  const c=document.createElement('div');c.className='cell';
+  c.style.left=x*(CS+GAP)+'px';c.style.top=y*(CS+GAP)+'px';
+  c.dataset.x=x;c.dataset.y=y;
+  if(rocks.some(r=>r[0]===x&&r[1]===y)){c.classList.add('rock');c.textContent='🪨';}
+  if(basePos[0]===x&&basePos[1]===y){c.classList.add('base');c.textContent='БАЗА';}
+  grid.appendChild(c);
+}
+const sub=document.createElement('div');sub.className='sub';grid.appendChild(sub);
+let subX,startY,dir,ranA=false,busyA=false;
+function placeSub(){
+  sub.style.left=(subX*(CS+GAP)+7)+'px';
+  sub.style.top=(startY*(CS+GAP)+13)+'px';
+  sub.style.setProperty('--rot',(dir*90)+'deg');
+  sub.style.transform='rotate('+(dir*90)+'deg)';
+}
+function resetA(fully){
+  subX=startPos[0];startY=startPos[1];dir=0;placeSub();
+  $$('#gridA .cell').forEach(c=>c.classList.remove('trail'));
+  $$('#progA .cmd').forEach(c=>c.classList.remove('active','done','bad'));
+  const lg=$('#logA');lg.className='sim-log';lg.textContent='// аппарат готов к запуску…';
+}
+const progAEl=$('#progA');
+progA.forEach((s,i)=>{progAEl.insertAdjacentHTML('beforeend','<div class="cmd" id="cmdA'+i+'"><i>'+(i+1)+'</i>'+s.t+'</div>');});
+resetA();
+$('#runA').onclick=async function(){
+  if(busyA)return;busyA=true;ranA=true;resetA();
+  const lg=$('#logA');
+  for(let i=0;i<progA.length;i++){
+    const el=$('#cmdA'+i);el.classList.add('active');
+    await sleep(reduced?80:430);
+    const s=progA[i];
+    if(s.k==='err'){
+      el.classList.remove('active');el.classList.add('bad');
+      sub.classList.add('alarm');
+      lg.className='sim-log err';
+      lg.textContent='⛔ ОШИБКА: команда «всплывай» не входит в СЧИ аппарата! Выполнение остановлено.';
+      unlock7();busyA=false;return;
+    }
+    if(s.k==='fwd'){
+      const old=document.querySelector('.cell[data-x="'+subX+'"][data-y="'+startY+'"]');
+      if(old)old.classList.add('trail');
+      const dx=[1,0,-1,0][dir],dy=[0,1,0,-1][dir];
+      const nx=subX+dx,ny=startY+dy;
+      if(nx<0||nx>=WA||ny<0||ny>=HA||rocks.some(r=>r[0]===nx&&r[1]===ny)){
+        lg.className='sim-log err';lg.textContent='⛔ Авария: препятствие или граница полигона!';
+        el.classList.remove('active');el.classList.add('bad');unlock7();busyA=false;return;
+      }
+      subX=nx;startY=ny;placeSub();
+      lg.textContent='шаг '+(i+1)+'/'+progA.length+': вперёд → клетка ('+subX+'; '+startY+')';
+    }
+    if(s.k==='tr'){dir=(dir+1)%4;placeSub();lg.textContent='шаг '+(i+1)+'/'+progA.length+': поворот направо';}
+    el.classList.remove('active');el.classList.add('done');
+    await sleep(reduced?80:280);
+  }
+  lg.className='sim-log';
+  lg.textContent='программа закончилась, но база не достигнута… и одна команда вызвала ошибку';
+  unlock7();busyA=false;
+};
+$('#resetA').onclick=()=>resetA();
+function unlock7(){const b=$('#chk7');b.disabled=false;b.title='';$('#hint7').hidden=true;}
+$('#chk7').onclick=()=>{
+  const v=document.querySelector('input[name=q7]:checked');
+  if(!v){alert('Выбери вариант ответа');return;}
+  markOpts($('#q7'));
+  finishQ(7,v.value==='b',v.value==='b'?1:0,EXPL[7]);
+};
+
+/* ============ Q9 : kettle model ============ */
+const CMDS9=[
+ {k:'btn',t:'🔘 Нажми кнопку включения'},
+ {k:'wait',t:'♨️ Дождись кипения'},
+ {k:'water',t:'💧 Налей воду в чайник'},
+ {k:'pour',t:'☕ Налей кипяток в кружку'},
+ {k:'base',t:'🔌 Поставь чайник на базу'},
+ {k:'lid',t:'🔒 Закрой крышку'}
+];
+let prog9=[];
+function render9(){
+  const pool=$('#pool9'),pr=$('#prog9');
+  pool.innerHTML='<div style="font-family:var(--mono);font-size:11px;letter-spacing:.14em;margin-bottom:8px;color:var(--home-d)">КОМАНДЫ</div>';
+  CMDS9.forEach(c=>{
+    const used=prog9.includes(c.k);
+    pool.insertAdjacentHTML('beforeend','<button class="chip'+(used?' used':'')+'" data-c="'+c.k+'">'+c.t+'</button>');
+  });
+  pr.innerHTML='<div style="font-family:var(--mono);font-size:11px;letter-spacing:.14em;margin-bottom:8px;color:var(--home-d)">ПРОГРАММА</div>';
+  for(let i=0;i<6;i++){
+    const k=prog9[i];
+    const txt=k?CMDS9.find(c=>c.k===k).t:'…';
+    pr.insertAdjacentHTML('beforeend','<div class="pslot'+(k?' filled':'')+'" data-i="'+i+'"><span class="n">'+(i+1)+'</span><span>'+txt+'</span></div>');
+  }
+  pool.querySelectorAll('.chip').forEach(ch=>{ch.onclick=()=>{if(ch.classList.contains('used')||prog9.length>=6)return;prog9.push(ch.dataset.c);render9();};});
+  pr.querySelectorAll('.pslot.filled').forEach(sl=>{sl.onclick=()=>{prog9.splice(+sl.dataset.i,1);render9();};});
+}
+render9();
+let ranB=false,busyB=false,ketState;
+function ketReset(){
+  ketState={water:false,lid:false,base:false,on:false,boil:false,pour:false};
+  $('#tempBar').style.width='14%';$('#tempVal').textContent='18 °C';
+  const st=$('#ketStatus');st.className='ket-status';st.textContent='чайник ждёт программу…';
+  $('#ketVisual').classList.remove('hot');
+}
+ketReset();
+function stepOK(k){
+  switch(k){
+    case 'water': ketState.water=true; return {ok:true,msg:'💧 вода налита'};
+    case 'lid': ketState.lid=true; return {ok:true,msg:'🔒 крышка закрыта'};
+    case 'base': ketState.base=true; return {ok:true,msg:'🔌 чайник на базе'};
+    case 'btn':
+      if(!ketState.water)return{ok:false,msg:'❌ АВАРИЯ: включили чайник без воды!'};
+      if(!ketState.base)return{ok:false,msg:'❌ АВАРИЯ: чайник не стоит на базе!'};
+      ketState.on=true;return{ok:true,msg:'🔥 нагрев включён'};
+    case 'wait':
+      if(!ketState.on)return{ok:false,msg:'❌ Ошибка: кнопка не нажата — греть нечего'};
+      ketState.boil=true;return{ok:true,msg:'♨️ 100 °C — вода кипит!'};
+    case 'pour':
+      if(!ketState.boil)return{ok:false,msg:'❌ Ошибка: вода ещё не вскипела'};
+      ketState.pour=true;return{ok:true,msg:'☕ кипяток налит в кружку'};
+  }
+}
+$('#run9').onclick=async function(){
+  if(busyB)return;
+  if(prog9.length===0){alert('Сначала собери программу из команд');return;}
+  busyB=true;ranB=true;ketReset();
+  const st=$('#ketStatus');st.className='ket-status';
+  for(let i=0;i<prog9.length;i++){
+    await sleep(reduced?80:520);
+    const r=stepOK(prog9[i]);
+    if(prog9[i]==='wait'&&r.ok){$('#tempBar').style.width='100%';$('#tempVal').textContent='100 °C';$('#ketVisual').classList.add('hot');}
+    st.textContent='шаг '+(i+1)+': '+r.msg;
+    if(!r.ok){st.className='ket-status err';unlock9();busyB=false;return;}
+  }
+  if(ketState.on&&ketState.boil&&ketState.pour){
+    st.textContent='✅ МИССИЯ ВЫПОЛНЕНА: чай заварен по алгоритму!';st.className='ket-status ok';
+  }else{
+    st.textContent='⚠️ Программа закончилась, но цель не достигнута. Чего не хватает?';st.className='ket-status err';
+  }
+  unlock9();busyB=false;
+};
+$('#reset9').onclick=()=>{prog9=[];render9();ketReset();};
+function unlock9(){const b=$('#chk9');b.disabled=false;b.title='';$('#hint9').hidden=true;}
+$('#chk9').onclick=()=>{
+  const v=document.querySelector('input[name=q9]:checked');
+  if(!v){alert('Выбери вариант ответа');return;}
+  markOpts($('#q9'));
+  finishQ(9,v.value==='c',v.value==='c'?1:0,EXPL[9]);
+};
+
+/* ============ Q10 : text input ============ */
+$('[data-chk="10"]').onclick=()=>{
+  const raw=$('#ans10').value.toLowerCase().replace(/ё/g,'е').trim();
+  if(!raw){alert('Введи ответ одним словом');return;}
+  const ok=raw.includes('массов');
+  finishQ(10,ok,ok?1:0,EXPL[10]);
+};
+
+/* ============ formative ============ */
+const PROPS=[['Дискретность','01'],['Определённость','02'],['Понятность','03'],['Результативность','04'],['Массовость','05']];
+const sr=$('#selfRows');
+PROPS.forEach((p,i)=>{
+  sr.insertAdjacentHTML('beforeend','<div class="selfrow"><span class="sn">'+p[0]+'</span><div class="self-opts">'+
+    ['ясно','почти ясно','пока смутно'].map((o,j)=>'<label><input type="radio" name="s'+i+'" value="'+j+'"><span>'+o+'</span></label>').join('')+
+    '</div></div>');
+});
+$$('input[name=f3]').forEach(r=>r.addEventListener('change',()=>{
+  const fb=$('#f3fb');
+  fb.textContent=r.value==='b'?'✔ Верно: нарушены и определённость, и понятность.':'✘ Подумай ещё: что значит «красиво» для машины и есть ли такая команда в СКИ?';
+  fb.style.color=r.value==='b'?'var(--ok)':'var(--bad)';
+}));
+
+/* ============ results ============ */
+$('#showRes').onclick=()=>{
+  $('#results').hidden=false;
+  $('#resScore').textContent=state.score;
+  let g,msg;
+  if(state.score>=9){g='ОЦЕНКА «5»';msg='Свойства алгоритма усвоены. Ты готов составлять и проверять собственные алгоритмы!';}
+  else if(state.score>=7){g='ОЦЕНКА «4»';msg='Уверенный результат! Загляни в объяснения к заданиям, где были ошибки.';}
+  else if(state.score>=5){g='ОЦЕНКА «3»';msg='База есть, но свойства пока путаются. Повтори теорию и попробуй ещё раз.';}
+  else {g='ТЕОРИЯ ЖДЁТ';msg='Начни с блока теории сверху — миссии никуда не убегут!';}
+  $('#resGrade').textContent=g;$('#resMsg').textContent=msg;
+  const wl=$('#resWrong');wl.innerHTML='';
+  if(state.answered<TOTAL)wl.innerHTML='<li>⚠️ Отвечено '+state.answered+' из '+TOTAL+' миссий — результат предварительный.</li>';
+  let anyWrong=false;
+  for(let n=1;n<=TOTAL;n++){
+    if(state.results[n]===false){
+      anyWrong=true;
+      wl.insertAdjacentHTML('beforeend','<li>Миссия '+String(n).padStart(2,'0')+' · '+QMETA[n].name+' → <a href="#'+QMETA[n].ex+'">повторить теорию ↑</a></li>');
+    }
+  }
+  if(!anyWrong)wl.insertAdjacentHTML('beforeend','<li>Все миссии выполнены верно 🎉</li>');
+  const sl=$('#resSelf');sl.innerHTML='';
+  const weak=[];
+  PROPS.forEach((p,i)=>{const v=document.querySelector('input[name=s'+i+']:checked');if(v&&v.value==='2')weak.push(p[0]);});
+  sl.insertAdjacentHTML('beforeend','<li>'+(weak.length?'Стоит повторить: <b>'+weak.join(', ')+'</b> — вернись к соответствующим блокам теории.':'По самооценке слабых мест нет — отличная самодиагностика!')+'</li>');
+  const f4=document.querySelector('input[name=f4]:checked');
+  const f4msg={yes:'Цель достигнута: ты уверенно находишь нарушения свойств.',part:'Цель достигнута частично — разбор ошибок выше подскажет, куда смотреть.',no:'Цель пока не достигнута — это нормально: перечитай теорию и пройди миссии заново.'};
+  if(f4)sl.insertAdjacentHTML('beforeend','<li>'+f4msg[f4.value]+'</li>');
+  const f2=document.querySelector('input[name=f2]:checked');
+  if(f2)sl.insertAdjacentHTML('beforeend','<li>Любимый формат: '+{sim:'интерактивные модели',drag:'соответствия и порядок',pick:'выбор ответа',text:'короткий ответ'}[f2.value]+' — учтём на следующих уроках!</li>');
+  $('#results').scrollIntoView({behavior:reduced?'auto':'smooth'});
+};
+
+/* ============ downloads ============ */
+function dl(name,text){
+  const b=new Blob([text],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);
+}
+$('#resetAll').onclick=()=>location.reload();
+$('#dlMine').onclick=()=>{
+  let t='РЕЗУЛЬТАТ ВЕБ-ТЕСТА «СВОЙСТВА АЛГОРИТМА»\nКласс: 8 · Дата: '+new Date().toLocaleString('ru-RU')+'\n\n';
+  t+='ИТОГ: '+state.score+' из '+TOTAL+'\n\n';
+  for(let n=1;n<=TOTAL;n++){
+    const r=state.results[n];
+    t+='Миссия '+String(n).padStart(2,'0')+' · '+QMETA[n].name+' — '+(r===undefined?'нет ответа':(r?'верно':'ошибка'))+'\n';
+  }
+  dl('moi-rezultat-svoystva-algoritma.txt',t);
+};
+const TEACHER_FILE=[
+'================================================================',
+'МАТЕРИАЛ ДЛЯ УЧИТЕЛЯ',
+'Тема: Свойства алгоритма · Предмет: информатика · Класс: 8',
+'Форма: интерактивный веб-тест (один HTML-файл, работает офлайн)',
+'Состав: теория · 10 заданий разных форматов · 2 интерактивные',
+'модели · формирующее оценивание (4 вопроса)',
+'Автор-составитель: Соловьянюк-Кротова В. Г., АНО «Павловская гимназия»',
+'================================================================','',
+'1. ЦЕЛИ И ПЛАНИРУЕМЫЕ РЕЗУЛЬТАТЫ',
+'— Предметные: знать свойства алгоритма; уметь находить нарушения',
+'  свойств в описаниях реальных процессов.',
+'— Метапредметные: анализ ситуации, установление соответствий,',
+'  планирование последовательности действий, самоконтроль.',
+'— Личностные: видеть информатику в реальных системах (умный дом,',
+'  транспорт, соцсети) и оценивать адекватность полученного результата.','',
+'2. ОПОРНАЯ ТЕОРИЯ',
+'Алгоритм — конечная последовательность точно заданных шагов,',
+'приводящая от исходных данных к результату за конечное время.','',
+'1) Дискретность — алгоритм делится на отдельные шаги; следующий',
+'   шаг начинается после завершения предыдущего.',
+'2) Определённость (точность) — каждый шаг однозначен; при',
+'   одинаковых данных результат одинаков.',
+'3) Понятность — все команды входят в систему команд исполнителя.',
+'4) Результативность (конечность) — алгоритм завершается за',
+'   конечное число шагов и даёт результат.',
+'5) Массовость — алгоритм применим к целому классу однотипных задач.','',
+'3. ЗАДАНИЯ И ОТВЕТЫ',
+'М01 (умный дом, одиночный выбор). Что является алгоритмом.',
+'    Ответ: последовательность «выключи будильник → включи свет →',
+'    открой шторы → запусти кофемашину».',
+'М02 (океан, множественный выбор). Свойства алгоритма.',
+'    Ответ: дискретность, определённость, понятность,',
+'    результативность (неоднозначность и субъективность — лишние).',
+'М03 (горы, верно/неверно). «Идите туда, где посветлее» — нарушение',
+'    дискретности? Ответ: НЕТ, это нарушение определённости.',
+'М04 (космос, соответствие). Свойство ↔ определение.',
+'    Дискретность — отдельные шаги; Определённость — однозначно;',
+'    Понятность — команды из СЧИ; Результативность — завершается',
+'    и даёт результат; Массовость — класс задач.',
+'М05 (умный дом, порядок шагов). Робот-пылесос.',
+'    Ответ: 1 отстыкуйся от базы → 2 просканируй комнату →',
+'    3 построй карту и маршрут → 4 пройди маршрут, убирая мусор →',
+'    5 вернись на базу → 6 отправь отчёт.',
+'М06 (соцсети, одиночный выбор). Команда «покажи интересное».',
+'    Ответ: нарушена определённость — критерий не задан.',
+'М07 (океан, интерактивная модель). Подводный аппарат.',
+'    Ответ: понятность — команда «всплывай» не входит в СЧИ.',
+'М08 (горы, одиночный выбор). Дрон ищет бесконечно.',
+'    Ответ: результативность — цикл без достижимого условия выхода.',
+'М09 (умный дом, интерактивная модель). Умный чайник.',
+'    Ответ: дискретность — отдельные шаги в строгом порядке.',
+'    Допустимые корректные программы: налей воду → закрой крышку →',
+'    поставь на базу → нажми кнопку → дождись кипения → налей в кружку',
+'    (перестановка «налить/закрыть/поставить» до нажатия кнопки допустима).',
+'М10 (соцсети, короткий ответ). Ответ: массовость.','',
+'4. КРИТЕРИИ ОЦЕНИВАНИЯ',
+'Каждое задание — 1 балл, максимум 10.',
+' 9–10 баллов — «5» · 7–8 баллов — «4» · 5–6 баллов — «3»',
+' менее 5 баллов — тема требует повторения.',
+'Задание М02 засчитывается только при полностью верном наборе; М04 — при всех 5 парах.','',
+'5. ФОРМИРУЮЩЕЕ ОЦЕНИВАНИЕ (в конце теста)',
+'1) Самооценка понимания каждого из пяти свойств (ясно/почти/смутно).',
+'2) Рефлексия формата: какой тип заданий помог больше всего.',
+'3) Быстрая проверка: команда «нарисуй красиво» — неоднозначна и',
+'   не входит в СКИ исполнителя.',
+'4) Оценка результата по цели: достигнута ли цель теста.',
+'Итоговая карточка показывает балл, критерий, разбор ошибок со',
+'ссылками на теорию и рекомендации по самооценке.','',
+'6. МЕТОДИЧЕСКИЕ РЕКОМЕНДАЦИИ',
+'Тест построен в логике деятельностного подхода: ориентировочная',
+'основа действия даётся в блоке теории (5 свойств с примерами),',
+'затем ученик выполняет действия в модельных ситуациях',
+'(интерактивные модели подводного аппарата и чайника — по сути',
+'исполнение алгоритма «вживую»), затем — контроль и рефлексия.',
+'Варианты использования:',
+'— урок открытия нового знания: теория → миссии по парам → разбор;',
+'— закрепление: тест как индивидуальная работа с самопроверкой;',
+'— «перевёрнутый класс»: теория дома, на уроке — обсуждение моделей;',
+'— формирующее оценивание: вопросы финала — основание для',
+'  индивидуального маршрута повторения.',
+'Акцент смещён с «правильного ответа» на процесс: после каждой',
+'проверки ученик получает объяснение, а интерактивные модели',
+'позволяют увидеть ошибку исполнения и исправить программу.','',
+'7. ТЕХНИЧЕСКИЕ ЗАМЕТКИ',
+'Один HTML-файл, без библиотек; шрифты загружаются из Google Fonts',
+'(при отсутствии интернета используются системные). Кнопка',
+'«Файл для учителя» формирует данный документ, кнопка',
+'«Скачать мой результат» — отчёт ученика с датой и разбором.'
+].join('\r\n');
+$('#dlTeach').onclick=()=>dl('svoystva-algoritma-8klass-material-dlya-uchitelya.txt',TEACHER_FILE);
+</script>
+</body>
+</html>
