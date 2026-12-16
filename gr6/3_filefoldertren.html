@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест: Файлы и папки · 6 класс</title>
+<meta name="theme-color" content="#e9f0f9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Rubik:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--disp:'Unbounded','Rubik',sans-serif;
+--body:'Rubik',system-ui,sans-serif;
+--mono:'JetBrains Mono',ui-monospace,monospace;
+}
+body.t-light{
+--bg:#e9f0f9;--bg2:#f4f8fd;
+--sur:#ffffff;--sur2:#f0f5fb;--sur3:#e4ecf6;
+--line:#c9d8ea;--line2:#a4bcda;
+--ink:#0b1a30;--dim:#31465f;--pale:#566c8f;--faint:#6d81a0;
+--c-blue:#2563eb;--c-cyan:#0e7490;--c-green:#16a34a;--c-lime:#4d7c0f;
+--c-amber:#b45309;--c-red:#b91c1c;--c-mag:#a21caf;--c-copper:#9a6b2f;
+--glow-c:rgba(14,116,144,.18);--glow-g:rgba(22,163,74,.18);
+--glow-m:rgba(162,28,175,.15);--glow-a:rgba(180,83,9,.15);
+--shadow:0 18px 44px rgba(30,58,102,.12);
+--grad-h1:linear-gradient(94deg,#1e40af 10%,#0e7490 45%,#7c3aed 70%,#a21caf 100%);
+--grad-btn:linear-gradient(135deg,#2563eb,#0e7490);
+--grad-ok:linear-gradient(135deg,#16a34a,#4ade80);
+color-scheme:light;
+}
+body.t-dark{
+--bg:#070d1a;--bg2:#0a1424;
+--sur:#0e1c31;--sur2:#12233c;--sur3:#16294a;
+--line:#1c3352;--line2:#2a4a78;
+--ink:#eef4ff;--dim:#b9c7dd;--pale:#7d92b2;--faint:#5f7397;
+--c-blue:#3b82f6;--c-cyan:#22d3ee;--c-green:#4ade80;--c-lime:#a3e635;
+--c-amber:#fbbf24;--c-red:#f87171;--c-mag:#e879f9;--c-copper:#d69a4e;
+--glow-c:rgba(34,211,238,.45);--glow-g:rgba(74,222,128,.45);
+--glow-m:rgba(232,121,249,.35);--glow-a:rgba(251,191,36,.3);
+--shadow:0 24px 60px rgba(2,6,16,.55);
+--grad-h1:linear-gradient(94deg,#f2f7ff 10%,#7dd3fc 45%,#a5b4fc 70%,#f0abfc 100%);
+--grad-btn:linear-gradient(135deg,#2563eb,#22d3ee);
+--grad-ok:linear-gradient(135deg,#16a34a,#4ade80);
+color-scheme:dark;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
+::selection{background:var(--c-cyan);color:#fff}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg .mesh{position:absolute;inset:-20%;background:
+radial-gradient(42% 38% at 18% 12%,rgba(37,99,235,.18),transparent 70%),
+radial-gradient(36% 34% at 84% 18%,rgba(14,116,144,.14),transparent 70%),
+radial-gradient(34% 30% at 74% 82%,rgba(162,28,175,.10),transparent 70%)}
+.bg .blob{position:absolute;width:46vw;height:46vw;border-radius:50%;filter:blur(90px);opacity:.18}
+.bg .b1{background:radial-gradient(circle,#2563eb,transparent 65%);top:-12vw;left:-8vw;animation:d1 28s ease-in-out infinite alternate}
+.bg .b2{background:radial-gradient(circle,#0e7490,transparent 65%);bottom:-14vw;right:-10vw;animation:d2 34s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(9vw,7vh) scale(1.15)}}
+@keyframes d2{to{transform:translate(-8vw,-6vh) scale(1.1)}}
+.theme-toggle{position:fixed;top:18px;right:18px;z-index:50;width:46px;height:46px;border-radius:13px;
+border:1px solid var(--line2);background:var(--sur);color:var(--ink);
+display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+transition:.2s;box-shadow:var(--shadow)}
+.theme-toggle:hover{border-color:var(--c-cyan);transform:translateY(-2px);box-shadow:0 0 18px var(--glow-c)}
+.theme-toggle .ico-dark,.theme-toggle .ico-light{display:none}
+body.t-light .theme-toggle .ico-dark{display:block}
+body.t-dark .theme-toggle .ico-light{display:block}
+.wrap{max-width:860px;margin:0 auto;padding:22px;position:relative;z-index:1}
+header{padding:30px 0 10px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border:1px solid color-mix(in srgb,var(--c-cyan) 40%,transparent);border-radius:99px;background:color-mix(in srgb,var(--c-cyan) 7%,transparent);color:var(--c-cyan);font-size:.74rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--c-green);box-shadow:0 0 10px var(--c-green);animation:led 2.2s infinite}
+@keyframes led{0%,100%{opacity:1}50%{opacity:.35}}
+h1{font-family:var(--disp);font-weight:900;font-size:clamp(1.6rem,4vw,2.8rem);letter-spacing:.01em;line-height:1.1;margin:16px 0 10px;
+background:var(--grad-h1);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.sub{color:var(--dim);font-size:1rem;max-width:58ch;margin:0 auto}
+.sub b{color:var(--ink)}
+.intro{text-align:center;margin:24px 0 30px}
+.start-btn{display:inline-flex;align-items:center;gap:10px;padding:15px 28px;border-radius:14px;font-weight:700;font-size:1rem;
+background:var(--grad-btn);color:#fff;box-shadow:0 8px 28px rgba(34,211,238,.35);transition:.2s}
+.start-btn:hover{filter:brightness(1.12);transform:translateY(-2px);box-shadow:0 12px 36px rgba(34,211,238,.5)}
+.card{position:relative;border:1px solid var(--line2);border-radius:22px;padding:26px;background:linear-gradient(170deg,var(--sur),var(--sur2) 70%);box-shadow:var(--shadow),inset 0 1px 0 rgba(148,163,184,.10);margin-bottom:20px}
+.progress{display:flex;gap:4px;margin-bottom:22px}
+.progress i{flex:1;height:6px;border-radius:4px;background:var(--sur3);transition:.4s}
+.progress i.done{background:linear-gradient(90deg,var(--c-green),var(--c-cyan));box-shadow:0 0 10px var(--glow-g)}
+.progress i.cur{background:linear-gradient(90deg,var(--c-amber),var(--c-mag));box-shadow:0 0 10px var(--glow-a)}
+.q-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.q-num{font-family:var(--mono);font-size:.78rem;color:var(--copper);letter-spacing:.15em;text-transform:uppercase}
+.q-type{font-size:.68rem;font-weight:700;padding:4px 10px;border-radius:8px;letter-spacing:.08em;text-transform:uppercase}
+.qt-one{color:var(--c-cyan);background:color-mix(in srgb,var(--c-cyan) 12%,transparent);border:1px solid color-mix(in srgb,var(--c-cyan) 40%,transparent)}
+.qt-many{color:var(--c-mag);background:color-mix(in srgb,var(--c-mag) 12%,transparent);border:1px solid color-mix(in srgb,var(--c-mag) 40%,transparent)}
+.qt-match{color:var(--c-amber);background:color-mix(in srgb,var(--c-amber) 12%,transparent);border:1px solid color-mix(in srgb,var(--c-amber) 40%,transparent)}
+.qt-group{color:var(--c-green);background:color-mix(in srgb,var(--c-green) 12%,transparent);border:1px solid color-mix(in srgb,var(--c-green) 40%,transparent)}
+.story{padding:14px 18px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--c-amber) 55%,transparent);background:color-mix(in srgb,var(--c-amber) 5%,transparent);margin-bottom:16px;font-size:.94rem;line-height:1.6;color:var(--dim)}
+.story b{color:var(--c-amber)}
+.story .emoji{font-size:1.3em;margin-right:6px}
+.q-text{font-size:1.08rem;font-weight:500;color:var(--ink);margin-bottom:18px;line-height:1.5}
+.q-text code{font-family:var(--mono);color:var(--c-cyan);background:color-mix(in srgb,var(--c-cyan) 10%,transparent);padding:2px 8px;border-radius:6px;font-size:.92em}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--sur3);font-size:.95rem;color:var(--ink);transition:.18s;text-align:left;width:100%}
+.opt:hover{border-color:var(--c-cyan);background:color-mix(in srgb,var(--c-cyan) 6%,transparent);transform:translateX(2px)}
+.opt .box{width:22px;height:22px;border-radius:7px;border:2px solid var(--line2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:transparent;transition:.2s;background:var(--sur)}
+.opt[data-type="many"] .box{border-radius:6px}
+.opt.sel{border-color:var(--c-cyan);background:color-mix(in srgb,var(--c-cyan) 10%,transparent);box-shadow:0 0 14px var(--glow-c)}
+.opt.sel .box{background:var(--c-cyan);border-color:var(--c-cyan);color:#fff}
+.opt.correct{border-color:var(--c-green)!important;background:color-mix(in srgb,var(--c-green) 12%,transparent)!important;box-shadow:0 0 16px var(--glow-g)}
+.opt.correct .box{background:var(--c-green)!important;border-color:var(--c-green)!important;color:#fff}
+.opt.wrong{border-color:var(--c-red)!important;background:color-mix(in srgb,var(--c-red) 10%,transparent)!important}
+.opt.wrong .box{background:var(--c-red)!important;border-color:var(--c-red)!important;color:#fff}
+.opt[disabled]{cursor:default;pointer-events:none;opacity:.92}
+.hint{margin-top:14px;padding:12px 16px;border-radius:12px;font-size:.88rem;line-height:1.55;display:none}
+.hint.show{display:block;animation:fadeIn .4s ease}
+.hint.ok{background:color-mix(in srgb,var(--c-green) 10%,transparent);border:1px solid color-mix(in srgb,var(--c-green) 40%,transparent);color:var(--c-green)}
+.hint.bad{background:color-mix(in srgb,var(--c-red) 10%,transparent);border:1px solid color-mix(in srgb,var(--c-red) 40%,transparent);color:var(--c-red)}
+.hint b{color:var(--ink)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.match{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.match .left,.match .right{display:flex;flex-direction:column;gap:8px}
+.match .mid{display:flex;flex-direction:column;gap:8px;color:var(--faint);font-size:1.2rem}
+.m-item{padding:11px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--sur3);font-size:.92rem;color:var(--ink);transition:.18s;text-align:left;width:100%}
+.m-item:hover{border-color:var(--c-amber)}
+.m-item.picked{border-color:var(--c-amber);background:color-mix(in srgb,var(--c-amber) 12%,transparent);box-shadow:0 0 12px var(--glow-a)}
+.m-item.matched{border-color:var(--c-cyan);background:color-mix(in srgb,var(--c-cyan) 10%,transparent);cursor:default}
+.m-item.correct{border-color:var(--c-green)!important;background:color-mix(in srgb,var(--c-green) 12%,transparent)!important}
+.m-item.wrong{border-color:var(--c-red)!important;background:color-mix(in srgb,var(--c-red) 10%,transparent)!important}
+.m-item[disabled]{cursor:default;pointer-events:none;opacity:.92}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px}
+.group{border:1px solid var(--line2);border-radius:14px;padding:14px;background:var(--sur3);min-height:140px;transition:.2s}
+.group.active{border-color:var(--c-green);background:color-mix(in srgb,var(--c-green) 5%,transparent);box-shadow:0 0 14px var(--glow-g)}
+.group h4{font-family:var(--mono);font-size:.78rem;color:var(--copper);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.group h4 .ico{font-size:1.1rem}
+.pool{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:1px dashed var(--line2);border-radius:12px;background:var(--sur);margin-bottom:14px;min-height:60px}
+.chip{padding:9px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--sur3);font-size:.88rem;color:var(--ink);transition:.18s;display:inline-flex;align-items:center;gap:8px}
+.chip .ext{font-family:var(--mono);font-size:.72rem;color:var(--c-cyan);background:color-mix(in srgb,var(--c-cyan) 12%,transparent);padding:2px 7px;border-radius:5px}
+.chip:hover{border-color:var(--c-amber);transform:translateY(-1px)}
+.chip.picked{border-color:var(--c-amber);background:color-mix(in srgb,var(--c-amber) 12%,transparent);box-shadow:0 0 12px var(--glow-a)}
+.chip.placed{opacity:.55;cursor:default}
+.chip.placed:hover{transform:none}
+.placed-in{display:flex;flex-wrap:wrap;gap:6px;min-height:36px}
+.placed-in .chip{font-size:.82rem;padding:7px 11px}
+.chip.correct{border-color:var(--c-green)!important;background:color-mix(in srgb,var(--c-green) 12%,transparent)!important}
+.chip.wrong{border-color:var(--c-red)!important;background:color-mix(in srgb,var(--c-red) 10%,transparent)!important}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+.nav-btn{padding:12px 22px;border-radius:12px;font-weight:600;font-size:.94rem;transition:.2s;border:1px solid var(--line2);background:var(--sur3);color:var(--ink)}
+.nav-btn:hover:not(:disabled){border-color:var(--c-cyan);box-shadow:0 0 14px var(--glow-c);transform:translateY(-1px)}
+.nav-btn:disabled{opacity:.4;cursor:not-allowed}
+.nav-btn.primary{background:var(--grad-btn);color:#fff;border-color:transparent;box-shadow:0 6px 20px rgba(34,211,238,.28)}
+.nav-btn.primary:hover:not(:disabled){filter:brightness(1.12);box-shadow:0 8px 28px rgba(34,211,238,.45)}
+.result{text-align:center;padding:30px 20px}
+.score{font-family:var(--disp);font-weight:900;font-size:clamp(3rem,10vw,5rem);line-height:1;margin:10px 0;
+background:linear-gradient(94deg,var(--c-green),var(--c-cyan),var(--c-mag));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.score-label{font-size:1.1rem;color:var(--dim);margin-bottom:20px}
+.verdict{padding:18px 22px;border-radius:16px;border:1px solid var(--line2);background:var(--sur3);margin:20px 0;font-size:1rem;line-height:1.6;color:var(--ink)}
+.verdict b{color:var(--c-amber)}
+.student-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0;text-align:left}
+.student-form label{display:flex;flex-direction:column;gap:6px;font-size:.84rem;color:var(--dim);font-weight:500}
+.student-form input,.student-form select{padding:11px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--sur);color:var(--ink);font-family:var(--body);font-size:.95rem;transition:.2s}
+.student-form input:focus,.student-form select:focus{outline:none;border-color:var(--c-cyan);box-shadow:0 0 12px var(--glow-c)}
+.breakdown{text-align:left;margin-top:24px}
+.breakdown h3{font-family:var(--disp);font-weight:700;font-size:1.1rem;margin-bottom:14px;color:var(--ink)}
+.br-item{display:flex;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sur);margin-bottom:8px;align-items:flex-start}
+.br-item .st{font-size:1.2rem;flex-shrink:0;width:28px;text-align:center}
+.br-item .bd{flex:1;font-size:.88rem;color:var(--dim);line-height:1.5}
+.br-item .bd b{color:var(--ink);display:block;margin-bottom:3px}
+.br-item.ok{border-color:color-mix(in srgb,var(--c-green) 40%,transparent)}
+.br-item.no{border-color:color-mix(in srgb,var(--c-red) 40%,transparent)}
+.restart-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.dl-btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:12px;font-weight:600;font-size:.94rem;transition:.2s;border:none;cursor:pointer;
+background:var(--grad-ok);color:#fff;box-shadow:0 6px 20px rgba(74,222,128,.28)}
+.dl-btn:hover{filter:brightness(1.1);transform:translateY(-2px);box-shadow:0 10px 28px rgba(74,222,128,.45)}
+.dl-btn svg{width:18px;height:18px}
+.restart-btn{padding:13px 22px;border-radius:12px;font-weight:600;font-size:.94rem;background:var(--sur3);color:var(--ink);border:1px solid var(--line2);transition:.2s}
+.restart-btn:hover{border-color:var(--c-cyan);transform:translateY(-2px)}
+footer{text-align:center;padding:30px 0;color:var(--faint);font-size:.78rem}
+footer code{font-family:var(--mono);color:var(--c-green);background:color-mix(in srgb,var(--c-green) 8%,transparent);padding:1px 6px;border-radius:5px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:30px;z-index:9999;padding:12px 20px;border-radius:12px;background:var(--sur);color:var(--c-green);border:1px solid var(--c-green);font:14px/1.4 var(--body);box-shadow:var(--shadow);animation:fadeIn .3s ease}
+@media (max-width:640px){
+.wrap{padding:16px}
+.card{padding:20px 18px}
+.match{grid-template-columns:1fr;gap:6px}
+.match .mid{flex-direction:row;justify-content:center;font-size:1rem;padding:4px 0}
+.match .mid span{transform:rotate(90deg)}
+.student-form{grid-template-columns:1fr}
+.theme-toggle{top:12px;right:12px;width:42px;height:42px}
+}
+</style>
+</head>
+<body class="t-light">
+<div class="bg" aria-hidden="true"><div class="mesh"></div><div class="blob b1"></div><div class="blob b2"></div></div>
+
+<button class="theme-toggle" id="themeToggle" title="Переключить тему" aria-label="Переключить тему">
+<span class="ico-dark">🌙</span>
+<span class="ico-light">☀️</span>
+</button>
+
+<div class="wrap">
+<header>
+<span class="eyebrow"><span class="dot"></span>6 класс · тест-тренажёр</span>
+<h1>Файлы и папки</h1>
+<p class="sub">10 вопросов о том, как не потерять домашку, не перепутать <b>«отчёт.docx»</b> с <b>«отчёт.pdf»</b> и выжить в мире, где файлы ведут свою игру.</p>
+</header>
+
+<div id="intro" class="intro">
+<div class="card">
+<p style="font-size:1rem;color:var(--dim);margin-bottom:16px;line-height:1.7">
+Вася сохранил сочинение как <b style="color:var(--c-cyan)">«документ1»</b> и потерял его. Маша назвала презентацию <b style="color:var(--c-cyan)">«1111»</b> и не смогла открыть. Петя удалил папку с фотографиями кота и теперь плачет.
+</p>
+<p style="font-size:.95rem;color:var(--ink);margin-bottom:20px">
+Знакомые ситуации? Тогда этот тест для вас! Проверим, умеете ли вы обращаться с файлами и папками так, чтобы компьютер не мстил.
+</p>
+<button class="start-btn" id="startBtn">🚀 Начать тест</button>
+</div>
+</div>
+
+<div id="quiz" style="display:none">
+<div class="progress" id="progress"></div>
+<div id="qArea"></div>
+<div class="nav">
+<button class="nav-btn" id="prevBtn" disabled>← Назад</button>
+<button class="nav-btn primary" id="nextBtn">Проверить →</button>
+</div>
+</div>
+
+<div id="result" style="display:none"></div>
+
+<footer>
+<p>Сделано с любовью к двоичному коду · <code>01000110 01100001 01101001 01101100 01110011</code></p>
+</footer>
+</div>
+
+<script>
+'use strict';
+/* ===== ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ ===== */
+const THEME_KEY='test-files-folders-theme';
+function applyTheme(t){document.body.classList.remove('t-light','t-dark');document.body.classList.add(t);try{localStorage.setItem(THEME_KEY,t)}catch(e){}}
+(function(){
+let saved='t-light';
+try{const s=localStorage.getItem(THEME_KEY);if(s==='t-dark'||s==='t-light')saved=s}catch(e){}
+applyTheme(saved);
+})();
+document.getElementById('themeToggle').addEventListener('click',()=>{
+const cur=document.body.classList.contains('t-dark')?'t-light':'t-dark';
+applyTheme(cur);
+try{beep(720,.04,'sine',.04)}catch(e){}
+});
+
+/* ===== ЗВУК ===== */
+let AC=null;
+function beep(f,d=.07,type='square',g=.06,when=0,slide=0){
+try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+if(AC.state==='suspended')AC.resume();
+const t=AC.currentTime+when,o=AC.createOscillator(),ga=AC.createGain();
+o.type=type;o.frequency.setValueAtTime(f,t);
+if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+ga.gain.setValueAtTime(g,t);ga.gain.exponentialRampToValueAtTime(.0001,t+d);
+o.connect(ga);ga.connect(AC.destination);o.start(t);o.stop(t+d+.02);
+}catch(e){}}
+const sndOk=()=>{beep(660,.09,'sine',.07);beep(990,.12,'sine',.07,.09)};
+const sndErr=()=>{beep(220,.14,'sawtooth',.05);beep(160,.18,'sawtooth',.05,.1)};
+const sndClick=()=>beep(720,.04,'sine',.04);
+const sndWin=()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.15,'sine',.06,i*.12))};
+
+/* ===== ВОПРОСЫ ===== */
+const QUESTIONS=[
+{type:'match',
+story:'<span class="emoji">🐱</span>Петя скачал из интернета <b>фото кота</b>, <b>домашку по математике</b>, <b>песню из ТикТока</b> и <b>мультик</b>. Но все файлы теперь называются одинаково — <code>file</code>. Помогите Пете понять, где что, по расширениям!',
+text:'Соедините файл с правильным расширением:',
+pairs:[
+{left:'Фото кота',right:'.jpg'},
+{left:'Домашка по математике',right:'.docx'},
+{left:'Песня из ТикТока',right:'.mp3'},
+{left:'Мультик',right:'.mp4'}
+],
+hintOk:'Верно! 🎯 Расширение — это «фамилия» файла. По ней компьютер понимает, чем открывать: картинки — <code>.jpg</code>, документы — <code>.docx</code>, музыку — <code>.mp3</code>, видео — <code>.mp4</code>.',
+hintBad:'Не совсем. Запомните: <b>.jpg/.png</b> — картинки, <b>.docx/.pdf</b> — документы, <b>.mp3</b> — музыка, <b>.mp4</b> — видео. А <b>.exe</b> — это программа, её запускать осторожно!'},
+{type:'many',
+story:'<span class="emoji">📧</span>Вася хочет отправить учителю домашку по электронной почте. Он уже написал письмо, но забыл самое главное...',
+text:'Что нужно проверить ВАСЕ перед отправкой? <b>Выберите ВСЕ правильные варианты:</b>',
+options:[
+{text:'Файл действительно сохранён (а не просто открыт в программе)',correct:true},
+{text:'Знать, где файл лежит, чтобы его прикрепить',correct:true},
+{text:'Удалить все другие файлы с компьютера — так быстрее',correct:false},
+{text:'Помнить точное имя файла, чтобы не прикрепить «домашка(2).docx» вместо «домашка.docx»',correct:true},
+{text:'Переименовать файл в «1111» — учитель так лучше поймёт',correct:false}
+],
+hintOk:'Отлично! 📎 Чтобы отправить файл, его нужно сначала <b>сохранить</b>, <b>найти</b> и <b>приложить</b> к письму. А переименовывать в «1111» — это путь к потере себя в собственных файлах.',
+hintBad:'Подумайте ещё: удалять другие файлы — плохая идея (а вдруг там тоже домашка?). А «1111» — это имя, которое через неделю не вспомнит даже сам Вася.'},
+{type:'group',
+story:'<span class="emoji">🗂️</span>У Маши в папке <b>«Свалка»</b> лежит всё подряд: и школьные документы, и музыка, и фотографии кота. Мама уже грозится навести порядок. Помогите Маше разложить файлы по папкам!',
+text:'Нажмите на файл, потом на папку, куда его положить:',
+groups:[
+{id:'school',name:'📚 Школа',ico:'📚'},
+{id:'media',name:'🎵 Музыка',ico:'🎵'},
+{id:'pics',name:'🖼️ Картинки',ico:'🖼️'}
+],
+items:[
+{name:'реферат_по_истории',ext:'.docx',group:'school'},
+{name:'песня_из_ТикТока',ext:'.mp3',group:'media'},
+{name:'кот_спит',ext:'.jpg',group:'pics'},
+{name:'контрольная_матем',ext:'.pdf',group:'school'},
+{name:'клип_любимой_группы',ext:'.mp4',group:'media'},
+{name:'фото_класса',ext:'.png',group:'pics'}
+],
+hintOk:'Превосходно! 📂 Когда файлы разложены по папкам, их легко найти. Школа — отдельно, музыка — отдельно, коты — отдельно. Мама довольна, Маша тоже.',
+hintBad:'Не все файлы попали туда, куда нужно. Подсказка: <b>.docx</b> и <b>.pdf</b> — это документы (в школу), <b>.mp3/.mp4</b> — медиа (музыка и видео), <b>.jpg/.png</b> — картинки.'},
+{type:'one',
+story:'<span class="emoji">🔍</span>Маша сохранила сочинение «Как я провела лето» на рабочем столе. Через неделю открывает компьютер — а файла нет! На столе только ярлыки, мемы и папка «НЕ ОТКРЫВАТЬ».',
+text:'Что скорее всего произошло с файлом?',
+options:[
+{text:'Файл устал лежать на столе и ушёл гулять',correct:false},
+{text:'Маша случайно сохранила его под другим именем или в другую папку',correct:true},
+{text:'Компьютер съел файл — такое бывает по вторникам',correct:false},
+{text:'Файл стёрся от старости — ему же целую неделю было!',correct:false}
+],
+hintOk:'Верно! 🕵️ Файлы сами не убегают. Чаще всего мы сами сохраняем их «не туда» или «не под тем именем». Совет: всегда проверяйте <b>путь к файлу</b> в окне сохранения.',
+hintBad:'Файлы — существа послушные. Они не бегают, не стареют и не едят компьютеры. А вот люди — вполне. Проверьте, куда вы на самом деле сохранили файл!'},
+{type:'many',
+story:'<span class="emoji">⚠️</span>Петя решил назвать файл <code>домашка/контрольная:важно*"urgent"</code> — чтобы сразу было понятно, насколько это серьёзно. Но Windows отказалась сохранять такой файл и показала странное окошко.',
+text:'Какие символы <b>НЕЛЬЗЯ</b> использовать в имени файла в Windows? <b>Выберите все запрещённые:</b>',
+options:[
+{text:'<code>\\</code> и <code>/</code> (слэши)',correct:true},
+{text:'<code>:</code> (двоеточие)',correct:true},
+{text:'<code>*</code> и <code>?</code> (звёздочка и вопрос)',correct:true},
+{text:'<code>"</code> <code>&lt;</code> <code>&gt;</code> <code>|</code>',correct:true},
+{text:'Пробел (между словами)',correct:false},
+{text:'Дефис и точка',correct:false}
+],
+hintOk:'Отлично! 🚫 В Windows запрещены 9 символов: <code>\\ / : * ? " &lt; &gt; |</code>. Они заняты системой (например, двоеточие — для диска <code>C:</code>, слэши — для путей). А пробелы, точки и дефисы — пожалуйста!',
+hintBad:'Запомните «чёрный список»: <code>\\ / : * ? " &lt; &gt; |</code>. Всё остальное — можно. Но не злоупотребляйте: имя <code>файл номер 1234567890 финал ТОЧНО ЭТОТ</code> — тоже не подарок.'},
+{type:'match',
+story:'<span class="emoji">🎮</span>Вася играет в «операционную систему»: у него есть файлы и четыре волшебных действия. Но он всё путает — думает, что «Вырезать» — это когда файл становится красивее.',
+text:'Соедините действие с тем, что оно на самом деле делает:',
+pairs:[
+{left:'Копировать',right:'Появляется копия в другом месте'},
+{left:'Вырезать',right:'Файл переезжает в новое место'},
+{left:'Удалить',right:'Файл попадает в Корзину'},
+{left:'Переименовать',right:'Меняется имя файла'}
+],
+hintOk:'Верно! ✂️ Главное запомнить: <b>Копировать</b> = файл остаётся + появляется копия. <b>Вырезать</b> = файл уезжает (исчезает оттуда, где был). <b>Удалить</b> ≠ уничтожить: файл сначала попадает в Корзину, откуда его можно достать!',
+hintBad:'Путаете? Подсказка: <b>Копировать</b> — это как ксерокс (оригинал остаётся). <b>Вырезать</b> — как переезд (старое место пустеет). <b>Удалить</b> — в Корзину (ещё не конец!). <b>Переименовать</b> — просто другое имя.'},
+{type:'one',
+story:'<span class="emoji">🗺️</span>Учитель прислал Диме домашку по почте и написал: «Файл лежит тут: <code>C:\\Школа\\6 класс\\Информатика\\домашка.docx</code>». Дима смотрит и ничего не понимает...',
+text:'Что в этом пути является <b>папкой</b>, вложенной в «6 класс»?',
+options:[
+{text:'<code>C:</code>',correct:false},
+{text:'<code>домашка.docx</code>',correct:false},
+{text:'<code>Информатика</code>',correct:true},
+{text:'<code>.docx</code>',correct:false}
+],
+hintOk:'Верно! 📁 Путь — это как адрес: <b>диск → папка → папка → ... → файл</b>. Здесь <code>C:</code> — диск, <code>Школа</code> и <code>Информатика</code> — папки (одна внутри другой), а <code>домашка.docx</code> — сам файл.',
+hintBad:'Разберёмся: <code>C:</code> — это диск (как дом). <code>Школа</code>, <code>6 класс</code>, <code>Информатика</code> — это папки (как комнаты). <code>домашка.docx</code> — файл (как вещь в комнате). А <code>.docx</code> — расширение, а не папка.'},
+{type:'group',
+story:'<span class="emoji">📦</span>Петя скачал из интернета 9 файлов, но они все свалились в одну кучу. Папа говорит: «Разложи по типам, а то я ничего не найду!». Помогите Пете!',
+text:'Нажмите на файл, потом на папку с его типом:',
+groups:[
+{id:'docs',name:'📄 Документы',ico:'📄'},
+{id:'media',name:'🎬 Медиа',ico:'🎬'},
+{id:'arch',name:'🗜️ Архивы',ico:'🗜️'}
+],
+items:[
+{name:'сочинение',ext:'.docx',group:'docs'},
+{name:'фото_породы_кота',ext:'.png',group:'media'},
+{name:'уроки_за_год',ext:'.zip',group:'arch'},
+{name:'реферат_финал_v3',ext:'.pdf',group:'docs'},
+{name:'песня_лето',ext:'.mp3',group:'media'},
+{name:'все_фото_2026',ext:'.rar',group:'arch'},
+{name:'записка_учителю',ext:'.txt',group:'docs'},
+{name:'видео_с_выпускного',ext:'.mp4',group:'media'},
+{name:'игры_старые',ext:'.7z',group:'arch'}
+],
+hintOk:'Превосходно! 🎯 Теперь Петя знает: <b>.docx/.pdf/.txt</b> — документы, <b>.png/.mp3/.mp4</b> — медиа (картинки, музыка, видео), <b>.zip/.rar/.7z</b> — архивы (в них файлы «упакованы», как посылка).',
+hintBad:'Не все файлы попали в свои папки. Запомните: <b>документы</b> — это текст (.docx, .pdf, .txt), <b>медиа</b> — это картинки/музыка/видео (.png, .mp3, .mp4), <b>архивы</b> — это «упаковка» (.zip, .rar, .7z).'},
+{type:'many',
+story:'<span class="emoji">😱</span>У Димы за день до сдачи пропала курсовая работа! Он писал её три месяца. Папа заходит в комнату, видит бледного сына и говорит: «А я же тебя учил...»',
+text:'Что помогает <b>НЕ ТЕРЯТЬ</b> важные файлы? <b>Выберите все правильные советы:</b>',
+options:[
+{text:'Делать резервную копию на флешку или в облако',correct:true},
+{text:'Понятно называть файлы (не «документ1», а «курсовая_история_ivanov»)',correct:true},
+{text:'Хранить всё на рабочем столе — так быстрее найти',correct:false},
+{text:'Создавать папки по темам: «Школа», «Фото», «Музыка»',correct:true},
+{text:'Никогда не нажимать «Сохранить» — файл и так запомнится',correct:false}
+],
+hintOk:'Отлично! 💾 Три золотых правила: <b>копии</b> (флешка/облако), <b>понятные имена</b> и <b>порядок в папках</b>. А рабочий стол — это не склад, а «витрина»: там должны быть только самые нужные ярлыки.',
+hintBad:'Подумайте: рабочий стол — это как стол в комнате. Если на нём свалить всё, ничего не найдёшь. А «не сохранять» — это как не записывать домашку: «и так запомню» не работает!'},
+{type:'match',
+story:'<span class="emoji">🆘</span>Целый день в школе случались компьютерные катастрофы! Одноклассники бегали, плакали и звали вас на помощь. Соедините ситуацию с правильным решением:',
+pairs:[
+{left:'Файл не открывается',right:'Проверить расширение и программу'},
+{left:'Нужно перенести файл на флешку',right:'Копировать → Вставить'},
+{left:'Случайно удалил важный файл',right:'Открыть Корзину и восстановить'},
+{left:'Два файла с одинаковым именем',right:'Переименовать один из них'}
+],
+hintOk:'Верно! 🛠️ Вы настоящий компьютерный спасатель. Запомните: если файл не открывается — смотрите на расширение. Если удалили — бегите в Корзину (пока не очистили!). А одинаковые имена в одной папке — так не бывает, один перезапишется.',
+hintBad:'Путаете? Подсказка: <b>не открывается</b> → смотрим на расширение. <b>Перенос</b> → Копировать/Вставить (или Вырезать/Вставить). <b>Удалили</b> → Корзина. <b>Одинаковые имена</b> → переименовать.'}
+];
+
+/* ===== СОСТОЯНИЕ ===== */
+const state={
+current:0,
+answers:QUESTIONS.map(q=>{
+if(q.type==='match')return q.pairs.map(()=>'');
+if(q.type==='group')return q.items.map(()=>'');
+return [];
+}),
+picked:null,
+locked:QUESTIONS.map(()=>false),
+checked:QUESTIONS.map(()=>false)
+};
+
+/* ===== РЕНДЕР ===== */
+const $=s=>document.querySelector(s);
+const qArea=$('#qArea');
+const progress=$('#progress');
+const prevBtn=$('#prevBtn');
+const nextBtn=$('#nextBtn');
+
+function renderProgress(){
+progress.innerHTML='';
+QUESTIONS.forEach((_,i)=>{
+const d=document.createElement('i');
+if(i<state.current)d.className='done';
+else if(i===state.current)d.className='cur';
+progress.appendChild(d);
+});
+}
+
+function renderQuestion(){
+const q=QUESTIONS[state.current];
+const i=state.current;
+const locked=state.locked[i];
+let html=`<div class="card">
+<div class="q-head">
+<span class="q-num">Вопрос ${i+1} из ${QUESTIONS.length}</span>
+<span class="q-type ${typeClass(q.type)}">${typeLabel(q.type)}</span>
+</div>
+<div class="story">${q.story}</div>
+<div class="q-text">${q.text}</div>
+<div id="answerArea"></div>
+<div class="hint" id="hint"></div>
+</div>`;
+qArea.innerHTML=html;
+const area=$('#answerArea');
+if(q.type==='one')renderOne(area,q,i,locked);
+else if(q.type==='many')renderMany(area,q,i,locked);
+else if(q.type==='match')renderMatch(area,q,i,locked);
+else if(q.type==='group')renderGroup(area,q,i,locked);
+
+prevBtn.disabled=i===0;
+nextBtn.textContent=locked?(i===QUESTIONS.length-1?'Показать результат →':'Дальше →'):'Проверить →';
+nextBtn.className='nav-btn primary';
+}
+
+function typeClass(t){return{one:'qt-one',many:'qt-many',match:'qt-match',group:'qt-group'}[t]}
+function typeLabel(t){return{one:'один ответ',many:'несколько ответов',match:'сопоставление',group:'группировка'}[t]}
+
+function renderOne(area,q,i,locked){
+const div=document.createElement('div');div.className='opts';
+q.options.forEach((o,j)=>{
+const b=document.createElement('button');b.className='opt';b.dataset.type='one';
+b.innerHTML=`<span class="box">✓</span><span>${o.text}</span>`;
+if(state.answers[i].includes(j))b.classList.add('sel');
+if(locked){
+b.disabled=true;
+if(o.correct)b.classList.add('correct');
+else if(state.answers[i].includes(j))b.classList.add('wrong');
+}
+b.addEventListener('click',()=>{
+if(locked)return;
+state.answers[i]=[j];sndClick();renderQuestion();
+});
+div.appendChild(b);
+});
+area.appendChild(div);
+if(locked)showHint(q,isCorrectOne(q,state.answers[i]));
+}
+
+function renderMany(area,q,i,locked){
+const div=document.createElement('div');div.className='opts';
+q.options.forEach((o,j)=>{
+const b=document.createElement('button');b.className='opt';b.dataset.type='many';
+b.innerHTML=`<span class="box">✓</span><span>${o.text}</span>`;
+if(state.answers[i].includes(j))b.classList.add('sel');
+if(locked){
+b.disabled=true;
+if(o.correct)b.classList.add('correct');
+else if(state.answers[i].includes(j))b.classList.add('wrong');
+}
+b.addEventListener('click',()=>{
+if(locked)return;
+const arr=state.answers[i];
+const idx=arr.indexOf(j);
+if(idx>=0)arr.splice(idx,1);else arr.push(j);
+sndClick();renderQuestion();
+});
+div.appendChild(b);
+});
+area.appendChild(div);
+if(locked)showHint(q,isCorrectMany(q,state.answers[i]));
+}
+
+function renderMatch(area,q,i,locked){
+const wrap=document.createElement('div');wrap.className='match';
+const left=document.createElement('div');left.className='left';
+const mid=document.createElement('div');mid.className='mid';
+const right=document.createElement('div');right.className='right';
+
+const rights=q.pairs.map((p,k)=>({text:p.right,idx:k}));
+const shuffled=[...rights].sort(()=>Math.random()-.5);
+state._shuffledRights=shuffled;
+
+q.pairs.forEach((p,j)=>{
+const b=document.createElement('button');b.className='m-item';
+b.textContent=p.left;b.dataset.left=j;
+if(state.answers[i][j]!=='')b.classList.add('matched');
+if(locked){
+b.disabled=true;
+const sel=state.answers[i][j];
+const correct=q.pairs[j].right===sel;
+if(correct)b.classList.add('correct');else b.classList.add('wrong');
+}
+b.addEventListener('click',()=>{
+if(locked)return;
+if(state.picked&&state.picked.side==='left'&&state.picked.idx===j){
+state.picked=null;renderQuestion();return;
+}
+state.picked={side:'left',idx:j};sndClick();renderQuestion();
+});
+left.appendChild(b);
+
+const arrow=document.createElement('span');arrow.textContent='→';mid.appendChild(arrow);
+});
+
+shuffled.forEach((p,k)=>{
+const b=document.createElement('button');b.className='m-item';
+b.textContent=p.text;b.dataset.right=p.idx;
+const used=state.answers[i].includes(p.text);
+if(used)b.classList.add('matched');
+if(locked){
+b.disabled=true;
+const leftIdx=state.answers[i].indexOf(p.text);
+if(leftIdx>=0){
+const correct=q.pairs[leftIdx].right===p.text;
+if(correct)b.classList.add('correct');else b.classList.add('wrong');
+}
+}
+b.addEventListener('click',()=>{
+if(locked)return;
+if(used)return;
+if(state.picked&&state.picked.side==='left'){
+state.answers[i][state.picked.idx]=p.text;
+state.picked=null;sndClick();renderQuestion();
+}
+});
+right.appendChild(b);
+});
+
+wrap.appendChild(left);wrap.appendChild(mid);wrap.appendChild(right);
+area.appendChild(wrap);
+if(locked)showHint(q,isCorrectMatch(q,state.answers[i]));
+}
+
+function renderGroup(area,q,i,locked){
+const pool=document.createElement('div');pool.className='pool';
+pool.innerHTML='<div style="font-size:.78rem;color:var(--pale);width:100%;margin-bottom:4px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase">📦 Неразобранные файлы:</div>';
+q.items.forEach((it,j)=>{
+const placed=state.answers[i][j];
+const c=document.createElement('button');c.className='chip';
+c.innerHTML=`<span>${it.name}</span><span class="ext">${it.ext}</span>`;
+if(placed){c.classList.add('placed');c.title='Перемещён в: '+q.groups.find(g=>g.id===placed).name}
+else{
+if(state.picked&&state.picked.side==='item'&&state.picked.idx===j)c.classList.add('picked');
+c.addEventListener('click',()=>{
+if(locked)return;
+if(state.picked&&state.picked.side==='item'&&state.picked.idx===j){state.picked=null}
+else{state.picked={side:'item',idx:j}}
+sndClick();renderQuestion();
+});
+}
+if(locked){
+c.disabled=true;
+if(it.group===placed)c.classList.add('correct');
+else if(placed)c.classList.add('wrong');
+}
+pool.appendChild(c);
+});
+area.appendChild(pool);
+
+const gs=document.createElement('div');gs.className='groups';
+q.groups.forEach(g=>{
+const gd=document.createElement('div');gd.className='group';
+gd.innerHTML=`<h4><span class="ico">${g.ico}</span>${g.name.replace(/^.+\s/,'')}</h4>`;
+const placed=document.createElement('div');placed.className='placed-in';
+q.items.forEach((it,j)=>{
+if(state.answers[i][j]===g.id){
+const c=document.createElement('span');c.className='chip';
+c.innerHTML=`<span>${it.name}</span><span class="ext">${it.ext}</span>`;
+if(locked){
+c.disabled=true;
+if(it.group===g.id)c.classList.add('correct');else c.classList.add('wrong');
+}else{
+c.addEventListener('click',()=>{
+if(locked)return;
+state.answers[i][j]='';sndClick();renderQuestion();
+});
+c.title='Нажмите, чтобы вернуть в пул';
+c.style.cursor='pointer';
+}
+placed.appendChild(c);
+}
+});
+gd.appendChild(placed);
+if(!locked){
+if(state.picked&&state.picked.side==='item'){
+gd.classList.add('active');
+gd.style.cursor='pointer';
+gd.addEventListener('click',()=>{
+state.answers[i][state.picked.idx]=g.id;
+state.picked=null;sndClick();renderQuestion();
+});
+}
+}
+gs.appendChild(gd);
+});
+area.appendChild(gs);
+if(locked)showHint(q,isCorrectGroup(q,state.answers[i]));
+}
+
+function showHint(q,ok){
+const h=$('#hint');
+h.className='hint show '+(ok?'ok':'bad');
+h.innerHTML=(ok?'✅ ':'❌ ')+(ok?q.hintOk:q.hintBad);
+}
+
+/* ===== ПРОВЕРКА ===== */
+function isCorrectOne(q,a){return a.length===1&&q.options[a[0]].correct}
+function isCorrectMany(q,a){
+if(a.length===0)return false;
+const correct=q.options.map((o,i)=>o.correct?i:-1).filter(x=>x>=0).sort();
+const sel=[...a].sort();
+return correct.length===sel.length&&correct.every((v,i)=>v===sel[i]);
+}
+function isCorrectMatch(q,a){return q.pairs.every((p,i)=>a[i]===p.right)}
+function isCorrectGroup(q,a){return q.items.every((it,i)=>a[i]===it.group)}
+
+function checkAnswer(){
+const q=QUESTIONS[state.current];
+const i=state.current;
+let ok=false;
+if(q.type==='one')ok=isCorrectOne(q,state.answers[i]);
+else if(q.type==='many')ok=isCorrectMany(q,state.answers[i]);
+else if(q.type==='match')ok=isCorrectMatch(q,state.answers[i]);
+else if(q.type==='group')ok=isCorrectGroup(q,state.answers[i]);
+
+if(ok)sndOk();else sndErr();
+state.locked[i]=true;
+state.checked[i]=true;
+renderQuestion();
+}
+
+/* ===== НАВИГАЦИЯ ===== */
+nextBtn.addEventListener('click',()=>{
+const i=state.current;
+if(!state.locked[i]){
+const q=QUESTIONS[i];
+let empty=false;
+if(q.type==='one')empty=state.answers[i].length===0;
+else if(q.type==='many')empty=state.answers[i].length===0;
+else if(q.type==='match')empty=state.answers[i].some(a=>a==='');
+else if(q.type==='group')empty=state.answers[i].some(a=>a==='');
+if(empty){
+qArea.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:300});
+return;
+}
+checkAnswer();
+return;
+}
+if(i===QUESTIONS.length-1){showResult();return}
+state.current++;state.picked=null;
+renderProgress();renderQuestion();
+qArea.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+prevBtn.addEventListener('click',()=>{
+if(state.current===0)return;
+state.current--;state.picked=null;
+renderProgress();renderQuestion();
+});
+
+/* ===== ГЕНЕРАЦИЯ ОТЧЁТА ===== */
+function buildReportText(data){
+const sep='═'.repeat(60);
+const line='─'.repeat(60);
+let txt='';
+txt+=sep+'\n';
+txt+='  РЕЗУЛЬТАТЫ ТЕСТА «ФАЙЛЫ И ПАПКИ» (6 класс)\n';
+txt+=sep+'\n\n';
+txt+='Ученик:    '+data.name+'\n';
+txt+='Класс:     '+data.cls+'\n';
+txt+='Дата:      '+data.date+'\n';
+txt+='Время:     '+data.time+'\n';
+txt+='Результат: '+data.correct+' из '+QUESTIONS.length+' ('+data.pct+'%)\n\n';
+txt+=line+'\n';
+txt+='  ОТВЕТЫ ПО ВОПРОСАМ\n';
+txt+=line+'\n\n';
+data.details.forEach(d=>{
+txt+='Вопрос '+d.n+' ['+d.type+']  '+(d.ok?'✅ ВЕРНО':'❌ НЕВЕРНО')+'\n';
+txt+='  Вопрос:   '+d.question+'\n';
+txt+='  Ответ:    '+d.userAns+'\n';
+if(!d.ok)txt+='  Правильно: '+d.correctAns+'\n';
+txt+='\n';
+});
+txt+=line+'\n';
+txt+='ИТОГО: '+data.correct+' из '+QUESTIONS.length+' ('+data.pct+'%)\n';
+if(data.pct===100)txt+='Вердикт: Идеально! Повелитель файлов и папок.\n';
+else if(data.pct>=80)txt+='Вердикт: Отличный результат, IT-гуру почти готов.\n';
+else if(data.pct>=60)txt+='Вердикт: Неплохо, но стоит повторить расширения и пути.\n';
+else if(data.pct>=40)txt+='Вердикт: Есть над чем поработать. Повторите тему.\n';
+else txt+='Вердикт: Нужно повторить тему «Файлы и папки».\n';
+txt+=sep+'\n';
+txt+='Кабинет информатики · val-sk.github.io/info\n';
+return txt;
+}
+
+function collectReportData(name,cls){
+const now=new Date();
+const dateStr=now.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'});
+const timeStr=now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+let correct=0;
+const details=[];
+QUESTIONS.forEach((q,i)=>{
+const a=state.answers[i];
+let ok=false,userAns='',correctAns='';
+if(q.type==='one'){
+ok=isCorrectOne(q,a);
+userAns=a.length?q.options[a[0]].text.replace(/<[^>]+>/g,''):'— не отвечено —';
+correctAns=q.options.find(o=>o.correct).text.replace(/<[^>]+>/g,'');
+}else if(q.type==='many'){
+ok=isCorrectMany(q,a);
+userAns=a.length?a.map(j=>q.options[j].text.replace(/<[^>]+>/g,'')).join('; '):'— не отвечено —';
+correctAns=q.options.filter(o=>o.correct).map(o=>o.text.replace(/<[^>]+>/g,'')).join('; ');
+}else if(q.type==='match'){
+ok=isCorrectMatch(q,a);
+userAns=q.pairs.map((p,j)=>`${p.left} → ${a[j]||'—'}`).join('; ');
+correctAns=q.pairs.map(p=>`${p.left} → ${p.right}`).join('; ');
+}else if(q.type==='group'){
+ok=isCorrectGroup(q,a);
+userAns=q.items.map((it,j)=>{
+const gId=a[j];const gName=gId?q.groups.find(g=>g.id===gId).name.replace(/^.+\s/,''):'—';
+return `${it.name}${it.ext} → ${gName}`;
+}).join('; ');
+correctAns=q.items.map(it=>{
+const gName=q.groups.find(g=>g.id===it.group).name.replace(/^.+\s/,'');
+return `${it.name}${it.ext} → ${gName}`;
+}).join('; ');
+}
+if(ok)correct++;
+details.push({n:i+1,question:stripHtml(q.text),type:typeLabel(q.type),ok,userAns,correctAns});
+});
+const pct=Math.round(correct/QUESTIONS.length*100);
+return {name,cls,date:dateStr,time:timeStr,correct,pct,details};
+}
+
+/* ===== РЕЗУЛЬТАТ ===== */
+function showResult(){
+$('#quiz').style.display='none';
+const r=$('#result');r.style.display='block';
+let correct=0;
+QUESTIONS.forEach((q,i)=>{
+const a=state.answers[i];
+let ok=false;
+if(q.type==='one')ok=isCorrectOne(q,a);
+else if(q.type==='many')ok=isCorrectMany(q,a);
+else if(q.type==='match')ok=isCorrectMatch(q,a);
+else if(q.type==='group')ok=isCorrectGroup(q,a);
+if(ok)correct++;
+});
+
+const pct=Math.round(correct/QUESTIONS.length*100);
+let verdict='',emoji='';
+if(pct===100){verdict='Идеально! 🏆 Вы — настоящий <b>повелитель файлов и папок</b>. Компьютер вас уважает, а Вася, Маша и Петя могут обращаться за советом.';emoji='🏆'}
+else if(pct>=80){verdict='Отличный результат! 🎯 Вы хорошо разбираетесь в файлах. Осталось подправить пару моментов — и будете настоящим IT-гуру.';emoji='🎯'}
+else if(pct>=60){verdict='Неплохо! 👍 Базу вы знаете, но некоторые хитрости ещё стоит повторить. Особенно про расширения и пути к файлам.';emoji='👍'}
+else if(pct>=40){verdict='Есть над чем поработать 🤔 Перечитайте параграф про файлы и папки — и попробуйте ещё раз. У вас получится!';emoji='🤔'}
+else{verdict='Кажется, файлы и папки — ваш заклятый враг 😅 Но не переживайте! Повторите тему и пройдите тест снова. В следующий раз будет лучше!';emoji='💪'}
+
+let breakdown='<div class="breakdown"><h3>Разбор ответов:</h3>';
+QUESTIONS.forEach((q,i)=>{
+const a=state.answers[i];
+let ok=false;
+if(q.type==='one')ok=isCorrectOne(q,a);
+else if(q.type==='many')ok=isCorrectMany(q,a);
+else if(q.type==='match')ok=isCorrectMatch(q,a);
+else if(q.type==='group')ok=isCorrectGroup(q,a);
+breakdown+=`<div class="br-item ${ok?'ok':'no'}">
+<span class="st">${ok?'✅':'❌'}</span>
+<div class="bd"><b>Вопрос ${i+1}. ${stripHtml(q.text)}</b>${ok?'Правильно!':'Нужно было подумать иначе.'}</div>
+</div>`;
+});
+breakdown+='</div>';
+
+r.innerHTML=`<div class="card result">
+<div class="eyebrow" style="margin-bottom:10px"><span class="dot"></span>Результат теста</div>
+<div class="score">${correct}/${QUESTIONS.length}</div>
+<div class="score-label">${pct}% правильных ответов ${emoji}</div>
+
+<div class="student-form">
+<label>👤 Ваше имя и фамилия
+<input type="text" id="studentName" placeholder="Иванов Иван" autocomplete="off" maxlength="60">
+</label>
+<label>🏫 Класс
+<select id="studentClass">
+<option value="6 А">6 А</option>
+<option value="6 Б">6 Б</option>
+<option value="6 В">6 В</option>
+<option value="6 Г">6 Г</option>
+<option value="другой">другой</option>
+</select>
+</label>
+</div>
+
+<div class="verdict">${verdict}</div>
+${breakdown}
+<div class="restart-row">
+<button class="dl-btn" id="downloadBtn" title="Скачать отчёт в виде текстового файла">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+📥 Скачать отчёт (.txt)
+</button>
+<button class="restart-btn" id="restartBtn">🔄 Пройти ещё раз</button>
+</div>
+</div>`;
+
+sndWin();
+$('#restartBtn').addEventListener('click',restart);
+$('#downloadBtn').addEventListener('click',downloadResults);
+r.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function stripHtml(s){return s.replace(/<[^>]+>/g,'')}
+
+/* ===== СКАЧИВАНИЕ ОТЧЁТА ===== */
+function downloadResults(){
+const name=(($('#studentName')||{}).value||'').trim()||'Не указан';
+const cls=(($('#studentClass')||{}).value||'').trim()||'6 класс';
+const data=collectReportData(name,cls);
+const txt=buildReportText(data);
+
+const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;
+const safeName=name.replace(/[\\/:*?"<>|]/g,'_').slice(0,40);
+a.download='Результат_Файлы_и_папки_'+safeName+'_'+data.date.replace(/\./g,'-')+'.txt';
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),2000);
+
+try{beep(523,.08,'sine',.06);beep(784,.1,'sine',.06,.1)}catch(e){}
+showToast('✅ Файл с отчётом сохранён');
+}
+
+function showToast(msg,type){
+const old=document.querySelector('.toast');if(old)old.remove();
+const t=document.createElement('div');
+t.className='toast';
+if(type==='warn'){t.style.color='var(--c-amber)';t.style.borderColor='var(--c-amber)'}
+t.textContent=msg;
+document.body.appendChild(t);
+setTimeout(()=>{t.style.transition='opacity .4s';t.style.opacity='0';setTimeout(()=>t.remove(),400)},2800);
+}
+
+function restart(){
+state.current=0;
+state.answers=QUESTIONS.map(q=>{
+if(q.type==='match')return q.pairs.map(()=>'');
+if(q.type==='group')return q.items.map(()=>'');
+return [];
+});
+state.picked=null;
+state.locked=QUESTIONS.map(()=>false);
+state.checked=QUESTIONS.map(()=>false);
+$('#result').style.display='none';
+$('#result').innerHTML='';
+$('#quiz').style.display='block';
+renderProgress();renderQuestion();
+window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ===== СТАРТ ===== */
+$('#startBtn').addEventListener('click',()=>{
+$('#intro').style.display='none';
+$('#quiz').style.display='block';
+renderProgress();renderQuestion();
+sndClick();
+});
+</script>
+</body>
+</html>
