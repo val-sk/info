@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогодняя Своя игра · 6 класс · 2027</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&amp;family=Rubik:ital,wght@0,400;0,500;0,700;0,900;1,500&amp;family=Russo+One&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0e2a47;--ink2:#41648a;--line:#c9e2f6;--card2:#f2f9ff;
+  --ice:#2aa8e0;--ice-d:#0e7cc0;--pine:#17a06e;--pine-d:#0b7a52;
+  --holly:#e23a52;--holly-d:#c21f3a;--gold:#f7a91c;--gold-d:#d98a00;
+  --violet:#7a5cff;--violet-d:#5a3be0;--magenta:#e14fd2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);min-height:100vh;overflow-x:hidden;
+  background:linear-gradient(180deg,#dff0ff 0%,#eaf6ff 30%,#f6fbff 62%,#ffeef5 100%) fixed}
+body::after{content:"";position:fixed;top:0;left:0;right:0;bottom:0;z-index:1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#e3f1fc;border-radius:99px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2aa8e0,#7a5cff);border-radius:99px;border:2px solid #e3f1fc}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#0e7cc0,#5a3be0)}
+*{scrollbar-width:thin;scrollbar-color:#2aa8e0 #e3f1fc}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+.hidden{display:none!important}
+
+#bg{position:fixed;top:0;left:0;right:0;bottom:0;z-index:0;pointer-events:none;overflow:hidden}
+.aurora{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55}
+.a1{width:56vw;height:38vh;left:-12vw;top:-10vh;background:radial-gradient(circle,#bfe6ff,#e3d9ff 60%,rgba(255,255,255,0) 75%);animation:aur 26s ease-in-out infinite alternate}
+.a2{width:48vw;height:34vh;right:-10vw;top:-6vh;background:radial-gradient(circle,#ffd9ee,#d3f4ff 60%,rgba(255,255,255,0) 75%);animation:aur 32s ease-in-out infinite alternate-reverse}
+.a3{width:40vw;height:26vh;left:26vw;top:2vh;background:radial-gradient(circle,#d9ffe9,#cfeaff 65%,rgba(255,255,255,0) 78%);animation:aur 38s ease-in-out infinite alternate}
+@keyframes aur{from{transform:translate(0,0) scale(1)}to{transform:translate(6vw,4vh) scale(1.15)}}
+#drifts{position:absolute;left:0;right:0;bottom:0;width:100%;height:190px;display:block}
+.tree{position:absolute;bottom:26px;filter:drop-shadow(0 6px 8px rgba(30,90,140,.18));animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2.5deg)}}
+.school{position:absolute;bottom:38px;right:5%;font-size:56px;filter:drop-shadow(0 6px 8px rgba(30,90,140,.2))}
+.school i{position:absolute;font-style:normal;font-size:20px;top:-14px;right:-8px;animation:twinkle 2s infinite}
+@keyframes twinkle{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+
+#parade{position:fixed;left:0;right:0;bottom:0;height:160px;z-index:2;pointer-events:none;overflow:hidden}
+.actor{position:absolute;white-space:nowrap;will-change:transform}
+.actor .em{display:inline-block;filter:drop-shadow(0 5px 6px rgba(30,90,140,.25))}
+.actor.walkL{bottom:10px;animation:walkL linear forwards}
+.actor.walkR{bottom:10px;animation:walkR linear forwards}
+.actor.walkL .em,.actor.walkR .em{animation:bob .48s ease-in-out infinite alternate}
+.actor.fly{top:-64px;animation:flyX linear forwards}
+.actor.fly .em{animation:floaty 1.6s ease-in-out infinite alternate}
+@keyframes walkL{from{transform:translateX(108vw)}to{transform:translateX(-22vw)}}
+@keyframes walkR{from{transform:translateX(-22vw)}to{transform:translateX(108vw)}}
+@keyframes flyX{from{transform:translateX(110vw)}to{transform:translateX(-45vw)}}
+@keyframes bob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-9px) rotate(4deg)}}
+@keyframes floaty{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-12px) rotate(2deg)}}
+@keyframes hop{0%,100%{transform:translateY(0)}30%{transform:translateY(-12px) rotate(-5deg)}60%{transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.1)}}
+@keyframes fade{from{opacity:0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dpop{from{opacity:0;transform:scale(.85) translateY(30px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes shine{0%{left:-80%}55%{left:130%}100%{left:130%}}
+@keyframes gshift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}25%{opacity:1}to{opacity:0;transform:translateY(-26px)}}
+@keyframes snailmove{from{transform:translateX(-10px)}to{transform:translateX(150px)}}
+@keyframes loading{0%{width:6%}70%{width:88%}100%{width:90%}}
+@keyframes brainpulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 8px rgba(190,160,255,.7))}50%{transform:scale(1.12);filter:drop-shadow(0 0 20px rgba(190,160,255,1))}}
+
+#snow{position:fixed;top:0;left:0;z-index:90;pointer-events:none}
+#confetti{position:fixed;top:0;left:0;z-index:500;pointer-events:none}
+
+#hudwrap{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1.5px solid var(--line)}
+#hud{display:flex;align-items:center;padding:10px 18px;border-bottom:1.5px solid var(--line)}
+.logo{font-family:'Unbounded';font-weight:900;font-size:19px;display:flex;align-items:center;white-space:nowrap}
+.logo .fl{display:inline-block;animation:spin 9s linear infinite;font-size:22px;margin-right:9px}
+.logo b{background:linear-gradient(90deg,#0e7cc0,#7a5cff,#e14fd2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo .tag{font-family:'Rubik';font-weight:700;font-size:11px;color:var(--ice-d);background:#e0f2fe;border:1px solid #bfe0f8;padding:3px 9px;border-radius:99px;margin-left:9px}
+#garland{display:flex;align-items:center;margin-left:14px;flex:1;min-width:0;overflow:hidden}
+.bulb{width:9px;height:9px;border-radius:50%;background:#d7e8f6;flex:none;margin-right:5px;transition:all .4s}
+.bulb.lit{box-shadow:0 0 8px 2px currentColor;background:currentColor;animation:twinkle 2.2s ease-in-out infinite}
+.hbtn{display:flex;align-items:center;font-weight:700;font-size:13px;padding:8px 13px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--ink);transition:.18s;white-space:nowrap;margin-left:8px}
+.hbtn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(20,90,160,.18);border-color:var(--ice)}
+.hbtn.armed{background:linear-gradient(120deg,#e23a52,#e14fd2);color:#fff;border-color:transparent}
+#btnSound.off{opacity:.75;border-style:dashed}
+#scorebar{display:flex;align-items:stretch;padding:10px 16px;background:rgba(240,249,255,.85);overflow-x:auto}
+.team-card{position:relative;display:flex;align-items:center;padding:8px 14px;border-radius:16px;border:2px solid var(--line);background:#fff;min-width:158px;flex:none;transition:.2s;text-align:left;margin-right:10px}
+.team-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,90,160,.15)}
+.team-card.active{border-color:var(--gold);background:linear-gradient(160deg,#fff,#fff4dd);box-shadow:0 0 0 3px rgba(247,169,28,.25)}
+.team-card .av{font-size:27px;margin-right:10px}
+.team-card .nm{font-weight:700;font-size:13px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.team-card .sc{font-family:'Russo One';font-size:21px;color:var(--ice-d);line-height:1.05}
+.team-card .sc.neg{color:var(--holly-d)}
+.turnchip{position:absolute;top:-9px;right:8px;font-size:9.5px;font-weight:900;letter-spacing:.5px;background:linear-gradient(90deg,#f7a91c,#e14fd2);color:#fff;padding:2px 8px;border-radius:99px;box-shadow:0 3px 8px rgba(224,80,120,.4)}
+.sb-hint{align-self:center;font-size:11px;color:var(--ink2);margin-left:auto;padding-left:10px;flex:none}
+.float-delta{position:absolute;top:-14px;right:6px;font-family:'Russo One';font-size:17px;pointer-events:none;animation:rise 1.25s ease-out forwards;z-index:5;text-shadow:0 1px 0 #fff}
+.float-delta.plus{color:#149a66}.float-delta.minus{color:#e23a52}
+
+main{position:relative;z-index:10;padding-top:176px;padding-bottom:185px}
+section.screen{max-width:1240px;margin:0 auto;padding:0 20px}
+
+.hero{text-align:center;padding-top:26px}
+.hero .stage{font-size:44px;margin-bottom:6px}
+.hero .stage span{display:inline-block;margin:0 7px;animation:hop 1.6s ease-in-out infinite}
+.hero .stage span:nth-child(2){animation-delay:.2s}.hero .stage span:nth-child(3){animation-delay:.4s}.hero .stage span:nth-child(4){animation-delay:.6s}.hero .stage span:nth-child(5){animation-delay:.8s}
+h1.title{font-family:'Unbounded';font-weight:900;font-size:46px;font-size:clamp(32px,6vw,62px);line-height:1.08;background:linear-gradient(95deg,#0e7cc0 5%,#7a5cff 45%,#e14fd2 80%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(255,255,255,.9))}
+.hero .sub{margin-top:10px;font-weight:700;color:var(--ink2);font-size:16px}
+.hero .chips{display:flex;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.mchip{font-size:12.5px;font-weight:700;padding:6px 13px;border-radius:99px;background:#fff;border:1.5px solid var(--line);color:var(--ice-d);box-shadow:0 3px 10px rgba(20,90,160,.08);margin:4px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:14px;margin:26px 0 20px}
+.rule{background:rgba(255,255,255,.92);border:1.5px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(20,90,160,.12)}
+.rule .ic{font-size:30px}
+.rule h3{font-family:'Unbounded';font-size:13.5px;margin:8px 0 6px;color:var(--violet-d)}
+.rule p{font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.rule b{color:var(--ink)}
+.editor{background:rgba(255,255,255,.94);border:1.5px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(20,90,160,.12)}
+.editor h2{font-family:'Unbounded';font-size:16px}
+.editor .hint{font-size:12.5px;color:var(--ink2);margin-top:4px}
+#teamList{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));grid-gap:12px;margin-top:14px}
+.tedit{display:flex;align-items:center;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:10px}
+.tedit .avbtn{font-size:29px;width:48px;height:48px;border-radius:12px;background:#fff;border:1.5px solid var(--line);transition:.15s;flex:none;margin-right:10px}
+.tedit .avbtn:hover{transform:scale(1.1) rotate(-8deg);border-color:var(--gold)}
+.tedit input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font-size:14px;font-weight:700;color:var(--ink);background:#fff}
+.tedit .del{color:var(--holly);font-size:16px;font-weight:900;padding:6px;flex:none;border-radius:8px;margin-left:6px}
+.tedit .del:hover{background:#ffe7ea}
+.tedit .del:disabled{opacity:.3;cursor:not-allowed}
+.cta-row{display:flex;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.cta-row .btn{margin:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;font-weight:900;border-radius:99px;padding:13px 26px;font-size:15px;transition:.18s;border:2px solid transparent;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-3px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.lg{font-size:18px;padding:17px 36px;font-family:'Unbounded';font-weight:700}
+.btn.primary{background:linear-gradient(100deg,#17a06e,#2aa8e0);color:#fff;box-shadow:0 10px 26px rgba(15,140,150,.35)}
+.btn.primary::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.5),rgba(255,255,255,0));animation:shine 3.2s infinite}
+.btn.gold{background:linear-gradient(100deg,#f7a91c,#e14fd2);color:#fff;box-shadow:0 10px 26px rgba(224,120,60,.35)}
+.btn.okb{background:linear-gradient(100deg,#12b378,#17a06e);color:#fff;box-shadow:0 8px 22px rgba(18,154,102,.35)}
+.btn.badb{background:linear-gradient(100deg,#ff6b7e,#e23a52);color:#fff;box-shadow:0 8px 22px rgba(226,58,82,.3)}
+.btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--ice)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.credit{text-align:center;font-size:12px;color:var(--ink2);margin-top:26px}
+.rise{animation:fadeUp .7s cubic-bezier(.2,.8,.3,1) both}
+
+.turnbar{display:flex;align-items:center;flex-wrap:wrap;background:rgba(255,255,255,.92);border:1.5px solid var(--line);border-radius:16px;padding:12px 18px;margin-bottom:16px;box-shadow:0 10px 30px rgba(20,90,160,.1)}
+.turnbar .who{font-family:'Unbounded';font-weight:700;font-size:15px;margin-left:12px}
+.turnbar .who em{font-style:normal;color:var(--gold-d)}
+.turnbar .rules-mini{font-size:12px;color:var(--ink2);margin-left:auto;padding-left:12px}
+#boardGrid{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:14px}
+.catcol{display:flex;flex-direction:column}
+.cathead{display:flex;align-items:center;padding:12px;border-radius:16px;border:1.5px solid;box-shadow:0 8px 22px rgba(20,90,160,.1);min-height:76px;margin-bottom:10px}
+.cathead .cic{font-size:24px;width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;margin-right:10px;box-shadow:0 5px 12px rgba(20,90,160,.25)}
+.cathead h2{font-family:'Unbounded';font-weight:700;font-size:12px;line-height:1.35}
+.cells{display:flex;flex-direction:column}
+.cell{position:relative;height:72px;border-radius:14px;font-family:'Russo One';font-size:30px;border:1.5px solid;box-shadow:0 4px 14px rgba(16,90,150,.08);transition:transform .18s,box-shadow .18s;display:flex;align-items:center;justify-content:center;margin-bottom:10px;width:100%}
+.cell::before{content:"❄";position:absolute;left:12px;top:8px;font-size:13px;opacity:.4;transition:transform .4s}
+.cell:hover:not(:disabled){transform:translateY(-3px) scale(1.02);box-shadow:0 10px 24px rgba(16,90,150,.22)}
+.cell:hover:not(:disabled)::before{transform:rotate(180deg) scale(1.3)}
+.cell .flakes{position:absolute;bottom:5px;right:10px;font-size:9px;letter-spacing:2px;opacity:.55;font-family:'Rubik'}
+.cell:disabled{cursor:default}
+.cell.k0{background:linear-gradient(165deg,#fff,#e1f6ec);border-color:#9fdcc2;color:#0b7a52}
+.cell.k1{background:linear-gradient(165deg,#fff,#e0f2fd);border-color:#a9d9f5;color:#0e7cc0}
+.cell.k2{background:linear-gradient(165deg,#fff,#ebe6ff);border-color:#c9bcf7;color:#5a3be0}
+.cell.k3{background:linear-gradient(165deg,#fff,#ffe7ea);border-color:#f5b6c0;color:#c21f3a}
+.cell.gift{background:linear-gradient(120deg,#f7a91c,#e14fd2,#7a5cff,#f7a91c);background-size:300% 300%;animation:gshift 7s ease infinite;color:#fff;font-size:14px;letter-spacing:1px;text-shadow:0 1px 3px rgba(120,40,60,.45);border-color:rgba(255,255,255,.6);flex-direction:column}
+.cell.gift .gft{font-size:24px;animation:hop 1.8s infinite;text-shadow:none}
+.cell.gift .gsub{font-size:9px;font-family:'Rubik';font-weight:700;letter-spacing:0;opacity:.95;margin-top:2px}
+.cell.played{background:#eef6fd!important;color:#9db9d4!important;border:1.5px dashed #c9e2f6!important;box-shadow:none!important;transform:none!important;text-shadow:none!important;animation:none!important}
+.cell.played .cv{font-size:24px}
+.cell.played::before{opacity:.15}
+.boot .cell{animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both}
+
+#modalWrap{position:fixed;top:0;left:0;right:0;bottom:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:16px}
+#scrim{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(14,42,71,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .25s both}
+#dialog{position:relative;width:920px;max-width:96vw;max-height:calc(100vh - 28px);overflow-y:auto;background:#fff;border-radius:22px;border:2px solid var(--line);box-shadow:0 30px 80px rgba(10,40,80,.4);animation:dpop .38s cubic-bezier(.2,.9,.3,1.25) both}
+.ribbon{display:flex;align-items:center;padding:14px 18px;color:#fff;position:sticky;top:0;z-index:3}
+.ribbon.gift{background:linear-gradient(110deg,#d98a00,#e14fd2,#7a5cff);background-size:200% 200%;animation:gshift 7s ease infinite}
+.ribbon .ric{font-size:26px;margin-right:12px}
+.ribbon .rt{min-width:0;flex:1}
+.ribbon .rsmall{font-size:11px;font-weight:700;opacity:.9;letter-spacing:.4px;text-transform:uppercase}
+.ribbon .rbig{font-family:'Unbounded';font-weight:700;font-size:16px;line-height:1.25}
+.vchip{font-family:'Russo One';font-size:19px;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.5);padding:6px 14px;border-radius:99px;margin-left:10px}
+.xbtn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.5);color:#fff;font-size:15px;font-weight:900;transition:.15s;margin-left:10px;flex:none}
+.xbtn:hover{background:rgba(255,255,255,.4);transform:rotate(90deg)}
+#timerBox{display:flex;align-items:center;margin-left:10px}
+#timerBox .trel{position:relative;width:44px;height:44px}
+#timerBox svg{transform:rotate(-90deg)}
+#timerBox .tnum{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-family:'Russo One';font-size:14px}
+#timerArc{transition:stroke-dashoffset .2s linear,stroke .3s}
+#timerBox.warn #timerArc{stroke:#ffd23e}
+#timerBox.danger #timerArc{stroke:#ff8093}
+#timerBox.danger .trel{animation:pulse .5s infinite alternate}
+.tmini{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);color:#fff;font-size:11px;font-weight:900;margin-left:6px}
+.tmini:hover{background:rgba(255,255,255,.4)}
+#timeup{font-size:11px;font-weight:900;background:#fff;color:var(--holly-d);padding:4px 9px;border-radius:99px;margin-left:8px;animation:pulse .5s infinite alternate}
+.mbody{padding:20px;display:grid;grid-template-columns:1.15fr .85fr;grid-gap:20px;align-items:start}
+.qtext{font-size:19px;line-height:1.6;font-weight:500}
+.qtext .qmark{font-size:14px;font-weight:900;display:block;margin-bottom:8px;font-family:'Unbounded'}
+.qhint{margin-top:12px;font-size:12.5px;color:var(--ink2);background:var(--card2);border:1px dashed var(--line);border-radius:10px;padding:9px 12px;line-height:1.5}
+.mfoot{padding:16px 20px;border-top:1.5px solid var(--line);background:linear-gradient(180deg,#fbfdff,#f2f9ff);position:sticky;bottom:0;z-index:3;border-radius:0 0 20px 20px}
+.chips{display:flex;flex-wrap:wrap;align-items:center}
+.chips .lbl{font-size:11.5px;font-weight:900;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px;margin-right:8px}
+.tchip{display:flex;align-items:center;padding:7px 13px;border-radius:99px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:13px;transition:.15s;margin:4px 8px 0 0}
+.tchip .sc2{font-family:'Russo One';font-size:12px;color:var(--ice-d);margin-left:7px}
+.tchip:hover{transform:translateY(-2px)}
+.tchip.on{border-color:var(--gold);background:linear-gradient(160deg,#fff,#fff2d6);box-shadow:0 0 0 3px rgba(247,169,28,.22)}
+.actions{display:flex;flex-wrap:wrap;margin-top:9px}
+.actions .btn{flex:1;min-width:150px;margin:8px 8px 0 0}
+.verdict{display:flex;align-items:center;border-radius:16px;padding:15px 18px;margin-bottom:14px;animation:fadeUp .45s both}
+.verdict .ve{font-size:32px;margin-right:13px}
+.verdict .vt{font-family:'Unbounded';font-weight:700;font-size:15px;line-height:1.4}
+.verdict.good{background:linear-gradient(110deg,#dcf7ea,#e8fbff);border:1.5px solid #9fe3c3;color:var(--pine-d)}
+.verdict.bad{background:linear-gradient(110deg,#ffe7ea,#fff0f4);border:1.5px solid #ffc3cc;color:var(--holly-d)}
+.verdict.neutral{background:linear-gradient(110deg,#e0f2fe,#ece6ff);border:1.5px solid #bfe0f8;color:var(--ice-d)}
+.verdict.giftv{background:linear-gradient(110deg,#fff1d6,#ffe4f7);border:1.5px solid #ffd9a1;color:var(--gold-d)}
+.anscard{background:var(--card2);border-left:5px solid var(--ice);border-radius:12px;padding:14px 16px;font-size:16px;line-height:1.55;animation:fadeUp .5s .08s both}
+.wish{margin-top:14px;border:2px solid transparent;border-radius:16px;padding:16px 18px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,#f7a91c,#e14fd2,#2aa8e0) border-box;animation:fadeUp .5s .16s both}
+.wish .wl{font-size:11.5px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:var(--gold-d)}
+.wish p{margin-top:7px;font-size:16.5px;font-style:italic;line-height:1.6;color:var(--ink)}
+.resultwrap{padding:20px}
+.resultwrap .btn{margin-top:16px;width:100%}
+
+/* ===== окошко рядом с вопросом: НАВОДЯЩИЙ ВОПРОС, без ответов ===== */
+.side{border-radius:16px;overflow:hidden;border:1.5px solid var(--line);box-shadow:0 10px 30px rgba(20,90,160,.14);background:#fff;animation:fadeUp .5s .1s both}
+.side .shead{display:flex;align-items:center;padding:9px 14px;font-family:'Unbounded';font-size:10.5px;font-weight:700;letter-spacing:.7px;color:#fff;background:linear-gradient(100deg,#0e7cc0,#7a5cff)}
+.scene2{position:relative;height:130px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.side .sq{padding:15px 16px;font-size:15.5px;font-weight:700;line-height:1.5;color:var(--ink);text-align:center}
+.side .sfoot{padding:8px 14px;font-size:11.5px;font-weight:700;color:var(--ink2);border-top:1.5px solid var(--line);background:#fbfdff;text-align:center}
+.s-think{background:linear-gradient(160deg,#dff2fd,#bfe4f7)}
+.s-think .emo{font-size:48px;animation:floaty 2.6s ease-in-out infinite alternate;filter:drop-shadow(0 6px 8px rgba(20,90,150,.25))}
+.s-lights{background:linear-gradient(160deg,#12325e,#2b5f9e)}
+.s-lights .emo{font-size:44px;letter-spacing:6px;animation:twinkle 1.8s ease-in-out infinite}
+.s-brain{background:radial-gradient(circle at 50% 130%,#7a5cff,#241a5e 78%)}
+.s-brain .emo{font-size:52px;animation:brainpulse 2.2s ease-in-out infinite}
+.stars{background-image:radial-gradient(circle at 18% 22%,rgba(255,255,255,.9) 0 1px,rgba(255,255,255,0) 2px),radial-gradient(circle at 78% 14%,rgba(255,255,255,.8) 0 1px,rgba(255,255,255,0) 2px),radial-gradient(circle at 60% 40%,rgba(255,255,255,.6) 0 1px,rgba(255,255,255,0) 2px),radial-gradient(circle at 30% 66%,rgba(255,255,255,.5) 0 1px,rgba(255,255,255,0) 2px)}
+.s-anime{background:linear-gradient(160deg,#ffd6f2,#e6d9ff,#d6f0ff);flex-direction:column}
+.s-anime .kao{font-size:23px;font-weight:900;color:#5a3be0;text-shadow:0 2px 0 #fff;position:relative;z-index:2}
+.spark{position:absolute;color:#e14fd2;animation:twinkle 1.6s infinite;font-size:18px}
+.s-sus{background:linear-gradient(180deg,#0e2a47,#1b3f66)}
+.s-sus svg{width:104px;height:104px;animation:floaty 2.2s ease-in-out infinite alternate}
+.stamp{position:absolute;top:10px;right:10px;transform:rotate(-12deg);font-family:'Russo One';font-size:17px;color:#fff;background:var(--violet);border:3px solid #fff;border-radius:10px;padding:2px 11px;box-shadow:0 6px 16px rgba(0,0,0,.4);animation:pulse .9s infinite alternate}
+.s-mc{background:linear-gradient(180deg,#9fd4f5,#eef9ff);flex-direction:column;padding:12px}
+.s-mc svg{image-rendering:pixelated;filter:drop-shadow(0 8px 10px rgba(20,80,140,.25));margin-bottom:6px}
+.mctag{font-family:'Russo One';font-size:11px;color:#0e2a47;background:#fff;border:2px solid #0e2a47;padding:2px 9px;box-shadow:3px 3px 0 #0e2a47}
+.s-load{background:#eef7ff;flex-direction:column;padding:16px}
+.snail{font-size:38px;align-self:flex-start;animation:snailmove 9s linear infinite;margin-bottom:10px}
+.ltrack{width:100%;height:14px;border-radius:99px;background:#d7e8f6;overflow:hidden;border:1px solid var(--line)}
+.lfill{height:100%;border-radius:99px;background:linear-gradient(90deg,#2aa8e0,#7a5cff);animation:loading 8s ease-in-out infinite}
+.lwait{font-family:'Russo One';font-size:12px;color:var(--ice-d);margin-top:10px}
+.s-deer{background:linear-gradient(160deg,#e0f2fd,#cfeaff)}
+.s-deer .emo{font-size:46px;animation:hop 1.9s ease-in-out infinite}
+.s-santa{background:linear-gradient(160deg,#ffe7ea,#ffd9ee)}
+.s-santa .emo{font-size:46px;animation:floaty 2.4s ease-in-out infinite alternate}
+.s-shield{background:linear-gradient(160deg,#ffe7ea,#f7d6de)}
+.s-shield .emo{font-size:46px;animation:pulse 1.6s ease-in-out infinite alternate}
+
+.gchoose{padding:20px}
+.gnote{display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--gold-d);background:#fff6e3;border:1.5px dashed #ffd9a1;border-radius:12px;padding:10px 14px;margin-bottom:15px;line-height:1.5}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;grid-gap:13px}
+.gtask{position:relative;text-align:left;background:#fff;border:2px solid var(--line);border-radius:18px;padding:17px;transition:.18s;display:flex;flex-direction:column}
+.gtask:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 12px 28px rgba(224,150,40,.25)}
+.gtask .ge{font-size:34px;margin-bottom:7px}
+.gtask h4{font-family:'Unbounded';font-size:13px;color:var(--ink);margin-bottom:6px}
+.gtask p{font-size:12.5px;color:var(--ink2);line-height:1.5;margin-bottom:10px}
+.rbadge{align-self:flex-start;font-family:'Russo One';font-size:13px;color:#fff;background:linear-gradient(100deg,#f7a91c,#e14fd2);padding:5px 13px;border-radius:99px;box-shadow:0 4px 12px rgba(224,120,120,.35)}
+.gtaskview{padding:22px;text-align:center}
+.gtaskview .big{font-size:52px;animation:hop 1.8s infinite}
+.gtaskview h3{font-family:'Unbounded';font-size:17px;margin:10px 0 8px}
+.gtaskview .desc{font-size:16.5px;line-height:1.6;max-width:560px;margin:0 auto;color:var(--ink)}
+.riddlebox{margin:16px auto 0;max-width:560px;background:linear-gradient(160deg,#f2f9ff,#ece6ff);border:1.5px solid var(--line);border-radius:16px;padding:18px;font-size:18px;font-weight:500;line-height:1.6}
+.riddlebox .ra{margin-top:12px;font-family:'Unbounded';font-size:15px;color:var(--pine-d)}
+.judge{display:flex;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.judge .btn{margin:8px 6px 0}
+.backlink{margin-top:14px;font-size:13px;font-weight:700;color:var(--ice-d);text-decoration:underline dotted}
+.preview{margin-top:12px;font-size:13.5px;font-weight:700;color:var(--violet-d)}
+
+.final{text-align:center;padding-top:20px}
+.final h1{font-family:'Unbounded';font-weight:900;font-size:36px;font-size:clamp(26px,5vw,46px);background:linear-gradient(95deg,#d98a00,#e14fd2,#7a5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.winner{margin:18px auto 6px;max-width:520px;background:rgba(255,255,255,.95);border:2px solid var(--gold);border-radius:22px;padding:22px;box-shadow:0 0 0 5px rgba(247,169,28,.2),0 10px 30px rgba(20,90,160,.14);animation:dpop .6s both}
+.winner .crown{font-size:44px;animation:hop 1.6s infinite}
+.winner .wname{font-family:'Unbounded';font-weight:900;font-size:24px;margin-top:6px}
+.winner .wscore{font-family:'Russo One';font-size:36px;color:var(--gold-d);margin-top:4px}
+.podium{display:flex;align-items:flex-end;justify-content:center;margin:26px auto 8px;max-width:640px}
+.step{flex:1;max-width:170px;border-radius:16px 16px 6px 6px;padding:12px 8px;color:#fff;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(20,90,160,.18);animation:fadeUp .7s both;margin:0 7px}
+.step .pe{font-size:34px}
+.step .pn{font-weight:900;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step .ps{font-family:'Russo One';font-size:20px}
+.step .pl{font-size:11px;font-weight:900;opacity:.9}
+.p1{height:150px;background:linear-gradient(180deg,#f7b93c,#e08900);animation-delay:.15s}
+.p2{height:112px;background:linear-gradient(180deg,#9fb8d4,#6e8bab);animation-delay:.3s}
+.p3{height:86px;background:linear-gradient(180deg,#e0956b,#b56a3f);animation-delay:.45s}
+.fstats{display:flex;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.rest{display:flex;justify-content:center;flex-wrap:wrap;margin-top:14px}
+
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:600;display:flex;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:99px;padding:10px 12px 10px 20px;box-shadow:0 16px 40px rgba(10,40,80,.3);animation:fadeUp .35s both;max-width:92vw}
+#toast .tt{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:13px}
+#toast .btn{padding:8px 16px;font-size:13px}
+#errbar{position:fixed;left:12px;bottom:12px;z-index:999;background:#c21f3a;color:#fff;font-size:12px;padding:8px 14px;border-radius:10px;max-width:90vw;display:none}
+noscript .ns{position:fixed;top:0;left:0;right:0;bottom:0;z-index:999;background:#eaf6ff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;text-align:center;padding:30px}
+
+@media (max-width:980px){
+  #boardGrid{grid-template-columns:1fr 1fr}
+  .rules{grid-template-columns:1fr}
+  .mbody{grid-template-columns:1fr}
+  #garland,.sb-hint{display:none}
+}
+@media (max-width:600px){
+  #boardGrid{grid-template-columns:1fr}
+  .cells{display:grid;grid-template-columns:repeat(6,1fr);grid-gap:7px}
+  .cell{height:58px;font-size:16px;border-radius:11px;margin-bottom:0}
+  .cell::before,.cell .flakes{display:none}
+  .cell.gift{font-size:0}
+  .cell.gift .gft{font-size:21px}
+  .cell.gift .gsub{display:none}
+  .logo{font-size:14px}
+  .logo .tag,.hbtn .htxt{display:none}
+  .hbtn{padding:8px 10px}
+  .ggrid{grid-template-columns:1fr}
+  .team-card{min-width:132px;padding:7px 10px}
+  .actions .btn{min-width:120px;font-size:13.5px;padding:12px 14px}
+  .qtext{font-size:16.5px}
+  .hero .stage{font-size:32px}
+  #toast{bottom:96px}
+  main{padding-bottom:150px}
+  .side .sq{font-size:14.5px}
+  .turnbar .rules-mini{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
+}
+</style>
+</head>
+<body>
+<noscript><div class="ns">❄ Для игры нужен включённый JavaScript.<br>Откройте файл в браузере Chrome, Edge или Firefox.</div></noscript>
+
+<div id="bg">
+  <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+  <svg id="drifts" viewBox="0 0 1440 190" preserveAspectRatio="none">
+    <path d="M0 90 Q 240 40 480 85 T 960 75 T 1440 95 V190 H0 Z" fill="#e4f2fd"/>
+    <path d="M0 125 Q 300 80 620 120 T 1440 115 V190 H0 Z" fill="#f4faff"/>
+    <path d="M0 155 Q 360 115 760 150 T 1440 145 V190 H0 Z" fill="#ffffff"/>
+  </svg>
+  <span class="tree" style="left:4%;font-size:52px">🎄</span>
+  <span class="tree" style="left:11%;font-size:36px;animation-delay:.7s">🎄</span>
+  <span class="tree" style="right:14%;font-size:44px;animation-delay:1.2s">🎄</span>
+  <span class="school">🏫<i>✨</i></span>
+</div>
+
+<div id="parade"></div>
+<canvas id="snow"></canvas>
+
+<div id="hudwrap">
+  <header id="hud">
+    <div class="logo"><span class="fl">❄️</span><b>СВОЯ ИГРА</b><span class="tag">6 класс · 2027</span></div>
+    <div id="garland" title="Прогресс игры"></div>
+    <button class="hbtn" id="btnSound" data-a="mute" aria-label="Звук">🔊 <span class="htxt">&nbsp;Звук вкл</span></button>
+    <button class="hbtn" id="btnFull" data-a="full" aria-label="На весь экран">⛶ <span class="htxt">&nbsp;Экран</span></button>
+    <button class="hbtn hidden" id="btnFinish" data-a="finish">🏁 <span class="htxt">&nbsp;Итоги</span></button>
+  </header>
+  <div id="scorebar" class="hidden"></div>
+</div>
+
+<main id="main">
+  <section class="screen" id="scr-start"></section>
+  <section class="screen hidden" id="scr-board"></section>
+  <section class="screen hidden" id="scr-final"></section>
+</main>
+
+<div id="modalWrap" class="hidden"><div id="scrim"></div><div id="dialog" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<canvas id="confetti"></canvas>
+<div id="toast" class="hidden"></div>
+<div id="errbar"></div>
+
+<script>
+(function(){
+"use strict";
+window.onerror=function(msg){var e=document.getElementById('errbar');if(e){e.style.display='block';e.textContent='Ошибка: '+msg;}};
+
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function rep(ch,n){return new Array(n+1).join(ch);}
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= КОНТЕНТ =================
+   В окошке рядом с вопросом — только НАВОДЯЩИЙ ВОПРОС.
+   Ни готового ответа, ни числового решения там нет. */
+var CATS=[
+{title:'Новогодние ветвления и циклы',icon:'🔀',c:'#17a06e',cd:'#0b7a52',tint:'#e1f6ec',br:'#9fdcc2',
+ giftWish:'Творчество — самый лучший код! Пусть вдохновение приходит к тебе без всяких условий и никогда не выходит из цикла.',
+ riddle:{q:'С неба звёздочкой летит, на ладошке вдруг блестит, а согреешь — пропадёт. Что это?',a:'Снежинка ❄️'},
+ qs:[
+ {v:100,q:'Дед Мороз собрался на прогулку и открыл алгоритм: ЕСЛИ на улице снегопад, ТО надеть валенки, ИНАЧЕ — кроссовки. За окном метель и снег. Что обует Дед Мороз?',
+  a:'Валенки: условие «идёт снег» истинно, поэтому выполняется ветвь ТО.',
+  w:'Пусть в новом году каждое твоё «ЕСЛИ» ведёт к радости, а ветка «ИНАЧЕ» никогда не пригодится!',
+  s:{v:'think',t:'Условие «на улице снегопад» истинно или ложно? И к какой ветке алгоритма это ведёт — к ТО или к ИНАЧЕ?'}},
+ {v:200,q:'Гирлянда на ёлке мигает по циклу: ПОВТОРИ 6 РАЗ [гореть 1 секунду → не гореть 1 секунду]. Сколько секунд длится всё мигание?',
+  a:'12 секунд: 6 повторений × (1 + 1) секунды.',
+  w:'Пусть счастье в твоей жизни повторяется не 6 раз, а бесконечно — и без условия выхода!',
+  s:{v:'lights',t:'Сколько секунд занимает одно повторение цикла целиком? А сколько таких повторений всего?'}},
+ {v:300,q:'Робот лепит снеговика по циклу: ПОКА высота снеговика меньше 5 м [прилепить ком высотой 1 м]. Сейчас снеговик ростом 2 м. Сколько комов прилепит робот?',
+  a:'3 кома: 2 → 3 → 4 → 5 м. При высоте 5 м условие становится ложным, и цикл останавливается.',
+  w:'Пусть твой снеговик успехов растёт с каждой итерацией, а грусть никогда не проходит условие входа!',
+  s:{v:'brain',t:'Проверяй условие перед каждым комом. На какой высоте робот обязан остановиться — и сколько шагов до неё?'}},
+ {v:400,q:'Ёлочный компьютер выполняет программу: н = 1; ПОВТОРИ 4 РАЗА [н = н × 2]. Чему равно н в конце?',
+  a:'н = 16: после повторений 1 → 2 → 4 → 8 → 16.',
+  w:'Пусть в 2027-м твои знания удваиваются с каждой четвертью — как подарки в этом цикле!',
+  s:{v:'anime',t:'Что происходит с н за одно повторение? Запиши значение после каждого шага — сколько шагов нужно сделать?'}},
+ {v:500,q:'Робот-гирлянда получил команду: ПОКА ёлка стоит [мигать без остановки]. Ёлку никто никогда не убирает. Как называется такая ситуация и что будет с роботом?',
+  a:'Бесконечный цикл (зацикливание): условие всегда истинно, поэтому робот будет мигать вечно, пока его не выключат.',
+  w:'Пусть бесконечными в новом году будут только удача, каникулы и хорошие оценки — а все ошибки завершаются с первой попытки!',
+  s:{v:'load',t:'Может ли условие «ёлка стоит» когда-нибудь стать ложным? Что тогда произойдёт с циклом — и выйдет ли робот из него сам?'}}
+]},
+{title:'Новогоднее измерение информации',icon:'📏',c:'#2aa8e0',cd:'#0e7cc0',tint:'#e0f2fd',br:'#a9d9f5',
+ giftWish:'Пусть щедрость возвращается к тебе в двойном размере — как этот подарок! И пусть счастье измеряется терабайтами.',
+ riddle:{q:'Восемь битов-молодцов встали в ряд, плечом к плечу. Вместе зовутся одним словом. Каким?',a:'Байт (8 бит = 1 байт) 📦'},
+ qs:[
+ {v:100,q:'Письмо Деду Морозу весит 2 Кбайта. Сколько это байт?',
+  a:'2048 байт: 2 × 1024.',
+  w:'Пусть твой мешок счастливых моментов весит не килобайты, а целые терабайты!',
+  s:{v:'santa',t:'Сколько байт помещается в одном Кбайте? Что нужно сделать с двойкой, чтобы получить байты?'}},
+ {v:200,q:'Гирлянда из 8 лампочек: каждая хранит 1 бит (горит = 1, не горит = 0). Сколько байт информации несёт вся гирлянда?',
+  a:'1 байт: 8 бит = 1 байт.',
+  w:'Пусть каждый бит твоего настроения в новом году горит только единицей!',
+  s:{v:'lights',t:'Сколько всего бит хранят восемь лампочек? А сколько бит укладывается в один байт?'}},
+ {v:300,q:'Селфи со снеговиком весит 4 Мбайта. Сколько это Кбайт?',
+  a:'4096 Кбайт: 4 × 1024.',
+  w:'Пусть воспоминания этого года займут в сердце самые «тяжёлые» файлы — и места хватит всем друзьям!',
+  s:{v:'think',t:'Сколько Кбайт в одном Мбайте? Здесь нужно умножать или делить — и на какое число?'}},
+ {v:400,q:'Дед Мороз хранит список послушных ребят: 2048 имён, каждое имя занимает 16 байт. Сколько Кбайт займёт весь список?',
+  a:'32 Кбайта: 2048 × 16 = 32 768 байт, а 32 768 ÷ 1024 = 32 Кбайта.',
+  w:'Пусть твоё имя всегда будет в списке тех, у кого всё получается!',
+  s:{v:'brain',t:'Сколько байт займёт весь список имён? А как из байтов получить Кбайты?'}},
+ {v:500,q:'Олений интернет тянет 512 бит в секунду. За сколько секунд скачается новогодняя открытка весом 1 Кбайт?',
+  a:'16 секунд: 1 Кбайт = 1024 × 8 = 8192 бит; 8192 ÷ 512 = 16.',
+  w:'Пусть в новом году всё хорошее загружается мгновенно, а плохое навсегда останется без интернета!',
+  s:{v:'deer',t:'Сколько бит в открытке весом 1 Кбайт? И что связывает объём, скорость и время: умножение или деление?'}}
+]},
+{title:'Новогодний двоичный код',icon:'💡',c:'#7a5cff',cd:'#5a3be0',tint:'#ebe6ff',br:'#c9bcf7',
+ giftWish:'Пусть добро, которое ты даришь людям, кодируется в их сердцах навсегда — и никогда не теряется при передаче!',
+ riddle:{q:'Цифр всего две в алфавите: ноль да единица. На нём болтает вся техника на свете. Что за система?',a:'Двоичная система счисления 🤖'},
+ qs:[
+ {v:100,q:'На ёлке висит 5 шаров. Робот-эльф понимает только нули и единицы. Запиши число 5 в двоичной системе счисления.',
+  a:'101₂: это 4 + 0 + 1 = 5.',
+  w:'Желаю, чтобы удача всегда стояла на твоей стороне — как единицы в самых нужных разрядах!',
+  s:{v:'mc',t:'Какие степени двойки складываются в это число? Проверь по разрядам: 4, 2, 1 — какие из них нужны?'}},
+ {v:200,q:'Гирлянда мигнула кодом: 🔴⚪🔴⚪ = 1010₂ (красная горит = 1, белая не горит = 0). Какое десятичное число она загадала?',
+  a:'10: 8 + 0 + 2 + 0 = 10.',
+  w:'Пусть твои идеи вспыхивают ярко, как новогодняя гирлянда, — и все понимают их с полуслова!',
+  s:{v:'lights',t:'Какой вес у каждого разряда слева направо: 8, 4, 2, 1? Сложи только те веса, где горит красная лампочка.'}},
+ {v:300,q:'Снеговик зашифровал своё любимое число: 1101₂. Переведи его в десятичную систему счисления.',
+  a:'13: 8 + 4 + 0 + 1 = 13.',
+  w:'Пусть даже самые загадочные числа судьбы складываются исключительно в твою пользу!',
+  s:{v:'anime',t:'Разложи число по разрядам 8, 4, 2, 1. Где стоит единица — и какие веса нужно сложить?'}},
+ {v:400,q:'Двоичная арифметика под ёлкой: 101₂ + 1₂ = ? Ответ запиши в двоичной системе.',
+  a:'110₂: это 5 + 1 = 6, а 6 = 110₂.',
+  w:'Пусть к твоей радости каждый день прибавляется хотя бы единичка — и сумма растёт весь год!',
+  s:{v:'brain',t:'Переведи оба числа в десятичную, сложи — и верни результат обратно в двоичную. Какие разряды понадобятся?'}},
+ {v:500,q:'У эльфа есть 3 лампочки, каждая показывает 0 или 1. Сколько разных сообщений (комбинаций) он может ими передать?',
+  a:'8 комбинаций: 2 × 2 × 2 = 2³ — от 000 до 111.',
+  w:'Пусть в новом году у тебя будет больше вариантов, чем у трёх лампочек, — и все они счастливые!',
+  s:{v:'mc',t:'Сколько вариантов у одной лампочки? Во сколько раз растёт число комбинаций, когда добавляешь ещё одну?'}}
+]},
+{title:'Новогодняя информационная безопасность',icon:'🛡️',c:'#e23a52',cd:'#c21f3a',tint:'#ffe7ea',br:'#f5b6c0',
+ giftWish:'Тёплые слова — самая надёжная защита от любых морозов. Пусть твой личный файрвол пропускает только добро! С Новым годом!',
+ riddle:{q:'Секретное слово знает только хозяин: скажешь его — дверь откроется, а чужому — зась! Что это?',a:'Пароль 🔐'},
+ qs:[
+ {v:100,q:'На почту пришло письмо: «ТЫ ВЫИГРАЛ 1000 ПОДАРКОВ!!! Введи логин и пароль, чтобы забрать!» Что это такое и что нужно сделать?',
+  a:'Фишинг — мошенничество. Ничего не вводить, удалить письмо и рассказать взрослым.',
+  w:'Пусть в новом году тебя обходят стороной все «выигрыши» от незнакомцев — а настоящие подарки ждут под ёлкой!',
+  s:{v:'sus',t:'Разве настоящие сервисы просят пароль прямо в письме? Что мошенник хочет получить на самом деле?'}},
+ {v:200,q:'Дед Мороз выбирает пароль от мешка с подарками. Какой самый надёжный: «12345», «dedmoroz» или «Sneg2027!Moroz»?',
+  a:'«Sneg2027!Moroz»: длинный, с заглавными и строчными буквами, цифрами и спецсимволом.',
+  w:'Пусть твои секреты хранятся так же крепко, как подарки в мешке Деда Мороза!',
+  s:{v:'shield',t:'Сравни все три пароля по признакам: длина, большие и маленькие буквы, цифры, значки. У кого больше «галочек»?'}},
+ {v:300,q:'В онлайн-игре незнакомец пишет: «Я эльф Деда Мороза! 🎁 Напиши свой адрес и когда родители уходят — пришлю легендарный скин!» Что ответишь и что сделаешь?',
+  a:'Никаких личных данных! Заблокировать, отправить жалобу (репорт) и рассказать родителям.',
+  w:'Пусть твои настоящие друзья будут только теми, кого ты знаешь не по аватарке!',
+  s:{v:'sus',t:'Что именно выпытывает незнакомец — и можно ли такое сообщать в интернете? Кому из взрослых об этом рассказать?'}},
+ {v:400,q:'Под ёлкой лежит чужая флешка с файлом «PODARKI.exe». Стоит ли запускать его на домашнем ноутбуке?',
+  a:'Нет! Неизвестная флешка и .exe-файл могут содержать вирус. Нужно отдать взрослым или проверить антивирусом.',
+  w:'Пусть все сюрпризы в новом году будут только приятными — и обязательно без вирусов!',
+  s:{v:'mc',t:'Знаешь ли ты, кто записал этот файл? Чем опасен незнакомый .exe — и кто поможет его проверить?'}},
+ {v:500,q:'Дед Мороз входит в мастерскую по паролю И коду из СМС. Зачем нужен второй шаг, если пароль уже есть? Как называется такая защита?',
+  a:'Двухфакторная аутентификация (2ФА): даже если Гринч украдёт пароль, без кода с телефона Деда Мороза он не войдёт.',
+  w:'Пусть у твоего счастья всегда будет двойная защита — и ни один Гринч его не украдёт!',
+  s:{v:'shield',t:'Что окажется у Гринча, если он украдёт только пароль? Чего ему всё равно не хватит, чтобы войти?'}}
+]}];
+var TASKS=[
+ {id:'poem',e:'🎭',t:'Стишок',d:'Расскажите новогодний стишок — выученный или свой! Минимум 4 строчки, с выражением.'},
+ {id:'riddle',e:'❓',t:'Загадка',d:'Отгадайте новогоднюю загадку от Деда Мороза. Одна попытка!'},
+ {id:'teacher',e:'💌',t:'Поздравление учителю',d:'Скажите тёплое новогоднее поздравление учителю информатики — Валентине Григорьевне! От всей команды.'},
+ {id:'school',e:'🏫',t:'Поздравление гимназии',d:'Поздравьте Павловскую гимназию с Новым 2027 годом! Громко, дружно, можно хором.'}];
+var EMOJIS=['⛄','🎄','🦌','🎅','🐧','🎁','❄️','🦊','🧦','🔔','🍬','🕯️'];
+var NAMES=['Ёлочки','Пингвины','Снежинки','Подарки','Мандарины','Хлопушки'];
+var BULBS=['#e23a52','#f7a91c','#17a06e','#2aa8e0','#7a5cff','#e14fd2'];
+var TOTAL=24,SAVE_KEY='nyquiz2027v2';
+
+/* ================= СОСТОЯНИЕ ================= */
+var S={screen:'start',teams:[],draft:[{name:'Снеговики',emoji:'⛄'},{name:'Олени Санты',emoji:'🦌'}],turn:0,played:{},cur:null,started:false,finished:false};
+var lastAction=null,toastTimer=null,boardBooted=false,finalConf=null,finishArm=null,T=null;
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({teams:S.teams,draft:S.draft,turn:S.turn,played:S.played,started:S.started,finished:S.finished}));}catch(e){}}
+function readSave(){try{var s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.teams&&s.teams.length)return s;}catch(e){}return null;}
+function playedCount(){return Object.keys(S.played).length;}
+function key(c,q){return c+'-'+q;}
+
+/* ================= ЗВУК ================= */
+var A={ctx:null,master:null,bus:null,muted:false,mInt:null,next:0,i:0,
+ init:function(){if(this.ctx)return;var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  try{this.ctx=new C();this.master=this.ctx.createGain();this.master.gain.value=this.muted?0:0.9;this.master.connect(this.ctx.destination);
+  this.bus=this.ctx.createGain();this.bus.gain.value=0.3;this.bus.connect(this.master);}catch(e){}},
+ resume:function(){if(this.ctx&&this.ctx.state==='suspended'){try{this.ctx.resume();}catch(e){}}},
+ setMute:function(m){this.muted=m;try{localStorage.setItem('nyq-mute',m?'1':'0');}catch(e){}
+  if(this.master)this.master.gain.value=m?0:0.9;if(m)this.stopMusic();else this.startMusic();},
+ note:function(f,t,d,v,type,dest){if(!this.ctx)return;try{
+  var o=this.ctx.createOscillator(),o2=this.ctx.createOscillator(),g=this.ctx.createGain(),g2=this.ctx.createGain();
+  o.type=type||'triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=0.25;
+  o.connect(g);o2.connect(g2);g2.connect(g);
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  g.connect(dest||this.master);o.start(t);o2.start(t);o.stop(t+d+0.05);o2.stop(t+d+0.05);}catch(e){}},
+ blip:function(f,d,v,type,slide){if(!this.ctx||this.muted)return;try{
+  var t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(g);g.connect(this.master);o.start(t);o.stop(t+d+0.05);}catch(e){}},
+ arp:function(fs,step,d,v){if(!this.ctx||this.muted)return;var t=this.ctx.currentTime;for(var i=0;i<fs.length;i++)this.note(fs[i],t+i*step,d,v,'triangle');},
+ startMusic:function(){if(!this.ctx||this.muted||this.mInt)return;var self=this;this.next=this.ctx.currentTime+0.1;this.i=0;
+  this.mInt=setInterval(function(){self.sched();},120);},
+ stopMusic:function(){if(this.mInt){clearInterval(this.mInt);this.mInt=null;}},
+ sched:function(){if(!this.ctx)return;var U=0.27;
+  while(this.next<this.ctx.currentTime+0.4){var nd=MELODY[this.i];
+   if(nd[0]>0)this.note(nd[0],this.next,nd[1]*U*0.92,0.5,'triangle',this.bus);
+   if(this.i%4===0)this.note(this.i%8===0?130.81:98,this.next,U*1.8,0.22,'sine',this.bus);
+   this.next+=nd[1]*U;this.i=(this.i+1)%MELODY.length;}}
+};
+var E4=329.63,G4=392,C4=261.63,D4=293.66,F4=349.23;
+var MELODY=[[E4,1],[E4,1],[E4,2],[E4,1],[E4,1],[E4,2],[E4,1],[G4,1],[C4,1],[D4,1],[E4,4],[F4,1],[F4,1],[F4,1],[F4,1],[F4,1],[E4,1],[E4,1],[E4,1],[E4,1],[G4,1],[G4,1],[F4,1],[D4,1],[C4,4],[0,4]];
+var SFX={
+ click:function(){A.blip(880,0.06,0.12);},
+ open:function(){A.blip(520,0.14,0.14,'sine',780);},
+ reveal:function(){A.arp([392,523.25],0.09,0.3,0.2);},
+ correct:function(){A.arp([523.25,659.25,783.99,1046.5],0.09,0.5,0.3);A.arp([2093,2637],0.05,0.25,0.08);},
+ wrong:function(){A.blip(196,0.3,0.22,'sawtooth',98);A.blip(147,0.35,0.15,'square',90);},
+ fail:function(){A.arp([330,262],0.14,0.3,0.16);},
+ gift:function(){A.arp([392,523.25,659.25,783.99,1046.5,1318.5],0.09,0.55,0.28);},
+ tick:function(){A.blip(1250,0.04,0.1,'square');},
+ gong:function(){A.blip(220,1.1,0.3);A.blip(331,0.9,0.12);},
+ win:function(){A.arp([523.25,659.25,783.99,1046.5,783.99,1046.5,1318.5,1568],0.13,0.7,0.3);}
+};
+function ensureMusic(){A.init();A.resume();if(!A.muted)A.startMusic();}
+
+/* ================= СНЕГ ================= */
+var SN={cv:$('#snow'),cx:null,fl:[],w:0,h:0,t:0,
+ init:function(){this.cx=this.cv.getContext('2d');this.resize();var self=this;requestAnimationFrame(function(){self.loop();});},
+ resize:function(){var d=Math.min(window.devicePixelRatio||1,2);this.w=window.innerWidth;this.h=window.innerHeight;
+  this.cv.width=this.w*d;this.cv.height=this.h*d;this.cv.style.width=this.w+'px';this.cv.style.height=this.h+'px';
+  this.cx.setTransform(d,0,0,d,0,0);
+  var n=RM?36:Math.min(150,Math.round(this.w*this.h/11000));this.fl=[];
+  for(var i=0;i<n;i++)this.fl.push(this.make(true));},
+ make:function(any){var r=rnd(1,3.6);return{x:rnd(0,this.w),y:any?rnd(0,this.h):-8,r:r,sp:0.35+r*0.32,ph:rnd(0,6.28),a:r>2.4?rnd(.7,.95):rnd(.3,.6),cr:r>2.9};},
+ loop:function(){var self=this;requestAnimationFrame(function(){self.loop();});
+  if(document.hidden)return;this.t+=0.016;var c=this.cx;c.clearRect(0,0,this.w,this.h);
+  var wind=Math.sin(this.t*0.25)*0.5;
+  for(var i=0;i<this.fl.length;i++){var f=this.fl[i];f.y+=f.sp;f.x+=Math.sin(this.t*0.8+f.ph)*0.35+wind;
+   if(f.y>this.h+10){var nf=this.make(false);f.x=nf.x;f.y=nf.y;}
+   if(f.x>this.w+12)f.x=-10;if(f.x<-12)f.x=this.w+10;
+   c.globalAlpha=f.a;c.fillStyle='#ffffff';c.beginPath();c.arc(f.x,f.y,f.r,0,6.283);c.fill();
+   if(f.cr){c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=0.8;
+    for(var k=0;k<3;k++){var an=k*1.047+f.ph;c.beginPath();c.moveTo(f.x-Math.cos(an)*f.r*2,f.y-Math.sin(an)*f.r*2);c.lineTo(f.x+Math.cos(an)*f.r*2,f.y+Math.sin(an)*f.r*2);c.stroke();}}}
+  c.globalAlpha=1;}
+};
+
+/* ================= КОНФЕТТИ ================= */
+var CF={cv:$('#confetti'),cx:null,ps:[],running:false,
+ init:function(){this.cx=this.cv.getContext('2d');this.resize();},
+ resize:function(){var d=Math.min(window.devicePixelRatio||1,2);this.cv.width=window.innerWidth*d;this.cv.height=window.innerHeight*d;
+  this.cv.style.width=window.innerWidth+'px';this.cv.style.height=window.innerHeight+'px';this.cx.setTransform(d,0,0,d,0,0);},
+ burst:function(x,y,n){var cols=['#e23a52','#f7a91c','#17a06e','#2aa8e0','#7a5cff','#e14fd2','#ffd23e','#ffffff'];
+  for(var i=0;i<n;i++){var a=rnd(0,6.283),v=rnd(3,11);
+   this.ps.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,rot:rnd(0,6.28),vr:rnd(-.2,.2),c:cols[i%cols.length],s:rnd(4,9),life:rnd(60,110),flake:Math.random()<0.18});}
+  if(!this.running){this.running=true;var self=this;requestAnimationFrame(function(){self.loop();});}},
+ loop:function(){var c=this.cx;c.clearRect(0,0,window.innerWidth,window.innerHeight);var keep=[];
+  for(var i=0;i<this.ps.length;i++){var p=this.ps[i];p.vy+=0.14;p.vx*=0.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life--;
+   if(p.life<=0||p.y>window.innerHeight+30)continue;keep.push(p);
+   c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.globalAlpha=Math.min(1,p.life/30);
+   if(p.flake){c.strokeStyle='#fff';c.lineWidth=1.4;for(var k=0;k<3;k++){c.rotate(1.047);c.beginPath();c.moveTo(-p.s,0);c.lineTo(p.s,0);c.stroke();}}
+   else{c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/3,p.s,p.s*0.66);}
+   c.restore();}
+  this.ps=keep;c.globalAlpha=1;
+  if(this.ps.length){var self=this;requestAnimationFrame(function(){self.loop();});}
+  else{this.running=false;c.clearRect(0,0,window.innerWidth,window.innerHeight);}}
+};
+
+/* ================= ПАРАД ================= */
+var WALKERS=[{e:'⛄',s:44},{e:'⛄⛄',s:38},{e:'🐧',s:40},{e:'🎁',s:36},{e:'🦌',s:42},{e:'🎄',s:40},{e:'🐧⛄',s:36},{e:'☃️',s:42}];
+function spawnActor(kind){var p=$('#parade');if(p.children.length>7)return;
+ var d=document.createElement('div'),dur,inner;
+ if(kind==='sleigh'){d.className='actor fly';dur=RM?0.01:rnd(9,12);inner='<span class="em" style="font-size:46px">🦌🦌🦌🛷🎅✨</span>';}
+ else{var w=WALKERS[Math.floor(Math.random()*WALKERS.length)];var ltr=Math.random()<0.5;
+  d.className='actor '+(ltr?'walkR':'walkL');dur=RM?0.01:rnd(15,26);
+  inner='<span style="display:inline-block;transform:scaleX('+(ltr?-1:1)+')"><span class="em" style="font-size:'+w.s+'px">'+w.e+'</span></span>';}
+ d.style.animationDuration=dur+'s';d.innerHTML=inner;p.appendChild(d);
+ var kill=function(){if(d.parentNode)d.parentNode.removeChild(d);};
+ d.addEventListener('animationend',kill);setTimeout(kill,32000);}
+function paradeInit(){if(RM)return;spawnActor();setTimeout(function(){spawnActor();},1800);setTimeout(function(){spawnActor('sleigh');},3500);
+ setInterval(function(){if(!document.hidden)spawnActor();},6500);
+ setInterval(function(){if(!document.hidden)spawnActor('sleigh');},28000);}
+
+/* ================= ОКОШКО-НАВОДКА (без ответов) ================= */
+function susSVG(){return '<svg viewBox="0 0 120 120"><rect x="22" y="52" width="14" height="28" rx="7" fill="#5a3be0" stroke="#2f1c8a" stroke-width="4"/><path d="M36 50c0-20 10-30 26-30s26 10 26 30v40c0 6-4 8-9 8h-6c-5 0-8-3-8-8v-8h-6v8c0 5-3 8-8 8h-6c-5 0-9-2-9-8z" fill="#7a5cff" stroke="#2f1c8a" stroke-width="4"/><ellipse cx="70" cy="47" rx="17" ry="11" fill="#cfeefc" stroke="#2f1c8a" stroke-width="4"/><ellipse cx="76" cy="43" rx="6" ry="3.5" fill="#fff" opacity=".85"/><path d="M42 26 Q62 2 90 20 L86 33 Q64 16 45 35 Z" fill="#e23a52" stroke="#7e1220" stroke-width="3"/><path d="M43 33 Q64 15 87 31" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="91" cy="19" r="7" fill="#fff"/></svg>';}
+function mcSVG(){var map=['.Y....Y.','..YYYY..','RRRYYRRR','RRRYYRRR','YYYYYYYY','RRRYYRRR','RRRYYRRR','RRRYYRRR'];
+ var r='<svg width="104" height="104" viewBox="0 0 8 8" shape-rendering="crispEdges">';
+ for(var y=0;y<8;y++)for(var x=0;x<8;x++){var ch=map[y].charAt(x);if(ch==='.')continue;
+  var f=ch==='Y'?((x+y)%2===0?'#ffd968':'#f7c948'):((x+y)%2===0?'#e35d5d':'#d84b4b');
+  r+='<rect x="'+x+'" y="'+y+'" width="0.97" height="0.97" fill="'+f+'" stroke="rgba(0,0,0,.18)" stroke-width="0.04"/>';}
+ return r+'</svg>';}
+function sideHTML(s){
+ var scene='';
+ if(s.v==='think')scene='<div class="scene2 s-think"><span class="emo">⛄🤔</span></div>';
+ else if(s.v==='lights')scene='<div class="scene2 s-lights stars"><span class="emo">💡✨🎄</span></div>';
+ else if(s.v==='brain')scene='<div class="scene2 s-brain stars"><span class="emo">🧠</span></div>';
+ else if(s.v==='anime')scene='<div class="scene2 s-anime"><span class="spark" style="left:14%;top:16%">✦</span><span class="spark" style="right:16%;bottom:18%;animation-delay:.6s">✦</span><span class="spark" style="left:26%;bottom:14%;animation-delay:1.1s">✧</span><span class="kao">(◕‿◕)ﾉ ✧</span></div>';
+ else if(s.v==='sus')scene='<div class="scene2 s-sus stars">'+susSVG()+'<div class="stamp">ХММ…</div></div>';
+ else if(s.v==='mc')scene='<div class="scene2 s-mc">'+mcSVG()+'<div class="mctag">PIXEL MODE</div></div>';
+ else if(s.v==='load')scene='<div class="scene2 s-load"><div class="snail">🐌</div><div class="ltrack"><div class="lfill"></div></div><div class="lwait">ждём… а дождёмся ли?</div></div>';
+ else if(s.v==='deer')scene='<div class="scene2 s-deer"><span class="emo">🦌📶</span></div>';
+ else if(s.v==='santa')scene='<div class="scene2 s-santa"><span class="emo">🎅✉️</span></div>';
+ else if(s.v==='shield')scene='<div class="scene2 s-shield"><span class="emo">🛡️🔐</span></div>';
+ return '<div class="side"><div class="shead">🧭 НАВОДЯЩИЙ ВОПРОС</div>'+scene+
+ '<div class="sq">'+esc(s.t)+'</div>'+
+ '<div class="sfoot">Ответ здесь не спрятан — думай сам 😉</div></div>';}
+
+/* ================= РЕНДЕР ================= */
+function measure(){var h=$('#hudwrap').offsetHeight;$('#main').style.paddingTop=(h+18)+'px';}
+function renderGarland(){var n=playedCount(),h='';for(var i=0;i<TOTAL;i++)h+='<span class="bulb'+(i<n?' lit':'')+'" style="color:'+BULBS[i%6]+'"></span>';
+ $('#garland').innerHTML=h;$('#garland').title='Сыграно '+n+' из '+TOTAL;}
+function renderScorebar(){var sb=$('#scorebar');
+ if(S.screen==='start'){sb.className='hidden';renderGarland();return;}
+ sb.className='';var h='';
+ for(var i=0;i<S.teams.length;i++){var t=S.teams[i];
+  h+='<button class="team-card'+(i===S.turn?' active':'')+'" data-a="team-set" data-i="'+i+'">'+(i===S.turn?'<span class="turnchip">❄ ХОД</span>':'')+
+  '<span class="av">'+t.emoji+'</span><span><span class="nm">'+esc(t.name)+'</span><span class="sc'+(t.score<0?' neg':'')+'">'+t.score+'</span></span></button>';}
+ h+='<span class="sb-hint">Клик по команде — передать ход ❄</span>';
+ sb.innerHTML=h;renderGarland();}
+function floatDelta(i,d){var card=document.querySelector('#scorebar .team-card[data-i="'+i+'"]');if(!card||!d)return;
+ var s=document.createElement('span');s.className='float-delta '+(d>0?'plus':'minus');s.textContent=(d>0?'+':'')+d;
+ card.appendChild(s);s.addEventListener('animationend',function(){if(s.parentNode)s.parentNode.removeChild(s);});}
+function renderStart(){var sv=readSave();
+ var cc=sv&&sv.started&&!sv.finished&&Object.keys(sv.played||{}).length>0&&Object.keys(sv.played||{}).length<TOTAL;
+ var h='<div class="hero rise"><div class="stage"><span>🎄</span><span>⛄</span><span>🎅</span><span>🐧</span><span>🎁</span></div>'+
+ '<h1 class="title">НОВОГОДНЯЯ<br>СВОЯ ИГРА</h1><div class="sub">Информатика · 6 класс · Павловская гимназия · встречаем 2027 ❄</div>'+
+ '<div class="chips"><span class="mchip">4 раздела</span><span class="mchip">20 вопросов · 100–500</span><span class="mchip">4 вопроса-подарка 🎁</span><span class="mchip">🧭 наводки вместо ответов</span><span class="mchip">24 пожелания</span></div></div>'+
+ '<div class="rules"><div class="rule rise" style="animation-delay:.1s"><div class="ic">🎯</div><h3>КАК ИГРАТЬ</h3><p>Команда, чей ход, выбирает вопрос: <b>чем дороже — тем сложнее</b>. Верный ответ — <b>+баллы</b>, ошибка — <b>−баллы</b>. Ход переходит по кругу. На раздумья — 60 секунд (можно добавить).</p></div>'+
+ '<div class="rule rise" style="animation-delay:.2s"><div class="ic">🎁</div><h3>ВОПРОСЫ-ПОДАРКИ</h3><p>В каждом разделе спрятан подарок, команда выбирает <b>одно</b> задание: стишок — <b>×2 к счёту</b>, загадка — <b>+100</b>, поздравление учителю информатики — <b>+200</b>, поздравление гимназии — <b>+200</b>.</p></div>'+
+ '<div class="rule rise" style="animation-delay:.3s"><div class="ic">🧭</div><h3>РЯДОМ — НЕ ОТВЕТ</h3><p>В окошке рядом с вопросом живёт <b>наводящий вопрос</b>: он подсказывает, куда подумать, но <b>готового ответа не выдаёт</b>. А после каждого вопроса Дед Мороз оставляет новогоднее пожелание ✨</p></div></div>'+
+ '<div class="editor rise" style="animation-delay:.4s"><h2>⛄ Команды</h2><div class="hint">От 1 до 6 команд. Нажми на эмблему, чтобы сменить её, и придумайте название!</div><div id="teamList"></div></div>'+
+ '<div class="cta-row rise" style="animation-delay:.5s">'+(cc?'<button class="btn gold lg" data-a="continue">▶ Продолжить ('+Object.keys(sv.played).length+'/'+TOTAL+')</button>':'')+
+ '<button class="btn primary lg" data-a="start">🎄 Начать игру</button></div>'+
+ '<div class="credit">Сделано с ❄ и любовью к информатике · музыка Jingle Bells включается после первого клика (кнопка «Звук» сверху)</div>';
+ $('#scr-start').innerHTML=h;renderTeamEditor();}
+function renderTeamEditor(){var tl=$('#teamList');if(!tl)return;var h='';
+ for(var i=0;i<S.draft.length;i++){var t=S.draft[i];
+  h+='<div class="tedit"><button class="avbtn" data-a="avatar" data-i="'+i+'" title="Сменить эмблему">'+t.emoji+'</button>'+
+  '<input data-name="'+i+'" maxlength="18" value="'+esc(t.name)+'" placeholder="Команда '+(i+1)+'" aria-label="Название команды">'+
+  '<button class="del" data-a="del-team" data-i="'+i+'"'+(S.draft.length<=1?' disabled':'')+' aria-label="Удалить">✕</button></div>';}
+ if(S.draft.length<6)h+='<button class="tedit" data-a="add-team" style="justify-content:center;font-weight:900;color:#0e7cc0;border-style:dashed">＋ Добавить команду</button>';
+ tl.innerHTML=h;}
+function renderBoard(){var t=S.teams[S.turn];
+ var h='<div class="turnbar"><span style="font-size:24px">'+t.emoji+'</span><span class="who">Выбирает: <em>'+esc(t.name)+'</em></span>'+
+ '<span class="rules-mini">✅ верно +баллы · ❌ ошибка −баллы · 👀 ответ без баллов · 🎁 подарок без таймера</span></div>'+
+ '<div id="boardGrid"'+(boardBooted?'':' class="boot"')+'>';
+ for(var ci=0;ci<CATS.length;ci++){var cat=CATS[ci];
+  h+='<div class="catcol"><div class="cathead" style="background:linear-gradient(160deg,#fff,'+cat.tint+');border-color:'+cat.br+'">'+
+  '<span class="cic" style="background:linear-gradient(150deg,'+cat.c+','+cat.cd+')">'+cat.icon+'</span><h2 style="color:'+cat.cd+'">'+esc(cat.title.toUpperCase())+'</h2></div><div class="cells">';
+  for(var qi=0;qi<5;qi++){var q=cat.qs[qi],k=key(ci,qi),p=S.played[k];
+   h+='<button class="cell k'+ci+(p?' played':'')+'" style="animation-delay:'+((ci*6+qi)*35)+'ms" data-a="cell" data-cat="'+ci+'" data-q="'+qi+'"'+(p?' disabled':'')+' aria-label="'+esc(cat.title)+' за '+q.v+'">'+
+   '<span class="cv">'+(p?'❄':q.v)+'</span>'+(p?'':'<span class="flakes">'+rep('❄',qi+1)+'</span>')+'</button>';}
+  var gk=key(ci,'g'),gp=S.played[gk];
+  h+='<button class="cell gift'+(gp?' played':'')+'" style="animation-delay:'+((ci*6+5)*35)+'ms" data-a="cell" data-cat="'+ci+'" data-q="g"'+(gp?' disabled':'')+' aria-label="Вопрос-подарок">'+
+  (gp?'<span class="cv">❄</span>':'<span class="gft">🎁</span><span>ПОДАРОК</span><span class="gsub">×2 · +100 · +200</span>')+'</button></div></div>';}
+ h+='</div>';$('#scr-board').innerHTML=h;boardBooted=true;}
+function renderFinal(){var sorted=S.teams.slice().sort(function(a,b){return b.score-a.score;});
+ var top=sorted[0],tie=sorted.filter(function(t){return t.score===top.score;});
+ var gifts=0;for(var i=0;i<4;i++)if(S.played[key(i,'g')])gifts++;
+ var pod='';
+ if(sorted.length>=2){var order=[sorted[1],sorted[0],sorted[2]].filter(Boolean);pod='<div class="podium">';
+  for(var j=0;j<order.length;j++){var pl=sorted.indexOf(order[j])+1;
+   pod+='<div class="step p'+pl+'"><span class="pe">'+order[j].emoji+'</span><span class="pn">'+esc(order[j].name)+'</span><span class="ps">'+order[j].score+'</span><span class="pl">'+['🥇 1 место','🥈 2 место','🥉 3 место'][pl-1]+'</span></div>';}
+  pod+='</div>';}
+ var rest='';if(sorted.length>3){rest='<div class="rest">';for(var r=3;r<sorted.length;r++)rest+='<span class="mchip">'+sorted[r].emoji+' '+esc(sorted[r].name)+' · '+sorted[r].score+'</span>';rest+='</div>';}
+ var wname=tie.length>1?'Ничья! Победила дружба 🤝':top.emoji+' '+esc(top.name);
+ var wscore=tie.length>1?tie.map(function(t){return t.emoji+' '+t.score;}).join(' · '):top.score+' баллов';
+ var wsub=tie.length>1?tie.map(function(t){return esc(t.name);}).join(' и ')+' — чемпионы снега!':'Абсолютный чемпион новогодней информатики!';
+ $('#scr-final').innerHTML='<div class="final"><h1 class="rise">🎆 С НОВЫМ 2027 ГОДОМ! 🎆</h1>'+
+ '<div class="winner rise" style="animation-delay:.15s"><div class="crown">👑</div><div class="wname">'+wname+'</div><div class="wscore">'+wscore+'</div><div style="font-size:13px;color:#41648a;margin-top:6px">'+wsub+'</div></div>'+pod+
+ '<div class="fstats rise" style="animation-delay:.4s"><span class="mchip">🎯 Сыграно: '+playedCount()+'/'+TOTAL+'</span><span class="mchip">🎁 Подарков открыто: '+gifts+'/4</span><span class="mchip">💬 Пожеланий получено: '+playedCount()+'</span></div>'+rest+
+ '<div class="cta-row rise" style="animation-delay:.5s"><button class="btn primary lg" data-a="again">🔁 Сыграть ещё раз</button><button class="btn ghost lg" data-a="to-start">⛄ Изменить команды</button></div>'+
+ '<div class="credit">Дед Мороз уже проверил список: вы все были послушными 🎅✅</div></div>';}
+function renderAll(){
+ $('#scr-start').className='screen'+(S.screen==='start'?'':' hidden');
+ $('#scr-board').className='screen'+(S.screen==='board'?'':' hidden');
+ $('#scr-final').className='screen'+(S.screen==='final'?'':' hidden');
+ $('#btnFinish').className='hbtn'+(S.screen==='board'?'':' hidden');
+ if(S.screen!=='final'&&finalConf){clearInterval(finalConf);finalConf=null;}
+ if(S.screen==='start')renderStart();
+ if(S.screen==='board')renderBoard();
+ if(S.screen==='final')renderFinal();
+ renderScorebar();measure();}
+
+/* ================= МОДАЛКА ================= */
+function chipsHTML(){var h='<div class="chips"><span class="lbl">Отвечает:</span>';
+ for(var i=0;i<S.teams.length;i++){var t=S.teams[i];
+  h+='<button class="tchip'+(i===S.cur.team?' on':'')+'" data-a="chip" data-i="'+i+'">'+t.emoji+' '+esc(t.name)+' <span class="sc2">'+t.score+'</span></button>';}
+ return h+'</div>';}
+function ribbonHTML(cat,isGift,right){return '<div class="ribbon'+(isGift?' gift':'')+'"'+(isGift?'':' style="background:linear-gradient(110deg,'+cat.cd+','+cat.c+')"')+'>'+
+ '<span class="ric">'+(isGift?'🎁':cat.icon)+'</span><div class="rt"><div class="rsmall">'+esc(cat.title)+'</div><div class="rbig">'+(isGift?'Вопрос-подарок':'Вопрос за '+cat.qs[S.cur.q].v)+'</div></div>'+right+'</div>';}
+function timerHTML(){return '<div id="timerBox"><div class="trel"><svg width="44" height="44"><circle cx="22" cy="22" r="17" fill="rgba(255,255,255,.15)" stroke="rgba(255,255,255,.35)" stroke-width="4"/><circle id="timerArc" cx="22" cy="22" r="17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><span class="tnum" id="timerText">60</span></div>'+
+ '<button class="tmini" id="btnPause" data-a="t-pause" aria-label="Пауза">⏸</button><button class="tmini" data-a="t-add" aria-label="Плюс 30 секунд" style="font-size:9px">+30</button><span id="timeup" class="hidden">⏰ Время!</span></div>';}
+function giftReward(task,team){if(task==='poem')return team.score>0?team.score:100;return task==='riddle'?100:200;}
+function giftBadge(task,team){if(task==='poem')return team.score>0?'×2 → '+(team.score*2):'+100 старт';return '+'+giftReward(task,team);}
+function poemPreviewText(team){return 'Счёт команды сейчас '+team.score+' → '+(team.score>0?'после стишка станет <b>'+(team.score*2)+'</b> 🚀':'счёт пока пуст, стишок даст стартовые <b>+100</b> 🌱');}
+function renderModal(){var cur=S.cur;if(!cur)return;var cat=CATS[cur.c],d=$('#dialog'),h;
+ $('#modalWrap').className='';
+ if(cur.phase==='q'){var q=cat.qs[cur.q];
+  h=ribbonHTML(cat,false,timerHTML()+'<button class="xbtn" data-a="cancel" aria-label="Вернуть вопрос на доску">✕</button>')+
+  '<div class="mbody"><div><div class="qtext"><span class="qmark" style="color:'+cat.cd+'">'+cat.icon+' ВОПРОС НА '+q.v+' БАЛЛОВ</span>'+esc(q.q)+'</div>'+
+  '<div class="qhint">⏱ 60 секунд на обсуждение. Справа — <b>наводящий вопрос, а не ответ</b>. Учитель слушает ответ и нажимает «Верно» или «Ошибка». Пробел — открыть ответ, Esc — вернуть вопрос на доску.</div></div>'+sideHTML(q.s)+'</div>'+
+  '<div class="mfoot">'+chipsHTML()+'<div class="actions"><button class="btn okb" data-a="correct">✅ Верно +'+q.v+'</button><button class="btn badb" data-a="wrong">❌ Ошибка −'+q.v+'</button><button class="btn ghost" data-a="reveal">👀 Ответ без баллов</button></div></div>';}
+ else if(cur.phase==='choose'){
+  h=ribbonHTML(cat,true,'<button class="xbtn" data-a="cancel" aria-label="Закрыть">✕</button>')+
+  '<div class="gchoose"><div class="gnote">🎅 Дед Мороз спрятал здесь подарок! Команда выбирает <b>&nbsp;ОДНО&nbsp;</b> задание и выполняет его вслух — судит учитель 👩‍🏫 Таймер не идёт.</div><div class="ggrid">';
+  for(var i=0;i<TASKS.length;i++){var t=TASKS[i];
+   h+='<button class="gtask" data-a="gift-pick" data-task="'+t.id+'"><span class="ge">'+t.e+'</span><h4>'+t.t+'</h4><p>'+esc(t.d)+'</p><span class="rbadge"'+(t.id==='poem'?' id="poemBadge"':'')+'>'+giftBadge(t.id,S.teams[cur.team])+'</span></button>';}
+  h+='</div></div><div class="mfoot">'+chipsHTML()+'</div>';}
+ else if(cur.phase==='task'){var task=null;for(var j=0;j<TASKS.length;j++)if(TASKS[j].id===cur.task)task=TASKS[j];
+  var team=S.teams[cur.team];
+  var inner='<div class="big">'+task.e+'</div><h3>'+task.t+'</h3><p class="desc">'+esc(task.d)+'</p>';
+  if(cur.task==='poem')inner+='<div class="preview" id="poemPreview">'+poemPreviewText(team)+'</div>';
+  if(cur.task==='riddle')inner+='<div class="riddlebox">❓ '+esc(cat.riddle.q)+'<div class="ra hidden" id="riddleAns">Отгадка: '+esc(cat.riddle.a)+'</div><button class="backlink" data-a="riddle-reveal" id="btnRiddle">Показать отгадку учителю 👀</button></div>';
+  inner+='<div class="judge"><button class="btn gold" id="judgeOk" data-a="gift-ok">🎉 Засчитать '+giftBadge(cur.task,team)+'</button><button class="btn ghost" data-a="gift-fail">😅 Не вышло (0)</button></div><button class="backlink" data-a="gift-back">← выбрать другое задание</button>';
+  h=ribbonHTML(cat,true,'<button class="xbtn" data-a="cancel" aria-label="Закрыть">✕</button>')+'<div class="gtaskview">'+inner+'</div><div class="mfoot">'+chipsHTML()+'</div>';}
+ else{var v=cur.verdict,isGift=cur.q==='g',q2=isGift?null:cat.qs[cur.q],tm=S.teams[v.team],banner,cls;
+  if(v.type==='correct'){cls='good';banner='<span class="ve">🎉</span><span class="vt">Верно! +'+v.delta+' команде «'+esc(tm.name)+'» '+tm.emoji+'</span>';}
+  else if(v.type==='wrong'){cls='bad';banner='<span class="ve">🧊</span><span class="vt">Мимо! −'+Math.abs(v.delta)+' команде «'+esc(tm.name)+'». Мороз — не приговор!</span>';}
+  else if(v.type==='gok'){cls='giftv';banner='<span class="ve">🎁</span><span class="vt">'+(v.task==='poem'?'Стишок засчитан! +'+v.delta+' команде «'+esc(tm.name)+'» 🚀':'Подарок открыт! +'+v.delta+' команде «'+esc(tm.name)+'»')+'</span>';}
+  else if(v.type==='gfail'){cls='neutral';banner='<span class="ve">🎁</span><span class="vt">Подарок остался закрыт… но пожелание — всё равно ваше!</span>';}
+  else{cls='neutral';banner='<span class="ve">👀</span><span class="vt">Ответ открыт. В этот раз без баллов — дальше больше!</span>';}
+  var answer=isGift?(cur.task==='riddle'?'<b>Отгадка:</b> '+esc(cat.riddle.a):'Спасибо за творчество! Дед Мороз всё слышал 🎅'):'<b>Ответ:</b> '+esc(q2.a);
+  var wish=isGift?cat.giftWish:q2.w;
+  h=ribbonHTML(cat,isGift,'<span class="vchip">'+(isGift?'🎁':q2.v)+'</span>')+
+  '<div class="resultwrap"><div class="verdict '+cls+'">'+banner+'</div><div class="anscard" style="border-left-color:'+cat.c+'">'+answer+'</div>'+
+  '<div class="wish"><div class="wl">🎄 Пожелание от Деда Мороза</div><p>«'+esc(wish)+'»</p></div>'+
+  '<button class="btn primary lg" data-a="close-result">К доске ❄ (Enter)</button></div>';}
+ d.innerHTML=h;d.scrollTop=0;}
+function updateTeamUI(){var cur=S.cur;if(!cur)return;
+ var chips=document.querySelectorAll('#dialog .tchip');
+ for(var i=0;i<chips.length;i++){if(+chips[i].getAttribute('data-i')===cur.team)chips[i].classList.add('on');else chips[i].classList.remove('on');}
+ var team=S.teams[cur.team];
+ var pb=$('#poemBadge');if(pb)pb.textContent=giftBadge('poem',team);
+ var pp=$('#poemPreview');if(pp)pp.innerHTML=poemPreviewText(team);
+ var jo=$('#judgeOk');if(jo)jo.textContent='🎉 Засчитать '+giftBadge(cur.task,team);}
+
+/* ================= ТАЙМЕР ================= */
+function startT(){stopT();T={total:60,left:60,endAt:Date.now()+60000,paused:false,done:false,lastTick:61,int:setInterval(tickT,150)};paintT();}
+function stopT(){if(T){clearInterval(T.int);T=null;}}
+function tickT(){if(!T||T.paused||T.done)return;T.left=Math.max(0,(T.endAt-Date.now())/1000);
+ var s=Math.ceil(T.left);if(s<=5&&s>=1&&s<T.lastTick){T.lastTick=s;SFX.tick();}
+ if(T.left<=0){T.done=true;SFX.gong();var el=$('#timeup');if(el)el.classList.remove('hidden');}paintT();}
+function paintT(){var t=$('#timerText'),c=$('#timerArc'),w=$('#timerBox');if(!t||!T)return;
+ t.textContent=Math.ceil(T.left);var C=2*Math.PI*17;
+ c.style.strokeDasharray=C;c.style.strokeDashoffset=C*(1-Math.min(1,T.left/T.total));
+ if(T.left<=10&&T.left>5){w.classList.add('warn');w.classList.remove('danger');}
+ else if(T.left<=5){w.classList.add('danger');w.classList.remove('warn');}
+ else{w.classList.remove('warn');w.classList.remove('danger');}}
+
+/* ================= ЛОГИКА ИГРЫ ================= */
+function clearUndo(){lastAction=null;clearTimeout(toastTimer);$('#toast').className='hidden';}
+function openCell(ci,q){var k=key(ci,q);if(S.cur||S.played[k])return;clearUndo();
+ S.cur={c:ci,q:q,team:S.turn,phase:(q==='g'?'choose':'q'),task:null,verdict:null};
+ SFX.open();renderModal();if(q!=='g')startT();$('#dialog').focus();}
+function hideModal(){$('#modalWrap').className='hidden';stopT();}
+function commit(teamIdx,delta,k){lastAction={key:k,team:teamIdx,prev:S.teams[teamIdx].score,delta:delta,prevTurn:S.turn};
+ S.teams[teamIdx].score+=delta;S.played[k]=1;save();renderScorebar();renderBoard();}
+function verdictQ(type){var cur=S.cur;if(!cur||cur.phase!=='q')return;
+ var v=CATS[cur.c].qs[cur.q].v,delta=type==='correct'?v:(type==='wrong'?-v:0);
+ commit(cur.team,delta,key(cur.c,cur.q));
+ cur.verdict={type:type,delta:delta,team:cur.team};cur.phase='result';stopT();renderModal();
+ if(type==='correct'){SFX.correct();CF.burst(window.innerWidth/2,window.innerHeight*0.35,130);spawnActor('sleigh');}
+ else if(type==='wrong')SFX.wrong();else SFX.reveal();
+ floatDelta(cur.team,delta);}
+function judgeGift(ok){var cur=S.cur;if(!cur||cur.phase!=='task')return;
+ var team=S.teams[cur.team],delta=ok?giftReward(cur.task,team):0;
+ commit(cur.team,delta,key(cur.c,'g'));
+ cur.verdict={type:ok?'gok':'gfail',delta:delta,team:cur.team,task:cur.task};cur.phase='result';renderModal();
+ if(ok){SFX.gift();CF.burst(window.innerWidth/2,window.innerHeight*0.35,150);spawnActor('sleigh');}else SFX.fail();
+ floatDelta(cur.team,delta);}
+function closeResult(){if(!S.cur||S.cur.phase!=='result')return;var la=lastAction;
+ S.cur=null;hideModal();S.turn=(S.turn+1)%S.teams.length;save();renderScorebar();renderBoard();
+ if(playedCount()>=TOTAL){goFinal();return;}
+ if(la)showToast(la);}
+function cancelModal(){if(!S.cur)return;if(S.cur.phase==='result'){closeResult();return;}
+ S.cur=null;hideModal();SFX.click();}
+function showToast(la){var t=$('#toast'),team=S.teams[la.team];
+ var txt=la.delta!==0?((la.delta>0?'＋':'−')+Math.abs(la.delta)+' · '+team.emoji+' '+esc(team.name)):'Вопрос закрыт без баллов';
+ t.innerHTML='<span class="tt">'+txt+'</span><button class="btn gold" data-a="undo">↩ Отменить</button>';
+ t.className='';clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){t.className='hidden';lastAction=null;},6500);}
+function undo(){if(!lastAction)return;var la=lastAction;
+ S.teams[la.team].score=la.prev;delete S.played[la.key];S.turn=la.prevTurn;
+ clearUndo();save();renderScorebar();renderBoard();SFX.click();}
+function goFinal(){S.screen='final';S.finished=true;save();renderAll();SFX.win();
+ CF.burst(window.innerWidth/2,window.innerHeight*0.3,180);
+ setTimeout(function(){CF.burst(window.innerWidth*0.25,window.innerHeight*0.4,100);},400);
+ setTimeout(function(){CF.burst(window.innerWidth*0.75,window.innerHeight*0.4,100);},800);
+ if(!RM)finalConf=setInterval(function(){CF.burst(rnd(window.innerWidth*0.2,window.innerWidth*0.8),rnd(window.innerHeight*0.15,window.innerHeight*0.45),60);},2400);}
+function startGame(){var teams=[];
+ for(var i=0;i<S.draft.length;i++){var d=S.draft[i];teams.push({name:(d.name||'').replace(/^\s+|\s+$/g,'')||('Команда '+(i+1)),emoji:d.emoji,score:0});}
+ if(!teams.length)return;
+ S.teams=teams;S.turn=0;S.played={};S.started=true;S.finished=false;S.screen='board';boardBooted=false;
+ clearUndo();save();renderAll();SFX.gift();ensureMusic();}
+function continueGame(){var sv=readSave();if(!sv)return;
+ S.teams=sv.teams;S.turn=Math.min(sv.turn||0,sv.teams.length-1);S.played=sv.played||{};
+ S.started=true;S.finished=false;S.screen='board';boardBooted=false;clearUndo();
+ if(Object.keys(S.played).length>=TOTAL){goFinal();return;}
+ renderAll();SFX.open();ensureMusic();}
+
+/* ================= СОБЫТИЯ ================= */
+function findA(node){while(node&&node!==document.body){if(node.getAttribute&&node.getAttribute('data-a'))return node;node=node.parentNode;}return null;}
+document.addEventListener('click',function(e){
+ var b=findA(e.target);if(!b)return;var a=b.getAttribute('data-a');
+ A.init();A.resume();
+ if(a==='mute'){var m=!A.muted;A.setMute(m);
+  $('#btnSound').className='hbtn'+(m?' off':'');
+  $('#btnSound').innerHTML=(m?'🔇':'🔊')+' <span class="htxt">&nbsp;'+(m?'Звук выкл':'Звук вкл')+'</span>';
+  if(!m)SFX.click();}
+ else if(a==='full'){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(err){}SFX.click();}
+ else if(a==='finish'){
+  if(b.classList.contains('armed')){clearTimeout(finishArm);b.classList.remove('armed');b.innerHTML='🏁 <span class="htxt">&nbsp;Итоги</span>';goFinal();}
+  else{b.classList.add('armed');b.innerHTML='🏁 <span class="htxt">&nbsp;Точно?</span>';SFX.click();
+   finishArm=setTimeout(function(){b.classList.remove('armed');b.innerHTML='🏁 <span class="htxt">&nbsp;Итоги</span>';},3000);}}
+ else if(a==='start')startGame();
+ else if(a==='continue')continueGame();
+ else if(a==='add-team'){if(S.draft.length<6){S.draft.push({name:NAMES[(S.draft.length-2+NAMES.length)%NAMES.length]||('Команда '+(S.draft.length+1)),emoji:EMOJIS[S.draft.length%EMOJIS.length]});save();renderTeamEditor();SFX.click();}}
+ else if(a==='del-team'){if(S.draft.length>1){S.draft.splice(+b.getAttribute('data-i'),1);save();renderTeamEditor();SFX.click();}}
+ else if(a==='avatar'){var i=+b.getAttribute('data-i'),cur=EMOJIS.indexOf(S.draft[i].emoji);
+  S.draft[i].emoji=EMOJIS[(cur+1)%EMOJIS.length];save();renderTeamEditor();SFX.click();}
+ else if(a==='team-set'){if(!S.cur&&S.screen==='board'){S.turn=+b.getAttribute('data-i');save();renderScorebar();renderBoard();SFX.click();}}
+ else if(a==='cell'){var q=b.getAttribute('data-q');openCell(+b.getAttribute('data-cat'),q==='g'?'g':+q);}
+ else if(a==='chip'){if(S.cur){S.cur.team=+b.getAttribute('data-i');updateTeamUI();SFX.click();}}
+ else if(a==='correct')verdictQ('correct');
+ else if(a==='wrong')verdictQ('wrong');
+ else if(a==='reveal')verdictQ('reveal');
+ else if(a==='cancel')cancelModal();
+ else if(a==='close-result')closeResult();
+ else if(a==='t-pause'){if(T&&!T.done){if(T.paused){T.paused=false;T.endAt=Date.now()+T.left*1000;b.textContent='⏸';}
+  else{T.paused=true;T.left=Math.max(0,(T.endAt-Date.now())/1000);b.textContent='▶';}SFX.click();}}
+ else if(a==='t-add'){if(T){T.total+=30;
+  if(T.done){T.done=false;T.left=30;T.endAt=Date.now()+30000;var tu=$('#timeup');if(tu)tu.classList.add('hidden');}
+  else if(T.paused)T.left+=30;else{T.endAt+=30000;T.left+=30;}
+  paintT();SFX.click();}}
+ else if(a==='gift-pick'){if(S.cur){S.cur.task=b.getAttribute('data-task');S.cur.phase='task';renderModal();SFX.open();}}
+ else if(a==='gift-back'){if(S.cur){S.cur.phase='choose';S.cur.task=null;renderModal();SFX.click();}}
+ else if(a==='riddle-reveal'){var ra=$('#riddleAns');if(ra){ra.classList.remove('hidden');b.classList.add('hidden');SFX.reveal();}}
+ else if(a==='gift-ok')judgeGift(true);
+ else if(a==='gift-fail')judgeGift(false);
+ else if(a==='undo')undo();
+ else if(a==='again'){for(var k=0;k<S.teams.length;k++)S.teams[k].score=0;
+  S.played={};S.turn=0;S.finished=false;S.screen='board';boardBooted=false;clearUndo();save();renderAll();SFX.gift();}
+ else if(a==='to-start'){S.draft=S.teams.map(function(t){return{name:t.name,emoji:t.emoji};});
+  S.screen='start';clearUndo();save();renderAll();SFX.click();}
+});
+document.addEventListener('input',function(e){var inp=e.target;
+ if(inp&&inp.getAttribute&&inp.getAttribute('data-name')!==null){
+  var i=+inp.getAttribute('data-name');if(S.draft[i]){S.draft[i].name=inp.value;save();}}});
+document.addEventListener('keydown',function(e){
+ var tag=e.target&&e.target.tagName;
+ if(e.key==='Escape'&&S.cur){e.preventDefault();cancelModal();return;}
+ if(tag==='INPUT')return;
+ if(S.cur&&S.cur.phase==='q'&&(e.key===' '||e.code==='Space')){e.preventDefault();verdictQ('reveal');return;}
+ if(S.cur&&S.cur.phase==='result'&&e.key==='Enter'){e.preventDefault();closeResult();}});
+document.addEventListener('fullscreenchange',function(){
+ $('#btnFull').innerHTML=(document.fullscreenElement?'🡼':'⛶')+' <span class="htxt">&nbsp;Экран</span>';measure();});
+window.addEventListener('resize',function(){SN.resize();CF.resize();measure();});
+function gesture(){A.init();A.resume();if(!A.muted)A.startMusic();}
+document.addEventListener('mousedown',gesture);
+document.addEventListener('touchstart',gesture);
+
+/* ================= ЗАПУСК ================= */
+try{A.muted=localStorage.getItem('nyq-mute')==='1';}catch(e){}
+if(A.muted){$('#btnSound').className='hbtn off';$('#btnSound').innerHTML='🔇 <span class="htxt">&nbsp;Звук выкл</span>';}
+if(!document.documentElement.requestFullscreen)$('#btnFull').className='hbtn hidden';
+var sv0=readSave();if(sv0&&sv0.draft&&sv0.draft.length)S.draft=sv0.draft;
+SN.init();CF.init();paradeInit();renderAll();
+})();
+</script>
+</body>
+</html>
