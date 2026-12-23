@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>СОБЕРИ ПК · Материнская плата и элементы компьютера</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='12' y='12' width='76' height='76' rx='8' fill='%230d3b2e' stroke='%23d4a24a' stroke-width='5'/><rect x='34' y='34' width='32' height='32' rx='3' fill='%23c9ccd2'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&amp;family=Rubik:wght@400;500;600;700;900&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --pcb:#0d3b2e; --pcb-2:#124a39; --pcb-3:#082a21;
+  --cu:#d4a24a; --cu-2:#f0c674; --cu-3:#8a6420;
+  --cyan:#22d3ee; --cyan-d:#0891b2;
+  --magenta:#e838a8; --violet:#8b5cf6;
+  --acid:#4ade80; --amber:#fbbf24; --red:#ef4444;
+  --bg:#070c11; --bg-2:#0c141c; --surf:#121d27; --surf-2:#1a2733; --surf-3:#243444;
+  --line:#2b3f52; --line-2:#3d5670;
+  --txt:#e9f3fa; --txt-2:#9fb4c9; --txt-3:#6b8299;
+  --ok:#4ade80; --warn:#fbbf24; --bad:#ef4444; --info:#22d3ee;
+  --hud:112px;
+  --sh:0 18px 50px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Rubik',system-ui,sans-serif;color:var(--txt);background:var(--bg);
+  overflow:hidden;-webkit-tap-highlight-color:transparent;
+}
+body::after{content:"";position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.055;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#0b131a;border-radius:99px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--cyan-d),var(--violet));border-radius:99px;border:2px solid #0b131a}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--cyan),var(--magenta))}
+*{scrollbar-width:thin;scrollbar-color:#0891b2 #0b131a}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:8px}
+.hide{display:none!important}
+
+/* ---------- фон ---------- */
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:
+   radial-gradient(1100px 700px at 12% -10%, #10333f 0%, rgba(16,51,63,0) 62%),
+   radial-gradient(900px 620px at 92% 8%, #2a1038 0%, rgba(42,16,56,0) 60%),
+   radial-gradient(1000px 800px at 60% 115%, #0d3326 0%, rgba(13,51,38,0) 62%),
+   linear-gradient(180deg,#070c11,#0a1219 55%,#060a0e)}
+#bg .grid{position:absolute;inset:-2px;opacity:.5;
+  background-image:linear-gradient(rgba(34,211,238,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.055) 1px,transparent 1px);
+  background-size:46px 46px;mask-image:radial-gradient(circle at 50% 40%,#000 20%,transparent 78%)}
+#bg .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.34;animation:drift 30s ease-in-out infinite alternate}
+#bg .b1{width:44vw;height:44vw;left:-10vw;top:-12vw;background:radial-gradient(circle,#0e7490,transparent 68%)}
+#bg .b2{width:38vw;height:38vw;right:-8vw;top:6vh;background:radial-gradient(circle,#a21caf,transparent 68%);animation-delay:-9s}
+#bg .b3{width:40vw;height:40vw;left:38vw;bottom:-16vw;background:radial-gradient(circle,#15803d,transparent 68%);animation-delay:-17s}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(5vw,4vh,0) scale(1.16)}}
+#bg .scan{position:absolute;inset:0;opacity:.35;background:repeating-linear-gradient(180deg,rgba(255,255,255,.028) 0 1px,transparent 1px 4px)}
+#fx{position:fixed;inset:0;z-index:60;pointer-events:none}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;top:0;left:0;right:0;z-index:100;background:linear-gradient(180deg,rgba(9,15,21,.96),rgba(9,15,21,.82));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.brand{display:flex;align-items:center;gap:11px;flex:none}
+.brand .mk{width:34px;height:34px;flex:none;filter:drop-shadow(0 0 10px rgba(34,211,238,.45))}
+.brand h1{font-family:'Unbounded';font-weight:900;font-size:15px;letter-spacing:.4px;line-height:1.1;white-space:nowrap}
+.brand h1 em{font-style:normal;background:linear-gradient(92deg,var(--cyan),var(--acid) 45%,var(--cu-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;font-size:9.5px;font-weight:700;letter-spacing:1.4px;color:var(--txt-3);text-transform:uppercase;margin-top:2px}
+.stats{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;padding:2px}
+.stat{flex:none;display:flex;align-items:center;gap:8px;background:linear-gradient(160deg,var(--surf),var(--bg-2));
+  border:1px solid var(--line);border-radius:12px;padding:7px 13px;min-width:88px}
+.stat .si{font-size:15px;opacity:.9}
+.stat .sv{font-family:'Unbounded';font-weight:800;font-size:15px;line-height:1.05}
+.stat .sl{font-size:9px;font-weight:800;letter-spacing:.9px;color:var(--txt-3);text-transform:uppercase}
+.stat.score .sv{color:var(--cu-2)} .stat.time .sv{color:var(--cyan)}
+.stat.err .sv{color:var(--bad)} .stat.combo .sv{color:var(--magenta)}
+.stat.lvl .sv{color:var(--acid)}
+.stat.hot{border-color:var(--magenta);box-shadow:0 0 0 2px rgba(232,56,168,.18)}
+.tools{display:flex;gap:7px;flex:none}
+.tool{display:flex;align-items:center;gap:7px;font-weight:700;font-size:12.5px;padding:9px 13px;border-radius:11px;
+  border:1px solid var(--line);background:var(--surf);transition:.16s;white-space:nowrap}
+.tool:hover{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 8px 20px rgba(34,211,238,.16)}
+.tool.on{border-color:var(--acid);color:var(--acid);background:rgba(74,222,128,.09)}
+.tool.gold{border-color:var(--cu-3);color:var(--cu-2);background:rgba(212,162,74,.09)}
+.tool.gold:hover{border-color:var(--cu-2);box-shadow:0 8px 20px rgba(212,162,74,.2)}
+.tool.off{opacity:.6;border-style:dashed}
+.prog{height:4px;background:#0b131a;position:relative;overflow:hidden}
+.prog i{position:absolute;inset:0 auto 0 0;width:0%;background:linear-gradient(90deg,var(--cyan),var(--acid),var(--cu-2));
+  box-shadow:0 0 14px rgba(74,222,128,.6);transition:width .5s cubic-bezier(.2,.9,.3,1)}
+
+/* ---------- сцена ---------- */
+#stage{position:fixed;top:var(--hud);left:0;right:0;bottom:0;z-index:10;display:grid;
+  grid-template-columns:minmax(0,1fr) 330px;gap:16px;padding:16px 18px 18px}
+#boardCol{display:flex;flex-direction:column;min-width:0;min-height:0;gap:10px}
+#boardWrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+#boardInner{width:100%;max-width:calc((100vh - var(--hud) - 118px) * 1.4286);position:relative;
+  transform-style:preserve-3d;transition:transform .35s ease-out}
+#boardInner svg{width:100%;height:auto;display:block;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
+#boardInner.dragging{transition:none}
+.glassSheen{position:absolute;inset:0;pointer-events:none;border-radius:20px;
+  background:linear-gradient(118deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 68%,rgba(34,211,238,.05) 100%)}
+#infoStrip{flex:none;display:flex;align-items:center;gap:12px;background:linear-gradient(160deg,var(--surf),var(--bg-2));
+  border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:56px}
+#infoStrip .ic{width:38px;height:38px;flex:none;border-radius:10px;background:#0b131a;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:19px}
+#infoStrip .tx{min-width:0;flex:1}
+#infoStrip .t1{font-family:'Unbounded';font-weight:700;font-size:12.5px;color:var(--cyan)}
+#infoStrip .t2{font-size:12.5px;color:var(--txt-2);line-height:1.45;margin-top:2px}
+#infoStrip .kbd{font-family:'JetBrains Mono';font-size:10.5px;color:var(--txt-3);border:1px solid var(--line);
+  border-radius:6px;padding:3px 7px;flex:none}
+
+/* ---------- лоток деталей ---------- */
+#tray{display:flex;flex-direction:column;min-height:0;background:linear-gradient(170deg,var(--surf),var(--bg-2));
+  border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--sh)}
+.trayHead{padding:13px 15px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(34,211,238,.07),transparent)}
+.trayHead h2{font-family:'Unbounded';font-weight:800;font-size:12.5px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.trayHead p{font-size:11px;color:var(--txt-3);margin-top:4px;line-height:1.4}
+#trayList{flex:1;overflow-y:auto;padding:11px;display:flex;flex-direction:column;gap:9px}
+.part{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:13px;border:1.5px solid var(--line);
+  background:linear-gradient(150deg,var(--surf-2),#101922);text-align:left;transition:.16s;position:relative;overflow:hidden;touch-action:none}
+.part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cu);opacity:.65}
+.part:hover{transform:translateX(-3px);border-color:var(--cyan);box-shadow:0 10px 24px rgba(34,211,238,.15)}
+.part.sel{border-color:var(--cu-2);background:linear-gradient(150deg,#2a2416,#161d24);box-shadow:0 0 0 2px rgba(240,198,116,.22)}
+.part.sel::before{background:var(--cu-2);opacity:1;box-shadow:0 0 12px var(--cu-2)}
+.part.gone{opacity:.32;filter:grayscale(.7);pointer-events:none}
+.part .pv{width:52px;height:44px;flex:none;display:flex;align-items:center;justify-content:center}
+.part .pv svg{max-width:100%;max-height:100%;overflow:visible}
+.part .pn{font-weight:700;font-size:13px;line-height:1.25}
+.part .ps{font-family:'JetBrains Mono';font-size:10px;color:var(--txt-3);margin-top:3px;letter-spacing:.3px}
+.part .gr{margin-left:auto;font-size:15px;opacity:.35;flex:none}
+.trayFoot{padding:10px 13px;border-top:1px solid var(--line);font-size:11px;color:var(--txt-3);display:flex;justify-content:space-between;gap:8px}
+.trayEmpty{padding:26px 16px;text-align:center;color:var(--acid);font-weight:700;font-size:13px;line-height:1.6}
+
+/* ---------- призрак перетаскивания ---------- */
+#ghost{position:fixed;z-index:400;pointer-events:none;left:0;top:0;opacity:0;transition:opacity .12s;
+  filter:drop-shadow(0 16px 26px rgba(0,0,0,.65)) drop-shadow(0 0 18px rgba(34,211,238,.4))}
+#ghost.on{opacity:.94}
+#ghost svg{display:block;overflow:visible}
+#ghost.bad{animation:shake .38s}
+@keyframes shake{0%,100%{transform:translate(var(--gx),var(--gy)) rotate(0)}
+ 20%{transform:translate(calc(var(--gx) - 11px),var(--gy)) rotate(-4deg)}
+ 45%{transform:translate(calc(var(--gx) + 11px),var(--gy)) rotate(4deg)}
+ 70%{transform:translate(calc(var(--gx) - 6px),var(--gy)) rotate(-2deg)}}
+#ghostTag{position:fixed;z-index:401;pointer-events:none;font-family:'Unbounded';font-weight:700;font-size:11px;
+  padding:5px 11px;border-radius:99px;background:rgba(8,14,20,.94);border:1px solid var(--cyan);color:var(--cyan);
+  opacity:0;transition:opacity .14s;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.6)}
+#ghostTag.on{opacity:1}
+
+/* ---------- SVG платы ---------- */
+.tr{fill:none;stroke:var(--cu-3);stroke-width:1.5;opacity:.75}
+.tr2{fill:none;stroke:#1c6b52;stroke-width:1.3;opacity:.85}
+.pulse{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:16 340;filter:url(#gGlow);animation:flow 4.6s linear infinite}
+@keyframes flow{from{stroke-dashoffset:356}to{stroke-dashoffset:0}}
+.silk{font-family:'JetBrains Mono';font-size:7px;fill:#cfe6dc;opacity:.5;letter-spacing:.4px}
+.silkB{font-family:'JetBrains Mono';font-size:8px;fill:#e6f4ee;opacity:.72;font-weight:700}
+.slotMark{fill:rgba(34,211,238,.05);stroke:var(--cyan);stroke-width:2;stroke-dasharray:9 7;rx:6;
+  animation:markPulse 2.3s ease-in-out infinite}
+@keyframes markPulse{0%,100%{opacity:.5}50%{opacity:1}}
+.slotMark.locked{stroke:var(--txt-3);animation:none;opacity:.4}
+.slotLabel{font-family:'JetBrains Mono';font-size:9px;font-weight:700;fill:var(--cyan);opacity:.9}
+.hit{fill:transparent;cursor:pointer}
+.hit:focus-visible{outline:none;stroke:var(--cu-2);stroke-width:3;stroke-dasharray:7 5}
+#hoverRect{fill:rgba(74,222,128,.14);stroke:var(--acid);stroke-width:3;rx:7;opacity:0;transition:opacity .12s;pointer-events:none}
+#hoverRect.on{opacity:1}
+#hintRect{fill:rgba(240,198,116,.16);stroke:var(--cu-2);stroke-width:3.5;rx:8;opacity:0;pointer-events:none}
+#hintRect.on{opacity:1;animation:markPulse 1s ease-in-out infinite}
+#flashRect{fill:rgba(239,68,68,.24);stroke:var(--bad);stroke-width:3.5;rx:7;opacity:0;pointer-events:none}
+#flashRect.on{opacity:1;animation:flashA .5s ease-out}
+@keyframes flashA{0%{opacity:1}100%{opacity:0}}
+.inst{animation:none}
+.inst.pre{opacity:.5}
+.inst.pop{animation:popIn .5s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes popIn{0%{opacity:0;transform:scale(.82)}60%{opacity:1;transform:scale(1.05)}100%{transform:scale(1)}}
+.inst.pop{transform-box:fill-box;transform-origin:50% 50%}
+.blades{transform-box:fill-box;transform-origin:50% 50%;animation:spin 1.5s linear infinite}
+.blades.slow{animation-duration:3.4s}
+.blades.off{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rgbStrip{animation:rgbShift 5s linear infinite}
+@keyframes rgbShift{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
+.booted .rgbStrip{animation-duration:1.6s}
+.booted .blades{animation-duration:.55s}
+.ledBlink{animation:led 2.6s ease-in-out infinite}
+@keyframes led{0%,100%{opacity:.25}50%{opacity:1}}
+
+/* ---------- тосты и факты ---------- */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);z-index:500;
+  display:flex;align-items:center;gap:12px;max-width:min(620px,92vw);padding:13px 20px;border-radius:15px;
+  background:rgba(10,17,24,.97);border:1.5px solid var(--line);box-shadow:var(--sh);opacity:0;pointer-events:none;transition:.28s}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast .te{font-size:24px;flex:none}
+#toast .tt{font-size:13.5px;font-weight:600;line-height:1.45}
+#toast.ok{border-color:var(--acid)} #toast.ok .tt{color:var(--acid)}
+#toast.bad{border-color:var(--bad)} #toast.bad .tt{color:#ffb4b4}
+#toast.info{border-color:var(--cyan)} #toast.info .tt{color:#b6ecf7}
+#toast.gold{border-color:var(--cu-2)} #toast.gold .tt{color:var(--cu-2)}
+#fact{position:fixed;right:22px;bottom:26px;z-index:490;width:min(340px,88vw);padding:15px 17px;border-radius:16px;
+  background:linear-gradient(160deg,#141d26,#0b1219);border:1.5px solid var(--cu-3);box-shadow:var(--sh);
+  opacity:0;transform:translateY(18px);transition:.34s;pointer-events:none}
+#fact.on{opacity:1;transform:translateY(0)}
+#fact .fl{font-family:'Unbounded';font-weight:700;font-size:9.5px;letter-spacing:1.2px;color:var(--cu-2);text-transform:uppercase}
+#fact .fn{font-family:'Unbounded';font-weight:800;font-size:13.5px;margin:6px 0 6px;color:var(--txt)}
+#fact .ff{font-size:12.5px;line-height:1.55;color:var(--txt-2)}
+
+/* ---------- оверлеи ---------- */
+.ov{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(4,8,12,.86);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);animation:fadeIn .3s both;overflow-y:auto}
+@keyframes fadeIn{from{opacity:0}}
+.panel{background:linear-gradient(165deg,var(--surf),#0a1118);border:1.5px solid var(--line);border-radius:22px;
+  box-shadow:0 40px 100px rgba(0,0,0,.7);animation:panelIn .45s cubic-bezier(.2,.9,.3,1.2) both;position:relative;overflow:hidden}
+@keyframes panelIn{from{opacity:0;transform:translateY(26px) scale(.96)}}
+.panel::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,var(--cyan),var(--acid),var(--cu-2),var(--magenta))}
+
+/* меню */
+#menu .panel{width:min(1120px,96vw);display:grid;grid-template-columns:1.02fr .98fr}
+.mLeft{padding:34px 32px}
+.mRight{position:relative;background:radial-gradient(circle at 60% 45%,#0f2a24,#070d12 72%);
+  border-left:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden}
+.mRight svg{width:100%;height:auto;filter:drop-shadow(0 22px 44px rgba(0,0,0,.65))}
+.mRight .cap{position:absolute;left:18px;bottom:14px;font-family:'JetBrains Mono';font-size:10px;color:var(--txt-3);letter-spacing:.6px}
+.mRight .glow{position:absolute;width:70%;height:70%;border-radius:50%;filter:blur(70px);
+  background:radial-gradient(circle,rgba(34,211,238,.28),transparent 70%);animation:drift 22s ease-in-out infinite alternate}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono';font-size:10.5px;font-weight:700;
+  letter-spacing:1.6px;text-transform:uppercase;color:var(--cyan);border:1px solid var(--cyan-d);
+  background:rgba(34,211,238,.08);padding:5px 12px;border-radius:99px}
+.mLeft h2{font-family:'Unbounded';font-weight:900;font-size:clamp(28px,3.6vw,42px);line-height:1.06;margin:16px 0 10px;
+  background:linear-gradient(96deg,#e9f3fa 8%,var(--cyan) 40%,var(--acid) 66%,var(--cu-2) 96%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.mLeft .lead{font-size:14px;line-height:1.62;color:var(--txt-2);max-width:46ch}
+.lvls{display:flex;flex-direction:column;gap:10px;margin:22px 0 16px}
+.lvlCard{display:flex;align-items:center;gap:14px;padding:13px 15px;border-radius:15px;border:1.5px solid var(--line);
+  background:linear-gradient(150deg,var(--surf-2),#0d151d);text-align:left;transition:.18s;position:relative}
+.lvlCard:hover:not(.lock){transform:translateX(4px);border-color:var(--cyan);box-shadow:0 12px 30px rgba(34,211,238,.16)}
+.lvlCard.act{border-color:var(--acid);background:linear-gradient(150deg,#12261d,#0d151d);box-shadow:0 0 0 2px rgba(74,222,128,.2)}
+.lvlCard.lock{opacity:.45;cursor:not-allowed}
+.lvlCard .num{font-family:'Unbounded';font-weight:900;font-size:22px;width:46px;height:46px;flex:none;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;background:#0b131a;border:1px solid var(--line);color:var(--cyan)}
+.lvlCard.act .num{color:var(--acid);border-color:var(--acid)}
+.lvlCard .lt{font-family:'Unbounded';font-weight:700;font-size:13.5px}
+.lvlCard .ld{font-size:11.5px;color:var(--txt-3);margin-top:3px;line-height:1.4}
+.lvlCard .best{margin-left:auto;text-align:right;flex:none}
+.lvlCard .best b{font-family:'Unbounded';font-size:14px;color:var(--cu-2);display:block}
+.lvlCard .best span{font-size:9px;letter-spacing:.8px;color:var(--txt-3);text-transform:uppercase}
+.mBtns{display:flex;gap:11px;flex-wrap:wrap;margin-top:6px}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:'Unbounded';font-weight:800;
+  font-size:15px;padding:16px 30px;border-radius:99px;transition:.18s;position:relative;overflow:hidden;border:1.5px solid transparent}
+.big:hover{transform:translateY(-3px)}
+.big:active{transform:translateY(0) scale(.98)}
+.big.pri{background:linear-gradient(100deg,var(--cyan-d),#15803d);color:#fff;box-shadow:0 14px 34px rgba(21,128,61,.4)}
+.big.pri::after{content:"";position:absolute;top:0;left:-80%;width:46%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.42),transparent);animation:sheen 3.4s infinite}
+@keyframes sheen{0%{left:-80%}58%{left:135%}100%{left:135%}}
+.big.sec{background:var(--surf-2);border-color:var(--line);color:var(--txt)}
+.big.sec:hover{border-color:var(--cyan)}
+.big.gold{background:linear-gradient(100deg,var(--cu-3),var(--magenta));color:#fff;box-shadow:0 14px 34px rgba(162,28,175,.35)}
+.mFoot{margin-top:18px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--txt-3)}
+.link{color:var(--cyan);text-decoration:underline dotted;font-weight:600;font-size:11.5px}
+.howto{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.how{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--txt-2);background:#0d151d;
+  border:1px solid var(--line);border-radius:99px;padding:6px 12px}
+
+/* POST */
+#boot .panel{width:min(680px,95vw);padding:26px}
+.term{font-family:'JetBrains Mono';font-size:13px;line-height:1.85;background:#050a0e;border:1px solid var(--line);
+  border-radius:14px;padding:18px 20px;min-height:270px;color:var(--acid)}
+.term .ln{opacity:0;animation:lineIn .22s forwards}
+@keyframes lineIn{to{opacity:1}}
+.term .ok{color:var(--acid)} .term .tm{color:var(--txt-3)} .term .hl{color:var(--cyan)}
+.term .cur{display:inline-block;width:9px;height:15px;background:var(--acid);animation:blink .9s steps(1) infinite;vertical-align:-2px}
+@keyframes blink{50%{opacity:0}}
+.bootHead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.bootHead .be{font-size:30px;animation:hop 1.3s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-8px)}}
+.bootHead h3{font-family:'Unbounded';font-weight:800;font-size:17px}
+.bootHead p{font-size:12px;color:var(--txt-3);margin-top:3px}
+
+/* результаты */
+#result .panel{width:min(880px,96vw);padding:30px}
+.rTop{text-align:center}
+.rank{display:inline-flex;align-items:center;gap:11px;font-family:'Unbounded';font-weight:900;font-size:22px;
+  padding:12px 26px;border-radius:99px;border:2px solid var(--cu-2);background:linear-gradient(100deg,rgba(212,162,74,.16),rgba(232,56,168,.14));
+  color:var(--cu-2);box-shadow:0 0 0 5px rgba(212,162,74,.09)}
+.rTop h3{font-family:'Unbounded';font-weight:900;font-size:clamp(22px,3.4vw,34px);margin:16px 0 6px;
+  background:linear-gradient(96deg,var(--acid),var(--cyan) 55%,var(--cu-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rTop p{color:var(--txt-2);font-size:13.5px}
+.rGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:11px;margin:22px 0}
+.rCell{background:linear-gradient(160deg,var(--surf-2),#0b1219);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.rCell b{display:block;font-family:'Unbounded';font-weight:900;font-size:23px;line-height:1.1}
+.rCell span{font-size:10px;letter-spacing:.9px;text-transform:uppercase;color:var(--txt-3);display:block;margin-top:5px}
+.rCell.a b{color:var(--cu-2)} .rCell.b b{color:var(--cyan)} .rCell.c b{color:var(--acid)} .rCell.d b{color:var(--magenta)}
+.spec{border:1px solid var(--line);border-radius:15px;overflow:hidden;margin-bottom:20px}
+.spec h4{font-family:'Unbounded';font-size:11.5px;letter-spacing:.6px;padding:11px 15px;background:#0d151d;border-bottom:1px solid var(--line);color:var(--txt-2)}
+.specList{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1px;background:var(--line)}
+.specItem{display:flex;align-items:center;gap:10px;padding:9px 13px;background:#0b1219}
+.specItem .sv{width:34px;height:28px;flex:none;display:flex;align-items:center;justify-content:center}
+.specItem .sv svg{max-width:100%;max-height:100%;overflow:visible}
+.specItem .sn{font-size:11.5px;font-weight:600;line-height:1.3}
+.specItem .sl{font-family:'JetBrains Mono';font-size:9.5px;color:var(--txt-3)}
+.rBtns{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+
+/* справочник */
+#ref .panel{width:min(1000px,96vw);max-height:90vh;display:flex;flex-direction:column}
+.refHead{display:flex;align-items:center;gap:14px;padding:20px 24px;border-bottom:1px solid var(--line)}
+.refHead h3{font-family:'Unbounded';font-weight:800;font-size:17px;flex:1}
+.refHead p{font-size:12px;color:var(--txt-3);margin-top:3px}
+.refBody{overflow-y:auto;padding:18px 22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:13px}
+.refCard{background:linear-gradient(160deg,var(--surf-2),#0b1219);border:1px solid var(--line);border-radius:15px;padding:15px;transition:.16s}
+.refCard:hover{border-color:var(--cyan);transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.refCard .rv{height:62px;display:flex;align-items:center;justify-content:center;margin-bottom:11px}
+.refCard .rv svg{max-height:62px;max-width:100%;overflow:visible}
+.refCard h5{font-family:'Unbounded';font-weight:700;font-size:13px;margin-bottom:4px}
+.refCard .rs{font-family:'JetBrains Mono';font-size:10px;color:var(--cyan);margin-bottom:8px}
+.refCard p{font-size:12px;line-height:1.55;color:var(--txt-2)}
+.refCard .rf{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:11.5px;line-height:1.5;color:var(--cu-2)}
+.xbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surf-2);
+  font-size:16px;font-weight:900;transition:.16s;flex:none}
+.xbtn:hover{border-color:var(--bad);color:var(--bad);transform:rotate(90deg)}
+
+@media (max-width:1080px){
+  #stage{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  #tray{max-height:190px}
+  #trayList{flex-direction:row;overflow-x:auto;overflow-y:hidden}
+  .part{flex:none;width:210px}
+  #boardInner{max-width:calc((100vh - var(--hud) - 300px) * 1.4286)}
+  #menu .panel{grid-template-columns:1fr}
+  .mRight{display:none}
+  #fact{right:14px;bottom:14px}
+}
+@media (max-width:720px){
+  :root{--hud:132px}
+  .hrow{flex-wrap:wrap;gap:8px;padding:8px 11px}
+  .brand h1{font-size:12.5px} .brand small{display:none} .brand .mk{width:28px;height:28px}
+  .stats{order:3;width:100%;flex:1 0 100%}
+  .stat{min-width:74px;padding:5px 10px} .stat .sv{font-size:13px}
+  .tool .tl{display:none} .tool{padding:8px 10px}
+  #stage{padding:10px;gap:10px}
+  #tray{max-height:158px}
+  .part{width:184px;padding:7px 9px} .part .pv{width:42px;height:36px}
+  #boardInner{max-width:100%}
+  #infoStrip{padding:8px 11px;min-height:48px} #infoStrip .kbd{display:none}
+  #infoStrip .t2{font-size:11.5px}
+  .mLeft{padding:24px 20px}
+  #result .panel,#boot .panel{padding:20px}
+  .refBody{grid-template-columns:1fr;padding:14px}
+  #fact{width:min(300px,90vw);padding:12px 14px}
+  #toast{bottom:14px;padding:11px 15px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div id="bg"><div class="grid"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="scan"></div></div>
+<canvas id="fx"></canvas>
+
+<header id="hud">
+  <div class="hrow">
+    <div class="brand">
+      <svg class="mk" viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="7" fill="#0d3b2e" stroke="#d4a24a" stroke-width="2"/><rect x="13" y="13" width="14" height="14" rx="2.5" fill="#c9ccd2"/><g stroke="#22d3ee" stroke-width="1.6" stroke-linecap="round"><path d="M20 3v7M20 30v7M3 20h7M30 20h7"/></g><circle cx="20" cy="20" r="2.4" fill="#0d3b2e"/></svg>
+      <div><h1>СОБЕРИ <em>ПК</em></h1><small>Материнская плата · информатика</small></div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="tools">
+      <button class="tool" id="tLabels" data-a="labels" title="Показывать названия разъёмов">🏷️ <span class="tl">Подписи</span></button>
+      <button class="tool gold" id="tHint" data-a="hint" title="Подсветить нужный разъём (−60 очков)">💡 <span class="tl">Подсказка</span></button>
+      <button class="tool" data-a="ref" title="Справочник компонентов">📖 <span class="tl">Справочник</span></button>
+      <button class="tool" data-a="restart" title="Начать уровень заново">↻ <span class="tl">Заново</span></button>
+      <button class="tool on" id="tSound" data-a="sound" title="Звук">🔊 <span class="tl">Звук</span></button>
+      <button class="tool" data-a="menu" title="В меню">☰ <span class="tl">Меню</span></button>
+    </div>
+  </div>
+  <div class="prog"><i id="progBar"></i></div>
+</header>
+
+<main id="stage">
+  <div id="boardCol">
+    <div id="boardWrap"><div id="boardInner"></div><div class="glassSheen"></div></div>
+    <div id="infoStrip">
+      <div class="ic" id="isIcon">🧩</div>
+      <div class="tx"><div class="t1" id="isTitle">Выберите компонент справа</div><div class="t2" id="isText">Перетащите деталь на нужный разъём — или кликните деталь, а затем разъём.</div></div>
+      <div class="kbd">Esc — снять выбор</div>
+    </div>
+  </div>
+  <aside id="tray">
+    <div class="trayHead">
+      <h2>🧰 Склад комплектующих</h2>
+      <p>Каждая деталь встаёт только в свой разъём. Ошиблись — прочитайте подсказку и попробуйте снова.</p>
+    </div>
+    <div id="trayList"></div>
+    <div class="trayFoot"><span id="trayCount">Осталось: 0</span><span id="trayMode">Уровень 1</span></div>
+  </aside>
+</main>
+
+<div id="ghost"></div>
+<div id="ghostTag"></div>
+<div id="toast"><span class="te"></span><span class="tt"></span></div>
+<div id="fact"><div class="fl">💡 А вы знали?</div><div class="fn"></div><div class="ff"></div></div>
+
+<div class="ov" id="menu">
+  <div class="panel">
+    <div class="mLeft">
+      <span class="eyebrow">⚙ Интерактивный практикум</span>
+      <h2>СОБЕРИ<br>КОМПЬЮТЕР</h2>
+      <p class="lead">Перед вами внутреннее устройство системного блока. Найдите каждому компоненту его законное место: процессор — в сокет, память — в DIMM, видеокарту — в PCI Express. Соберите систему и запустите её.</p>
+      <div class="howto">
+        <span class="how">🖱️ Перетаскивание</span><span class="how">👆 Клик + клик</span><span class="how">⌨️ Tab + Enter</span><span class="how">⏱️ На время</span>
+      </div>
+      <div class="lvls" id="lvlList"></div>
+      <div class="mBtns">
+        <button class="big pri" data-a="play">▶ Начать сборку</button>
+        <button class="big sec" data-a="ref">📖 Справочник</button>
+      </div>
+      <div class="mFoot">
+        <span>Прогресс сохраняется в браузере</span>
+        <button class="link" data-a="unlock">Режим учителя: открыть все уровни</button>
+      </div>
+    </div>
+    <div class="mRight"><div class="glow"></div><div id="menuBoard"></div><div class="cap">ATX · вид изнутри корпуса</div></div>
+  </div>
+</div>
+
+<div class="ov hide" id="boot">
+  <div class="panel">
+    <div class="bootHead"><span class="be">⚡</span><div><h3>ПЕРВЫЙ ЗАПУСК</h3><p>Система проходит самотестирование POST</p></div></div>
+    <div class="term" id="term"></div>
+    <div class="mBtns" style="margin-top:16px;justify-content:flex-end"><button class="big sec" data-a="skipboot">Пропустить ⏭</button></div>
+  </div>
+</div>
+
+<div class="ov hide" id="result"><div class="panel" id="resultPanel"></div></div>
+
+<div class="ov hide" id="ref">
+  <div class="panel">
+    <div class="refHead">
+      <div style="flex:1"><h3>📖 Справочник комплектующих</h3><p>Что это, куда ставится и зачем нужно</p></div>
+      <button class="xbtn" data-a="closeref" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="refBody" id="refBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+
+/* ============================================================
+   ДАННЫЕ: КОМПОНЕНТЫ
+   ============================================================ */
+const PARTS=[
+{id:'cpu',kind:'cpu',tier:1,w:125,h:125,name:'Процессор',sub:'CPU · Socket AM5',
+ desc:'Главный вычислительный чип: выполняет команды программ и управляет остальными устройствами. Устанавливается в сокет и прижимается рамкой.',
+ fact:'В современном процессоре десятки миллиардов транзисторов, а размер одного элемента — несколько нанометров: это в тысячи раз тоньше человеческого волоса.'},
+{id:'cooler',kind:'cooler',tier:1,w:165,h:165,name:'Кулер процессора',sub:'Air Tower · 120 мм',
+ desc:'Отводит тепло от процессора: тепловые трубки передают энергию на рёбра радиатора, а вентилятор сдувает её потоком воздуха.',
+ fact:'Без охлаждения процессор перегреется за считанные секунды и уйдёт в аварийное отключение — поэтому его никогда не включают «на сухую».'},
+{id:'ram_a',kind:'ram',tier:1,w:24,h:205,name:'Оперативная память A2',sub:'DDR5 · 16 ГБ',
+ desc:'ОЗУ хранит данные запущенных программ. Память быстрая, но энергозависимая: при выключении питания содержимое стирается.',
+ fact:'Планки ставят в слоты A2 и B2 через один — так включается двухканальный режим, и пропускная способность памяти почти удваивается.'},
+{id:'ram_b',kind:'ram',tier:1,w:24,h:205,name:'Оперативная память B2',sub:'DDR5 · 16 ГБ',
+ desc:'Вторая планка комплекта. Одинаковые модули в правильных слотах работают в двухканальном режиме.',
+ fact:'Если поставить одну планку, компьютер запустится, но потеряет до трети скорости в задачах, чувствительных к памяти.'},
+{id:'gpu',kind:'gpu',tier:1,w:342,h:76,name:'Видеокарта',sub:'GPU · PCIe x16',
+ desc:'Обрабатывает графику и выводит изображение на монитор. Имеет собственные вычислительные ядра и видеопамять, ставится в длинный слот PCI Express x16.',
+ fact:'Топовая видеокарта потребляет больше энергии, чем весь остальной компьютер вместе взятый, — иногда свыше 400 Вт.'},
+{id:'m2',kind:'m2',tier:1,w:175,h:24,name:'SSD M.2 NVMe',sub:'M.2 2280 · 1 ТБ',
+ desc:'Компактный накопитель, который вставляется прямо в разъём M.2 на плате. Протокол NVMe работает по линиям PCI Express.',
+ fact:'NVMe-накопитель читает данные со скоростью нескольких гигабайт в секунду — в десятки раз быстрее старого жёсткого диска.'},
+{id:'psu',kind:'psu',tier:2,w:235,h:90,name:'Блок питания',sub:'PSU · 850 Вт 80+ Gold',
+ desc:'Преобразует переменное напряжение из розетки в постоянные линии +12 В, +5 В и +3,3 В, необходимые компонентам.',
+ fact:'У блока питания с сертификатом 80 PLUS Gold КПД выше 90 %: почти вся энергия идёт в дело, а не в тепло.'},
+{id:'atx',kind:'atx',tier:2,w:62,h:105,name:'Кабель питания 24-pin',sub:'ATX Main Power',
+ desc:'Главный кабель питания материнской платы: 24 контакта подают на неё все необходимые напряжения.',
+ fact:'Разъём снабщён защёлкой и контактами разной формы — вставить его наоборот физически невозможно.'},
+{id:'ssd',kind:'ssd',tier:2,w:170,h:110,name:'SSD 2.5″ SATA',sub:'SATA III · 1 ТБ',
+ desc:'Накопитель формата 2,5 дюйма. Крепится в отсеке корпуса, подключается кабелем SATA к плате и отдельно к блоку питания.',
+ fact:'Интерфейс SATA упирается в потолок около 600 МБ/с — именно поэтому быстрые накопители перешли на M.2 NVMe.'},
+{id:'cmos',kind:'cmos',tier:2,w:42,h:42,name:'Батарейка CMOS',sub:'CR2032 · 3 В',
+ desc:'Питает микросхему, хранящую настройки BIOS и ход системных часов, даже когда компьютер выключен из розетки.',
+ fact:'Если время постоянно сбрасывается, а настройки BIOS слетают — первым делом меняют батарейку CR2032.'},
+{id:'fan',kind:'fan',tier:3,w:176,h:176,name:'Корпусный вентилятор',sub:'Case Fan · 140 мм RGB',
+ desc:'Создаёт воздушный поток в корпусе: холодный воздух входит спереди, нагретый выходит сзади и сверху.',
+ fact:'Направление потока важнее количества вентиляторов: если все дуют внутрь, внутри корпуса образуется «тепловой мешок».'},
+{id:'satac',kind:'satac',tier:3,w:70,h:90,name:'Кабель SATA',sub:'SATA Data · 6 Гбит/с',
+ desc:'Соединяет накопитель с SATA-портом материнской платы и передаёт данные между ними.',
+ fact:'Г-образная форма разъёма — защита от неправильного подключения: перевернуть кабель просто не получится.'}
+];
+const PART={};PARTS.forEach(p=>PART[p.id]=p);
+
+const SLOTS=[
+{id:'socket',kind:'cpu',tier:1,x:205,y:110,w:125,h:125,px:205,py:110,pre:'cpu',
+ name:'Сокет AM5',hint:'Квадратный разъём с рычагом в верхней левой части платы — сюда устанавливается процессор.'},
+{id:'cooler',kind:'cooler',tier:1,x:185,y:90,w:165,h:165,px:185,py:90,pre:'cooler',req:'cpu',
+ name:'Площадка кулера',hint:'Четыре крепёжных отверстия вокруг сокета. Кулер ставят только после процессора.'},
+{id:'dimm_a2',kind:'ram',tier:1,x:398,y:95,w:24,h:205,px:398,py:95,pre:'ram_a',
+ name:'DIMM A2',hint:'Узкие вертикальные слоты справа от процессора с защёлками по краям — это слоты оперативной памяти.'},
+{id:'dimm_b2',kind:'ram',tier:1,x:458,y:95,w:24,h:205,px:458,py:95,pre:'ram_b',
+ name:'DIMM B2',hint:'Второй канал памяти: такой же узкий вертикальный слот через один от первого.'},
+{id:'pcie1',kind:'gpu',tier:1,x:145,y:418,w:346,h:88,px:148,py:424,pre:'gpu',
+ name:'PCI Express x16',hint:'Самый длинный горизонтальный слот в нижней половине платы — он предназначен для видеокарты.'},
+{id:'m2',kind:'m2',tier:1,x:198,y:348,w:180,h:32,px:200,py:352,pre:'m2',
+ name:'M.2_1',hint:'Короткий горизонтальный разъём между процессором и PCI Express, с винтовой стойкой на конце.'},
+{id:'psubay',kind:'psu',tier:2,x:56,y:561,w:243,h:98,px:60,py:565,pre:'psu',
+ name:'Отсек блока питания',hint:'Нижний кожух корпуса: туда встаёт блок питания, вентилятором вниз.'},
+{id:'atx',kind:'atx',tier:2,x:498,y:98,w:64,h:112,px:500,py:100,pre:'atx',req:'psu',
+ name:'ATX_PWR 24-pin',hint:'Широкий вертикальный разъём у правого края платы. Питание подаётся только от установленного блока питания.'},
+{id:'drivebay',kind:'ssd',tier:2,x:738,y:86,w:178,h:118,px:742,py:90,pre:'ssd',
+ name:'Отсек 2.5″',hint:'Площадка на стенке корпуса справа — там крепятся накопители формата 2,5 дюйма.'},
+{id:'cmos',kind:'cmos',tier:2,x:522,y:317,w:46,h:46,px:524,py:319,pre:'cmos',
+ name:'BAT1 · CR2032',hint:'Круглое гнездо с металлической защёлкой рядом с чипсетом — держатель батарейки BIOS.'},
+{id:'fanmount',kind:'fan',tier:3,x:735,y:338,w:184,h:184,px:739,py:342,pre:'fan',
+ name:'Передняя панель · FAN',hint:'Круглое посадочное место с четырьмя винтами на передней стенке корпуса.'},
+{id:'sataport',kind:'satac',tier:3,x:606,y:322,w:78,h:96,px:610,py:326,pre:'satac',req:'ssd',
+ name:'SATA6G_1',hint:'Блок маленьких Г-образных портов у правого края платы. Кабель подключают после установки накопителя.'}
+];
+const SLOT={};SLOTS.forEach(s=>SLOT[s.id]=s);
+
+const LEVELS=[
+ {n:1,title:'Ядро системы',desc:'Процессор, охлаждение, память, видеокарта и накопитель — 6 деталей',par:100},
+ {n:2,title:'Питание и данные',desc:'Добавляются блок питания, кабели, SATA-диск и батарейка BIOS — 10 деталей',par:170},
+ {n:3,title:'Полная сборка',desc:'Все 12 компонентов, включая охлаждение корпуса и шлейф SATA',par:240}
+];
+
+/* ============================================================
+   СОХРАНЕНИЕ
+   ============================================================ */
+const KEY='mbPuzzle.v1';
+let SAVE={best:{},unlocked:1,sound:true,labels:true,teacher:false};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')SAVE=Object.assign(SAVE,s);}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(SAVE));}catch(e){}}
+
+/* ============================================================
+   ЗВУК
+   ============================================================ */
+const AU={ctx:null,master:null,musicG:null,humG:null,noise:null,muted:!SAVE.sound,mInt:null,next:0,step:0,humSrc:null,
+ init(){if(this.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  try{
+   this.ctx=new C();
+   this.master=this.ctx.createGain();this.master.gain.value=this.muted?0:.85;this.master.connect(this.ctx.destination);
+   this.musicG=this.ctx.createGain();this.musicG.gain.value=.16;this.musicG.connect(this.master);
+   const len=Math.floor(this.ctx.sampleRate*2),b=this.ctx.createBuffer(1,len,this.ctx.sampleRate),d=b.getChannelData(0);
+   let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2;}
+   this.noise=b;
+   this.humG=this.ctx.createGain();this.humG.gain.value=0;
+   const lp=this.ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=340;lp.Q.value=.6;
+   const src=this.ctx.createBufferSource();src.buffer=b;src.loop=true;
+   src.connect(lp);lp.connect(this.humG);this.humG.connect(this.master);src.start();this.humSrc=src;
+  }catch(e){}},
+ resume(){if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});},
+ setMute(m){this.muted=m;SAVE.sound=!m;persist();
+  if(this.master)this.master.gain.setTargetAtTime(m?0:.85,this.ctx.currentTime,.05);
+  if(m)this.stopMusic();else this.startMusic();},
+ hum(level){if(!this.humG||!this.ctx)return;this.humG.gain.setTargetAtTime(clamp(level,0,1)*.16,this.ctx.currentTime,.6);},
+ tone(f,t,d,v,type,dest){if(!this.ctx||this.muted)return;try{
+   const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+   o.type=type||'triangle';o.frequency.setValueAtTime(f,t);
+   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.008);
+   g.gain.exponentialRampToValueAtTime(.0001,t+d);
+   o.connect(g);g.connect(dest||this.master);o.start(t);o.stop(t+d+.03);}catch(e){}},
+ blip(f,d,v,type,to){if(!this.ctx||this.muted)return;try{
+   const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();
+   o.type=type||'square';o.frequency.setValueAtTime(f,t);
+   if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+   o.connect(g);g.connect(this.master);o.start(t);o.stop(t+d+.03);}catch(e){}},
+ arp(fs,st,d,v,type){if(!this.ctx||this.muted)return;const t=this.ctx.currentTime;fs.forEach((f,i)=>this.tone(f,t+i*st,d,v,type));},
+ hiss(d,v,freq){if(!this.ctx||this.muted||!this.noise)return;try{
+   const t=this.ctx.currentTime,s=this.ctx.createBufferSource(),f=this.ctx.createBiquadFilter(),g=this.ctx.createGain();
+   s.buffer=this.noise;f.type='bandpass';f.frequency.value=freq||2200;f.Q.value=.8;
+   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+   s.connect(f);f.connect(g);g.connect(this.master);s.start(t);s.stop(t+d+.05);}catch(e){}},
+ startMusic(){if(!this.ctx||this.muted||this.mInt)return;this.next=this.ctx.currentTime+.15;this.step=0;
+   this.mInt=setInterval(()=>this.sched(),140);},
+ stopMusic(){if(this.mInt){clearInterval(this.mInt);this.mInt=null;}},
+ sched(){if(!this.ctx)return;const U=.42;
+   const SC=[220,261.63,293.66,329.63,392,440,523.25,587.33];
+   while(this.next<this.ctx.currentTime+.5){
+     const i=this.step%16;
+     const seq=[0,4,2,6,1,5,3,7,0,3,2,5,1,4,3,6];
+     this.tone(SC[seq[i]],this.next,U*1.6,.16,'triangle',this.musicG);
+     if(i%4===0)this.tone(SC[seq[i]]/2,this.next,U*3.2,.14,'sine',this.musicG);
+     this.next+=U;this.step++;
+   }}
+};
+const SFX={
+ pick(){AU.blip(680,.05,.14,'square');},
+ place(){AU.arp([659.25,880,1318.5],.06,.4,.24);AU.hiss(.14,.05,3400);},
+ combo(n){AU.arp([523.25,659.25,783.99,1046.5].slice(0,clamp(n,2,4)),.055,.34,.2);},
+ bad(){AU.blip(170,.28,.22,'sawtooth',80);AU.hiss(.2,.09,900);},
+ hint(){AU.arp([880,1174.66],.07,.26,.18,'sine');},
+ lock(){AU.blip(300,.12,.14,'square',220);},
+ beep(){AU.blip(1046,.055,.16,'square');},
+ win(){AU.arp([523.25,659.25,783.99,1046.5,1318.5,1567.98],.1,.85,.26);AU.hiss(.5,.07,4200);},
+ ui(){AU.blip(520,.04,.1,'sine');}
+};
+function audioKick(){AU.init();AU.resume();if(!AU.muted)AU.startMusic();}
+
+/* ============================================================
+   ЧАСТИЦЫ
+   ============================================================ */
+const FX={cv:$('#fx'),cx:null,ps:[],dust:[],w:0,h:0,run:false,
+ init(){this.cx=this.cv.getContext('2d');this.resize();this.seed();
+  const loop=()=>{requestAnimationFrame(loop);this.draw();};requestAnimationFrame(loop);},
+ resize(){const d=Math.min(devicePixelRatio||1,2);this.w=innerWidth;this.h=innerHeight;
+  this.cv.width=this.w*d;this.cv.height=this.h*d;this.cv.style.width=this.w+'px';this.cv.style.height=this.h+'px';
+  this.cx.setTransform(d,0,0,d,0,0);this.seed();},
+ seed(){this.dust=[];const n=RM?18:Math.min(70,Math.round(this.w*this.h/26000));
+  for(let i=0;i<n;i++)this.dust.push({x:rnd(0,this.w),y:rnd(0,this.h),r:rnd(.6,2.1),
+   vx:rnd(-.16,.16),vy:rnd(-.22,-.04),a:rnd(.06,.24),ph:rnd(0,6.3)});},
+ burst(x,y,n,cols){if(RM)n=Math.min(n,14);
+  for(let i=0;i<n;i++){const a=rnd(0,6.283),v=rnd(1.6,8.5);
+   this.ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.6,r:rnd(1.4,3.6),
+    c:cols[i%cols.length],life:rnd(34,72),max:72,g:.12});}},
+ ring(x,y,col){this.ps.push({ring:true,x,y,r:6,c:col,life:34,max:34});},
+ draw(){const c=this.cx;if(!c)return;c.clearRect(0,0,this.w,this.h);
+  if(document.hidden)return;
+  for(const d of this.dust){d.x+=d.vx+Math.sin(Date.now()/2600+d.ph)*.12;d.y+=d.vy;
+   if(d.y<-6){d.y=this.h+6;d.x=rnd(0,this.w);}if(d.x<-6)d.x=this.w+6;if(d.x>this.w+6)d.x=-6;
+   c.globalAlpha=d.a;c.fillStyle='#bfe9f5';c.beginPath();c.arc(d.x,d.y,d.r,0,6.283);c.fill();}
+  const keep=[];
+  for(const p of this.ps){p.life--;if(p.life<=0)continue;
+   const k=p.life/p.max;
+   if(p.ring){p.r+=(1-k)*3.4+1.6;c.globalAlpha=k*.75;c.strokeStyle=p.c;c.lineWidth=2.6;
+    c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.stroke();keep.push(p);continue;}
+   p.vy+=p.g;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;
+   c.globalAlpha=k;c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r*k,0,6.283);c.fill();
+   c.globalAlpha=k*.4;c.beginPath();c.arc(p.x,p.y,p.r*k*2.4,0,6.283);c.fill();
+   keep.push(p);}
+  this.ps=keep;c.globalAlpha=1;}
+};
+
+/* ============================================================
+   SVG: ГЕНЕРАЦИЯ ДЕТАЛЕЙ
+   ============================================================ */
+function blades(cx,cy,r,n,fill,P){
+ let s='<g class="blades'+(RM?' off':'')+'"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none"/>';
+ for(let i=0;i<n;i++){
+  s+='<path d="M'+cx+' '+cy+' Q'+(cx+r*.62)+' '+(cy-r*.5)+' '+(cx+r*.95)+' '+(cy-r*.1)+
+     ' Q'+(cx+r*.52)+' '+(cy+r*.24)+' '+cx+' '+cy+' Z" fill="'+fill+'" opacity=".92" transform="rotate('+
+     (360/n*i)+' '+cx+' '+cy+')"/>';
+ }
+ return s+'</g>';
+}
+function partSVG(id,P){
+ const g=n=>'url(#'+P+n+')';
+ switch(id){
+ case 'cpu':return `
+  <rect x="1" y="1" width="123" height="123" rx="6" fill="#16281f" stroke="#2f4a3a" stroke-width="2"/>
+  <rect x="6" y="6" width="113" height="113" rx="4" fill="#1d3327"/>
+  <rect x="14" y="14" width="97" height="97" rx="5" fill="${g('ihs')}" stroke="#7d8894" stroke-width="1.4"/>
+  <rect x="21" y="21" width="83" height="83" rx="3" fill="none" stroke="#8b96a2" stroke-width="1" opacity=".55"/>
+  <path d="M18 18 h13 l-13 13 z" fill="#f0c674"/>
+  <text x="62" y="52" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="15" fill="#3c4650">RYZEN</text>
+  <text x="62" y="70" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="11" fill="#4c5763">7 · 7800X</text>
+  <text x="62" y="86" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#5c6773">8C / 16T · AM5</text>
+  <rect x="21" y="94" width="83" height="7" rx="2" fill="#9aa5b1" opacity=".5"/>
+  <g fill="#c9962f" opacity=".8">${Array.from({length:11},(_,i)=>`<rect x="${13+i*10}" y="118" width="6" height="4" rx="1"/>`).join('')}</g>`;
+ case 'cooler':return `
+  <rect x="2" y="2" width="161" height="161" rx="12" fill="${g('dark')}" stroke="#3a4a5a" stroke-width="2"/>
+  <g stroke="#59697a" stroke-width="1.1" opacity=".55">${Array.from({length:15},(_,i)=>`<line x1="10" y1="${14+i*10}" x2="155" y2="${14+i*10}"/>`).join('')}</g>
+  <g stroke="#c9962f" stroke-width="4" opacity=".5" stroke-linecap="round">
+   <line x1="40" y1="12" x2="40" y2="153"/><line x1="70" y1="12" x2="70" y2="153"/>
+   <line x1="95" y1="12" x2="95" y2="153"/><line x1="125" y1="12" x2="125" y2="153"/></g>
+  <circle cx="82" cy="82" r="72" fill="#0d151d" stroke="#2b3f52" stroke-width="2"/>
+  <circle cx="82" cy="82" r="70" fill="none" stroke="${g('rgb')}" stroke-width="4" class="rgbStrip" opacity=".95"/>
+  ${blades(82,82,64,9,'#2f4152',P)}
+  <circle cx="82" cy="82" r="22" fill="${g('metal')}" stroke="#4a5c6e" stroke-width="1.6"/>
+  <text x="82" y="86" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="10" fill="#22d3ee">FROST</text>
+  ${[[16,16],[149,16],[16,149],[149,149]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="6" fill="#1a232c" stroke="#5b6b7c" stroke-width="1.6"/><circle cx="${c[0]}" cy="${c[1]}" r="2" fill="#6d7d8e"/>`).join('')}`;
+ case 'ram_a': case 'ram_b':return `
+  <rect x="1" y="14" width="22" height="176" rx="2" fill="#101c16"/>
+  <path d="M1 20 L1 8 L7 2 L17 2 L23 8 L23 20 Z" fill="${g('metal')}" stroke="#48596b" stroke-width="1"/>
+  <rect x="1" y="18" width="22" height="150" rx="2" fill="${g('metal')}" stroke="#48596b" stroke-width="1"/>
+  <rect x="3" y="4" width="18" height="8" rx="3" fill="${g('rgb')}" class="rgbStrip"/>
+  <g stroke="#5c6d80" stroke-width="1" opacity=".7">${Array.from({length:9},(_,i)=>`<line x1="4" y1="${30+i*16}" x2="20" y2="${30+i*16}"/>`).join('')}</g>
+  <rect x="4" y="150" width="16" height="16" rx="2" fill="#0a120d"/>
+  <text x="12" y="162" text-anchor="middle" font-family="JetBrains Mono" font-size="6" fill="#8fa3b8">${id==='ram_a'?'A2':'B2'}</text>
+  <rect x="3" y="172" width="18" height="30" fill="${g('gold')}"/>
+  <rect x="10" y="172" width="4" height="30" fill="#101c16"/>
+  <g stroke="#8a6420" stroke-width=".6">${Array.from({length:8},(_,i)=>`<line x1="${4+i*2.2}" y1="174" x2="${4+i*2.2}" y2="200"/>`).join('')}</g>`;
+ case 'gpu':return `
+  <rect x="1" y="1" width="340" height="70" rx="7" fill="${g('metal')}" stroke="#4a5c6e" stroke-width="1.6"/>
+  <rect x="6" y="6" width="330" height="60" rx="5" fill="#151e27"/>
+  <g opacity=".5" stroke="#3d5670" stroke-width="1">${Array.from({length:34},(_,i)=>`<line x1="${12+i*9.6}" y1="8" x2="${12+i*9.6}" y2="64"/>`).join('')}</g>
+  <circle cx="76" cy="36" r="31" fill="#0b1219" stroke="#33475a" stroke-width="1.5"/>
+  ${blades(76,36,28,11,'#2c3d4e',P)}
+  <circle cx="76" cy="36" r="8" fill="${g('metal')}"/>
+  <circle cx="196" cy="36" r="31" fill="#0b1219" stroke="#33475a" stroke-width="1.5"/>
+  ${blades(196,36,28,11,'#2c3d4e',P)}
+  <circle cx="196" cy="36" r="8" fill="${g('metal')}"/>
+  <rect x="244" y="14" width="88" height="17" rx="4" fill="#0a1017" stroke="#33475a"/>
+  <text x="288" y="27" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="10" fill="${g('rgb')}" class="rgbStrip">GEFORCE</text>
+  <rect x="244" y="38" width="88" height="9" rx="4" fill="${g('rgb')}" class="rgbStrip" opacity=".85"/>
+  <text x="288" y="60" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="#7f93a8">RTX · 16GB GDDR6</text>
+  <rect x="290" y="0" width="34" height="7" rx="2" fill="#1b2530" stroke="#4a5c6e"/>
+  <rect x="24" y="70" width="150" height="6" fill="${g('gold')}"/>
+  <rect x="182" y="70" width="42" height="6" fill="${g('gold')}"/>
+  <g stroke="#8a6420" stroke-width=".7">${Array.from({length:30},(_,i)=>`<line x1="${28+i*5}" y1="70" x2="${28+i*5}" y2="76"/>`).join('')}</g>`;
+ case 'm2':return `
+  <rect x="0" y="1" width="175" height="22" rx="2.5" fill="#101c16" stroke="#2c4436"/>
+  <rect x="0" y="4" width="15" height="16" fill="${g('gold')}"/>
+  <rect x="7" y="4" width="4" height="16" fill="#101c16"/>
+  <rect x="22" y="5" width="24" height="14" rx="1.5" fill="#1b2a22" stroke="#35513f"/>
+  <rect x="50" y="5" width="24" height="14" rx="1.5" fill="#1b2a22" stroke="#35513f"/>
+  <rect x="80" y="3" width="80" height="18" rx="2" fill="#e8eef3"/>
+  <text x="120" y="12" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="7" fill="#16281f">NVMe 1TB</text>
+  <text x="120" y="19" text-anchor="middle" font-family="JetBrains Mono" font-size="5.5" fill="#4c5763">PCIe 4.0 x4 · 2280</text>
+  <circle cx="168" cy="12" r="4" fill="#0a120d" stroke="#c9962f" stroke-width="1.4"/>`;
+ case 'psu':return `
+  <rect x="1" y="1" width="233" height="88" rx="6" fill="${g('metal')}" stroke="#4a5c6e" stroke-width="1.8"/>
+  <rect x="7" y="7" width="221" height="76" rx="4" fill="#131c25"/>
+  <circle cx="62" cy="45" r="36" fill="#0a1017" stroke="#3a4d61" stroke-width="1.5"/>
+  <g fill="none" stroke="#33475a" stroke-width="1.2">${[10,17,24,31].map(r=>`<circle cx="62" cy="45" r="${r}"/>`).join('')}</g>
+  ${blades(62,45,30,9,'#26374a',P)}
+  <g stroke="#33475a" stroke-width="1.4">${[0,45,90,135].map(a=>`<line x1="62" y1="45" x2="${62+35*Math.cos(a*Math.PI/180)}" y2="${45+35*Math.sin(a*Math.PI/180)}"/>`).join('')}</g>
+  <circle cx="62" cy="45" r="8" fill="${g('metal')}"/>
+  <rect x="112" y="14" width="106" height="40" rx="4" fill="#e8eef3"/>
+  <text x="165" y="31" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="15" fill="#16281f">850W</text>
+  <text x="165" y="45" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="8" fill="#8a6420">80 PLUS GOLD</text>
+  <g fill="#0a1017" stroke="#3a4d61">${Array.from({length:5},(_,i)=>`<rect x="${114+i*21}" y="60" width="17" height="16" rx="2"/>`).join('')}</g>
+  <text x="165" y="86" text-anchor="middle" font-family="JetBrains Mono" font-size="6" fill="#6b8299">MODULAR · ATX 3.0</text>`;
+ case 'atx':return `
+  <path d="M30 52 C 48 52, 58 66, 58 92" fill="none" stroke="#1b2530" stroke-width="15" stroke-linecap="round"/>
+  <path d="M30 52 C 48 52, 58 66, 58 92" fill="none" stroke="#33475a" stroke-width="11" stroke-linecap="round" stroke-dasharray="3 3"/>
+  <rect x="1" y="1" width="32" height="103" rx="3.5" fill="${g('dark')}" stroke="#4a5c6e" stroke-width="1.5"/>
+  <rect x="26" y="40" width="9" height="24" rx="2" fill="#2b3f52" stroke="#4a5c6e"/>
+  ${Array.from({length:12},(_,r)=>Array.from({length:2},(_,c)=>`<rect x="${5+c*13}" y="${5+r*8.2}" width="10" height="6" rx="1.2" fill="#0a1017" stroke="#c9962f" stroke-width=".7"/>`).join('')).join('')}
+  <text x="17" y="102" text-anchor="middle" font-family="JetBrains Mono" font-size="5" fill="#8fa3b8">24P</text>`;
+ case 'ssd':return `
+  <rect x="1" y="1" width="168" height="108" rx="5" fill="${g('metal')}" stroke="#4a5c6e" stroke-width="1.6"/>
+  <rect x="8" y="8" width="152" height="80" rx="3" fill="#131c25"/>
+  <rect x="18" y="16" width="132" height="52" rx="3" fill="#e8eef3"/>
+  <text x="84" y="38" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="17" fill="#16281f">SSD</text>
+  <text x="84" y="53" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="9" fill="#4c5763">1 TB · SATA III</text>
+  <text x="84" y="63" text-anchor="middle" font-family="JetBrains Mono" font-size="6" fill="#7f93a8">2.5 inch · 6 Gb/s</text>
+  <rect x="24" y="92" width="52" height="12" rx="1.5" fill="#0a1017" stroke="#c9962f" stroke-width="1"/>
+  <rect x="84" y="92" width="30" height="12" rx="1.5" fill="#0a1017" stroke="#c9962f" stroke-width="1"/>
+  ${[[10,10],[159,10],[10,99],[159,99]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="3.4" fill="#0a1017" stroke="#6d7d8e"/>`).join('')}`;
+ case 'cmos':return `
+  <circle cx="21" cy="21" r="20" fill="${g('ihs')}" stroke="#7d8894" stroke-width="1.4"/>
+  <circle cx="21" cy="21" r="15" fill="none" stroke="#96a1ad" stroke-width="1"/>
+  <path d="M8 13 A17 17 0 0 1 26 5" fill="none" stroke="#fff" stroke-width="2.4" opacity=".65"/>
+  <text x="21" y="19" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="12" fill="#4c5763">+</text>
+  <text x="21" y="30" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="6" fill="#5c6773">CR2032</text>`;
+ case 'fan':return `
+  <rect x="2" y="2" width="172" height="172" rx="14" fill="${g('dark')}" stroke="#3a4a5a" stroke-width="2"/>
+  <circle cx="88" cy="88" r="80" fill="#0a1017" stroke="#2b3f52" stroke-width="2"/>
+  <circle cx="88" cy="88" r="77" fill="none" stroke="${g('rgb')}" stroke-width="5" class="rgbStrip"/>
+  ${blades(88,88,70,7,'#2f4152',P)}
+  <circle cx="88" cy="88" r="24" fill="${g('metal')}" stroke="#4a5c6e" stroke-width="1.6"/>
+  <circle cx="88" cy="88" r="15" fill="none" stroke="#22d3ee" stroke-width="1.2" opacity=".7"/>
+  <text x="88" y="92" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="9" fill="#22d3ee">AIR</text>
+  ${[[18,18],[158,18],[18,158],[158,158]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="7" fill="#1a232c" stroke="#5b6b7c" stroke-width="1.6"/><circle cx="${c[0]}" cy="${c[1]}" r="2.4" fill="#6d7d8e"/>`).join('')}
+  <path d="M168 88 q 12 6 8 20" fill="none" stroke="#1b2530" stroke-width="6" stroke-linecap="round"/>`;
+ case 'satac':return `
+  <path d="M12 16 C 12 46, 52 44, 52 74" fill="none" stroke="#8f1d2c" stroke-width="11" stroke-linecap="round"/>
+  <path d="M12 16 C 12 46, 52 44, 52 74" fill="none" stroke="#c22a3f" stroke-width="7" stroke-linecap="round"/>
+  <rect x="1" y="1" width="24" height="17" rx="2.5" fill="#1b2530" stroke="#4a5c6e" stroke-width="1.3"/>
+  <path d="M4 5 h16 v6 h-4 v3 h-12 z" fill="#c9962f"/>
+  <rect x="42" y="72" width="26" height="17" rx="2.5" fill="#1b2530" stroke="#4a5c6e" stroke-width="1.3"/>
+  <path d="M45 76 h18 v6 h-4 v3 h-14 z" fill="#c9962f"/>`;
+ }
+ return '';
+}
+function partPreview(id,P,maxW,maxH){
+ const p=PART[id];const s=Math.min(maxW/p.w,maxH/p.h);
+ return `<svg viewBox="0 0 ${p.w} ${p.h}" width="${(p.w*s).toFixed(1)}" height="${(p.h*s).toFixed(1)}">${DEFS(P)}${partSVG(id,P)}</svg>`;
+}
+
+/* ============================================================
+   SVG: DEFS И ПЛАТА
+   ============================================================ */
+function DEFS(P){return `<defs>
+ <linearGradient id="${P}pcb" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#12503c"/><stop offset=".5" stop-color="#0d3b2e"/><stop offset="1" stop-color="#07281f"/></linearGradient>
+ <linearGradient id="${P}metal" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#4a5a6b"/><stop offset=".45" stop-color="#232f3b"/><stop offset="1" stop-color="#3d4d5e"/></linearGradient>
+ <linearGradient id="${P}dark" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#26313d"/><stop offset="1" stop-color="#101820"/></linearGradient>
+ <linearGradient id="${P}ihs" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#e2e8ee"/><stop offset=".45" stop-color="#a8b3bf"/><stop offset="1" stop-color="#ccd5dd"/></linearGradient>
+ <linearGradient id="${P}gold" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#f5d78e"/><stop offset="1" stop-color="#c9962f"/></linearGradient>
+ <linearGradient id="${P}rgb" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#22d3ee"/><stop offset=".35" stop-color="#8b5cf6"/><stop offset=".68" stop-color="#e838a8"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
+ <linearGradient id="${P}case" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#1c2733"/><stop offset=".5" stop-color="#111a23"/><stop offset="1" stop-color="#1a2530"/></linearGradient>
+ <linearGradient id="${P}shroud" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#243444"/><stop offset="1" stop-color="#0e161e"/></linearGradient>
+ <radialGradient id="${P}led"><stop offset="0" stop-color="#7ff5ff"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+ <filter id="${P}glow" x="-60%" y="-60%" width="220%" height="220%">
+  <feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="${P}mesh" width="9" height="9" patternUnits="userSpaceOnUse">
+  <circle cx="4.5" cy="4.5" r="1.7" fill="#0a1017"/></pattern>
+ <pattern id="${P}fins" width="5" height="5" patternUnits="userSpaceOnUse">
+  <line x1="0" y1="0" x2="0" y2="5" stroke="#4a5c6e" stroke-width="1.4"/></pattern>
+</defs>`;}
+
+const TRACES=[
+ 'M150 250 L185 250 L200 265 L200 340',
+ 'M340 180 L360 180 L372 192 L372 300',
+ 'M330 230 L352 230 L368 246 L368 330 L400 330',
+ 'M470 310 L470 360 L496 386',
+ 'M250 260 L250 330 L262 342',
+ 'M540 300 L540 316',
+ 'M600 400 L636 400',
+ 'M160 430 L145 430',
+ 'M330 120 L360 120 L372 132',
+ 'M480 200 L498 200',
+ 'M300 500 L300 470 L340 470',
+ 'M120 300 L120 400 L145 425'
+];
+function seeded(n){let s=n;return()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};}
+function boardStatic(P){
+ const R=seeded(7);
+ let vias='';for(let i=0;i<90;i++){const x=80+R()*580,y=62+R()*456;
+  vias+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.5" fill="#c9962f" opacity=".38"/>`;}
+ let caps='';for(let i=0;i<9;i++)caps+=`<rect x="${218+i*15}" y="94" width="9" height="13" rx="2" fill="#1b2530" stroke="#5c6d80" stroke-width=".8"/><line x1="${222+i*15}" y1="96" x2="${222+i*15}" y2="105" stroke="#8fa3b8" stroke-width=".8"/>`;
+ let smd='';for(let i=0;i<40;i++){const x=90+R()*560,y=70+R()*440;
+  smd+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="4" height="2.2" rx=".5" fill="#26382c" opacity=".8"/>`;}
+ const io=[['#2b6cb0','USB'],['#2b6cb0','USB'],['#1a2530','USB'],['#1a2530','HDMI'],['#2f4152','LAN'],['#c2557a','AUD'],['#7aa860','AUD'],['#4a90c2','AUD']];
+ return `
+ <rect x="10" y="10" width="980" height="680" rx="20" fill="url(#${P}case)" stroke="#33475a" stroke-width="2.5"/>
+ <rect x="24" y="24" width="968" height="652" rx="14" fill="#080e14" stroke="#1c2733"/>
+ <rect x="700" y="34" width="284" height="30" rx="6" fill="url(#${P}mesh)" opacity=".85"/>
+ <rect x="700" y="640" width="284" height="30" rx="6" fill="url(#${P}mesh)" opacity=".85"/>
+ <rect x="676" y="70" width="16" height="450" rx="8" fill="#0b1219" stroke="#22303e"/>
+ ${[110,190,270,350,430].map(y=>`<ellipse cx="684" cy="${y}" rx="7" ry="17" fill="#141d26" stroke="#2b3f52"/>`).join('')}
+ <rect x="28" y="545" width="650" height="127" rx="10" fill="url(#${P}shroud)" stroke="#33475a" stroke-width="1.6"/>
+ <rect x="320" y="562" width="330" height="94" rx="7" fill="url(#${P}mesh)" opacity=".7"/>
+ <text x="486" y="614" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="19" fill="#22d3ee" opacity=".22">PSU SHROUD</text>
+ <text x="486" y="634" text-anchor="middle" class="silk">CABLE MANAGEMENT · VELCRO</text>
+ <rect x="716" y="72" width="230" height="146" rx="9" fill="#0d151d" stroke="#2b3f52" stroke-width="1.5"/>
+ <text x="831" y="234" text-anchor="middle" class="silk">DRIVE CAGE 2.5"</text>
+ <circle cx="827" cy="430" r="96" fill="#0b1219" stroke="#22303e" stroke-width="2"/>
+ <text x="827" y="546" text-anchor="middle" class="silk">FRONT INTAKE · 140mm</text>
+
+ <rect x="70" y="55" width="600" height="470" rx="8" fill="url(#${P}pcb)" stroke="#1c6b52" stroke-width="2"/>
+ <rect x="70" y="55" width="600" height="470" rx="8" fill="url(#${P}mesh)" opacity=".12"/>
+ ${vias}${smd}
+ <g class="tr2">${TRACES.map(d=>`<path d="${d}"/>`).join('')}</g>
+ <g class="tr">${TRACES.slice(0,7).map(d=>`<path d="${d}" transform="translate(3,3)"/>`).join('')}</g>
+ ${TRACES.slice(0,6).map((d,i)=>`<path class="pulse" d="${d}" stroke="${i%2?'#22d3ee':'#4ade80'}" style="animation-delay:${(-i*.8).toFixed(1)}s"/>`).join('')}
+ ${[[86,70],[654,70],[86,510],[654,510],[370,70],[370,510]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="7" fill="#0a120d" stroke="#c9962f" stroke-width="2"/><circle cx="${c[0]}" cy="${c[1]}" r="3" fill="#1c2733"/>`).join('')}
+
+ <rect x="72" y="57" width="66" height="155" rx="4" fill="#1a2530" stroke="#3d5670" stroke-width="1.5"/>
+ ${io.map((p,i)=>`<rect x="79" y="${64+i*18}" width="52" height="14" rx="2" fill="#0a1017" stroke="#4a5c6e"/><rect x="83" y="${67+i*18}" width="44" height="8" rx="1.5" fill="${p[0]}" opacity=".85"/>`).join('')}
+ <text x="105" y="224" text-anchor="middle" class="silk">REAR I/O</text>
+
+ <path d="M215 58 L350 58 L350 86 L215 86 Z" fill="url(#${P}metal)" stroke="#4a5c6e" stroke-width="1.4"/>
+ <rect x="219" y="62" width="127" height="20" fill="url(#${P}fins)" opacity=".55"/>
+ <path d="M148 100 L180 100 L180 215 L148 215 Z" fill="url(#${P}metal)" stroke="#4a5c6e" stroke-width="1.4"/>
+ <rect x="152" y="104" width="24" height="107" fill="url(#${P}fins)" opacity=".55"/>
+ ${caps}
+ <text x="282" y="80" text-anchor="middle" class="silkB">VRM · 14+2 PHASE</text>
+ <rect x="150" y="58" width="56" height="24" rx="3" fill="#131c25" stroke="#4a5c6e"/>
+ <text x="178" y="74" text-anchor="middle" class="silk">EPS 8P</text>
+
+ <rect x="205" y="110" width="125" height="125" rx="4" fill="#1a2530" stroke="#5c6d80" stroke-width="2"/>
+ <rect x="212" y="117" width="111" height="111" rx="2" fill="#0d151d"/>
+ <g fill="#c9962f" opacity=".5">${Array.from({length:12},(_,r)=>Array.from({length:12},(_,c)=>`<circle cx="${218+c*9}" cy="${123+r*9}" r="1.5"/>`).join('')).join('')}</g>
+ <path d="M334 112 L346 112 L346 232 L334 232" fill="none" stroke="#8fa3b8" stroke-width="3"/>
+ <text x="267" y="248" text-anchor="middle" class="silkB">SOCKET AM5</text>
+ ${[[188,93],[344,93],[188,248],[344,248]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="5" fill="#0a120d" stroke="#8fa3b8" stroke-width="1.6"/>`).join('')}
+
+ ${[368,398,428,458].map((x,i)=>`
+  <rect x="${x-3}" y="92" width="30" height="212" rx="3" fill="#131c25" stroke="${i===1||i===3?'#22d3ee':'#3d5670'}" stroke-width="1.4" opacity="${i===1||i===3?1:.7}"/>
+  <rect x="${x}" y="96" width="24" height="204" rx="2" fill="#0a1017"/>
+  <rect x="${x+2}" y="100" width="20" height="196" fill="#c9962f" opacity=".22"/>
+  <rect x="${x-4}" y="88" width="12" height="9" rx="2" fill="#4a5c6e"/>
+  <rect x="${x+18}" y="88" width="12" height="9" rx="2" fill="#4a5c6e"/>
+  <text x="${x+12}" y="316" text-anchor="middle" class="silk">${['A1','A2','B1','B2'][i]}</text>`).join('')}
+
+ <rect x="498" y="98" width="36" height="112" rx="3" fill="#131c25" stroke="#5c6d80" stroke-width="1.5"/>
+ ${Array.from({length:12},(_,r)=>Array.from({length:2},(_,c)=>`<rect x="${502+c*15}" y="${102+r*9}" width="12" height="6" rx="1" fill="#0a1017" stroke="#c9962f" stroke-width=".6"/>`).join('')).join('')}
+ <text x="516" y="222" text-anchor="middle" class="silk">ATX_PWR</text>
+
+ <rect x="198" y="348" width="180" height="30" rx="3" fill="#131c25" stroke="#5c6d80" stroke-width="1.4"/>
+ <rect x="202" y="352" width="16" height="22" fill="#c9962f" opacity=".45"/>
+ <circle cx="372" cy="363" r="5" fill="#0a120d" stroke="#c9962f" stroke-width="1.5"/>
+ <text x="288" y="392" text-anchor="middle" class="silk">M.2_1 · PCIe 4.0 x4</text>
+
+ <rect x="145" y="424" width="346" height="26" rx="3" fill="#131c25" stroke="#22d3ee" stroke-width="1.5"/>
+ <rect x="150" y="428" width="336" height="18" rx="2" fill="#0a1017"/>
+ <rect x="154" y="431" width="200" height="12" fill="#c9962f" opacity=".3"/>
+ <rect x="474" y="422" width="16" height="12" rx="2" fill="#4a5c6e"/>
+ <text x="318" y="464" text-anchor="middle" class="silk">PCIEX16_1</text>
+ <rect x="145" y="500" width="95" height="16" rx="2" fill="#131c25" stroke="#3d5670"/>
+ <text x="192" y="524" text-anchor="middle" class="silk">PCIEX1_2</text>
+
+ <path d="M496 392 L600 392 L600 484 L496 484 Z" fill="url(#${P}metal)" stroke="#4a5c6e" stroke-width="1.6"/>
+ <path d="M502 398 L594 398 L594 478 L502 478 Z" fill="#131c25"/>
+ <text x="548" y="432" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="13" fill="url(#${P}rgb)" class="rgbStrip">CHIPSET</text>
+ <text x="548" y="450" text-anchor="middle" class="silk">X670E</text>
+ <rect x="504" y="462" width="88" height="5" rx="2.5" fill="url(#${P}rgb)" class="rgbStrip" opacity=".8"/>
+
+ <circle cx="545" cy="340" r="23" fill="#131c25" stroke="#8fa3b8" stroke-width="1.6"/>
+ <path d="M528 326 A23 23 0 0 1 562 326" fill="none" stroke="#c9ccd2" stroke-width="2.6"/>
+ <text x="545" y="374" text-anchor="middle" class="silk">BAT1</text>
+
+ <rect x="634" y="326" width="30" height="86" rx="3" fill="#131c25" stroke="#5c6d80" stroke-width="1.4"/>
+ ${[0,1,2,3].map(i=>`<path d="M638 ${332+i*20} h22 v9 h-5 v4 h-17 z" fill="#0a1017" stroke="#c9962f" stroke-width=".8"/>`).join('')}
+ <text x="649" y="424" text-anchor="middle" class="silk">SATA6G</text>
+
+ <rect x="298" y="500" width="152" height="18" rx="2" fill="#131c25" stroke="#3d5670"/>
+ ${Array.from({length:9},(_,i)=>`<circle cx="${306+i*16}" cy="509" r="2.2" fill="#c9962f" opacity=".7"/>`).join('')}
+ <text x="374" y="494" text-anchor="middle" class="silk">F_PANEL</text>
+ <rect x="466" y="60" width="30" height="13" rx="2" fill="#131c25" stroke="#3d5670"/>
+ <text x="481" y="86" text-anchor="middle" class="silk">CPU_FAN</text>
+ <rect x="560" y="60" width="60" height="20" rx="2" fill="#1a2530" stroke="#3d5670"/>
+ <text x="590" y="74" text-anchor="middle" class="silk">BIOS_FLASH</text>
+ <circle cx="620" cy="100" r="4" fill="url(#${P}led)" class="ledBlink"/>
+ <circle cx="632" cy="100" r="4" fill="#4ade80" opacity=".55" class="ledBlink" style="animation-delay:.9s"/>
+ <text x="600" y="120" class="silk">STATUS</text>
+ <text x="120" y="540" class="silkB" opacity=".4">ATX · 305 × 244 mm</text>`;
+}
+
+/* ============================================================
+   СОСТОЯНИЕ ИГРЫ
+   ============================================================ */
+const G={screen:'menu',level:SAVE.unlocked||1,placed:{},parts:[],score:0,combo:0,mistakes:0,hints:0,
+ t0:0,elapsed:0,selected:null,just:null,labels:SAVE.labels,drag:null,hover:null,suppress:0,timers:[],running:false};
+const P='g_',PM='m_';
+let svgEl=null,metrics={s:1,ox:0,oy:0};
+
+function later(fn,ms){const id=setTimeout(fn,ms);G.timers.push(id);return id;}
+function clearTimers(){G.timers.forEach(clearTimeout);G.timers=[];}
+
+function calcMetrics(){
+ if(!svgEl)return;
+ const r=svgEl.getBoundingClientRect();
+ const s=Math.min(r.width/1000,r.height/700);
+ metrics={s,ox:r.left+(r.width-1000*s)/2,oy:r.top+(r.height-700*s)/2};
+}
+function slotRect(sl){return{l:metrics.ox+sl.x*metrics.s,t:metrics.oy+sl.y*metrics.s,
+ w:sl.w*metrics.s,h:sl.h*metrics.s,cx:metrics.ox+(sl.x+sl.w/2)*metrics.s,cy:metrics.oy+(sl.y+sl.h/2)*metrics.s};}
+
+function activeSlots(){return SLOTS.filter(s=>s.tier<=G.level);}
+function activeParts(){return PARTS.filter(p=>p.tier<=G.level);}
+function placedKind(k){return SLOTS.some(s=>G.placed[s.id]&&PART[G.placed[s.id]].kind===k);}
+function remaining(){return activeParts().filter(p=>!Object.values(G.placed).includes(p.id));}
+
+/* ============================================================
+   РЕНДЕР ПЛАТЫ
+   ============================================================ */
+function buildBoard(){
+ $('#boardInner').innerHTML=
+  `<svg id="boardSvg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-label="Материнская плата и корпус компьютера">
+   ${DEFS(P)}${boardStatic(P)}
+   <g id="marks"></g><g id="installed"></g>
+   <rect id="hintRect" x="0" y="0" width="0" height="0"/>
+   <rect id="flashRect" x="0" y="0" width="0" height="0"/>
+   <rect id="hoverRect" x="0" y="0" width="0" height="0"/>
+   <g id="hits"></g></svg>`;
+ svgEl=$('#boardSvg');
+ svgEl.addEventListener('click',e=>{
+  const h=e.target.closest('[data-slot]');if(!h)return;
+  if(Date.now()<G.suppress)return;
+  if(G.selected)tryPlace(G.selected,h.dataset.slot);
+  else toast('info','👆','Сначала выберите компонент на складе справа.');
+ });
+ svgEl.addEventListener('keydown',e=>{
+  const h=e.target.closest('[data-slot]');if(!h)return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();
+   if(G.selected)tryPlace(G.selected,h.dataset.slot);
+   else toast('info','👆','Выберите компонент, затем нажмите Enter на разъёме.');}
+ });
+}
+function renderBoard(){
+ const marks=[],inst=[],hits=[];
+ SLOTS.forEach(sl=>{
+  const pid=G.placed[sl.id];
+  if(pid){
+   const pre=sl.tier>G.level;
+   inst.push(`<g class="inst${pre?' pre':''}${G.just===sl.id?' pop':''}" transform="translate(${sl.px},${sl.py})">${partSVG(pid,P)}</g>`);
+  }else{
+   const locked=sl.req&&!placedKind(sl.req);
+   marks.push(`<rect class="slotMark${locked?' locked':''}" x="${sl.x}" y="${sl.y}" width="${sl.w}" height="${sl.h}" rx="6"/>`);
+   if(locked)marks.push(`<text x="${sl.x+sl.w/2}" y="${sl.y+sl.h/2+5}" text-anchor="middle" font-size="15" opacity=".65">🔒</text>`);
+   if(G.labels){
+    const ly=sl.y-5<62?sl.y+sl.h+13:sl.y-5;
+    marks.push(`<text class="slotLabel" x="${sl.x+sl.w/2}" y="${ly}" text-anchor="middle">${sl.name}</text>`);
+   }
+  }
+  if(sl.tier<=G.level)
+   hits.push(`<rect class="hit" data-slot="${sl.id}" x="${sl.x}" y="${sl.y}" width="${sl.w}" height="${sl.h}" tabindex="0" role="button" aria-label="${sl.name}"><title>${sl.name}</title></rect>`);
+ });
+ $('#marks').innerHTML=marks.join('');
+ $('#installed').innerHTML=inst.join('');
+ $('#hits').innerHTML=hits.join('');
+ svgEl.classList.toggle('booted',G.screen==='boot');
+ G.just=null;
+}
+function buildMenuBoard(){
+ let inst='';
+ SLOTS.forEach(sl=>{inst+=`<g class="inst" transform="translate(${sl.px},${sl.py})">${partSVG(sl.pre,PM)}</g>`;});
+ $('#menuBoard').innerHTML=`<svg viewBox="0 0 1000 700" class="booted" aria-hidden="true">${DEFS(PM)}${boardStatic(PM)}<g>${inst}</g></svg>`;
+}
+
+/* ============================================================
+   HUD / ЛОТОК / ИНФО
+   ============================================================ */
+function renderHUD(){
+ const total=activeSlots().length,done=activeSlots().filter(s=>G.placed[s.id]).length;
+ const playing=G.screen==='play';
+ $('#stats').innerHTML=playing?[
+  st('lvl','⚙',G.level,'уровень'),
+  st('score','★',G.score,'очки'),
+  st('time','⏱',fmt(G.elapsed),'время'),
+  st('err','✕',G.mistakes,'ошибки'),
+  st('combo','⚡','×'+comboMul().toFixed(1),'серия',G.combo>=2)
+ ].join(''):st('lvl','⚙','—','практикум');
+ $('#progBar').style.width=(total?done/total*100:0)+'%';
+ $('#tLabels').classList.toggle('on',G.labels);
+ $('#tSound').classList.toggle('on',!AU.muted);
+ $('#tSound').classList.toggle('off',AU.muted);
+ $('#tSound').innerHTML=(AU.muted?'🔇':'🔊')+' <span class="tl">Звук</span>';
+ $('#tHint').classList.toggle('hide',!playing);
+ $('#trayMode').textContent='Уровень '+G.level+' · '+LEVELS[G.level-1].title;
+}
+function st(c,i,v,l,hot){return `<div class="stat ${c}${hot?' hot':''}"><span class="si">${i}</span><span><span class="sv">${v}</span><span class="sl">${l}</span></span></div>`;}
+function comboMul(){return Math.min(2,1+Math.max(0,G.combo-1)*.2);}
+
+function renderTray(){
+ const left=remaining();
+ $('#trayCount').textContent='Осталось: '+left.length;
+ if(!left.length){$('#trayList').innerHTML='<div class="trayEmpty">✅ Все компоненты установлены!<br>Система готова к запуску.</div>';return;}
+ $('#trayList').innerHTML=left.map(p=>
+  `<button class="part${G.selected===p.id?' sel':''}" data-part="${p.id}" aria-label="${p.name}">
+    <span class="pv">${partPreview(p.id,P,52,44)}</span>
+    <span><span class="pn">${p.name}</span><span class="ps">${p.sub}</span></span>
+    <span class="gr">⠿</span></button>`).join('');
+}
+function setInfo(icon,title,text){
+ $('#isIcon').textContent=icon;$('#isTitle').textContent=title;$('#isText').textContent=text;
+}
+function infoForSelected(){
+ if(G.selected){const p=PART[G.selected];setInfo('🔧','Выбрано: '+p.name,p.desc);}
+ else setInfo('🧩','Выберите компонент справа','Перетащите деталь на нужный разъём — или кликните деталь, а затем разъём.');
+}
+
+/* ============================================================
+   ТОСТЫ / ФАКТЫ
+   ============================================================ */
+let toastT=null,factT=null;
+function toast(kind,emo,text,ms){
+ const t=$('#toast');t.className='on '+kind;t.querySelector('.te').textContent=emo;t.querySelector('.tt').textContent=text;
+ clearTimeout(toastT);toastT=setTimeout(()=>t.className='',ms||3400);
+}
+function showFact(p){
+ const f=$('#fact');f.querySelector('.fn').textContent=p.name;f.querySelector('.ff').textContent=p.fact;
+ f.classList.add('on');clearTimeout(factT);factT=setTimeout(()=>f.classList.remove('on'),6200);
+}
+
+/* ============================================================
+   ПЕРЕТАСКИВАНИЕ
+   ============================================================ */
+const ghost=$('#ghost'),gtag=$('#ghostTag');
+function startDrag(id,e){
+ if(G.screen!=='play')return;
+ G.selected=id;renderTray();infoForSelected();SFX.pick();
+ calcMetrics();
+ const p=PART[id],s=metrics.s;
+ ghost.innerHTML=`<svg viewBox="0 0 ${p.w} ${p.h}" width="${(p.w*s).toFixed(1)}" height="${(p.h*s).toFixed(1)}">${DEFS('d_')}${partSVG(id,'d_')}</svg>`;
+ ghost.classList.add('on');ghost.classList.remove('bad');
+ G.drag={id,x:e.clientX,y:e.clientY,moved:false};
+ $('#boardInner').classList.add('dragging');
+ moveGhost(e.clientX,e.clientY);
+}
+function moveGhost(x,y){
+ const r=ghost.getBoundingClientRect();
+ const gx=x-r.width/2,gy=y-r.height/2;
+ ghost.style.setProperty('--gx',gx+'px');ghost.style.setProperty('--gy',gy+'px');
+ ghost.style.transform=`translate(${gx}px,${gy}px)`;
+ gtag.style.left=(x+18)+'px';gtag.style.top=(y+22)+'px';
+}
+function hoverAt(x,y){
+ let best=null;
+ for(const sl of activeSlots()){
+  if(G.placed[sl.id])continue;
+  const r=slotRect(sl);
+  if(x>=r.l&&x<=r.l+r.w&&y>=r.t&&y<=r.t+r.h){best=sl;break;}
+ }
+ G.hover=best;
+ const hr=$('#hoverRect');
+ if(best){hr.setAttribute('x',best.x);hr.setAttribute('y',best.y);hr.setAttribute('width',best.w);hr.setAttribute('height',best.h);
+  hr.classList.add('on');gtag.textContent=best.name;gtag.classList.add('on');}
+ else{hr.classList.remove('on');gtag.classList.remove('on');}
+}
+function endDrag(x,y){
+ if(!G.drag)return;
+ const d=G.drag;G.drag=null;
+ $('#boardInner').classList.remove('dragging');
+ $('#hoverRect').classList.remove('on');gtag.classList.remove('on');
+ if(!d.moved){ghost.classList.remove('on');return;}
+ G.suppress=Date.now()+320;
+ const target=G.hover;G.hover=null;
+ if(target){
+  const ok=tryPlace(d.id,target.id,true);
+  if(ok){ghost.classList.remove('on');return;}
+  ghost.classList.add('bad');
+  setTimeout(()=>{ghost.classList.remove('on','bad');},380);
+ }else{
+  ghost.classList.remove('on');
+  toast('info','↩️','Деталь вернулась на склад. Отпустите её над разъёмом.',2200);
+ }
+}
+$('#trayList').addEventListener('pointerdown',e=>{
+ const b=e.target.closest('[data-part]');if(!b)return;
+ e.preventDefault();audioKick();startDrag(b.dataset.part,e);
+});
+$('#trayList').addEventListener('click',e=>{
+ const b=e.target.closest('[data-part]');if(!b)return;
+ if(G.drag)return;
+ G.selected=b.dataset.part;renderTray();infoForSelected();SFX.pick();
+});
+window.addEventListener('pointermove',e=>{
+ if(!G.drag)return;
+ if(Math.abs(e.clientX-G.drag.x)+Math.abs(e.clientY-G.drag.y)>6)G.drag.moved=true;
+ moveGhost(e.clientX,e.clientY);hoverAt(e.clientX,e.clientY);
+},{passive:true});
+window.addEventListener('pointerup',e=>endDrag(e.clientX,e.clientY));
+window.addEventListener('pointercancel',()=>{if(G.drag){G.drag=null;ghost.classList.remove('on');$('#hoverRect').classList.remove('on');gtag.classList.remove('on');$('#boardInner').classList.remove('dragging');}});
+
+/* лёгкий параллакс платы */
+let tiltRAF=0;
+$('#boardWrap').addEventListener('pointermove',e=>{
+ if(RM||G.drag||innerWidth<900)return;
+ if(tiltRAF)return;
+ tiltRAF=requestAnimationFrame(()=>{tiltRAF=0;
+  const r=$('#boardWrap').getBoundingClientRect();
+  const dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
+  $('#boardInner').style.transform=`perspective(1400px) rotateY(${(dx*3).toFixed(2)}deg) rotateX(${(-dy*2.4).toFixed(2)}deg)`;
+ });
+});
+$('#boardWrap').addEventListener('pointerleave',()=>{$('#boardInner').style.transform='';});
+
+/* ============================================================
+   ЛОГИКА УСТАНОВКИ
+   ============================================================ */
+function tryPlace(pid,sid,fromDrag){
+ if(G.screen!=='play')return false;
+ const p=PART[pid],sl=SLOT[sid];
+ if(!p||!sl)return false;
+ if(G.placed[sid]){toast('info','🔌','Разъём «'+sl.name+'» уже занят.');SFX.lock();return false;}
+ if(sl.req&&!placedKind(sl.req)){
+  const need=PARTS.find(x=>x.kind===sl.req);
+  toast('gold','🔒','Сначала установите: '+need.name+'. '+sl.hint,4200);SFX.lock();
+  flashSlot(sl);return false;
+ }
+ if(sl.kind!==p.kind){
+  G.mistakes++;G.combo=0;G.score=Math.max(0,G.score-40);
+  toast('bad','❌',p.name+' не подходит к «'+sl.name+'». '+sl.hint,5000);
+  SFX.bad();flashSlot(sl);renderHUD();
+  const r=slotRect(sl);FX.burst(r.cx,r.cy,14,['#ef4444','#fbbf24']);
+  return false;
+ }
+ G.placed[sid]=pid;G.just=sid;G.combo++;
+ const gain=Math.round(100*comboMul());
+ G.score+=gain;
+ G.selected=null;
+ renderBoard();renderTray();renderHUD();infoForSelected();
+ const r=slotRect(sl);
+ FX.burst(r.cx,r.cy,30,['#4ade80','#22d3ee','#f0c674','#e838a8']);
+ FX.ring(r.cx,r.cy,'#4ade80');
+ if(G.combo>=2){SFX.combo(G.combo);toast('ok','⚡','Верно! +'+gain+' очков · серия ×'+comboMul().toFixed(1),2400);}
+ else{SFX.place();toast('ok','✅',p.name+' установлен. +'+gain+' очков',2400);}
+ showFact(p);
+ AU.hum(humLevel());
+ checkWin();
+ return true;
+}
+function humLevel(){
+ let n=0;
+ if(G.placed.cooler)n+=.5;
+ if(G.placed.fanmount)n+=.35;
+ if(G.placed.psubay)n+=.25;
+ if(G.placed.pcie1)n+=.3;
+ return clamp(n,0,1.2);
+}
+function flashSlot(sl){
+ const f=$('#flashRect');
+ f.setAttribute('x',sl.x);f.setAttribute('y',sl.y);f.setAttribute('width',sl.w);f.setAttribute('height',sl.h);
+ f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+ later(()=>f.classList.remove('on'),520);
+}
+function checkWin(){
+ if(activeSlots().every(s=>G.placed[s.id])){later(startBoot,700);}
+}
+function doHint(){
+ if(G.screen!=='play')return;
+ let pid=G.selected;
+ if(!pid){const left=remaining().filter(p=>{const sl=SLOTS.find(s=>s.kind===p.kind&&!G.placed[s.id]);return sl&&(!sl.req||placedKind(sl.req));});
+  if(!left.length){toast('info','🔒','Сначала выполните зависимость: установите процессор, блок питания или накопитель.');return;}
+  pid=left[0].id;}
+ const sl=SLOTS.find(s=>s.kind===PART[pid].kind&&!G.placed[s.id]);
+ if(!sl){toast('info','✅','Для этой детали уже всё установлено.');return;}
+ if(sl.req&&!placedKind(sl.req)){
+  const need=PARTS.find(x=>x.kind===sl.req);
+  toast('gold','🔒','Сначала установите: '+need.name+'.',3600);SFX.lock();return;}
+ G.hints++;G.score=Math.max(0,G.score-60);G.combo=0;renderHUD();
+ const h=$('#hintRect');
+ h.setAttribute('x',sl.x-4);h.setAttribute('y',sl.y-4);h.setAttribute('width',sl.w+8);h.setAttribute('height',sl.h+8);
+ h.classList.add('on');later(()=>h.classList.remove('on'),3600);
+ toast('gold','💡',PART[pid].name+' → «'+sl.name+'». −60 очков',3600);SFX.hint();
+ const r=slotRect(sl);FX.ring(r.cx,r.cy,'#f0c674');
+}
+
+/* ============================================================
+   ЗАПУСК / POST / РЕЗУЛЬТАТ
+   ============================================================ */
+function startBoot(){
+ if(G.screen!=='play')return;
+ G.screen='boot';G.running=false;renderBoard();renderHUD();
+ $('#boot').classList.remove('hide');
+ SFX.win();AU.hum(1.2);
+ const r=svgEl.getBoundingClientRect();
+ FX.burst(r.left+r.width*.35,r.top+r.height*.35,70,['#4ade80','#22d3ee','#f0c674','#e838a8','#8b5cf6']);
+ const lines=[
+  ['0.000','Инициализация UEFI BIOS ...','hl'],
+  ['0.184','CPU: 8-Core / 16T @ 4.70 GHz','ok'],
+  ['0.311','Memory: 32768 MB DDR5 · Dual Channel','ok'],
+  ['0.502','Storage: NVMe 1TB + SATA 1TB','ok'],
+  ['0.688','GPU: 16 GB GDDR6 · PCIe 4.0 x16','ok'],
+  ['0.845','Cooling: CPU tower + front 140mm','ok'],
+  ['1.012','Power: 850W 80+ GOLD · rails stable','ok'],
+  ['1.204','CMOS battery 3.02 V · clock synced','ok'],
+  ['1.390','POST complete. Загрузка системы','hl']
+ ];
+ const term=$('#term');term.innerHTML='';
+ lines.forEach((l,i)=>{
+  later(()=>{
+   const d=document.createElement('div');d.className='ln';
+   d.innerHTML=`<span class="tm">[ ${l[0]} ]</span> <span class="${l[2]}">${l[1]}</span> <span class="ok">${l[2]==='ok'?'✓ OK':''}</span>`;
+   term.appendChild(d);term.scrollTop=term.scrollHeight;SFX.beep();
+   if(i===lines.length-1){
+    const c=document.createElement('div');c.className='ln';c.innerHTML='<span class="cur"></span>';term.appendChild(c);
+    later(showResult,900);
+   }
+  },260+i*300);
+ });
+}
+function rankFor(score,max){
+ const k=score/Math.max(1,max);
+ if(k>=.88)return['🏆','Мастер сборки'];
+ if(k>=.68)return['🔧','Инженер'];
+ if(k>=.45)return['⚙️','Сборщик'];
+ return['🧩','Стажёр'];
+}
+function showResult(){
+ clearTimers();
+ $('#boot').classList.add('hide');
+ G.screen='result';
+ const n=activeSlots().length;
+ const lv=LEVELS[G.level-1];
+ const timeBonus=Math.max(0,Math.round((lv.par-G.elapsed)*3));
+ const perfect=G.mistakes===0?300:0;
+ const total=G.score+timeBonus+perfect;
+ const max=n*180+lv.par*3+300;
+ const [emo,rank]=rankFor(total,max);
+ const acc=Math.round(n/(n+G.mistakes)*100);
+ const prev=SAVE.best[G.level]||0;
+ const isBest=total>prev;
+ if(isBest)SAVE.best[G.level]=total;
+ if(G.level<3&&SAVE.unlocked<G.level+1)SAVE.unlocked=G.level+1;
+ persist();
+ const spec=activeSlots().map(s=>{const p=PART[G.placed[s.id]];
+  return `<div class="specItem"><span class="sv">${partPreview(p.id,P,34,28)}</span><span><span class="sn">${p.name}</span><br><span class="sl">${s.name}</span></span></div>`;}).join('');
+ $('#resultPanel').innerHTML=`
+  <div class="rTop">
+   <span class="rank">${emo} ${rank}</span>
+   <h3>СИСТЕМА СОБРАНА И ЗАПУЩЕНА</h3>
+   <p>Уровень ${G.level} · «${lv.title}» — все ${n} компонентов на своих местах${isBest?' · 🎉 новый рекорд!':''}</p>
+  </div>
+  <div class="rGrid">
+   <div class="rCell a"><b>${total}</b><span>итого очков</span></div>
+   <div class="rCell b"><b>${fmt(G.elapsed)}</b><span>время сборки</span></div>
+   <div class="rCell c"><b>${acc}%</b><span>точность</span></div>
+   <div class="rCell d"><b>${G.mistakes}</b><span>ошибок</span></div>
+  </div>
+  <div class="rGrid" style="margin-top:-8px">
+   <div class="rCell"><b style="color:var(--txt)">${G.score}</b><span>за установку</span></div>
+   <div class="rCell"><b style="color:var(--acid)">+${timeBonus}</b><span>бонус времени</span></div>
+   <div class="rCell"><b style="color:var(--cu-2)">+${perfect}</b><span>без ошибок</span></div>
+   <div class="rCell"><b style="color:var(--txt-2)">${G.hints}</b><span>подсказок</span></div>
+  </div>
+  <div class="spec"><h4>📋 Спецификация собранного компьютера</h4><div class="specList">${spec}</div></div>
+  <div class="rBtns">
+   ${G.level<3?'<button class="big pri" data-a="next">▶ Уровень '+(G.level+1)+'</button>':'<button class="big gold" data-a="menu">🏆 Все уровни пройдены</button>'}
+   <button class="big sec" data-a="restart">↻ Собрать заново</button>
+   <button class="big sec" data-a="ref">📖 Справочник</button>
+   <button class="big sec" data-a="menu">☰ В меню</button>
+  </div>`;
+ $('#result').classList.remove('hide');
+ SFX.win();
+ for(let i=0;i<5;i++)later(()=>FX.burst(rnd(innerWidth*.2,innerWidth*.8),rnd(innerHeight*.2,innerHeight*.55),46,
+  ['#4ade80','#22d3ee','#f0c674','#e838a8','#8b5cf6']),i*280);
+}
+
+/* ============================================================
+   ЭКРАНЫ
+   ============================================================ */
+function startLevel(n){
+ clearTimers();
+ G.level=clamp(n,1,3);G.screen='play';G.placed={};G.score=0;G.combo=0;G.mistakes=0;G.hints=0;
+ G.selected=null;G.just=null;G.elapsed=0;G.t0=Date.now();G.running=true;
+ SLOTS.forEach(s=>{if(s.tier>G.level)G.placed[s.id]=s.pre;});
+ $('#menu').classList.add('hide');$('#result').classList.add('hide');$('#boot').classList.add('hide');
+ $('#fact').classList.remove('on');
+ renderBoard();renderTray();renderHUD();infoForSelected();
+ calcMetrics();AU.hum(humLevel());
+ toast('info','⚙','Уровень '+G.level+': «'+LEVELS[G.level-1].title+'». Установите '+activeSlots().length+' компонентов.',3600);
+}
+function toMenu(){
+ clearTimers();G.screen='menu';G.running=false;G.selected=null;
+ $('#result').classList.add('hide');$('#boot').classList.add('hide');$('#ref').classList.add('hide');
+ $('#menu').classList.remove('hide');$('#fact').classList.remove('on');
+ AU.hum(0);renderMenu();renderHUD();
+ $('#trayList').innerHTML='<div class="trayEmpty">Выберите уровень и нажмите «Начать сборку».</div>';
+ $('#trayCount').textContent='Осталось: 0';
+ setInfo('🧩','Практикум «Собери ПК»','Выберите уровень сложности в меню. Справочник поможет вспомнить назначение каждого компонента.');
+}
+function renderMenu(){
+ $('#lvlList').innerHTML=LEVELS.map(l=>{
+  const locked=!SAVE.teacher&&l.n>SAVE.unlocked;
+  const best=SAVE.best[l.n];
+  return `<button class="lvlCard${G.level===l.n?' act':''}${locked?' lock':''}" data-a="lvl" data-n="${l.n}" ${locked?'disabled':''}>
+   <span class="num">${locked?'🔒':l.n}</span>
+   <span><span class="lt">${l.title}</span><span class="ld">${l.desc}</span></span>
+   <span class="best">${best?`<b>${best}</b><span>рекорд</span>`:'<b style="color:var(--txt-3)">—</b><span>не пройден</span>'}</span>
+  </button>`;}).join('');
+}
+function renderRef(){
+ $('#refBody').innerHTML=PARTS.map(p=>{
+  const sl=SLOTS.find(s=>s.kind===p.kind);
+  return `<div class="refCard"><div class="rv">${partPreview(p.id,'r'+p.id+'_',180,62)}</div>
+   <h5>${p.name}</h5><div class="rs">${p.sub} → ${sl?sl.name:''}</div>
+   <p>${p.desc}</p><div class="rf">💡 ${p.fact}</div></div>`;}).join('');
+}
+
+/* ============================================================
+   СОБЫТИЯ
+   ============================================================ */
+function findA(n){while(n&&n!==document.body){if(n.getAttribute&&n.getAttribute('data-a'))return n;n=n.parentNode;}return null;}
+document.addEventListener('click',e=>{
+ const b=findA(e.target);if(!b)return;const a=b.getAttribute('data-a');
+ audioKick();
+ switch(a){
+  case 'play':SFX.ui();startLevel(G.level);break;
+  case 'lvl':{const n=+b.getAttribute('data-n');if(SAVE.teacher||n<=SAVE.unlocked){G.level=n;renderMenu();SFX.ui();}break;}
+  case 'unlock':SAVE.teacher=!SAVE.teacher;persist();renderMenu();
+   toast('info','🎓',SAVE.teacher?'Режим учителя: все уровни открыты.':'Режим учителя выключен.',2600);SFX.ui();break;
+  case 'labels':G.labels=!G.labels;SAVE.labels=G.labels;persist();renderBoard();renderHUD();SFX.ui();break;
+  case 'hint':doHint();break;
+  case 'sound':AU.setMute(!AU.muted);renderHUD();if(!AU.muted)SFX.ui();break;
+  case 'restart':SFX.ui();startLevel(G.level);break;
+  case 'next':SFX.ui();startLevel(G.level+1);break;
+  case 'menu':SFX.ui();toMenu();break;
+  case 'ref':renderRef();$('#ref').classList.remove('hide');SFX.ui();break;
+  case 'closeref':$('#ref').classList.add('hide');SFX.ui();break;
+  case 'skipboot':clearTimers();showResult();break;
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  if(!$('#ref').classList.contains('hide')){$('#ref').classList.add('hide');return;}
+  if(G.selected){G.selected=null;renderTray();infoForSelected();SFX.ui();}
+ }
+ if(e.key==='h'&&G.screen==='play'&&!e.ctrlKey&&!e.metaKey){doHint();}
+});
+document.addEventListener('pointerdown',audioKick,{once:false});
+window.addEventListener('resize',()=>{FX.resize();calcMetrics();});
+window.addEventListener('scroll',calcMetrics,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){AU.stopMusic();}else if(!AU.muted){AU.startMusic();}});
+
+/* таймер */
+setInterval(()=>{
+ if(G.screen==='play'&&G.running){G.elapsed=(Date.now()-G.t0)/1000;
+  const el=document.querySelector('.stat.time .sv');if(el)el.textContent=fmt(G.elapsed);}
+},250);
+
+/* ============================================================
+   СТАРТ
+   ============================================================ */
+buildBoard();
+buildMenuBoard();
+renderMenu();
+renderRef();
+renderHUD();
+FX.init();
+toMenu();
+requestAnimationFrame(()=>{calcMetrics();});
+window.addEventListener('load',()=>setTimeout(calcMetrics,200));
+})();
+</script>
+</body>
+</html>
