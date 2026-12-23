@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ПОДКЛЮЧИ ПЕРИФЕРИЮ · Стальной стол · информатика</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='20' width='84' height='60' rx='8' fill='%23dfe6ed' stroke='%238b98a5' stroke-width='5'/><rect x='24' y='40' width='30' height='14' rx='2' fill='%232563eb'/><circle cx='70' cy='47' r='8' fill='%2316a34a'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&amp;family=Rubik:wght@400;500;600;700;900&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  /* стальная основа */
+  --steel-0:#fbfcfd; --steel-1:#f2f5f8; --steel-2:#e7edf3; --steel-3:#d8e1e9;
+  --steel-4:#c3ced8; --steel-5:#a7b4c1; --steel-6:#8b98a5;
+  --ink:#16212c; --ink-2:#3d4d5c; --ink-3:#5d6d7e; --ink-4:#8494a3;
+  /* кодировка разъёмов PC99 + современные */
+  --usb2:#3f4a56; --usb3:#2563eb; --usbc:#0d9488;
+  --hdmi:#f59e0b; --dp:#06b6d4; --lan:#eab308;
+  --green:#16a34a; --pink:#ec4899; --blue:#3b82f6;
+  --violet:#8b5cf6; --orange:#f97316; --red:#dc2626;
+  --ok:#16a34a; --warn:#f59e0b; --bad:#dc2626; --info:#0284c7;
+  --hud:114px;
+  --bev:inset 0 1px 0 #fff, inset 0 -1px 0 rgba(120,138,155,.22);
+  --sh:0 14px 34px rgba(35,55,75,.13);
+  --shL:0 26px 60px rgba(35,55,75,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:var(--steel-1);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body::after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23n)'/%3E%3C/svg%3E")}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:linear-gradient(180deg,#e7edf3,#dbe4ec);border-radius:99px;border:1px solid #c9d4de}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b6c4d1,#7f8fa0);border-radius:99px;border:2px solid #e7edf3;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--usb3),#1e40af)}
+*{scrollbar-width:thin;scrollbar-color:#8b98a5 #e2e9f0}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2.5px solid var(--usb3);outline-offset:3px;border-radius:8px}
+.hide{display:none!important}
+
+/* ---------- фон: стальной стол ---------- */
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:
+   radial-gradient(1200px 760px at 16% -12%, #ffffff 0%, rgba(255,255,255,0) 60%),
+   radial-gradient(900px 620px at 88% 6%, #eaf2fb 0%, rgba(234,242,251,0) 62%),
+   radial-gradient(1000px 700px at 62% 112%, #e4ecf4 0%, rgba(228,236,244,0) 64%),
+   linear-gradient(178deg,#f6f8fb,#e9eff5 52%,#dee6ee)}
+#bg .brush{position:absolute;inset:0;opacity:.5;
+  background:repeating-linear-gradient(93deg,rgba(255,255,255,.55) 0 2px,rgba(150,168,185,.09) 2px 4px,rgba(255,255,255,0) 4px 9px)}
+#bg .perf{position:absolute;inset:0;opacity:.3;
+  background-image:radial-gradient(circle at 50% 50%, rgba(120,140,160,.16) 0 1.4px, transparent 1.6px);
+  background-size:26px 26px;mask-image:radial-gradient(circle at 50% 46%,#000 12%,transparent 76%)}
+#bg .lamp{position:absolute;width:60vw;height:52vh;left:-6vw;top:-14vh;border-radius:50%;filter:blur(80px);
+  background:radial-gradient(circle,rgba(255,246,224,.85),transparent 68%);animation:lampDrift 26s ease-in-out infinite alternate}
+#bg .cool{position:absolute;width:46vw;height:44vh;right:-8vw;bottom:-12vh;border-radius:50%;filter:blur(90px);
+  background:radial-gradient(circle,rgba(198,222,248,.7),transparent 70%);animation:lampDrift 34s ease-in-out infinite alternate-reverse}
+@keyframes lampDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(4vw,3vh,0) scale(1.12)}}
+#fx{position:fixed;inset:0;z-index:62;pointer-events:none}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;top:0;left:0;right:0;z-index:100;
+  background:linear-gradient(180deg,#fdfefe,#eef3f8 62%,#e4ebf2);
+  border-bottom:1px solid var(--steel-4);box-shadow:0 6px 20px rgba(40,60,80,.09)}
+.hrow{display:flex;align-items:center;gap:12px;padding:9px 16px}
+.brand{display:flex;align-items:center;gap:11px;flex:none}
+.brand .mk{width:36px;height:36px;flex:none;filter:drop-shadow(0 3px 6px rgba(40,60,80,.22))}
+.brand h1{font-family:'Unbounded';font-weight:900;font-size:15px;line-height:1.08;white-space:nowrap;letter-spacing:.2px}
+.brand h1 em{font-style:normal;background:linear-gradient(92deg,var(--usb3),var(--usbc) 48%,var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;font-size:9px;font-weight:800;letter-spacing:1.5px;color:var(--ink-4);text-transform:uppercase;margin-top:3px}
+.stats{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;padding:2px}
+.stat{flex:none;display:flex;align-items:center;gap:8px;border-radius:12px;padding:7px 13px;min-width:86px;
+  background:linear-gradient(180deg,#fff,#e9eff5);border:1px solid var(--steel-4);box-shadow:var(--bev)}
+.stat .si{font-size:15px}
+.stat .sv{font-family:'Unbounded';font-weight:800;font-size:15px;line-height:1.05}
+.stat .sl{font-size:9px;font-weight:800;letter-spacing:.9px;color:var(--ink-4);text-transform:uppercase}
+.stat.score .sv{color:#b45309} .stat.time .sv{color:var(--usb3)}
+.stat.err .sv{color:var(--bad)} .stat.combo .sv{color:var(--pink)} .stat.lvl .sv{color:var(--green)}
+.stat.hot{border-color:var(--pink);box-shadow:0 0 0 2px rgba(236,72,153,.16),var(--bev)}
+.tools{display:flex;gap:6px;flex:none}
+.tool{display:flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px;padding:9px 12px;border-radius:11px;
+  border:1px solid var(--steel-4);background:linear-gradient(180deg,#fff,#e8eef4);box-shadow:var(--bev);transition:.15s;white-space:nowrap}
+.tool:hover{transform:translateY(-2px);border-color:var(--usb3);box-shadow:0 8px 18px rgba(37,99,235,.16),var(--bev)}
+.tool:active{transform:translateY(0);box-shadow:inset 0 2px 5px rgba(60,80,100,.18)}
+.tool.on{border-color:var(--green);color:#12813c;background:linear-gradient(180deg,#f0fdf4,#dcfce7)}
+.tool.gold{border-color:#e2b872;color:#a1650a;background:linear-gradient(180deg,#fffbeb,#fdf0d5)}
+.tool.off{opacity:.62;border-style:dashed}
+.prog{height:5px;background:#dde5ed;position:relative;overflow:hidden;border-top:1px solid #cfd9e2}
+.prog i{position:absolute;inset:0 auto 0 0;width:0%;transition:width .5s cubic-bezier(.2,.9,.3,1);
+  background:linear-gradient(90deg,var(--usb3),var(--usbc),var(--green),var(--hdmi));box-shadow:0 0 12px rgba(22,163,74,.4)}
+
+/* ---------- сцена ---------- */
+#stage{position:fixed;top:var(--hud);left:0;right:0;bottom:0;z-index:10;display:grid;
+  grid-template-columns:minmax(0,1fr) 336px;gap:14px;padding:14px 16px 16px}
+#sceneCol{display:flex;flex-direction:column;min-width:0;min-height:0;gap:10px}
+#sceneWrap{flex:1;min-height:0;position:relative;border-radius:20px;overflow:hidden;
+  background:linear-gradient(172deg,#f7fafc,#e6edf4 60%,#dae3ec);
+  border:1px solid var(--steel-4);box-shadow:var(--shL),inset 0 1px 0 #fff}
+#sceneWrap svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#sceneWrap svg.panning{cursor:grabbing}
+#sceneWrap svg.dragging{cursor:none}
+.zoomBar{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.zb{width:38px;height:38px;border-radius:11px;border:1px solid var(--steel-4);font-size:15px;font-weight:900;
+  background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(232,238,244,.96));box-shadow:var(--bev),0 4px 12px rgba(40,60,80,.14);transition:.15s}
+.zb:hover{border-color:var(--usb3);color:var(--usb3);transform:translateY(-2px)}
+.zb.small{font-size:11px}
+.sceneTag{position:absolute;left:14px;top:12px;z-index:5;display:flex;align-items:center;gap:8px;
+  font-family:'JetBrains Mono';font-size:10.5px;font-weight:700;letter-spacing:.6px;color:var(--ink-3);
+  background:rgba(255,255,255,.86);border:1px solid var(--steel-4);border-radius:99px;padding:5px 12px;box-shadow:var(--bev)}
+.sceneTag b{color:var(--usb3)}
+#infoStrip{flex:none;display:flex;align-items:center;gap:12px;border-radius:15px;padding:10px 14px;min-height:60px;
+  background:linear-gradient(180deg,#fff,#eaf0f6);border:1px solid var(--steel-4);box-shadow:var(--bev),var(--sh)}
+#infoStrip .ic{width:44px;height:40px;flex:none;border-radius:10px;background:linear-gradient(180deg,#f4f8fb,#e2eaf1);
+  border:1px solid var(--steel-4);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#infoStrip .ic svg{max-width:38px;max-height:32px;overflow:visible}
+#infoStrip .tx{min-width:0;flex:1}
+#infoStrip .t1{font-family:'Unbounded';font-weight:700;font-size:12.5px;color:var(--usb3)}
+#infoStrip .t2{font-size:12.5px;color:var(--ink-2);line-height:1.45;margin-top:3px}
+#infoStrip .kbd{font-family:'JetBrains Mono';font-size:10px;color:var(--ink-4);border:1px solid var(--steel-4);
+  border-radius:6px;padding:4px 8px;flex:none;background:#f4f8fb}
+
+/* ---------- склад ---------- */
+#tray{display:flex;flex-direction:column;min-height:0;border-radius:20px;overflow:hidden;
+  background:linear-gradient(174deg,#fdfefe,#e9eff5);border:1px solid var(--steel-4);box-shadow:var(--shL),inset 0 1px 0 #fff}
+.trayHead{padding:13px 15px;border-bottom:1px solid var(--steel-4);
+  background:linear-gradient(180deg,#fff,#eaf1f7)}
+.trayHead h2{font-family:'Unbounded';font-weight:800;font-size:12.5px;display:flex;align-items:center;gap:8px}
+.trayHead p{font-size:11px;color:var(--ink-3);margin-top:5px;line-height:1.45}
+#trayList{flex:1;overflow-y:auto;padding:11px;display:flex;flex-direction:column;gap:9px}
+.dev{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:13px;text-align:left;position:relative;
+  border:1.5px solid var(--steel-4);background:linear-gradient(160deg,#fff,#eef3f8);box-shadow:var(--bev);transition:.16s;overflow:hidden;touch-action:none}
+.dev::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--dc,var(--steel-5))}
+.dev:hover{transform:translateX(-3px);border-color:var(--usb3);box-shadow:0 10px 22px rgba(37,99,235,.15),var(--bev)}
+.dev.sel{border-color:#e2b872;background:linear-gradient(160deg,#fffdf6,#fdf3e0);box-shadow:0 0 0 2px rgba(245,158,11,.2),var(--bev)}
+.dev .pv{width:54px;height:38px;flex:none;display:flex;align-items:center;justify-content:center}
+.dev .pv svg{max-width:100%;max-height:100%;overflow:visible}
+.dev .pn{font-weight:700;font-size:13px;line-height:1.22}
+.dev .chip{display:inline-block;margin-top:4px;font-family:'JetBrains Mono';font-size:9.5px;font-weight:700;
+  padding:2px 7px;border-radius:99px;color:#fff;background:var(--dc,var(--steel-6));letter-spacing:.3px}
+.dev .gr{margin-left:auto;font-size:15px;opacity:.3;flex:none;color:var(--ink-4)}
+.trayFoot{padding:10px 13px;border-top:1px solid var(--steel-4);font-size:11px;color:var(--ink-3);
+  display:flex;justify-content:space-between;gap:8px;background:linear-gradient(180deg,#f2f7fb,#e6edf4)}
+.trayEmpty{padding:26px 16px;text-align:center;color:#12813c;font-weight:700;font-size:13px;line-height:1.65}
+
+/* ---------- курсор-коннектор ---------- */
+#ghost{position:fixed;z-index:400;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .12s;
+  filter:drop-shadow(0 10px 16px rgba(35,55,75,.4))}
+#ghost.on{opacity:1}
+#ghost svg{display:block;overflow:visible}
+#ghost.bad{animation:shake .36s}
+@keyframes shake{0%,100%{transform:translate(var(--gx),var(--gy))}
+ 22%{transform:translate(calc(var(--gx) - 12px),var(--gy)) rotate(-5deg)}
+ 48%{transform:translate(calc(var(--gx) + 12px),var(--gy)) rotate(5deg)}
+ 74%{transform:translate(calc(var(--gx) - 6px),var(--gy)) rotate(-2deg)}}
+#ghostTag{position:fixed;z-index:401;pointer-events:none;font-family:'Unbounded';font-weight:700;font-size:11px;
+  padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.96);border:1.5px solid var(--usb3);color:var(--usb3);
+  opacity:0;transition:opacity .14s;white-space:nowrap;box-shadow:0 8px 20px rgba(40,60,80,.24)}
+#ghostTag.on{opacity:1}
+#ghostTag.ok{border-color:var(--green);color:#12813c}
+
+/* ---------- SVG сцена ---------- */
+.silk{font-family:'JetBrains Mono';font-size:7.5px;fill:#4d5d6d;letter-spacing:.3px}
+.silkB{font-family:'JetBrains Mono';font-size:8.5px;font-weight:700;fill:#2c3a48}
+.plaque{font-family:'Unbounded';font-weight:700;font-size:9.5px;fill:#2c3a48}
+.portLabel{font-family:'JetBrains Mono';font-size:8px;font-weight:700;fill:var(--usb3)}
+.portHit{fill:transparent;cursor:pointer}
+.portHit:focus-visible{outline:none;stroke:var(--hdmi);stroke-width:3;stroke-dasharray:6 4}
+.mark{fill:rgba(37,99,235,.07);stroke:var(--usb3);stroke-width:2;stroke-dasharray:8 6;animation:mk 2.2s ease-in-out infinite}
+@keyframes mk{0%,100%{opacity:.45}50%{opacity:1}}
+.mark.lock{stroke:var(--steel-6);animation:none;opacity:.45}
+#hoverR{fill:rgba(22,163,74,.14);stroke:var(--green);stroke-width:3;opacity:0;transition:opacity .12s;pointer-events:none}
+#hoverR.on{opacity:1}
+#hintR{fill:rgba(245,158,11,.16);stroke:var(--hdmi);stroke-width:3.5;opacity:0;pointer-events:none}
+#hintR.on{opacity:1;animation:mk 1s ease-in-out infinite}
+#flashR{fill:rgba(220,38,38,.18);stroke:var(--bad);stroke-width:3.5;opacity:0;pointer-events:none}
+#flashR.on{opacity:1;animation:fl .52s ease-out}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.devBody{cursor:pointer}
+.devBody:hover .devHalo{opacity:1}
+.devHalo{opacity:0;transition:opacity .18s;fill:none;stroke:var(--usb3);stroke-width:2.5;stroke-dasharray:7 5}
+.devBody.sel .devHalo{opacity:1;stroke:var(--hdmi)}
+.devBody.done{cursor:default}
+.devBody.done .devHalo{opacity:0}
+.cableG{animation:cableIn .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes cableIn{from{opacity:0}to{opacity:1}}
+.cablePre{opacity:.42}
+.fanBl{transform-box:fill-box;transform-origin:50% 50%;animation:spin 2.6s linear infinite;animation-play-state:paused}
+.powered .fanBl{animation-play-state:running;animation-duration:.7s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ledOff{opacity:.22}
+.powered .ledPwr{opacity:1;fill:#22c55e;filter:url(#g_led)}
+.powered .ledHdd{animation:hdd 1.1s steps(1) infinite;fill:#f59e0b;filter:url(#g_led)}
+@keyframes hdd{0%,100%{opacity:.25}30%{opacity:1}55%{opacity:.4}75%{opacity:1}}
+.screenOff{fill:url(#g_scrOff)}
+.powered .screenOff{fill:url(#g_scrOn)}
+.deskUI{opacity:0;transition:opacity .6s}
+.powered .deskUI{opacity:1}
+.pwrBtn{cursor:pointer}
+.pwrRing{opacity:0}
+.ready .pwrRing{opacity:1;animation:pw 1.15s ease-in-out infinite}
+@keyframes pw{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:1;transform:scale(1.18)}}
+.pwrRing{transform-box:fill-box;transform-origin:50% 50%}
+.rgbw{animation:hue 6s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+
+/* ---------- тосты ---------- */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(18px);z-index:500;
+  display:flex;align-items:center;gap:12px;max-width:min(660px,92vw);padding:13px 18px;border-radius:15px;
+  background:linear-gradient(180deg,#fff,#f0f5f9);border:1.5px solid var(--steel-4);box-shadow:var(--shL);
+  opacity:0;pointer-events:none;transition:.26s}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+#toast .te{font-size:23px;flex:none}
+#toast .tt{font-size:13.5px;font-weight:600;line-height:1.45;color:var(--ink)}
+#toast.ok{border-color:var(--green)} #toast.bad{border-color:var(--bad)}
+#toast.gold{border-color:var(--hdmi)} #toast.info{border-color:var(--usb3)}
+#toast .undo{margin-left:6px;flex:none;font-weight:800;font-size:12px;padding:7px 13px;border-radius:99px;
+  border:1px solid var(--steel-4);background:linear-gradient(180deg,#fff,#e9eff5);box-shadow:var(--bev)}
+#toast .undo:hover{border-color:var(--hdmi);color:#a1650a}
+#fact{position:fixed;right:20px;bottom:24px;z-index:490;width:min(336px,88vw);padding:14px 16px;border-radius:16px;
+  background:linear-gradient(162deg,#fffdf7,#f4f8fc);border:1.5px solid #e2c68e;box-shadow:var(--shL);
+  opacity:0;transform:translateY(16px);transition:.32s;pointer-events:none}
+#fact.on{opacity:1;transform:translateY(0)}
+#fact .fl{font-family:'Unbounded';font-weight:700;font-size:9px;letter-spacing:1.2px;color:#a1650a;text-transform:uppercase}
+#fact .fn{font-family:'Unbounded';font-weight:800;font-size:13px;margin:6px 0}
+#fact .ff{font-size:12.5px;line-height:1.55;color:var(--ink-2)}
+
+/* ---------- оверлеи ---------- */
+.ov{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;
+  background:rgba(214,224,234,.78);backdrop-filter:blur(10px) saturate(1.1);-webkit-backdrop-filter:blur(10px);animation:fi .3s both}
+@keyframes fi{from{opacity:0}}
+.panel{position:relative;overflow:hidden;border-radius:24px;border:1px solid var(--steel-4);
+  background:linear-gradient(168deg,#fdfefe,#eaf0f6);box-shadow:0 44px 100px rgba(35,55,75,.3),inset 0 1px 0 #fff;
+  animation:pi .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pi{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.panel::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;
+  background:linear-gradient(90deg,var(--usb3),var(--usbc),var(--green),var(--hdmi),var(--pink))}
+#menu .panel{width:min(1140px,96vw);display:grid;grid-template-columns:1.02fr .98fr}
+.mL{padding:34px 32px}
+.mR{position:relative;border-left:1px solid var(--steel-4);display:flex;align-items:center;justify-content:center;padding:18px;
+  background:radial-gradient(circle at 55% 42%,#f7fbff,#dde6ef 74%)}
+.mR svg{width:100%;height:auto;filter:drop-shadow(0 20px 40px rgba(40,60,80,.22))}
+.mR .cap{position:absolute;left:16px;bottom:12px;font-family:'JetBrains Mono';font-size:10px;color:var(--ink-4);letter-spacing:.5px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono';font-size:10.5px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--usb3);border:1px solid #a9c4ee;background:#eff5fe;padding:5px 12px;border-radius:99px}
+.mL h2{font-family:'Unbounded';font-weight:900;font-size:clamp(27px,3.6vw,41px);line-height:1.06;margin:15px 0 10px;
+  background:linear-gradient(96deg,#16212c 6%,var(--usb3) 40%,var(--usbc) 68%,var(--green) 98%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.mL .lead{font-size:14px;line-height:1.62;color:var(--ink-2);max-width:47ch}
+.howto{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.how{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2);border:1px solid var(--steel-4);
+  background:linear-gradient(180deg,#fff,#eef3f8);border-radius:99px;padding:6px 12px;box-shadow:var(--bev)}
+.lvls{display:flex;flex-direction:column;gap:10px;margin:20px 0 16px}
+.lvl{display:flex;align-items:center;gap:14px;padding:13px 15px;border-radius:15px;text-align:left;transition:.18s;
+  border:1.5px solid var(--steel-4);background:linear-gradient(158deg,#fff,#eef3f8);box-shadow:var(--bev)}
+.lvl:hover:not(.lock){transform:translateX(4px);border-color:var(--usb3);box-shadow:0 12px 26px rgba(37,99,235,.15),var(--bev)}
+.lvl.act{border-color:var(--green);background:linear-gradient(158deg,#f6fefa,#e3f7ea);box-shadow:0 0 0 2px rgba(22,163,74,.18),var(--bev)}
+.lvl.lock{opacity:.48;cursor:not-allowed}
+.lvl .num{font-family:'Unbounded';font-weight:900;font-size:21px;width:46px;height:46px;flex:none;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;color:var(--usb3);
+  background:linear-gradient(180deg,#f4f8fb,#e0e8f0);border:1px solid var(--steel-4);box-shadow:var(--bev)}
+.lvl.act .num{color:#12813c;border-color:#a7dcbc}
+.lvl .lt{font-family:'Unbounded';font-weight:700;font-size:13.5px}
+.lvl .ld{font-size:11.5px;color:var(--ink-3);margin-top:3px;line-height:1.4}
+.lvl .best{margin-left:auto;text-align:right;flex:none}
+.lvl .best b{font-family:'Unbounded';font-size:14px;color:#b45309;display:block}
+.lvl .best span{font-size:9px;letter-spacing:.8px;color:var(--ink-4);text-transform:uppercase}
+.btns{display:flex;gap:11px;flex-wrap:wrap;margin-top:6px}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:'Unbounded';font-weight:800;
+  font-size:15px;padding:16px 30px;border-radius:99px;transition:.18s;position:relative;overflow:hidden;border:1.5px solid transparent}
+.big:hover{transform:translateY(-3px)}
+.big:active{transform:translateY(0) scale(.98)}
+.big.pri{background:linear-gradient(100deg,var(--usb3),var(--usbc));color:#fff;box-shadow:0 14px 32px rgba(13,148,136,.34)}
+.big.pri::after{content:"";position:absolute;top:0;left:-80%;width:46%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);animation:sh 3.4s infinite}
+@keyframes sh{0%{left:-80%}58%{left:135%}100%{left:135%}}
+.big.sec{background:linear-gradient(180deg,#fff,#e8eef4);border-color:var(--steel-4);color:var(--ink);box-shadow:var(--bev)}
+.big.sec:hover{border-color:var(--usb3)}
+.big.gold{background:linear-gradient(100deg,var(--hdmi),var(--pink));color:#fff;box-shadow:0 14px 32px rgba(236,72,153,.3)}
+.mFoot{margin-top:18px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--ink-3)}
+.link{color:var(--usb3);text-decoration:underline dotted;font-weight:600;font-size:11.5px}
+
+#result .panel{width:min(900px,96vw);padding:30px}
+.rTop{text-align:center}
+.rank{display:inline-flex;align-items:center;gap:11px;font-family:'Unbounded';font-weight:900;font-size:21px;
+  padding:12px 26px;border-radius:99px;border:2px solid #e2b872;color:#a1650a;
+  background:linear-gradient(100deg,#fffbeb,#fdf0f7);box-shadow:0 0 0 5px rgba(245,158,11,.1)}
+.rTop h3{font-family:'Unbounded';font-weight:900;font-size:clamp(21px,3.4vw,33px);margin:15px 0 6px;
+  background:linear-gradient(96deg,var(--green),var(--usbc) 52%,var(--usb3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rTop p{color:var(--ink-2);font-size:13.5px}
+.rGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:11px;margin:20px 0}
+.rCell{border-radius:14px;padding:14px;text-align:center;border:1px solid var(--steel-4);
+  background:linear-gradient(180deg,#fff,#eaf0f6);box-shadow:var(--bev)}
+.rCell b{display:block;font-family:'Unbounded';font-weight:900;font-size:22px;line-height:1.1}
+.rCell span{font-size:10px;letter-spacing:.9px;text-transform:uppercase;color:var(--ink-4);display:block;margin-top:5px}
+.spec{border:1px solid var(--steel-4);border-radius:15px;overflow:hidden;margin-bottom:20px;box-shadow:var(--bev)}
+.spec h4{font-family:'Unbounded';font-size:11.5px;padding:11px 15px;border-bottom:1px solid var(--steel-4);
+  background:linear-gradient(180deg,#fff,#eaf1f7);color:var(--ink-2)}
+.specList{display:grid;grid-template-columns:repeat(auto-fill,minmax(224px,1fr));gap:1px;background:var(--steel-3)}
+.specItem{display:flex;align-items:center;gap:10px;padding:9px 13px;background:#fbfdfe}
+.specItem .sv{width:38px;height:26px;flex:none;display:flex;align-items:center;justify-content:center}
+.specItem .sv svg{max-width:100%;max-height:100%;overflow:visible}
+.specItem .sn{font-size:11.5px;font-weight:600;line-height:1.3}
+.specItem .sl{font-family:'JetBrains Mono';font-size:9.5px;color:var(--ink-4)}
+.rBtns{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+
+#ref .panel{width:min(1040px,96vw);max-height:90vh;display:flex;flex-direction:column}
+.refHead{display:flex;align-items:center;gap:14px;padding:19px 24px;border-bottom:1px solid var(--steel-4);
+  background:linear-gradient(180deg,#fff,#eef4f9)}
+.refHead h3{font-family:'Unbounded';font-weight:800;font-size:17px}
+.refHead p{font-size:12px;color:var(--ink-3);margin-top:3px}
+.refBody{overflow-y:auto;padding:18px 22px}
+.refSec{font-family:'Unbounded';font-weight:800;font-size:12px;color:var(--ink-2);margin:4px 0 11px;
+  display:flex;align-items:center;gap:9px}
+.refGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:12px;margin-bottom:20px}
+.refCard{border-radius:15px;padding:14px;border:1px solid var(--steel-4);transition:.16s;
+  background:linear-gradient(162deg,#fff,#eef3f8);box-shadow:var(--bev)}
+.refCard:hover{border-color:var(--usb3);transform:translateY(-3px);box-shadow:0 14px 28px rgba(40,60,80,.16)}
+.refCard .rv{height:56px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;
+  border-radius:10px;background:linear-gradient(180deg,#f2f7fb,#e3eaf1);border:1px solid var(--steel-3)}
+.refCard .rv svg{max-height:48px;max-width:92%;overflow:visible}
+.refCard h5{font-family:'Unbounded';font-weight:700;font-size:12.5px;margin-bottom:5px}
+.refCard .rs{font-family:'JetBrains Mono';font-size:10px;color:var(--usb3);margin-bottom:7px}
+.refCard p{font-size:12px;line-height:1.55;color:var(--ink-2)}
+.refCard .rf{margin-top:8px;padding-top:8px;border-top:1px dashed var(--steel-4);font-size:11.5px;line-height:1.5;color:#a1650a}
+.colorTable{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px;margin-bottom:8px}
+.ct{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:11px;border:1px solid var(--steel-4);
+  background:#fff;box-shadow:var(--bev);font-size:11.5px;font-weight:600}
+.ct i{width:18px;height:18px;border-radius:50%;flex:none;border:2px solid rgba(0,0,0,.18)}
+.xbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--steel-4);font-size:16px;font-weight:900;
+  background:linear-gradient(180deg,#fff,#e8eef4);box-shadow:var(--bev);transition:.16s;flex:none}
+.xbtn:hover{border-color:var(--bad);color:var(--bad);transform:rotate(90deg)}
+#skipBoot{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:520}
+
+@media (max-width:1120px){
+  #stage{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  #tray{max-height:196px}
+  #trayList{flex-direction:row;overflow-x:auto;overflow-y:hidden}
+  .dev{flex:none;width:214px}
+  #menu .panel{grid-template-columns:1fr}
+  .mR{display:none}
+  #fact{right:12px;bottom:12px}
+}
+@media (max-width:720px){
+  :root{--hud:136px}
+  .hrow{flex-wrap:wrap;gap:7px;padding:8px 10px}
+  .brand h1{font-size:12px} .brand small{display:none} .brand .mk{width:29px;height:29px}
+  .stats{order:3;flex:1 0 100%}
+  .stat{min-width:72px;padding:5px 9px} .stat .sv{font-size:12.5px}
+  .tool .tl{display:none} .tool{padding:8px 10px}
+  #stage{padding:9px;gap:9px}
+  #tray{max-height:164px}
+  .dev{width:190px;padding:7px 9px} .dev .pv{width:44px;height:32px}
+  #infoStrip{padding:8px 11px;min-height:52px} #infoStrip .kbd{display:none}
+  #infoStrip .t2{font-size:11.5px}
+  .mL{padding:23px 19px}
+  #result .panel{padding:20px}
+  .refBody{padding:14px} .refGrid{grid-template-columns:1fr}
+  #fact{width:min(300px,90vw);padding:12px 14px}
+  #toast{bottom:12px;padding:11px 14px}
+  .zoomBar{right:8px;top:8px} .zb{width:34px;height:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div id="bg"><div class="brush"></div><div class="perf"></div><div class="lamp"></div><div class="cool"></div></div>
+<canvas id="fx"></canvas>
+
+<header id="hud">
+  <div class="hrow">
+    <div class="brand">
+      <svg class="mk" viewBox="0 0 40 40"><rect x="2" y="8" width="36" height="26" rx="5" fill="#e7edf3" stroke="#8b98a5" stroke-width="2"/><rect x="7" y="14" width="15" height="7" rx="1.5" fill="#1b232c"/><rect x="8.5" y="15.5" width="12" height="3" fill="#2563eb"/><circle cx="29" cy="17.5" r="4" fill="#16a34a"/><circle cx="29" cy="27" r="3" fill="#ec4899"/><path d="M12 27h12" stroke="#8b98a5" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <div><h1>ПОДКЛЮЧИ <em>ПЕРИФЕРИЮ</em></h1><small>Разъёмы и коннекторы · информатика</small></div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="tools">
+      <button class="tool on" id="tLabels" data-a="labels" title="Названия разъёмов и устройств">🏷️ <span class="tl">Подписи</span></button>
+      <button class="tool gold" id="tHint" data-a="hint" title="Подсветить нужный разъём (−60)">💡 <span class="tl">Подсказка</span></button>
+      <button class="tool" data-a="ref" title="Справочник разъёмов">📖 <span class="tl">Справочник</span></button>
+      <button class="tool" id="tSag" data-a="sag" title="Провисание кабелей">🪢 <span class="tl">Кабели</span></button>
+      <button class="tool" data-a="restart" title="Начать уровень заново">↻ <span class="tl">Заново</span></button>
+      <button class="tool on" id="tSound" data-a="sound" title="Звук">🔊 <span class="tl">Звук</span></button>
+      <button class="tool" data-a="menu" title="В меню">☰ <span class="tl">Меню</span></button>
+    </div>
+  </div>
+  <div class="prog"><i id="progBar"></i></div>
+</header>
+
+<main id="stage">
+  <div id="sceneCol">
+    <div id="sceneWrap">
+      <div class="sceneTag">🔩 Стальной стол · <b id="tagName">задняя панель</b></div>
+      <div class="zoomBar">
+        <button class="zb" data-a="zin" aria-label="Приблизить">＋</button>
+        <button class="zb" data-a="zout" aria-label="Отдалить">－</button>
+        <button class="zb small" data-a="zreset" aria-label="Сбросить вид">⤢</button>
+        <button class="zb small" data-a="zpanel" aria-label="Крупно задняя панель">🔍</button>
+      </div>
+      <div id="sceneHost"></div>
+    </div>
+    <div id="infoStrip">
+      <div class="ic" id="isIcon">🔌</div>
+      <div class="tx"><div class="t1" id="isTitle">Выберите устройство</div><div class="t2" id="isText">Возьмите кабель со склада справа и вставьте его коннектор в подходящий разъём системного блока.</div></div>
+      <div class="kbd">колесо — зум · Esc — снять</div>
+    </div>
+  </div>
+  <aside id="tray">
+    <div class="trayHead">
+      <h2>🔌 Склад кабелей и устройств</h2>
+      <p>Смотрите на <b>коннектор</b>: его форма и цвет подсказывают разъём. Тяните кабель к порту — или кликните устройство, затем порт.</p>
+    </div>
+    <div id="trayList"></div>
+    <div class="trayFoot"><span id="trayCount">Осталось: 0</span><span id="trayMode">Уровень 1</span></div>
+  </aside>
+</main>
+
+<div id="ghost"></div>
+<div id="ghostTag"></div>
+<div id="toast"><span class="te"></span><span class="tt"></span></div>
+<div id="fact"><div class="fl">💡 А вы знали?</div><div class="fn"></div><div class="ff"></div></div>
+<button class="big sec hide" id="skipBoot" data-a="skipboot">Пропустить загрузку ⏭</button>
+
+<div class="ov" id="menu">
+  <div class="panel">
+    <div class="mL">
+      <span class="eyebrow">🔩 Интерактивный практикум</span>
+      <h2>ПОДКЛЮЧИ<br>ПЕРИФЕРИЮ</h2>
+      <p class="lead">На стальном столе стоит системный блок, вокруг лежат устройства. У каждого кабеля — свой коннектор, а у каждого коннектора — свой разъём. Найдите все пары, соберите рабочее место и включите компьютер.</p>
+      <div class="howto">
+        <span class="how">🖱️ Тяни кабель</span><span class="how">👆 Клик + клик</span><span class="how">⌨️ Tab + Enter</span><span class="how">🔍 Зум разъёмов</span>
+      </div>
+      <div class="lvls" id="lvlList"></div>
+      <div class="btns">
+        <button class="big pri" data-a="play">▶ Начать подключение</button>
+        <button class="big sec" data-a="ref">📖 Справочник</button>
+      </div>
+      <div class="mFoot"><span>Прогресс сохраняется в браузере</span>
+        <button class="link" data-a="unlock">Режим учителя: открыть все уровни</button></div>
+    </div>
+    <div class="mR"><div id="menuScene"></div><div class="cap">вид сверху · задняя панель системного блока</div></div>
+  </div>
+</div>
+
+<div class="ov hide" id="result"><div class="panel" id="resultPanel"></div></div>
+
+<div class="ov hide" id="ref">
+  <div class="panel">
+    <div class="refHead">
+      <div style="flex:1"><h3>📖 Разъёмы, коннекторы и цветовая кодировка</h3><p>Форма, цвет, назначение — всё, что нужно для правильного подключения</p></div>
+      <button class="xbtn" data-a="closeref" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="refBody" id="refBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+const W=1400,H=900;
+
+/* ==========================================================
+   УСТРОЙСТВА
+   ========================================================== */
+const DEVS=[
+{id:'power',tier:1,name:'Кабель питания',plug:'c13',chip:'IEC C13',color:'#22292f',kind:'power',
+ ax:1265,ay:700,desc:'Сетевой кабель 220 В. Разъём C13 вставляется в гнездо C14 блока питания.',
+ fact:'Буква «С» в названии — от латинского computer: разъёмы IEC 60320 C13/C14 придумали именно для компьютерной техники, и они подходят к любому блоку питания в мире.'},
+{id:'monitor',tier:1,name:'Монитор',plug:'hdmi',chip:'HDMI',color:'#2c3540',kind:'hdmi',
+ ax:330,ay:322,desc:'Передаёт цифровое видео и звук одним кабелем. Подключается к видеокарте, а не к плате.',
+ fact:'Видеовыходы на самой материнской плате работают только если в процессоре есть встроенное графическое ядро. С отдельной видеокартой монитор включают в её разъёмы.'},
+{id:'keyboard',tier:1,name:'Клавиатура',plug:'usbA2',chip:'USB-A 2.0',color:'#59636e',kind:'usb2',
+ ax:394,ay:424,desc:'Устройство ввода. Для клавиатуры достаточно медленного порта USB 2.0 — она передаёт очень мало данных.',
+ fact:'Клавиатура опрашивается контроллером до 1000 раз в секунду: именно поэтому игровые модели указывают частоту опроса 1000 Гц.'},
+{id:'mouse',tier:1,name:'Мышь',plug:'usbA2',chip:'USB-A 2.0',color:'#59636e',kind:'usb2',
+ ax:300,ay:548,desc:'Манипулятор-указатель. Как и клавиатура, спокойно работает в порту USB 2.0.',
+ fact:'Оптическая мышь делает тысячи снимков поверхности в секунду и сравнивает их — так вычисляется смещение курсора.'},
+{id:'speakers',tier:1,name:'Колонки',plug:'jack',chip:'3.5 мм · зелёный',color:'#2f3a45',kind:'lineout',plugColor:'#16a34a',
+ ax:150,ay:698,desc:'Аналоговый звуковой выход. Зелёный разъём Line-Out — стандартный выход на колонки или наушники.',
+ fact:'Цветовая схема аудиоразъёмов называется PC99: зелёный — выход, розовый — микрофон, синий — линейный вход. Её придумали, чтобы пользователь не гадал.'},
+{id:'lan',tier:1,name:'Сетевой кабель',plug:'rj45',chip:'RJ-45 · Ethernet',color:'#eab308',kind:'rj45',
+ ax:1060,ay:706,desc:'Витая пара с коннектором RJ-45. Подключает компьютер к роутеру или локальной сети.',
+ fact:'Восемь жил витой пары свиты попарно с разным шагом — это гасит электромагнитные наводки и позволяет передавать данные на 100 метров.'},
+{id:'mic',tier:2,name:'Микрофон',plug:'jack',chip:'3.5 мм · розовый',color:'#2f3a45',kind:'micin',plugColor:'#ec4899',
+ ax:1205,ay:466,desc:'Аналоговый вход звука. Розовый разъём Mic-In предназначен только для микрофона.',
+ fact:'Если воткнуть микрофон в зелёный разъём, звука не будет: зелёный — это выход, он отдаёт сигнал, а не принимает.'},
+{id:'webcam',tier:2,name:'Веб-камера',plug:'usbA3',chip:'USB-A 3.0',color:'#374151',kind:'usb3',
+ ax:1040,ay:416,desc:'Передаёт видеопоток, поэтому ей нужен быстрый синий порт USB 3.0.',
+ fact:'USB 3.0 быстрее USB 2.0 примерно в 10 раз: 5 Гбит/с против 480 Мбит/с. Внутри синего разъёма видны дополнительные контакты.'},
+{id:'printer',tier:2,name:'Принтер',plug:'usbA2',chip:'USB-A 2.0',color:'#4b5563',kind:'usb2',
+ ax:1010,ay:212,desc:'Со стороны компьютера — обычный USB-A. Со стороны принтера — квадратный USB-B.',
+ fact:'Квадратный разъём USB-B придумали для крупной техники: он прочнее и не выпадает от вибрации печатающего механизма.'},
+{id:'headphones',tier:2,name:'Наушники',plug:'jack',chip:'3.5 мм · передняя панель',color:'#e5e7eb',kind:'frontjack',plugColor:'#16a34a',
+ ax:1330,ay:476,desc:'Наушники удобнее включать в зелёный разъём на передней или верхней панели корпуса.',
+ fact:'Когда в передний разъём вставляют наушники, звуковая карта обычно автоматически отключает задние колонки — это называется jack retasking.'},
+{id:'ssd',tier:3,name:'Внешний SSD',plug:'usbC',chip:'USB-C 3.2',color:'#e5e7eb',kind:'usbc',
+ ax:1262,ay:536,desc:'Накопитель с симметричным разъёмом USB Type-C. Нужен быстрый порт, обычно бирюзовый или красный.',
+ fact:'USB-C можно вставлять любой стороной: внутри 24 контакта, и контроллер сам определяет ориентацию и назначение линий.'},
+{id:'gamepad',tier:3,name:'Геймпад',plug:'usbA3',chip:'USB-A 3.0',color:'#374151',kind:'usb3',
+ ax:1070,ay:538,desc:'Игровой контроллер. Подключается кабелем USB, для скорости опроса — в синий порт.',
+ fact:'Проводной геймпад имеет меньшую задержку, чем беспроводной: сигнал идёт по меди, а не по радиоканалу с очередью пакетов.'}
+];
+const DEV={};DEVS.forEach(d=>DEV[d.id]=d);
+
+/* разъёмы системного блока */
+const PORTS=[
+/* задняя панель — верхний ряд */
+{id:'ps2',t:'ps2',x:548,y:196,w:30,h:50,deco:1,name:'PS/2',note:'Устаревшие разъёмы: фиолетовый — клавиатура, зелёный — мышь. В современных сборках не используются.'},
+{id:'usb2_1',t:'usbA',c:'#3f4a56',x:590,y:198,w:34,h:16,kind:'usb2',name:'USB 2.0',note:'Чёрный порт USB 2.0 — для клавиатуры, мыши, принтера.'},
+{id:'usb2_2',t:'usbA',c:'#3f4a56',x:590,y:222,w:34,h:16,kind:'usb2',name:'USB 2.0',note:'Чёрный порт USB 2.0 — для клавиатуры, мыши, принтера.'},
+{id:'usb2_3',t:'usbA',c:'#3f4a56',x:634,y:198,w:34,h:16,kind:'usb2',name:'USB 2.0',note:'Чёрный порт USB 2.0 — для клавиатуры, мыши, принтера.'},
+{id:'usb2_4',t:'usbA',c:'#3f4a56',x:634,y:222,w:34,h:16,deco:1,name:'USB 2.0',note:'Свободный порт USB 2.0 — запас для будущих устройств.'},
+{id:'hdmi_mb',t:'hdmi',x:680,y:198,w:52,h:22,deco:1,name:'HDMI (плата)',note:'Видеовыход материнской платы. Работает только со встроенной графикой процессора.'},
+{id:'dp_mb',t:'dp',x:744,y:198,w:52,h:22,deco:1,name:'DisplayPort (плата)',note:'Видеовыход материнской платы со встроенной графикой.'},
+{id:'bios',t:'btn',x:808,y:198,w:30,h:16,deco:1,name:'BIOS FLBK',note:'Кнопка обновления BIOS без процессора.'},
+{id:'cmos',t:'btn',x:846,y:198,w:30,h:16,deco:1,name:'CLR CMOS',note:'Сброс настроек BIOS.'},
+/* второй ряд */
+{id:'lan',t:'rj45',x:548,y:250,w:44,h:42,kind:'rj45',name:'LAN · RJ-45',note:'Сетевой порт с двумя светодиодами: связь и активность.'},
+{id:'usb3_1',t:'usbA',c:'#2563eb',x:606,y:252,w:34,h:16,kind:'usb3',name:'USB 3.0',note:'Синий порт USB 3.0 — 5 Гбит/с, для камеры и геймпада.'},
+{id:'usb3_2',t:'usbA',c:'#2563eb',x:606,y:276,w:34,h:16,kind:'usb3',name:'USB 3.0',note:'Синий порт USB 3.0 — 5 Гбит/с.'},
+{id:'usbc',t:'usbC',x:652,y:262,w:36,h:18,kind:'usbc',name:'USB-C 3.2',note:'Овальный симметричный порт Type-C, до 10 Гбит/с.'},
+{id:'usb3_3',t:'usbA',c:'#2563eb',x:700,y:252,w:34,h:16,deco:1,name:'USB 3.0',note:'Свободный быстрый порт.'},
+{id:'usb3_4',t:'usbA',c:'#2563eb',x:700,y:276,w:34,h:16,deco:1,name:'USB 3.0',note:'Свободный быстрый порт.'},
+{id:'spdif',t:'opt',x:746,y:254,w:30,h:32,deco:1,name:'S/PDIF',note:'Оптический цифровой аудиовыход на ресивер.'},
+{id:'wifi1',t:'wifi',x:790,y:258,w:24,h:24,deco:1,name:'Wi-Fi 1',note:'Антенна беспроводного модуля.'},
+{id:'wifi2',t:'wifi',x:826,y:258,w:24,h:24,deco:1,name:'Wi-Fi 2',note:'Вторая антенна Wi-Fi.'},
+/* аудио */
+{id:'mic',t:'jack',c:'#ec4899',x:548,y:324,w:26,h:26,kind:'micin',name:'MIC IN',note:'Розовый — микрофонный вход.'},
+{id:'lineout',t:'jack',c:'#16a34a',x:588,y:324,w:26,h:26,kind:'lineout',name:'LINE OUT',note:'Зелёный — линейный выход на колонки.'},
+{id:'linein',t:'jack',c:'#3b82f6',x:628,y:324,w:26,h:26,deco:1,name:'LINE IN',note:'Синий — линейный вход от внешнего источника.'},
+{id:'rear',t:'jack',c:'#2b3440',x:668,y:324,w:26,h:26,deco:1,name:'REAR',note:'Тыловые каналы 5.1/7.1.'},
+{id:'csub',t:'jack',c:'#f97316',x:708,y:324,w:26,h:26,deco:1,name:'C/SUB',note:'Центр и сабвуфер.'},
+{id:'side',t:'jack',c:'#9aa7b4',x:748,y:324,w:26,h:26,deco:1,name:'SIDE',note:'Боковые каналы 7.1.'},
+/* видеокарта */
+{id:'dp_g1',t:'dp',x:552,y:476,w:52,h:22,deco:1,name:'DP 1 (GPU)',note:'DisplayPort видеокарты — для мониторов с высокой частотой.'},
+{id:'dp_g2',t:'dp',x:616,y:476,w:52,h:22,deco:1,name:'DP 2 (GPU)',note:'Второй DisplayPort видеокарты.'},
+{id:'hdmi_gpu',t:'hdmi',x:680,y:476,w:52,h:22,kind:'hdmi',name:'HDMI (GPU)',note:'HDMI видеокарты — сюда подключают монитор.'},
+/* блок питания */
+{id:'power',t:'c14',x:552,y:614,w:56,h:46,kind:'power',name:'AC IN · C14',note:'Гнездо сетевого кабеля 220 В рядом с выключателем БП.'},
+{id:'psw',t:'rocker',x:624,y:618,w:30,h:42,deco:1,name:'I / O',note:'Механический выключатель блока питания.'},
+/* верхняя панель */
+{id:'pwrbtn',t:'pwr',x:504,y:124,w:30,h:30,deco:1,name:'POWER',note:'Кнопка включения. Нажмите её, когда всё подключено.'},
+{id:'usb_f1',t:'usbA',c:'#2563eb',x:552,y:128,w:32,h:15,deco:1,name:'USB 3.0 (верх)',note:'Передний USB для флешек.'},
+{id:'usb_f2',t:'usbA',c:'#2563eb',x:594,y:128,w:32,h:15,deco:1,name:'USB 3.0 (верх)',note:'Второй передний USB.'},
+{id:'frontjack',t:'jack',c:'#16a34a',x:642,y:125,w:26,h:26,kind:'frontjack',name:'🎧 наушники',note:'Зелёный разъём наушников на верхней панели.'},
+{id:'frontmic',t:'jack',c:'#ec4899',x:680,y:125,w:26,h:26,deco:1,name:'🎤 микрофон',note:'Розовый передний микрофонный вход.'},
+{id:'reset',t:'btn',x:718,y:130,w:20,h:13,deco:1,name:'RESET',note:'Кнопка перезагрузки.'}
+];
+const PORT={};PORTS.forEach(p=>PORT[p.id]=p);
+const KIND_PORT={};PORTS.filter(p=>p.kind).forEach(p=>{(KIND_PORT[p.kind]=KIND_PORT[p.kind]||[]).push(p);});
+
+const LEVELS=[
+ {n:1,title:'Рабочее место',desc:'Питание, монитор, клавиатура, мышь, колонки и сеть — 6 кабелей',par:110},
+ {n:2,title:'Периферия',desc:'Добавляются микрофон, камера, принтер и наушники — 10 кабелей',par:190},
+ {n:3,title:'Полный стол',desc:'Все 12 устройств, включая внешний SSD и геймпад',par:265}
+];
+
+/* «почти верно» — обучающие сообщения */
+const NEAR={
+ 'monitor:hdmi_mb':'Это видеовыход материнской платы. Он работает только со встроенной графикой — монитор подключайте к разъёму видеокарты ниже.',
+ 'monitor:dp_g1':'DisplayPort тоже подходит монитору, но у этого кабеля коннектор HDMI. Ищите HDMI на видеокарте.',
+ 'monitor:dp_g2':'У кабеля HDMI-коннектор: трапеция, а не прямоугольник со скошенным углом. Нужен HDMI видеокарты.',
+ 'webcam:usb2_1':'Технически заработает, но камере нужен быстрый синий порт USB 3.0 — видеопоток требует пропускной способности.',
+ 'webcam:usb2_2':'Технически заработает, но камере нужен быстрый синий порт USB 3.0.',
+ 'webcam:usb2_3':'Технически заработает, но камере нужен быстрый синий порт USB 3.0.',
+ 'gamepad:usb2_1':'Для геймпада выберите синий USB 3.0: меньше задержка опроса.',
+ 'gamepad:usb2_2':'Для геймпада выберите синий USB 3.0.',
+ 'gamepad:usb2_3':'Для геймпада выберите синий USB 3.0.',
+ 'ssd:usb3_1':'У накопителя коннектор Type-C — овальный и симметричный. Прямоугольный USB-A ему не подходит.',
+ 'ssd:usb3_2':'У накопителя коннектор Type-C. Ищите овальный порт.',
+ 'speakers:mic':'Розовый разъём — вход микрофона. Колонки подключают к зелёному линейному выходу.',
+ 'mic:lineout':'Зелёный — это выход на колонки. Микрофон включаете в розовый вход.',
+ 'headphones:lineout':'Задний зелёный выход занят колонками. Наушники удобнее подключить к зелёному разъёму на верхней панели.',
+ 'keyboard:usb3_1':'Клавиатуре достаточно чёрного USB 2.0 — не занимайте быстрые порты, они нужны камере и геймпаду.',
+ 'mouse:usb3_1':'Мыши хватит чёрного USB 2.0. Синие порты оставьте быстрым устройствам.',
+ 'printer:usb3_1':'Принтеру достаточно USB 2.0. Синие порты берегите для камеры и накопителя.',
+ 'lan:usb2_1':'RJ-45 шире USB и имеет защёлку-фиксатор. Сетевой порт — отдельный, с двумя светодиодами.'
+};
+
+/* ==========================================================
+   СОХРАНЕНИЕ
+   ========================================================== */
+const KEY='periphSteel.v1';
+let SAVE={best:{},unlocked:1,sound:true,labels:true,sag:true,teacher:false};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')SAVE=Object.assign(SAVE,s);}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(SAVE));}catch(e){}}
+
+/* ==========================================================
+   ЗВУК
+   ========================================================== */
+const AU={ctx:null,master:null,mus:null,room:null,noise:null,muted:!SAVE.sound,mInt:null,next:0,step:0,
+ init(){if(this.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  try{this.ctx=new C();
+   this.master=this.ctx.createGain();this.master.gain.value=this.muted?0:.8;this.master.connect(this.ctx.destination);
+   this.mus=this.ctx.createGain();this.mus.gain.value=.13;this.mus.connect(this.master);
+   const len=Math.floor(this.ctx.sampleRate*2),b=this.ctx.createBuffer(1,len,this.ctx.sampleRate),d=b.getChannelData(0);
+   let l=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;l=(l+.022*w)/1.022;d[i]=l*3;}
+   this.noise=b;
+   this.room=this.ctx.createGain();this.room.gain.value=.035;
+   const lp=this.ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;
+   const s=this.ctx.createBufferSource();s.buffer=b;s.loop=true;s.connect(lp);lp.connect(this.room);this.room.connect(this.master);s.start();
+  }catch(e){}},
+ resume(){if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});},
+ setMute(m){this.muted=m;SAVE.sound=!m;persist();
+  if(this.master)this.master.gain.setTargetAtTime(m?0:.8,this.ctx.currentTime,.05);
+  if(m)this.stopMusic();else this.startMusic();},
+ tone(f,t,d,v,type,dest){if(!this.ctx||this.muted)return;try{
+  const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+  o.type=type||'triangle';o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(dest||this.master);o.start(t);o.stop(t+d+.03);}catch(e){}},
+ blip(f,d,v,type,to){if(!this.ctx||this.muted)return;try{
+  const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();
+  o.type=type||'square';o.frequency.setValueAtTime(f,t);
+  if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(this.master);o.start(t);o.stop(t+d+.03);}catch(e){}},
+ click(v,f){if(!this.ctx||this.muted||!this.noise)return;try{
+  const t=this.ctx.currentTime,s=this.ctx.createBufferSource(),bp=this.ctx.createBiquadFilter(),g=this.ctx.createGain();
+  s.buffer=this.noise;bp.type='bandpass';bp.frequency.value=f||2600;bp.Q.value=1.4;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.07);
+  s.connect(bp);bp.connect(g);g.connect(this.master);s.start(t);s.stop(t+.12);}catch(e){}},
+ arp(fs,st,d,v,type){if(!this.ctx||this.muted)return;const t=this.ctx.currentTime;fs.forEach((f,i)=>this.tone(f,t+i*st,d,v,type));},
+ startMusic(){if(!this.ctx||this.muted||this.mInt)return;this.next=this.ctx.currentTime+.2;this.step=0;
+  this.mInt=setInterval(()=>this.sched(),150);},
+ stopMusic(){if(this.mInt){clearInterval(this.mInt);this.mInt=null;}},
+ sched(){if(!this.ctx)return;const U=.5;
+  const SC=[196,246.94,293.66,369.99,392,493.88,587.33];
+  const seq=[0,3,1,4,2,5,1,3,0,4,2,6,1,3,2,4];
+  while(this.next<this.ctx.currentTime+.6){
+   const i=this.step%16;
+   this.tone(SC[seq[i]],this.next,U*1.7,.14,'triangle',this.mus);
+   if(i%4===0)this.tone(SC[seq[i]]/2,this.next,U*3.4,.12,'sine',this.mus);
+   this.next+=U;this.step++;}}
+};
+const SFX={
+ pick(){AU.click(.16,3000);AU.blip(720,.04,.1,'square');},
+ plug(){AU.click(.3,1700);AU.arp([523.25,783.99],.05,.28,.2);},
+ combo(n){AU.click(.26,2100);AU.arp([523.25,659.25,783.99,1046.5].slice(0,clamp(n,2,4)),.055,.3,.2);},
+ bad(){AU.blip(150,.26,.2,'sawtooth',72);AU.click(.16,700);},
+ hint(){AU.arp([880,1174.66],.07,.24,.16,'sine');},
+ lock(){AU.blip(280,.1,.12,'square',200);},
+ ui(){AU.click(.1,2400);},
+ power(){AU.click(.4,900);AU.blip(180,.2,.2,'sine',420);},
+ post(){AU.blip(1046,.06,.15,'square');},
+ win(){AU.arp([392,523.25,659.25,783.99,1046.5,1318.5],.11,.85,.24);}
+};
+function kick(){AU.init();AU.resume();if(!AU.muted)AU.startMusic();}
+
+/* ==========================================================
+   ЧАСТИЦЫ
+   ========================================================== */
+const FX={cv:$('#fx'),cx:null,ps:[],dust:[],w:0,h:0,
+ init(){this.cx=this.cv.getContext('2d');this.resize();
+  const loop=()=>{requestAnimationFrame(loop);this.draw();};requestAnimationFrame(loop);},
+ resize(){const d=Math.min(devicePixelRatio||1,2);this.w=innerWidth;this.h=innerHeight;
+  this.cv.width=this.w*d;this.cv.height=this.h*d;this.cv.style.width=this.w+'px';this.cv.style.height=this.h+'px';
+  this.cx.setTransform(d,0,0,d,0,0);this.seed();},
+ seed(){this.dust=[];const n=RM?14:Math.min(56,Math.round(this.w*this.h/30000));
+  for(let i=0;i<n;i++)this.dust.push({x:rnd(0,this.w),y:rnd(0,this.h),r:rnd(.6,2),vx:rnd(-.14,.14),vy:rnd(-.2,-.03),a:rnd(.08,.3),ph:rnd(0,6.3)});},
+ burst(x,y,n,cols){if(RM)n=Math.min(n,12);
+  for(let i=0;i<n;i++){const a=rnd(0,6.283),v=rnd(1.6,8);
+   this.ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.8,r:rnd(1.4,3.4),c:cols[i%cols.length],life:rnd(30,66),max:66});}},
+ ring(x,y,c){this.ps.push({ring:1,x,y,r:5,c,life:32,max:32});},
+ draw(){const c=this.cx;if(!c)return;c.clearRect(0,0,this.w,this.h);if(document.hidden)return;
+  for(const d of this.dust){d.x+=d.vx+Math.sin(Date.now()/2800+d.ph)*.1;d.y+=d.vy;
+   if(d.y<-6){d.y=this.h+6;d.x=rnd(0,this.w);}if(d.x<-6)d.x=this.w+6;if(d.x>this.w+6)d.x=-6;
+   c.globalAlpha=d.a;c.fillStyle='#fffdf2';c.beginPath();c.arc(d.x,d.y,d.r,0,6.283);c.fill();}
+  const keep=[];
+  for(const p of this.ps){p.life--;if(p.life<=0)continue;const k=p.life/p.max;
+   if(p.ring){p.r+=2.6;c.globalAlpha=k*.8;c.strokeStyle=p.c;c.lineWidth=2.6;
+    c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.stroke();keep.push(p);continue;}
+   p.vy+=.13;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;
+   c.globalAlpha=k;c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r*k,0,6.283);c.fill();
+   c.globalAlpha=k*.32;c.beginPath();c.arc(p.x,p.y,p.r*k*2.5,0,6.283);c.fill();keep.push(p);}
+  this.ps=keep;c.globalAlpha=1;}
+};
+
+/* ==========================================================
+   SVG: РАЗЪЁМЫ
+   ========================================================== */
+function portArt(p){
+ const{x,y,w,h,t}=p,cx=x+w/2,cy=y+h/2;
+ const shell='#cfd8e1',dark='#232c36',edge='#7c8a98';
+ switch(t){
+ case 'usbA':{const c=p.c||'#3f4a56';
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.6" fill="${dark}" stroke="${edge}" stroke-width="1.1"/>
+   <rect x="${x+2}" y="${y+2}" width="${w-4}" height="${h*.44}" rx="".8"" fill="${c}"/>
+   ${Array.from({length:4},(_,i)=>`<rect x="${x+4+i*(w-8)/4}" y="${y+2.6}" width="2.6" height="${h*.3}" fill="#f0c674" opacity=".9"/>`).join('')}
+   <rect x="${x+1}" y="${y+h-3}" width="${w-2}" height="1.6" fill="#5b6875" opacity=".7"/>`;}
+ case 'usbC':return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="${dark}" stroke="#0d9488" stroke-width="1.4"/>
+   <rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="${(h-6)/2}" fill="#0f766e"/>
+   <rect x="${x+5}" y="${y+h/2-1.4}" width="${w-10}" height="2.8" rx="1.4" fill="#f0c674" opacity=".85"/>`;
+ case 'hdmi':return `<path d="M${x} ${y} H${x+w} V${y+h-6} L${x+w-7} ${y+h} H${x+7} L${x} ${y+h-6} Z" fill="${dark}" stroke="#f59e0b" stroke-width="1.4"/>
+   <path d="M${x+3} ${y+3} H${x+w-3} V${y+h-7} L${x+w-9} ${y+h-3} H${x+9} L${x+3} ${y+h-7} Z" fill="#1b232c"/>
+   ${Array.from({length:10},(_,i)=>`<rect x="${x+5+i*(w-10)/10}" y="${y+5}" width="2" height="${h-11}" fill="#f0c674" opacity=".8"/>`).join('')}`;
+ case 'dp':return `<path d="M${x} ${y} H${x+w} V${y+h} H${x+9} L${x} ${y+h-8} Z" fill="${dark}" stroke="#06b6d4" stroke-width="1.4"/>
+   <path d="M${x+3} ${y+3} H${x+w-3} V${y+h-3} H${x+11} L${x+3} ${y+h-9} Z" fill="#1b232c"/>
+   ${Array.from({length:10},(_,i)=>`<rect x="${x+5+i*(w-10)/10}" y="${y+5}" width="2" height="${h-11}" fill="#f0c674" opacity=".8"/>`).join('')}`;
+ case 'rj45':return `<rect x="${x}" y="${y+5}" width="${w}" height="${h-5}" rx="2" fill="#e8eef4" stroke="${edge}" stroke-width="1.3"/>
+   <rect x="${x+w/2-8}" y="${y}" width="16" height="7" rx="1.5" fill="#e8eef4" stroke="${edge}" stroke-width="1.1"/>
+   <rect x="${x+3}" y="${y+9}" width="${w-6}" height="${h-16}" fill="#2b3440"/>
+   ${Array.from({length:8},(_,i)=>`<rect x="${x+5+i*(w-10)/8}" y="${y+10}" width="1.8" height="${h-20}" fill="#f0c674"/>`).join('')}
+   <circle cx="${x+5}" cy="${y+h-3.5}" r="2.4" fill="#16a34a" class="ledOff"/>
+   <circle cx="${x+w-5}" cy="${y+h-3.5}" r="2.4" fill="#f59e0b" class="ledOff"/>`;
+ case 'jack':{const c=p.c||'#16a34a';
+  return `<circle cx="${cx}" cy="${cy}" r="${w/2}" fill="${c}" stroke="#5b6875" stroke-width="1.2"/>
+   <circle cx="${cx}" cy="${cy}" r="${w/2-3.4}" fill="#1b232c"/>
+   <circle cx="${cx}" cy="${cy}" r="${w/2-6.4}" fill="#0d1319"/>
+   <circle cx="${cx-2}" cy="${cy-2.4}" r="1.5" fill="#7c8a98" opacity=".7"/>`;}
+ case 'ps2':return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#dde5ec" stroke="${edge}"/>
+   <circle cx="${cx}" cy="${y+13}" r="10" fill="#8b5cf6" stroke="#5b6875"/>
+   <circle cx="${cx}" cy="${y+h-13}" r="10" fill="#16a34a" stroke="#5b6875"/>
+   ${[0,1].map(k=>{const yy=k?y+h-13:y+13;return `<circle cx="${cx}" cy="${yy}" r="6.4" fill="#1b232c"/>`+
+    Array.from({length:6},(_,i)=>{const a=Math.PI*(.15+i*.28);return `<circle cx="${(cx+4.4*Math.cos(a)).toFixed(1)}" cy="${(yy-4.4*Math.sin(a)).toFixed(1)}" r="1" fill="#f0c674"/>`;}).join('')+
+    `<rect x="${cx-1.6}" y="${yy+2.4}" width="3.2" height="3" fill="#f0c674"/>`;}).join('')}`;
+ case 'c14':return `<path d="M${x+9} ${y} H${x+w-9} L${x+w} ${y+11} V${y+h} H${x} V${y+11} Z" fill="#2b3440" stroke="#5b6875" stroke-width="1.4"/>
+   <path d="M${x+12} ${y+4} H${x+w-12} L${x+w-4} ${y+13} V${y+h-4} H${x+4} V${y+13} Z" fill="#141a20"/>
+   <rect x="${cx-3}" y="${y+9}" width="6" height="9" rx="1.2" fill="#c9ccd2"/>
+   <rect x="${x+12}" y="${y+h-19}" width="6" height="9" rx="1.2" fill="#c9ccd2"/>
+   <rect x="${x+w-18}" y="${y+h-19}" width="6" height="9" rx="1.2" fill="#c9ccd2"/>
+   <text x="${cx}" y="${y+h+11}" text-anchor="middle" class="silk">AC 220V</text>`;
+ case 'opt':return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="#2b3440" stroke="${edge}"/>
+   <rect x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" rx="1.5" fill="#141a20"/>
+   <circle cx="${cx}" cy="${cy}" r="5" fill="#3f4a56"/><circle cx="${cx}" cy="${cy}" r="2.4" fill="#dc2626" opacity=".55"/>`;
+ case 'wifi':return `<circle cx="${cx}" cy="${cy}" r="${w/2}" fill="#c9962f" stroke="#8a6420" stroke-width="1.2"/>
+   <circle cx="${cx}" cy="${cy}" r="${w/2-3.6}" fill="#e8c987"/>
+   <circle cx="${cx}" cy="${cy}" r="2.6" fill="#8a6420"/>`;
+ case 'btn':return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#c3ced8" stroke="${edge}"/>
+   <rect x="${x+2}" y="${y+2}" width="${w-4}" height="${h-5}" rx="1.4" fill="#e8eef4"/>`;
+ case 'rocker':return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#2b3440" stroke="${edge}"/>
+   <rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h/2-3}" rx="2" fill="#dc2626"/>
+   <rect x="${x+3}" y="${y+h/2+1}" width="${w-6}" height="${h/2-4}" rx="2" fill="#4b5563"/>
+   <text x="${cx}" y="${y+h/4+4}" text-anchor="middle" font-family="JetBrains Mono" font-size="8" font-weight="700" fill="#fff">I</text>
+   <text x="${cx}" y="${y+h*.78+3}" text-anchor="middle" font-family="JetBrains Mono" font-size="8" font-weight="700" fill="#cbd5e1">O</text>`;
+ case 'pwr':return `<circle class="pwrRing" cx="${cx}" cy="${cy}" r="${w/2+7}" fill="none" stroke="#16a34a" stroke-width="3"/>
+   <circle cx="${cx}" cy="${cy}" r="${w/2}" fill="url(#g_btn)" stroke="#7c8a98" stroke-width="1.4"/>
+   <circle cx="${cx}" cy="${cy}" r="${w/2-5}" fill="none" stroke="#16a34a" stroke-width="2"/>
+   <path d="M${cx} ${cy-6} V${cy-1}" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round"/>
+   <path d="M${cx-4.6} ${cy-3.4} A6.4 6.4 0 1 0 ${cx+4.6} ${cy-3.4}" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round"/>`;
+ }
+ return '';
+}
+
+/* ==========================================================
+   SVG: КОННЕКТОРЫ (штекеры)
+   ========================================================== */
+function plugArt(kind,color,pc){
+ const metal='url(#g_plugM)',dark='#2b3440';
+ switch(kind){
+ case 'usbA2': case 'usbA3':{const c=kind==='usbA3'?'#2563eb':'#3f4a56';
+  return `<rect x="-34" y="-9" width="24" height="18" rx="2.4" fill="${dark}" stroke="#5b6875" stroke-width="1"/>
+   <rect x="-32" y="-6.6" width="8" height="13.2" rx="1.4" fill="${c}"/>
+   <rect x="-11" y="-7" width="12" height="14" rx="1.2" fill="${metal}" stroke="#8b98a5" stroke-width=".9"/>
+   <rect x="-9" y="-4.4" width="9" height="4" fill="${c}"/>
+   ${Array.from({length:4},(_,i)=>`<rect x="${-8.4+i*2.3}" y="-4" width="1.3" height="3.2" fill="#f0c674"/>`).join('')}`;}
+ case 'usbC':return `<rect x="-32" y="-8.4" width="22" height="16.8" rx="3" fill="#e2e8ee" stroke="#8b98a5" stroke-width="1"/>
+   <rect x="-11" y="-6" width="12" height="12" rx="6" fill="${metal}" stroke="#0d9488" stroke-width="1.1"/>
+   <rect x="-8.6" y="-2" width="8" height="4" rx="2" fill="#0f766e"/>`;
+ case 'hdmi':return `<rect x="-36" y="-9.4" width="24" height="18.8" rx="2.6" fill="${dark}" stroke="#5b6875"/>
+   <rect x="-34" y="-6.8" width="8" height="13.6" rx="1.4" fill="#f59e0b"/>
+   <path d="M-13 -8 H1 V-2 L-3 4 H-9 L-13 -2 Z" fill="${metal}" stroke="#f59e0b" stroke-width="1"/>
+   <path d="M-11 -5.6 H-1.4 V-2.6 L-4.4 1.6 H-8 L-11 -2.6 Z" fill="#1b232c"/>`;
+ case 'rj45':return `<rect x="-38" y="-9" width="20" height="18" rx="3" fill="#facc15" stroke="#a16207"/>
+   <path d="M-19 -8 H0 V8 H-19 Z" fill="#e8eef4" opacity=".92" stroke="#8b98a5" stroke-width=".9"/>
+   <rect x="-13" y="-11" width="9" height="4" rx="1.2" fill="#e8eef4" stroke="#8b98a5" stroke-width=".8"/>
+   ${Array.from({length:8},(_,i)=>`<rect x="${-17+i*2.1}" y="-6" width="1.2" height="10" fill="#f0c674"/>`).join('')}`;
+ case 'jack':{const c=pc||'#16a34a';
+  return `<rect x="-34" y="-7.6" width="20" height="15.2" rx="3.4" fill="${c}" stroke="#3f4a56" stroke-width=".9"/>
+   <rect x="-15" y="-4.2" width="7" height="8.4" fill="${metal}"/>
+   <rect x="-8" y="-2.4" width="9" height="4.8" rx="2.4" fill="${metal}" stroke="#8b98a5" stroke-width=".7"/>
+   <rect x="-6.4" y="-2.4" width="1.4" height="4.8" fill="#2b3440"/>
+   <rect x="-2.6" y="-2.4" width="1.4" height="4.8" fill="#2b3440"/>`;
+  }
+ case 'c13':return `<rect x="-40" y="-11" width="24" height="22" rx="3" fill="#22292f" stroke="#4b5563"/>
+   <path d="M-17 -10 H-4 L0 -4 V10 H-17 Z" fill="#2b3440" stroke="#5b6875"/>
+   <rect x="-13" y="-6.6" width="4.4" height="6" rx="1" fill="#c9ccd2"/>
+   <rect x="-13" y="2.4" width="4.4" height="6" rx="1" fill="#c9ccd2"/>
+   <rect x="-6.6" y="2.4" width="4.4" height="6" rx="1" fill="#c9ccd2"/>`;
+ }
+ return '';
+}
+function plugPreview(dev,maxW,maxH){
+ const box={usbA2:[42,22],usbA3:[42,22],usbC:[40,20],hdmi:[44,22],rj45:[46,24],jack:[42,20],c13:[46,26]}[dev.plug]||[44,24];
+ const s=Math.min(maxW/box[0],maxH/box[1]);
+ return `<svg viewBox="${-box[0]+2} ${-box[1]/2-2} ${box[0]+4} ${box[1]+4}" width="${(box[0]*s).toFixed(1)}" height="${(box[1]*s).toFixed(1)}">${DEFS('pv'+dev.id)}<g>${plugArt(dev.plug,dev.color,dev.plugColor)}</g></svg>`;
+}
+
+/* ==========================================================
+   SVG: DEFS
+   ========================================================== */
+function DEFS(P){return `<defs>
+ <linearGradient id="${P}steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfefe"/><stop offset=".45" stop-color="#e4ebf2"/><stop offset="1" stop-color="#cfd9e3"/></linearGradient>
+ <linearGradient id="${P}steelD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dbe4ec"/><stop offset="1" stop-color="#b9c6d3"/></linearGradient>
+ <linearGradient id="${P}steelSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c6d2de"/><stop offset=".5" stop-color="#e9eff5"/><stop offset="1" stop-color="#d3dde7"/></linearGradient>
+ <linearGradient id="${P}top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7fafc"/><stop offset="1" stop-color="#dde6ee"/></linearGradient>
+ <linearGradient id="${P}rear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5dfe8"/><stop offset=".5" stop-color="#c3cfdb"/><stop offset="1" stop-color="#b3c1cf"/></linearGradient>
+ <linearGradient id="${P}plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef3f8"/><stop offset="1" stop-color="#d2dce6"/></linearGradient>
+ <linearGradient id="${P}desk" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#f4f8fb"/><stop offset=".55" stop-color="#e6edf4"/><stop offset="1" stop-color="#d8e2eb"/></linearGradient>
+ <linearGradient id="${P}scrOff" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#39434f"/><stop offset=".5" stop-color="#232c36"/><stop offset="1" stop-color="#2e3843"/></linearGradient>
+ <linearGradient id="${P}scrOn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset=".5" stop-color="#0d9488"/><stop offset="1" stop-color="#16a34a"/></linearGradient>
+ <linearGradient id="${P}plugM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f6fa"/><stop offset=".45" stop-color="#b9c6d3"/><stop offset="1" stop-color="#dde5ec"/></linearGradient>
+ <linearGradient id="${P}btn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfefe"/><stop offset="1" stop-color="#c9d4de"/></linearGradient>
+ <linearGradient id="${P}key" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe7ee"/></linearGradient>
+ <linearGradient id="${P}rgb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2563eb"/><stop offset=".35" stop-color="#8b5cf6"/><stop offset=".7" stop-color="#ec4899"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+ <radialGradient id="${P}lens"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".45" stop-color="#1e3a5f"/><stop offset="1" stop-color="#0b1220"/></radialGradient>
+ <radialGradient id="${P}shadow"><stop offset="0" stop-color="#64748b" stop-opacity=".38"/><stop offset="1" stop-color="#64748b" stop-opacity="0"/></radialGradient>
+ <filter id="${P}soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+ <filter id="${P}led" x="-160%" y="-160%" width="420%" height="420%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="${P}mesh" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.5" fill="#8b98a5" opacity=".55"/></pattern>
+ <pattern id="${P}brush" width="6" height="6" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="6" y2="0" stroke="#fff" stroke-width="1" opacity=".5"/><line x1="0" y1="3" x2="6" y2="3" stroke="#9aa7b4" stroke-width=".6" opacity=".2"/></pattern>
+</defs>`;}
+/* алиасы для коротких ссылок внутри art-функций */
+function aliasDefs(P){return `<defs>
+ <linearGradient id="g_plugM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f6fa"/><stop offset=".45" stop-color="#b9c6d3"/><stop offset="1" stop-color="#dde5ec"/></linearGradient>
+ <linearGradient id="g_btn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfefe"/><stop offset="1" stop-color="#c9d4de"/></linearGradient>
+ <linearGradient id="g_scrOff" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#39434f"/><stop offset=".5" stop-color="#232c36"/><stop offset="1" stop-color="#2e3843"/></linearGradient>
+ <linearGradient id="g_scrOn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset=".5" stop-color="#0d9488"/><stop offset="1" stop-color="#16a34a"/></linearGradient>
+ <filter id="g_led" x="-160%" y="-160%" width="420%" height="420%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>`;}
+
+/* ==========================================================
+   SVG: УСТРОЙСТВА НА СТОЛЕ
+   ========================================================== */
+function keysArt(){
+ const rows=[[14,22],[14,22],[13,24],[12,26],[8,30]];
+ let s='',y=22;
+ rows.forEach((r,ri)=>{let x=20;
+  for(let i=0;i<r[0];i++){let w=r[1];
+   if(ri===4&&i===3)w=118;
+   if(ri===2&&i===12)w=44;
+   if(ri===3&&i===11)w=52;
+   s+=`<rect x="${x}" y="${y}" width="${w-3}" height="15" rx="2.6" fill="url(#g_key)" stroke="#b6c3d0" stroke-width=".7"/>`;
+   x+=w;}
+  y+=19;});
+ return s;
+}
+function devArt(id,P){
+ const g=n=>`url(#${P}${n})`;
+ switch(id){
+ case 'monitor':return `
+  <ellipse cx="185" cy="272" rx="150" ry="26" fill="${g('shadow')}"/>
+  <path d="M120 262 h130 l14 14 h-158 z" fill="${g('steelD')}" stroke="#9aa7b4"/>
+  <rect x="168" y="196" width="34" height="70" rx="6" fill="${g('steelSide')}" stroke="#9aa7b4"/>
+  <rect x="0" y="0" width="370" height="212" rx="10" fill="${g('steel')}" stroke="#8b98a5" stroke-width="2"/>
+  <rect x="9" y="9" width="352" height="184" rx="5" class="screenOff"/>
+  <g class="deskUI">
+   <rect x="9" y="9" width="352" height="184" rx="5" fill="${g('scrOn')}"/>
+   <rect x="9" y="164" width="352" height="29" fill="#0f172a" opacity=".55"/>
+   <circle cx="26" cy="178" r="7" fill="#22d3ee"/><rect x="40" y="174" width="26" height="8" rx="4" fill="#e2e8ee" opacity=".7"/>
+   <rect x="72" y="174" width="26" height="8" rx="4" fill="#e2e8ee" opacity=".45"/>
+   <rect x="104" y="174" width="26" height="8" rx="4" fill="#e2e8ee" opacity=".45"/>
+   <rect x="286" y="174" width="60" height="8" rx="4" fill="#4ade80" opacity=".8"/>
+   <rect x="52" y="42" width="266" height="104" rx="7" fill="#f8fafc" opacity=".95"/>
+   <rect x="52" y="42" width="266" height="22" rx="7" fill="#1e293b"/>
+   <text x="66" y="57" font-family="Unbounded" font-weight="800" font-size="10" fill="#e2e8ee">Система готова</text>
+   <text x="66" y="84" font-family="JetBrains Mono" font-size="9" fill="#16a34a">✓ Все устройства подключены</text>
+   <text x="66" y="100" font-family="JetBrains Mono" font-size="9" fill="#334155">✓ Драйверы загружены</text>
+   <text x="66" y="116" font-family="JetBrains Mono" font-size="9" fill="#334155">✓ Сеть активна · 1 Гбит/с</text>
+   <text x="66" y="132" font-family="JetBrains Mono" font-size="9" fill="#334155">✓ Звук · 2 канала</text>
+  </g>
+  <text x="185" y="206" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="8" fill="#7c8a98">DISPLAY 24"</text>
+  <rect x="318" y="196" width="26" height="10" rx="2" fill="#3f4a56"/>
+  <circle cx="336" cy="201" r="2" fill="#16a34a" class="ledOff ledPwr"/>`;
+ case 'keyboard':return `
+  <ellipse cx="180" cy="118" rx="176" ry="18" fill="${g('shadow')}"/>
+  <rect x="0" y="0" width="350" height="112" rx="9" fill="${g('steel')}" stroke="#8b98a5" stroke-width="1.8"/>
+  <rect x="0" y="0" width="350" height="112" rx="9" fill="${g('brush')}" opacity=".5"/>
+  <rect x="14" y="14" width="326" height="96" rx="6" fill="#cfdae4" opacity=".55"/>
+  ${keysArt()}
+  <rect x="292" y="6" width="42" height="6" rx="3" fill="#b6c3d0"/>
+  <circle cx="300" cy="9" r="2" fill="#16a34a" class="ledOff ledPwr"/>
+  <circle cx="312" cy="9" r="2" fill="#f59e0b" opacity=".3"/>
+  <circle cx="324" cy="9" r="2" fill="#2563eb" opacity=".3"/>
+  <rect x="340" y="26" width="12" height="9" rx="2" fill="#3f4a56"/>`;
+ case 'mouse':return `
+  <ellipse cx="50" cy="118" rx="52" ry="14" fill="${g('shadow')}"/>
+  <path d="M50 2 C22 2 6 26 6 60 C6 96 24 114 50 114 C76 114 94 96 94 60 C94 26 78 2 50 2 Z" fill="${g('steel')}" stroke="#8b98a5" stroke-width="1.8"/>
+  <path d="M50 4 V52" stroke="#a7b4c1" stroke-width="1.4"/>
+  <path d="M8 46 H92" stroke="#a7b4c1" stroke-width="1.2"/>
+  <rect x="43" y="20" width="14" height="26" rx="7" fill="#3f4a56" stroke="#7c8a98"/>
+  <rect x="46" y="24" width="8" height="12" rx="4" fill="url(#${P}rgb)" class="rgbw"/>
+  <path d="M28 84 q22 14 44 0" fill="none" stroke="#b6c3d0" stroke-width="2"/>
+  <circle cx="50" cy="98" r="4" fill="#2563eb" opacity=".35" class="ledOff ledPwr"/>`;
+ case 'speakers':return `
+  <ellipse cx="76" cy="172" rx="80" ry="16" fill="${g('shadow')}"/>
+  ${[0,84].map((dx,k)=>`
+   <rect x="${dx}" y="0" width="66" height="168" rx="7" fill="${g('steel')}" stroke="#8b98a5" stroke-width="1.7"/>
+   <rect x="${dx+5}" y="5" width="56" height="158" rx="5" fill="#c9d4de" opacity=".5"/>
+   <circle cx="${dx+33}" cy="112" r="26" fill="#2b3440" stroke="#7c8a98" stroke-width="1.4"/>
+   <circle cx="${dx+33}" cy="112" r="19" fill="#3f4a56"/>
+   <circle cx="${dx+33}" cy="112" r="7" fill="#8b98a5"/>
+   <circle cx="${dx+33}" cy="46" r="14" fill="#2b3440" stroke="#7c8a98" stroke-width="1.2"/>
+   <circle cx="${dx+33}" cy="46" r="7" fill="#5b6875"/>
+   ${k===0?`<circle cx="${dx+33}" cy="150" r="7" fill="${g('btn')}" stroke="#7c8a98"/><circle cx="${dx+33}" cy="150" r="2" fill="#16a34a" class="ledOff ledPwr"/>`:
+    `<rect x="${dx+18}" y="146" width="30" height="8" rx="4" fill="#b6c3d0"/><text x="${dx+33}" y="153" text-anchor="middle" class="silk">VOL</text>`}
+  `).join('')}
+  <rect x="60" y="4" width="14" height="8" rx="2" fill="#16a34a"/>`;
+ case 'printer':return `
+  <ellipse cx="175" cy="222" rx="176" ry="20" fill="${g('shadow')}"/>
+  <path d="M20 44 h310 l14 -34 h-338 z" fill="${g('top')}" stroke="#9aa7b4"/>
+  <rect x="60" y="4" width="230" height="10" rx="3" fill="#e8eef4" stroke="#b6c3d0"/>
+  <rect x="0" y="44" width="350" height="150" rx="10" fill="${g('steel')}" stroke="#8b98a5" stroke-width="2"/>
+  <rect x="0" y="44" width="350" height="150" rx="10" fill="${g('brush')}" opacity=".45"/>
+  <rect x="24" y="118" width="302" height="14" rx="4" fill="#2b3440"/>
+  <path d="M60 122 h230 l10 42 h-250 z" fill="#fbfdfe" stroke="#c3ced8"/>
+  <g stroke="#c9d4de" stroke-width="1.6">${[0,1,2,3].map(i=>`<line x1="76" y1="${132+i*8}" x2="${262-i*10}" y2="${132+i*8}"/>`).join('')}</g>
+  <rect x="228" y="60" width="98" height="44" rx="6" fill="#2b3440" stroke="#7c8a98"/>
+  <rect x="234" y="66" width="60" height="32" rx="3" fill="#0d9488" opacity=".8"/>
+  <text x="264" y="86" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#e6fffb">READY</text>
+  <circle cx="308" cy="74" r="6" fill="${g('btn')}" stroke="#7c8a98"/><circle cx="308" cy="92" r="6" fill="${g('btn')}" stroke="#7c8a98"/>
+  <text x="34" y="76" font-family="Unbounded" font-weight="800" font-size="12" fill="#7c8a98">LASER</text>
+  <text x="34" y="92" class="silk">USB-B · 600 dpi</text>
+  <rect x="4" y="150" width="16" height="18" rx="2" fill="#3f4a56"/>
+  <circle cx="12" cy="176" r="3" fill="#16a34a" class="ledOff ledPwr"/>`;
+ case 'webcam':return `
+  <ellipse cx="55" cy="104" rx="56" ry="12" fill="${g('shadow')}"/>
+  <path d="M28 66 h54 l10 32 h-74 z" fill="${g('steelD')}" stroke="#9aa7b4"/>
+  <rect x="0" y="0" width="110" height="68" rx="16" fill="${g('steel')}" stroke="#8b98a5" stroke-width="1.8"/>
+  <circle cx="55" cy="34" r="25" fill="#2b3440" stroke="#7c8a98" stroke-width="1.6"/>
+  <circle cx="55" cy="34" r="18" fill="url(#${P}lens)"/>
+  <circle cx="48" cy="27" r="5" fill="#fff" opacity=".55"/>
+  <circle cx="55" cy="34" r="8" fill="#0b1220" opacity=".7"/>
+  <circle cx="88" cy="18" r="3.4" fill="#dc2626" class="ledOff ledHdd"/>
+  <text x="20" y="60" class="silk">1080p</text>
+  <rect x="46" y="62" width="18" height="8" rx="2" fill="#374151"/>`;
+ case 'mic':return `
+  <ellipse cx="55" cy="164" rx="56" ry="14" fill="${g('shadow')}"/>
+  <path d="M22 150 h66 l10 12 h-86 z" fill="${g('steelD')}" stroke="#9aa7b4"/>
+  <rect x="48" y="104" width="14" height="48" rx="5" fill="${g('steelSide')}" stroke="#9aa7b4"/>
+  <path d="M18 62 a37 37 0 0 1 74 0" fill="none" stroke="#a7b4c1" stroke-width="4"/>
+  <rect x="24" y="0" width="62" height="98" rx="30" fill="${g('steel')}" stroke="#8b98a5" stroke-width="1.8"/>
+  <rect x="31" y="8" width="48" height="62" rx="24" fill="#3f4a56"/>
+  <g fill="#8b98a5" opacity=".8">${Array.from({length:7},(_,r)=>Array.from({length:5},(_,c)=>`<circle cx="${38+c*8.5}" cy="${16+r*8}" r="1.7"/>`).join('')).join('')}</g>
+  <rect x="31" y="76" width="48" height="14" rx="6" fill="#ec4899"/>
+  <text x="55" y="86" text-anchor="middle" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#fff">MIC</text>
+  <circle cx="55" cy="96" r="2.6" fill="#dc2626" class="ledOff ledHdd"/>`;
+ case 'headphones':return `
+  <ellipse cx="55" cy="166" rx="58" ry="14" fill="${g('shadow')}"/>
+  <path d="M8 76 a47 47 0 0 1 94 0" fill="none" stroke="#8b98a5" stroke-width="11" stroke-linecap="round"/>
+  <path d="M8 76 a47 47 0 0 1 94 0" fill="none" stroke="#eef3f8" stroke-width="6" stroke-linecap="round"/>
+  ${[0,74].map(dx=>`
+   <rect x="${dx}" y="66" width="36" height="62" rx="16" fill="${g('steel')}" stroke="#8b98a5" stroke-width="1.7"/>
+   <ellipse cx="${dx+18}" cy="97" rx="13" ry="22" fill="#3f4a56"/>
+   <ellipse cx="${dx+18}" cy="97" rx="8" ry="16" fill="#5b6875"/>` ).join('')}
+  <path d="M18 128 q-14 26 6 34" fill="none" stroke="#e5e7eb" stroke-width="5" stroke-linecap="round"/>
+  <rect x="14" y="152" width="18" height="9" rx="3" fill="#16a34a"/>
+  <text x="55" y="150" text-anchor="middle" class="silk">STEREO</text>`;
+ case 'ssd':return `
+  <ellipse cx="67" cy="88" rx="70" ry="12" fill="${g('shadow')}"/>
+  <rect x="0" y="0" width="135" height="82" rx="10" fill="${g('steel')}" stroke="#8b98a5" stroke-width="1.8"/>
+  <rect x="0" y="0" width="135" height="82" rx="10" fill="${g('brush')}" opacity=".5"/>
+  <rect x="12" y="12" width="111" height="42" rx="5" fill="#fbfdfe" stroke="#c3ced8"/>
+  <text x="67" y="32" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="14" fill="#16212c">SSD</text>
+  <text x="67" y="46" text-anchor="middle" class="silk">1 TB · 1050 MB/s</text>
+  <rect x="12" y="62" width="26" height="12" rx="6" fill="#2b3440" stroke="#0d9488" stroke-width="1.2"/>
+  <rect x="16" y="66" width="18" height="4" rx="2" fill="#0f766e"/>
+  <circle cx="118" cy="68" r="3.4" fill="#0d9488" class="ledOff ledHdd"/>
+  <text x="80" y="72" class="silk">USB-C 3.2</text>`;
+ case 'gamepad':return `
+  <ellipse cx="85" cy="132" rx="88" ry="14" fill="${g('shadow')}"/>
+  <path d="M42 12 C18 12 4 40 4 74 C4 104 18 122 36 122 C52 122 60 106 70 96 H100 C110 106 118 122 134 122 C152 122 166 104 166 74 C166 40 152 12 128 12 Z" fill="${g('steel')}" stroke="#8b98a5" stroke-width="1.8"/>
+  <rect x="30" y="42" width="30" height="10" rx="3" fill="#3f4a56"/><rect x="40" y="32" width="10" height="30" rx="3" fill="#3f4a56"/>
+  <circle cx="120" cy="34" r="7" fill="#f59e0b"/><circle cx="136" cy="48" r="7" fill="#dc2626"/>
+  <circle cx="104" cy="48" r="7" fill="#2563eb"/><circle cx="120" cy="62" r="7" fill="#16a34a"/>
+  <circle cx="62" cy="82" r="13" fill="#3f4a56" stroke="#7c8a98"/><circle cx="62" cy="82" r="7" fill="#5b6875"/>
+  <circle cx="108" cy="82" r="13" fill="#3f4a56" stroke="#7c8a98"/><circle cx="108" cy="82" r="7" fill="#5b6875"/>
+  <rect x="72" y="24" width="26" height="8" rx="4" fill="url(#${P}rgb)" class="rgbw"/>
+  <rect x="78" y="6" width="14" height="8" rx="2" fill="#374151"/>
+  <circle cx="85" cy="42" r="3" fill="#2563eb" class="ledOff ledPwr"/>`;
+ case 'lan':return `
+  <ellipse cx="70" cy="142" rx="74" ry="14" fill="${g('shadow')}"/>
+  <g fill="none" stroke="#eab308" stroke-width="9" stroke-linecap="round">
+   <ellipse cx="70" cy="76" rx="60" ry="42"/><ellipse cx="70" cy="76" rx="44" ry="30"/><ellipse cx="70" cy="76" rx="28" ry="18"/></g>
+  <g fill="none" stroke="#fde68a" stroke-width="2.6" opacity=".7">
+   <ellipse cx="70" cy="76" rx="60" ry="42"/><ellipse cx="70" cy="76" rx="44" ry="30"/></g>
+  <path d="M126 60 q22 -10 18 -30" fill="none" stroke="#eab308" stroke-width="9" stroke-linecap="round"/>
+  <g transform="translate(144,26) rotate(-64)">
+   <rect x="-20" y="-9" width="20" height="18" rx="3" fill="#facc15" stroke="#a16207"/>
+   <path d="M0 -8 H18 V8 H0 Z" fill="#e8eef4" stroke="#8b98a5"/>
+   <rect x="4" y="-11" width="9" height="4" rx="1.2" fill="#e8eef4" stroke="#8b98a5" stroke-width=".8"/>
+   ${Array.from({length:8},(_,i)=>`<rect x="${2+i*2.1}" y="-6" width="1.2" height="10" fill="#f0c674"/>`).join('')}</g>
+  <text x="70" y="128" text-anchor="middle" class="silk">CAT 6 · 1 Gb/s · 5 м</text>`;
+ case 'power':return `
+  <ellipse cx="95" cy="162" rx="98" ry="14" fill="${g('shadow')}"/>
+  <g fill="none" stroke="#22292f" stroke-width="11" stroke-linecap="round">
+   <ellipse cx="95" cy="86" rx="76" ry="48"/><ellipse cx="95" cy="86" rx="56" ry="34"/><ellipse cx="95" cy="86" rx="36" ry="21"/></g>
+  <g fill="none" stroke="#4b5563" stroke-width="3" opacity=".65">
+   <ellipse cx="95" cy="86" rx="76" ry="48"/><ellipse cx="95" cy="86" rx="56" ry="34"/></g>
+  <path d="M166 66 q22 -12 16 -34" fill="none" stroke="#22292f" stroke-width="11" stroke-linecap="round"/>
+  <g transform="translate(182,28) rotate(-62)">
+   <rect x="-24" y="-11" width="24" height="22" rx="3" fill="#22292f" stroke="#4b5563"/>
+   <path d="M0 -10 H13 L17 -4 V10 H0 Z" fill="#2b3440" stroke="#5b6875"/>
+   <rect x="3" y="-6.6" width="4.4" height="6" rx="1" fill="#c9ccd2"/>
+   <rect x="3" y="2.4" width="4.4" height="6" rx="1" fill="#c9ccd2"/>
+   <rect x="9.4" y="2.4" width="4.4" height="6" rx="1" fill="#c9ccd2"/></g>
+  <path d="M24 106 q-22 12 -16 34" fill="none" stroke="#22292f" stroke-width="11" stroke-linecap="round"/>
+  <g transform="translate(8,144)">
+   <circle cx="0" cy="0" r="17" fill="#2b3440" stroke="#5b6875" stroke-width="1.4"/>
+   <circle cx="0" cy="0" r="12" fill="#3f4a56"/>
+   <rect x="-6" y="-4" width="4" height="8" rx="1.4" fill="#c9ccd2"/><rect x="2" y="-4" width="4" height="8" rx="1.4" fill="#c9ccd2"/></g>
+  <text x="95" y="148" text-anchor="middle" class="silk">220 V · C13 / C14 · 1.8 м</text>`;
+ }
+ return '';
+}
+const DEVBOX={monitor:[370,290],keyboard:[352,132],mouse:[100,132],speakers:[152,188],printer:[350,242],
+ webcam:[110,116],mic:[110,178],headphones:[110,180],ssd:[135,100],gamepad:[170,146],lan:[152,156],power:[200,176]};
+const DEVPOS={monitor:[50,55],keyboard:[48,392],mouse:[250,540],speakers:[55,690],printer:[1000,60],
+ webcam:[985,320],mic:[1150,310],headphones:[1275,320],ssd:[1195,530],gamepad:[985,530],lan:[990,700],power:[1170,690]};
+function devPreview(id,maxW,maxH){
+ const b=DEVBOX[id],s=Math.min(maxW/b[0],maxH/b[1]);
+ return `<svg viewBox="-4 -4 ${b[0]+8} ${b[1]+8}" width="${(b[0]*s).toFixed(1)}" height="${(b[1]*s).toFixed(1)}">${DEFS('dp'+id)}${devArt(id,'dp'+id)}</svg>`;
+}
+
+/* ==========================================================
+   SVG: СИСТЕМНЫЙ БЛОК + СТОЛ
+   ========================================================== */
+function towerArt(P){
+ const g=n=>`url(#${P}${n})`;
+ const fans=[[820,590,42]];
+ return `
+ <ellipse cx="700" cy="726" rx="230" ry="34" fill="${g('shadow')}"/>
+ <!-- левая боковая стенка -->
+ <path d="M520 170 L468 112 L468 652 L520 710 Z" fill="${g('steelSide')}" stroke="#8b98a5" stroke-width="2"/>
+ <path d="M486 200 L486 600" stroke="#b6c3d0" stroke-width="1.4"/>
+ <rect x="474" y="240" width="10" height="200" rx="5" fill="${g('mesh')}" opacity=".8"/>
+ <text x="494" y="440" transform="rotate(-90 494 440)" font-family="Unbounded" font-weight="900" font-size="15" fill="#9aa7b4">STEEL CASE</text>
+ <!-- верхняя панель -->
+ <path d="M520 170 H900 L848 112 H468 Z" fill="${g('top')}" stroke="#8b98a5" stroke-width="2"/>
+ <path d="M520 170 H900 L848 112 H468 Z" fill="${g('brush')}" opacity=".45"/>
+ <path d="M540 160 H880" stroke="#c3ced8" stroke-width="1.2"/>
+ <text x="800" y="146" class="silkB">TOP I/O</text>
+ <!-- задняя стенка -->
+ <rect x="520" y="170" width="380" height="540" rx="5" fill="${g('rear')}" stroke="#7c8a98" stroke-width="2.2"/>
+ <rect x="520" y="170" width="380" height="540" rx="5" fill="${g('brush')}" opacity=".3"/>
+ ${[[530,180],[890,180],[530,700],[890,700],[530,440],[890,440]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="4.6" fill="#e8eef4" stroke="#7c8a98" stroke-width="1.2"/><path d="M${c[0]-2.4} ${c[1]} h4.8" stroke="#7c8a98" stroke-width="1.2"/>`).join('')}
+ <!-- I/O щиток -->
+ <rect x="536" y="186" width="348" height="220" rx="5" fill="${g('plate')}" stroke="#8b98a5" stroke-width="1.6"/>
+ <rect x="536" y="186" width="348" height="220" rx="5" fill="${g('brush')}" opacity=".4"/>
+ <text x="546" y="396" class="silkB">REAR I/O SHIELD · USB / AUDIO / LAN</text>
+ <text x="561" y="366" text-anchor="middle" class="silk">MIC</text>
+ <text x="601" y="366" text-anchor="middle" class="silk">OUT</text>
+ <text x="641" y="366" text-anchor="middle" class="silk">IN</text>
+ <text x="681" y="366" text-anchor="middle" class="silk">REAR</text>
+ <text x="721" y="366" text-anchor="middle" class="silk">C/SUB</text>
+ <text x="761" y="366" text-anchor="middle" class="silk">SIDE</text>
+ <text x="810" y="300" text-anchor="middle" class="silk">WI-FI 6E</text>
+ <text x="761" y="300" text-anchor="middle" class="silk">OPT</text>
+ <!-- заглушки слотов -->
+ ${[0,1,2].map(i=>`<rect x="536" y="${416+i*13}" width="348" height="10" rx="2" fill="${g('steelD')}" stroke="#9aa7b4" stroke-width=".8"/>`).join('')}
+ <!-- видеокарта -->
+ <rect x="536" y="452" width="348" height="86" rx="5" fill="${g('plate')}" stroke="#8b98a5" stroke-width="1.6"/>
+ <text x="546" y="468" class="silkB">GRAPHICS CARD · PCIe x16</text>
+ <rect x="748" y="470" width="128" height="58" rx="4" fill="${g('mesh')}"/>
+ <text x="812" y="536" text-anchor="middle" class="silk">GPU EXHAUST</text>
+ <text x="578" y="512" text-anchor="middle" class="silk">DP 1</text>
+ <text x="642" y="512" text-anchor="middle" class="silk">DP 2</text>
+ <text x="706" y="512" text-anchor="middle" class="silk">HDMI</text>
+ <!-- вентиляционная решётка + вентилятор -->
+ <rect x="770" y="548" width="114" height="146" rx="6" fill="${g('mesh')}"/>
+ ${fans.map(f=>`<circle cx="${f[0]}" cy="${f[1]}" r="${f[2]}" fill="#c9d4de" stroke="#8b98a5" stroke-width="1.4"/>
+  <g class="fanBl"><circle cx="${f[0]}" cy="${f[1]}" r="${f[2]}" fill="none"/>
+  ${Array.from({length:7},(_,i)=>`<path d="M${f[0]} ${f[1]} Q${f[0]+f[2]*.6} ${f[1]-f[2]*.5} ${f[0]+f[2]*.94} ${f[1]-f[2]*.1} Q${f[0]+f[2]*.5} ${f[1]+f[2]*.24} ${f[0]} ${f[1]} Z" fill="#9aa7b4" opacity=".85" transform="rotate(${360/7*i} ${f[0]} ${f[1]})"/>`).join('')}</g>
+  <circle cx="${f[0]}" cy="${f[1]}" r="10" fill="${g('steelD')}" stroke="#8b98a5"/>`).join('')}
+ <!-- блок питания -->
+ <rect x="536" y="596" width="222" height="98" rx="5" fill="${g('plate')}" stroke="#8b98a5" stroke-width="1.6"/>
+ <text x="546" y="610" class="silkB">POWER SUPPLY 850W</text>
+ <rect x="668" y="612" width="80" height="70" rx="4" fill="${g('mesh')}"/>
+ <text x="708" y="652" text-anchor="middle" class="silk">PSU FAN</text>
+ <text x="639" y="676" text-anchor="middle" class="silk">I / O</text>
+ <!-- индикаторы -->
+ <circle cx="770" cy="196" r="4" fill="#9aa7b4" class="ledOff ledPwr"/>
+ <circle cx="784" cy="196" r="4" fill="#9aa7b4" class="ledOff ledHdd"/>
+ <text x="800" y="199" class="silk">PWR / HDD</text>`;
+}
+function deskProps(P){
+ return `
+ <g opacity=".9">
+  <ellipse cx="452" cy="800" rx="86" ry="12" fill="url(#${P}shadow)"/>
+  <g transform="translate(392,782) rotate(-9)">
+   <rect x="0" y="0" width="62" height="15" rx="7" fill="#f59e0b" stroke="#b45309"/>
+   <rect x="60" y="4" width="52" height="7" rx="3" fill="url(#${P}plugM)" stroke="#8b98a5"/>
+   <path d="M110 5 l14 2 l-14 3 z" fill="#7c8a98"/></g>
+  <ellipse cx="640" cy="852" rx="70" ry="11" fill="url(#${P}shadow)"/>
+  <g stroke="#3f4a56" stroke-width="5" fill="none" stroke-linecap="round">
+   <path d="M600 842 q20 -14 40 0"/><path d="M620 850 q20 -14 40 0"/><path d="M640 842 q20 -14 40 0"/></g>
+  <g transform="translate(880,760) rotate(6)">
+   <rect x="0" y="0" width="96" height="76" rx="3" fill="#fef9c3" stroke="#e2c68e"/>
+   <text x="10" y="22" font-family="Rubik" font-weight="700" font-size="12" fill="#7c6a1f">Собери ПК</text>
+   <text x="10" y="40" font-family="JetBrains Mono" font-size="9" fill="#8a7a30">1. питание</text>
+   <text x="10" y="54" font-family="JetBrains Mono" font-size="9" fill="#8a7a30">2. монитор</text>
+   <text x="10" y="68" font-family="JetBrains Mono" font-size="9" fill="#8a7a30">3. USB / звук</text></g>
+ </g>`;
+}
+
+/* ==========================================================
+   СОСТОЯНИЕ
+   ========================================================== */
+const G={screen:'menu',level:clamp(SAVE.unlocked||1,1,3),conn:{},devs:[],score:0,combo:0,mistakes:0,hints:0,
+ t0:0,elapsed:0,sel:null,labels:SAVE.labels,sag:SAVE.sag,drag:null,hover:null,pan:null,suppress:0,
+ timers:[],running:false,powered:false,last:null};
+const P='s_';
+let svgEl=null,view={x:0,y:0,w:W,h:H},met={s:1,ox:0,oy:0};
+function later(f,ms){const id=setTimeout(f,ms);G.timers.push(id);return id;}
+function clearTimers(){G.timers.forEach(clearTimeout);G.timers=[];}
+function activeDevs(){return DEVS.filter(d=>d.tier<=G.level);}
+function left(){return activeDevs().filter(d=>!Object.values(G.conn).includes(d.id));}
+function portOf(d){return Object.keys(G.conn).find(k=>G.conn[k]===d);}
+function calcMet(){if(!svgEl)return;const r=svgEl.getBoundingClientRect();
+ const s=Math.min(r.width/view.w,r.height/view.h);
+ met={s,ox:r.left+(r.width-view.w*s)/2-view.x*s,oy:r.top+(r.height-view.h*s)/2-view.y*s};}
+const toScreen=(x,y)=>({x:met.ox+x*met.s,y:met.oy+y*met.s});
+const toWorld=(x,y)=>({x:(x-met.ox)/met.s,y:(y-met.oy)/met.s});
+function portRect(p){const a=toScreen(p.x,p.y);return{l:a.x,t:a.y,w:p.w*met.s,h:p.h*met.s,cx:a.x+p.w*met.s/2,cy:a.y+p.h*met.s/2};}
+
+/* ==========================================================
+   КАБЕЛИ
+   ========================================================== */
+function cableD(a,b,sag){
+ const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+ const s=sag*(34+d*.14);
+ return `M${a.x} ${a.y} C ${a.x+dx*.3} ${a.y+s}, ${b.x-dx*.24} ${b.y+s*.72}, ${b.x} ${b.y}`;
+}
+function cableAngle(a,b,sag){
+ const dx=b.x-a.x,s=sag*(34+Math.hypot(dx,b.y-a.y)*.14);
+ const c2x=b.x-dx*.24,c2y=b.y+s*.72;
+ return Math.atan2(b.y-c2y,b.x-c2x)*180/Math.PI;
+}
+function cableSVG(dev,port,pre){
+ const a={x:dev.ax,y:dev.ay},b={x:port.x+port.w/2,y:port.y+port.h/2};
+ const sag=G.sag?1:.18,d=cableD(a,b,sag),ang=cableAngle(a,b,sag);
+ const pc=dev.plugColor||dev.color;
+ return `<g class="cableG${pre?' cablePre':''}">
+  <path d="${d}" fill="none" stroke="#7c8a98" stroke-width="12" stroke-linecap="round" opacity=".2" transform="translate(3,6)"/>
+  <path d="${d}" fill="none" stroke="#1f272f" stroke-width="11" stroke-linecap="round" opacity=".55"/>
+  <path d="${d}" fill="none" stroke="${dev.color}" stroke-width="8" stroke-linecap="round"/>
+  <path d="${d}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".3" transform="translate(0,-2)"/>
+  <g transform="translate(${b.x},${b.y}) rotate(${ang.toFixed(1)}) scale(.92)">${plugArt(dev.plug,dev.color,pc)}</g>
+  <circle cx="${a.x}" cy="${a.y}" r="5" fill="${dev.color}" stroke="#1f272f" stroke-width="1.4"/>
+ </g>`;
+}
+
+/* ==========================================================
+   СБОРКА СЦЕНЫ
+   ========================================================== */
+function buildScene(){
+ $('#sceneHost').innerHTML=`<svg id="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-label="Стальной стол: системный блок и периферийные устройства">
+  ${DEFS(P)}${aliasDefs(P)}
+  <rect x="0" y="0" width="${W}" height="${H}" fill="url(#${P}desk)"/>
+  <rect x="0" y="0" width="${W}" height="${H}" fill="url(#${P}brush)" opacity=".35"/>
+  <g id="props">${deskProps(P)}</g>
+  <g id="tower">${towerArt(P)}</g>
+  <g id="devs"></g>
+  <g id="portsStatic"></g>
+  <g id="cables"></g>
+  <g id="marks"></g>
+  <rect id="hintR" x="0" y="0" width="0" height="0" rx="6"/>
+  <rect id="flashR" x="0" y="0" width="0" height="0" rx="6"/>
+  <rect id="hoverR" x="0" y="0" width="0" height="0" rx="6"/>
+  <g id="live"></g>
+  <g id="hits"></g></svg>`;
+ svgEl=$('#scene');
+ $('#portsStatic').innerHTML=PORTS.map(p=>`<g>${portArt(p)}</g>`).join('');
+ svgEl.addEventListener('pointerdown',onSceneDown);
+ svgEl.addEventListener('click',onSceneClick);
+ svgEl.addEventListener('keydown',e=>{
+  const h=e.target.closest('[data-port]');if(!h)return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();
+   if(G.sel)tryPlug(G.sel,h.dataset.port);else toast('info','👆','Сначала выберите устройство на складе.');}
+ });
+ svgEl.addEventListener('pointerover',e=>{
+  const h=e.target.closest('[data-port]');
+  if(h&&G.screen==='play'){const p=PORT[h.dataset.port];setInfo(portIcon(p),p.name,p.note);}
+  const dv=e.target.closest('[data-dev]');
+  if(dv&&G.screen==='play'){const d=DEV[dv.dataset.dev];setInfo(devPreview(d.id,38,32),d.name+' · '+d.chip,d.desc);}
+ });
+ svgEl.addEventListener('wheel',onWheel,{passive:false});
+}
+function portIcon(p){
+ return `<svg viewBox="${p.x-4} ${p.y-4} ${p.w+8} ${p.h+8}" width="34" height="30">${DEFS('pi')}${aliasDefs('pi')}${portArt(p)}</svg>`;
+}
+function renderScene(){
+ const dv=[],cab=[],mk=[],hit=[];
+ DEVS.forEach(d=>{
+  const pos=DEVPOS[d.id],b=DEVBOX[d.id],done=!!portOf(d.id),act=d.tier<=G.level;
+  dv.push(`<g class="devBody${G.sel===d.id?' sel':''}${done?' done':''}" data-dev="${d.id}" transform="translate(${pos[0]},${pos[1]})" opacity="${act?1:.42}">
+   ${devArt(d.id,P)}
+   ${act&&!done?`<rect class="devHalo" x="-6" y="-6" width="${b[0]+12}" height="${b[1]+12}" rx="12"/>`:''}
+   ${G.labels?`<g transform="translate(0,${b[1]+14})"><rect x="0" y="-11" width="${Math.max(96,d.name.length*7.4+18)}" height="19" rx="9" fill="#ffffff" opacity=".9" stroke="#c3ced8"/>
+    <text x="9" y="2" class="plaque">${d.name}${done?' ✓':''}</text></g>`:''}
+  </g>`);
+ });
+ PORTS.forEach(p=>{
+  const did=G.conn[p.id];
+  if(did){cab.push(cableSVG(DEV[did],p,false));}
+  else if(p.kind&&KIND_PORT[p.kind]){
+   const isActive=activeDevs().some(d=>d.kind===p.kind&&!portOf(d.id));
+   if(isActive){
+    mk.push(`<rect class="mark" x="${p.x-4}" y="${p.y-4}" width="${p.w+8}" height="${p.h+8}" rx="6"/>`);
+    if(G.labels){const ly=p.y-8<120?p.y+p.h+15:p.y-8;
+     mk.push(`<text class="portLabel" x="${p.x+p.w/2}" y="${ly}" text-anchor="middle">${p.name}</text>`);}
+   }
+  }
+  if(G.screen==='play'&&(p.kind||p.id==='pwrbtn'))
+   hit.push(`<rect class="portHit${p.id==='pwrbtn'?' pwrBtn':''}" data-port="${p.id}" x="${p.x-6}" y="${p.y-6}" width="${p.w+12}" height="${p.h+12}" tabindex="0" role="button" aria-label="${p.name}"><title>${p.name}</title></rect>`);
+ });
+ /* заранее подключённые на младших уровнях */
+ DEVS.filter(d=>d.tier>G.level).forEach(d=>{
+  const p=(KIND_PORT[d.kind]||[]).find(pp=>!G.conn[pp.id])||KIND_PORT[d.kind][0];
+  if(p)cab.push(cableSVG(d,p,true));
+ });
+ $('#devs').innerHTML=dv.join('');
+ $('#cables').innerHTML=cab.join('');
+ $('#marks').innerHTML=mk.join('');
+ $('#hits').innerHTML=hit.join('');
+ svgEl.classList.toggle('powered',G.powered);
+ svgEl.classList.toggle('ready',G.screen==='play'&&left().length===0&&!G.powered);
+ svgEl.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);
+ calcMet();
+}
+function buildMenuScene(){
+ let cab='';
+ DEVS.forEach(d=>{const p=KIND_PORT[d.kind][0];if(p)cab+=cableSVG(d,p,false);});
+ $('#menuScene').innerHTML=`<svg viewBox="0 0 ${W} ${H}" class="powered" aria-hidden="true">${DEFS('m_')}${aliasDefs('m_')}
+  <rect x="0" y="0" width="${W}" height="${H}" fill="url(#m_desk)"/><rect x="0" y="0" width="${W}" height="${H}" fill="url(#m_brush)" opacity=".35"/>
+  ${deskProps('m_')}${towerArt('m_')}
+  ${DEVS.map(d=>{const q=DEVPOS[d.id];return `<g transform="translate(${q[0]},${q[1]})">${devArt(d.id,'m_')}</g>`;}).join('')}
+  ${PORTS.map(p=>portArt(p)).join('')}${cab}</svg>`;
+}
+
+/* ==========================================================
+   HUD / СКЛАД / ИНФО
+   ========================================================== */
+function comboMul(){return Math.min(2,1+Math.max(0,G.combo-1)*.2);}
+function st(c,i,v,l,hot){return `<div class="stat ${c}${hot?' hot':''}"><span class="si">${i}</span><span><span class="sv">${v}</span><span class="sl">${l}</span></span></div>`;}
+function renderHUD(){
+ const total=activeDevs().length,done=total-left().length,play=G.screen==='play';
+ $('#stats').innerHTML=play?[st('lvl','🔩',G.level,'уровень'),st('score','★',G.score,'очки'),
+  st('time','⏱',fmt(G.elapsed),'время'),st('err','✕',G.mistakes,'ошибки'),
+  st('combo','⚡','×'+comboMul().toFixed(1),'серия',G.combo>=2)].join(''):st('lvl','🔩','—','практикум');
+ $('#progBar').style.width=(total?done/total*100:0)+'%';
+ $('#tLabels').classList.toggle('on',G.labels);
+ $('#tSag').classList.toggle('on',G.sag);
+ $('#tSound').classList.toggle('on',!AU.muted);$('#tSound').classList.toggle('off',AU.muted);
+ $('#tSound').innerHTML=(AU.muted?'🔇':'🔊')+' <span class="tl">Звук</span>';
+ $('#tHint').classList.toggle('hide',!play);
+ $('#trayMode').textContent='Уровень '+G.level+' · '+LEVELS[G.level-1].title;
+ $('#tagName').textContent=G.powered?'система включена':(left().length?'подключено '+done+' из '+total:'нажмите POWER');
+}
+function renderTray(){
+ const l=left();$('#trayCount').textContent='Осталось: '+l.length;
+ if(!l.length){$('#trayList').innerHTML='<div class="trayEmpty">✅ Все кабели подключены!<br>Нажмите кнопку питания на верхней панели корпуса.</div>';return;}
+ $('#trayList').innerHTML=l.map(d=>`<button class="dev${G.sel===d.id?' sel':''}" data-dev="${d.id}" style="--dc:${d.plugColor||d.plug==='usbA3'?'#2563eb':d.plug==='usbC'?'#0d9488':d.plug==='hdmi'?'#f59e0b':d.plug==='rj45'?'#eab308':d.color}" aria-label="${d.name}, коннектор ${d.chip}">
+  <span class="pv">${plugPreview(d,54,38)}</span>
+  <span><span class="pn">${d.name}</span><span class="chip" style="background:${d.plugColor||(d.plug==='usbA3'?'#2563eb':d.plug==='usbC'?'#0d9488':d.plug==='hdmi'?'#f59e0b':d.plug==='rj45'?'#eab308':'#3f4a56')}">${d.chip}</span></span>
+  <span class="gr">⠿</span></button>`).join('');
+}
+function setInfo(icon,title,text){
+ const ic=$('#isIcon');
+ if(typeof icon==='string'&&icon.trim().startsWith('<svg'))ic.innerHTML=icon;
+ else ic.innerHTML='<span style="font-size:20px">'+icon+'</span>';
+ $('#isTitle').textContent=title;$('#isText').textContent=text;
+}
+function infoSel(){
+ if(G.sel){const d=DEV[G.sel];setInfo(plugPreview(d,38,32),'Кабель: '+d.name+' · '+d.chip,d.desc);}
+ else if(G.screen==='play'&&left().length===0)setInfo('⚡','Всё подключено!','Нажмите кнопку POWER на верхней панели системного блока, чтобы включить компьютер.');
+ else setInfo('🔌','Выберите устройство','Возьмите кабель со склада справа и вставьте его коннектор в подходящий разъём системного блока.');
+}
+
+/* ==========================================================
+   ТОСТЫ
+   ========================================================== */
+let tT=null,fT=null;
+function toast(kind,emo,text,ms,undo){
+ const t=$('#toast');t.className='on '+kind;
+ t.querySelector('.te').textContent=emo;t.querySelector('.tt').textContent=text;
+ let u=t.querySelector('.undo');if(u)u.remove();
+ if(undo){u=document.createElement('button');u.className='undo';u.textContent='↩ Отменить';u.dataset.a='undo';t.appendChild(u);}
+ clearTimeout(tT);tT=setTimeout(()=>{t.className='';},ms||3400);
+}
+function fact(d){const f=$('#fact');f.querySelector('.fn').textContent=d.name;f.querySelector('.ff').textContent=d.fact;
+ f.classList.add('on');clearTimeout(fT);fT=setTimeout(()=>f.classList.remove('on'),6400);}
+
+/* ==========================================================
+   ПЕРЕТАСКИВАНИЕ КАБЕЛЯ
+   ========================================================== */
+const ghost=$('#ghost'),gtag=$('#ghostTag');
+function startDrag(id,e){
+ if(G.screen!=='play')return;
+ G.sel=id;renderTray();renderScene();infoSel();SFX.pick();calcMet();
+ ghost.innerHTML=`<svg viewBox="-46 -16 52 32" width="${(52*met.s).toFixed(1)}" height="${(32*met.s).toFixed(1)}">${DEFS('gh')}${aliasDefs('gh')}${plugArt(DEV[id].plug,DEV[id].color,DEV[id].plugColor)}</svg>`;
+ ghost.classList.add('on');ghost.classList.remove('bad');
+ G.drag={id,x:e.clientX,y:e.clientY,moved:false};
+ svgEl.classList.add('dragging');
+ moveGhost(e.clientX,e.clientY);liveCable(e.clientX,e.clientY);
+}
+function moveGhost(x,y){
+ const r=ghost.getBoundingClientRect(),gx=x-r.width*.82,gy=y-r.height/2;
+ ghost.style.setProperty('--gx',gx+'px');ghost.style.setProperty('--gy',gy+'px');
+ ghost.style.transform=`translate(${gx}px,${gy}px)`;
+ gtag.style.left=(x+16)+'px';gtag.style.top=(y+20)+'px';
+}
+function liveCable(x,y){
+ if(!G.drag){$('#live').innerHTML='';return;}
+ const d=DEV[G.drag.id],w=toWorld(x,y),a={x:d.ax,y:d.ay};
+ const dd=cableD(a,w,G.sag?1:.18);
+ $('#live').innerHTML=`<path d="${dd}" fill="none" stroke="#1f272f" stroke-width="11" stroke-linecap="round" opacity=".35"/>
+  <path d="${dd}" fill="none" stroke="${d.color}" stroke-width="8" stroke-linecap="round"/>
+  <path d="${dd}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".3" transform="translate(0,-2)"/>`;
+}
+function hoverAt(x,y){
+ let best=null;
+ for(const p of PORTS){
+  if(!p.kind||G.conn[p.id])continue;
+  if(!activeDevs().some(d=>d.kind===p.kind&&!portOf(d.id)))continue;
+  const r=portRect(p),pad=Math.max(0,(44*Math.min(1,met.s*1.4)-Math.min(r.w,r.h))/2);
+  if(x>=r.l-pad&&x<=r.l+r.w+pad&&y>=r.t-pad&&y<=r.t+r.h+pad){best=p;break;}
+ }
+ G.hover=best;const hr=$('#hoverR');
+ if(best){hr.setAttribute('x',best.x-5);hr.setAttribute('y',best.y-5);hr.setAttribute('width',best.w+10);hr.setAttribute('height',best.h+10);
+  hr.classList.add('on');
+  const ok=DEV[G.drag?G.drag.id:G.sel]&&DEV[G.drag?G.drag.id:G.sel].kind===best.kind;
+  gtag.textContent=best.name+(ok?' ✓':'');gtag.classList.add('on');gtag.classList.toggle('ok',!!ok);
+ }else{hr.classList.remove('on');gtag.classList.remove('on');}
+}
+function endDrag(x,y){
+ if(!G.drag)return;const d=G.drag;G.drag=null;
+ svgEl.classList.remove('dragging');$('#hoverR').classList.remove('on');gtag.classList.remove('on');$('#live').innerHTML='';
+ if(!d.moved){ghost.classList.remove('on');return;}
+ G.suppress=Date.now()+320;
+ const t=G.hover;G.hover=null;
+ if(t&&tryPlug(d.id,t.id)){ghost.classList.remove('on');return;}
+ if(t){ghost.classList.add('bad');setTimeout(()=>ghost.classList.remove('on','bad'),360);}
+ else{ghost.classList.remove('on');toast('info','↩️','Кабель вернулся на стол. Отпустите коннектор над разъёмом.',2200);}
+}
+$('#trayList').addEventListener('pointerdown',e=>{
+ const b=e.target.closest('[data-dev]');if(!b)return;e.preventDefault();kick();startDrag(b.dataset.dev,e);});
+$('#trayList').addEventListener('click',e=>{
+ const b=e.target.closest('[data-dev]');if(!b||G.drag)return;
+ G.sel=b.dataset.dev;renderTray();renderScene();infoSel();SFX.pick();});
+window.addEventListener('pointermove',e=>{
+ if(G.pan){doPan(e);return;}
+ if(!G.drag)return;
+ if(Math.abs(e.clientX-G.drag.x)+Math.abs(e.clientY-G.drag.y)>6)G.drag.moved=true;
+ moveGhost(e.clientX,e.clientY);hoverAt(e.clientX,e.clientY);liveCable(e.clientX,e.clientY);
+},{passive:true});
+window.addEventListener('pointerup',e=>{if(G.pan){endPan();return;}endDrag(e.clientX,e.clientY);});
+window.addEventListener('pointercancel',()=>{G.pan=null;svgEl.classList.remove('panning');
+ if(G.drag){G.drag=null;ghost.classList.remove('on');$('#hoverR').classList.remove('on');gtag.classList.remove('on');$('#live').innerHTML='';svgEl.classList.remove('dragging');}});
+
+/* панорамирование и зум */
+function onSceneDown(e){
+ kick();
+ const dh=e.target.closest('[data-dev]');
+ if(dh&&G.screen==='play'){const d=DEV[dh.dataset.dev];
+  if(d.tier<=G.level&&!portOf(d.id)){e.preventDefault();startDrag(d.id,e);return;}}
+ if(e.target.closest('[data-port]'))return;
+ G.pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false};
+ svgEl.classList.add('panning');
+}
+function doPan(e){
+ if(!G.pan)return;
+ const dx=e.clientX-G.pan.x,dy=e.clientY-G.pan.y;
+ if(Math.abs(dx)+Math.abs(dy)>5)G.pan.moved=true;
+ view.x=clamp(G.pan.vx-dx/met.s,-W*.35,W*1.35-view.w);
+ view.y=clamp(G.pan.vy-dy/met.s,-H*.35,H*1.35-view.h);
+ svgEl.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);calcMet();
+}
+function endPan(){if(G.pan&&!G.pan.moved&&G.sel){G.sel=null;renderTray();renderScene();infoSel();}
+ G.pan=null;svgEl.classList.remove('panning');G.suppress=Date.now()+200;}
+function onWheel(e){
+ e.preventDefault();calcMet();
+ const w=toWorld(e.clientX,e.clientY);
+ const z=clamp(view.w/(e.deltaY>0?W*1.16:W/1.16),.32,1.9);
+ const nw=W*z,nh=H*z;
+ view.x=clamp(w.x-(w.x-view.x)*(nw/view.w),-W*.35,W*1.35-nw);
+ view.y=clamp(w.y-(w.y-view.y)*(nh/view.h),-H*.35,H*1.35-nh);
+ view.w=nw;view.h=nh;
+ svgEl.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);calcMet();
+}
+function zoomBy(k){
+ const cx=view.x+view.w/2,cy=view.y+view.h/2;
+ const z=clamp(view.w*k/W,.32,1.9);view.w=W*z;view.h=H*z;
+ view.x=clamp(cx-view.w/2,-W*.35,W*1.35-view.w);view.y=clamp(cy-view.h/2,-H*.35,H*1.35-view.h);
+ svgEl.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);calcMet();SFX.ui();
+}
+function setView(x,y,w,h){view={x,y,w,h};svgEl.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);calcMet();SFX.ui();}
+function onSceneClick(e){
+ if(Date.now()<G.suppress)return;
+ const h=e.target.closest('[data-port]');
+ if(h){const p=PORT[h.dataset.port];
+  if(p.id==='pwrbtn'){if(left().length===0&&!G.powered)powerOn();else{toast('info','⚡','Сначала подключите все устройства.');SFX.lock();}return;}
+  if(G.sel)tryPlug(G.sel,p.id);
+  else{setInfo(portIcon(p),p.name,p.note);toast('info','🔎',p.name+' — '+p.note,3200);}
+  return;}
+ const dv=e.target.closest('[data-dev]');
+ if(dv&&G.screen==='play'){const d=DEV[dv.dataset.dev];
+  if(d.tier<=G.level&&!portOf(d.id)){G.sel=d.id;renderTray();renderScene();infoSel();SFX.pick();}
+  else if(portOf(d.id))toast('ok','✅',d.name+' уже подключён.',2000);}
+}
+
+/* ==========================================================
+   ЛОГИКА ПОДКЛЮЧЕНИЯ
+   ========================================================== */
+function tryPlug(did,pid){
+ if(G.screen!=='play')return false;
+ const d=DEV[did],p=PORT[pid];if(!d||!p)return false;
+ if(G.conn[pid]){toast('info','🔌','Разъём «'+p.name+'» уже занят.');SFX.lock();return false;}
+ if(!p.kind){toast('info','🚫','«'+p.name+'» — не для этого кабеля. '+p.note,4200);SFX.lock();flash(p);return false;}
+ const key=d.id+':'+pid;
+ if(p.kind!==d.kind){
+  G.mistakes++;G.combo=0;G.score=Math.max(0,G.score-40);
+  const msg=NEAR[key]||(d.name+' не подходит к «'+p.name+'». '+p.note);
+  toast('bad','❌',msg,5200);SFX.bad();flash(p);renderHUD();
+  const r=portRect(p);FX.burst(r.cx,r.cy,14,['#dc2626','#f59e0b']);
+  return false;
+ }
+ G.conn[pid]=did;G.combo++;
+ const gain=Math.round(100*comboMul());G.score+=gain;
+ G.last={pid,did,prev:G.score-gain};
+ G.sel=null;renderScene();renderTray();renderHUD();infoSel();
+ const r=portRect(p);
+ FX.burst(r.cx,r.cy,28,['#16a34a','#2563eb','#0d9488','#f59e0b']);FX.ring(r.cx,r.cy,'#16a34a');
+ if(G.combo>=2){SFX.combo(G.combo);toast('ok','⚡','Верно! +'+gain+' · серия ×'+comboMul().toFixed(1),2600,true);}
+ else{SFX.plug();toast('ok','✅',d.name+' → '+p.name+'. +'+gain+' очков',2600,true);}
+ fact(d);
+ if(left().length===0){later(()=>{renderScene();renderHUD();infoSel();
+  toast('gold','⚡','Все устройства подключены! Нажмите кнопку POWER на верхней панели корпуса.',6000);},600);}
+ return true;
+}
+function flash(p){const f=$('#flashR');
+ f.setAttribute('x',p.x-5);f.setAttribute('y',p.y-5);f.setAttribute('width',p.w+10);f.setAttribute('height',p.h+10);
+ f.classList.remove('on');void f.getBoundingClientRect();f.classList.add('on');later(()=>f.classList.remove('on'),540);}
+function undo(){
+ if(!G.last)return;const l=G.last;G.last=null;
+ delete G.conn[l.pid];G.score=l.prev;G.combo=0;
+ renderScene();renderTray();renderHUD();infoSel();SFX.ui();
+ toast('info','↩️','Подключение отменено.',2000);
+}
+function hint(){
+ if(G.screen!=='play')return;
+ let did=G.sel;if(!did){const l=left();if(!l.length){toast('gold','⚡','Всё подключено — нажмите POWER.');return;}did=l[0].id;}
+ const d=DEV[did];
+ const p=(KIND_PORT[d.kind]||[]).find(pp=>!G.conn[pp.id]);
+ if(!p){toast('info','✅','Для этого устройства все разъёмы заняты.');return;}
+ G.hints++;G.score=Math.max(0,G.score-60);G.combo=0;renderHUD();
+ const h=$('#hintR');h.setAttribute('x',p.x-7);h.setAttribute('y',p.y-7);h.setAttribute('width',p.w+14);h.setAttribute('height',p.h+14);
+ h.classList.add('on');later(()=>h.classList.remove('on'),3800);
+ toast('gold','💡',d.name+' → «'+p.name+'». −60 очков',3800);SFX.hint();
+ const r=portRect(p);FX.ring(r.cx,r.cy,'#f59e0b');
+ if(view.w>W*.8)setView(clamp(p.x-260,0,W-560),clamp(p.y-200,0,H-400),560,400);
+}
+
+/* ==========================================================
+   ВКЛЮЧЕНИЕ И ИТОГИ
+   ========================================================== */
+function powerOn(){
+ if(G.powered)return;
+ G.powered=true;G.running=false;SFX.power();
+ renderScene();renderHUD();
+ $('#skipBoot').classList.remove('hide');
+ const pb=PORT.pwrbtn,r=portRect(pb);
+ FX.burst(r.cx,r.cy,26,['#16a34a','#22d3ee','#f59e0b']);
+ toast('ok','⚡','Питание подано. Система проходит самотестирование…',3200);
+ const seq=[420,760,1120,1500,1900,2300];
+ seq.forEach((t,i)=>later(()=>{SFX.post();
+  const m=toScreen(235,150);FX.ring(m.x,m.y,'#22d3ee');},t));
+ later(()=>{SFX.win();const m=toScreen(235,150);
+  FX.burst(m.x,m.y,60,['#16a34a','#2563eb','#0d9488','#f59e0b','#ec4899']);},2700);
+ later(showResult,3900);
+}
+function rankFor(k){
+ if(k>=.88)return['🏆','Мастер подключения'];
+ if(k>=.68)return['🔧','Инженер'];
+ if(k>=.45)return['🔌','Техник'];
+ return['🧩','Стажёр'];
+}
+function showResult(){
+ clearTimers();$('#skipBoot').classList.add('hide');
+ G.screen='result';
+ const n=activeDevs().length,lv=LEVELS[G.level-1];
+ const tb=Math.max(0,Math.round((lv.par-G.elapsed)*3)),pf=G.mistakes===0?300:0;
+ const total=G.score+tb+pf,max=n*180+lv.par*3+300;
+ const [emo,rank]=rankFor(total/Math.max(1,max));
+ const acc=Math.round(n/(n+G.mistakes)*100),prev=SAVE.best[G.level]||0,isBest=total>prev;
+ if(isBest)SAVE.best[G.level]=total;
+ if(G.level<3&&SAVE.unlocked<G.level+1)SAVE.unlocked=G.level+1;
+ persist();
+ const spec=activeDevs().map(d=>{const p=PORT[portOf(d.id)];
+  return `<div class="specItem"><span class="sv">${plugPreview(d,38,26)}</span><span><span class="sn">${d.name}</span><br><span class="sl">${p?p.name:''}</span></span></div>`;}).join('');
+ $('#resultPanel').innerHTML=`<div class="rTop"><span class="rank">${emo} ${rank}</span>
+  <h3>РАБОЧЕЕ МЕСТО СОБРАНО</h3>
+  <p>Уровень ${G.level} · «${lv.title}» — все ${n} устройств подключены верно${isBest?' · 🎉 новый рекорд!':''}</p></div>
+  <div class="rGrid">
+   <div class="rCell"><b style="color:#b45309">${total}</b><span>итого очков</span></div>
+   <div class="rCell"><b style="color:var(--usb3)">${fmt(G.elapsed)}</b><span>время</span></div>
+   <div class="rCell"><b style="color:var(--green)">${acc}%</b><span>точность</span></div>
+   <div class="rCell"><b style="color:var(--bad)">${G.mistakes}</b><span>ошибок</span></div></div>
+  <div class="rGrid" style="margin-top:-8px">
+   <div class="rCell"><b>${G.score}</b><span>за подключения</span></div>
+   <div class="rCell"><b style="color:var(--green)">+${tb}</b><span>бонус времени</span></div>
+   <div class="rCell"><b style="color:#b45309">+${pf}</b><span>без ошибок</span></div>
+   <div class="rCell"><b style="color:var(--ink-3)">${G.hints}</b><span>подсказок</span></div></div>
+  <div class="spec"><h4>📋 Схема подключения рабочего места</h4><div class="specList">${spec}</div></div>
+  <div class="rBtns">${G.level<3?'<button class="big pri" data-a="next">▶ Уровень '+(G.level+1)+'</button>':'<button class="big gold" data-a="menu">🏆 Все уровни пройдены</button>'}
+   <button class="big sec" data-a="restart">↻ Собрать заново</button>
+   <button class="big sec" data-a="ref">📖 Справочник</button>
+   <button class="big sec" data-a="menu">☰ В меню</button></div>`;
+ $('#result').classList.remove('hide');
+ for(let i=0;i<5;i++)later(()=>FX.burst(rnd(innerWidth*.2,innerWidth*.8),rnd(innerHeight*.2,innerHeight*.55),44,
+  ['#16a34a','#2563eb','#0d9488','#f59e0b','#ec4899']),i*280);
+}
+
+/* ==========================================================
+   ЭКРАНЫ
+   ========================================================== */
+function startLevel(n){
+ clearTimers();
+ G.level=clamp(n,1,3);G.screen='play';G.conn={};G.score=0;G.combo=0;G.mistakes=0;G.hints=0;
+ G.sel=null;G.elapsed=0;G.t0=Date.now();G.running=true;G.powered=false;G.last=null;
+ view={x:0,y:0,w:W,h:H};
+ $('#menu').classList.add('hide');$('#result').classList.add('hide');$('#ref').classList.add('hide');
+ $('#skipBoot').classList.add('hide');$('#fact').classList.remove('on');
+ renderScene();renderTray();renderHUD();infoSel();
+ toast('info','🔩','Уровень '+G.level+': «'+LEVELS[G.level-1].title+'». Подключите '+activeDevs().length+' устройств.',3800);
+}
+function toMenu(){
+ clearTimers();G.screen='menu';G.running=false;G.sel=null;G.powered=false;
+ $('#result').classList.add('hide');$('#ref').classList.add('hide');$('#skipBoot').classList.add('hide');
+ $('#menu').classList.remove('hide');$('#fact').classList.remove('on');
+ renderMenu();renderHUD();renderScene();
+ $('#trayList').innerHTML='<div class="trayEmpty">Выберите уровень и нажмите «Начать подключение».</div>';
+ $('#trayCount').textContent='Осталось: 0';
+ setInfo('🔩','Практикум «Подключи периферию»','Выберите уровень в меню. Справочник расскажет о форме, цвете и назначении каждого разъёма.');
+}
+function renderMenu(){
+ $('#lvlList').innerHTML=LEVELS.map(l=>{
+  const lock=!SAVE.teacher&&l.n>SAVE.unlocked,best=SAVE.best[l.n];
+  return `<button class="lvl${G.level===l.n?' act':''}${lock?' lock':''}" data-a="lvl" data-n="${l.n}" ${lock?'disabled':''}>
+   <span class="num">${lock?'🔒':l.n}</span>
+   <span><span class="lt">${l.title}</span><span class="ld">${l.desc}</span></span>
+   <span class="best">${best?`<b>${best}</b><span>рекорд</span>`:'<b style="color:var(--ink-4)">—</b><span>не пройден</span>'}</span></button>`;}).join('');
+}
+function renderRef(){
+ const colors=[['#16a34a','Зелёный — линейный выход'],['#ec4899','Розовый — микрофон'],['#3b82f6','Синий — линейный вход'],
+  ['#2b3440','Чёрный — тыловые каналы'],['#f97316','Оранжевый — центр/саб'],['#9aa7b4','Серый — боковые каналы'],
+  ['#8b5cf6','Фиолетовый — PS/2 клавиатура'],['#16a34a','Зелёный — PS/2 мышь']];
+ const portCards=PORTS.filter(p=>['usbA','usbC','hdmi','dp','rj45','jack','ps2','c14','opt'].includes(p.t))
+  .filter((p,i,arr)=>arr.findIndex(q=>q.t===p.t&&q.c===p.c)===i);
+ $('#refBody').innerHTML=`
+  <div class="refSec">🎨 Цветовая кодировка аудиоразъёмов (стандарт PC99)</div>
+  <div class="colorTable">${colors.map(c=>`<div class="ct"><i style="background:${c[0]}"></i>${c[1]}</div>`).join('')}</div>
+  <div class="refSec" style="margin-top:18px">🔌 Разъёмы системного блока</div>
+  <div class="refGrid">${portCards.map(p=>`<div class="refCard">
+   <div class="rv"><svg viewBox="${p.x-8} ${p.y-8} ${p.w+16} ${p.h+16}" width="${Math.min(180,(p.w+16)*2.2)}" height="${Math.min(48,(p.h+16)*2.2)}">${DEFS('rf'+p.id)}${aliasDefs('rf'+p.id)}${portArt(p)}</svg></div>
+   <h5>${p.name}</h5><div class="rs">${p.kind?'принимает: '+p.kind:'служебный / запас'}</div><p>${p.note}</p></div>`).join('')}</div>
+  <div class="refSec">🖱️ Устройства и их коннекторы</div>
+  <div class="refGrid">${DEVS.map(d=>`<div class="refCard">
+   <div class="rv">${devPreview(d.id,150,48)}</div>
+   <h5>${d.name}</h5><div class="rs">${d.chip}</div><p>${d.desc}</p><div class="rf">💡 ${d.fact}</div></div>`).join('')}</div>`;
+}
+
+/* ==========================================================
+   СОБЫТИЯ
+   ========================================================== */
+function findA(n){while(n&&n!==document.body){if(n.getAttribute&&n.getAttribute('data-a'))return n;n=n.parentNode;}return null;}
+document.addEventListener('click',e=>{
+ const b=findA(e.target);if(!b)return;const a=b.getAttribute('data-a');kick();
+ switch(a){
+  case 'play':SFX.ui();startLevel(G.level);break;
+  case 'lvl':{const n=+b.getAttribute('data-n');if(SAVE.teacher||n<=SAVE.unlocked){G.level=n;renderMenu();SFX.ui();}break;}
+  case 'unlock':SAVE.teacher=!SAVE.teacher;persist();renderMenu();
+   toast('info','🎓',SAVE.teacher?'Режим учителя: все уровни открыты.':'Режим учителя выключен.',2600);SFX.ui();break;
+  case 'labels':G.labels=!G.labels;SAVE.labels=G.labels;persist();renderScene();renderHUD();SFX.ui();break;
+  case 'sag':G.sag=!G.sag;SAVE.sag=G.sag;persist();renderScene();renderHUD();SFX.ui();
+   toast('info','🪢',G.sag?'Кабели провисают естественно.':'Кабели натянуты — аккуратный кабель-менеджмент.',2400);break;
+  case 'hint':hint();break;
+  case 'sound':AU.setMute(!AU.muted);renderHUD();if(!AU.muted)SFX.ui();break;
+  case 'restart':SFX.ui();startLevel(G.level);break;
+  case 'next':SFX.ui();startLevel(G.level+1);break;
+  case 'menu':SFX.ui();toMenu();break;
+  case 'ref':renderRef();$('#ref').classList.remove('hide');SFX.ui();break;
+  case 'closeref':$('#ref').classList.add('hide');SFX.ui();break;
+  case 'undo':undo();break;
+  case 'skipboot':clearTimers();showResult();break;
+  case 'zin':zoomBy(1/1.3);break;
+  case 'zout':zoomBy(1.3);break;
+  case 'zreset':setView(0,0,W,H);break;
+  case 'zpanel':setView(430,90,520,370);break;
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  if(!$('#ref').classList.contains('hide')){$('#ref').classList.add('hide');return;}
+  if(G.sel){G.sel=null;renderTray();renderScene();infoSel();SFX.ui();}}
+ if(e.key==='h'&&G.screen==='play'&&!e.ctrlKey&&!e.metaKey)hint();
+ if(e.key==='0'&&!e.ctrlKey)setView(0,0,W,H);
+});
+document.addEventListener('pointerdown',kick);
+window.addEventListener('resize',()=>{FX.resize();calcMet();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)AU.stopMusic();else if(!AU.muted)AU.startMusic();});
+setInterval(()=>{if(G.screen==='play'&&G.running){G.elapsed=(Date.now()-G.t0)/1000;
+ const el=document.querySelector('.stat.time .sv');if(el)el.textContent=fmt(G.elapsed);}},250);
+
+/* ==========================================================
+   СТАРТ
+   ========================================================== */
+buildScene();buildMenuScene();renderMenu();renderRef();renderHUD();FX.init();toMenu();
+requestAnimationFrame(calcMet);
+window.addEventListener('load',()=>setTimeout(calcMet,220));
+})();
+</script>
+</body>
+</html>
